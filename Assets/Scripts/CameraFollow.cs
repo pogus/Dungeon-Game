@@ -1,22 +1,54 @@
 using UnityEngine;
+using UnityEngine.InputSystem;
 using PurrNet;
 
 public class CameraFollow : MonoBehaviour
 {
-    [Header("Camera Settings")]
-    [SerializeField] private Vector3 offset = new Vector3(0f, 5f, -7f);
-    [SerializeField] private float smoothSpeed = 10f;
+    [Header("Target Settings")]
     [SerializeField] private float lookAtHeight = 1.5f;
-
-    [Header("Rotation Settings")]
-    [SerializeField] private bool allowRotation = true;
-    [SerializeField] private float rotationSpeed = 5f;
+    
+    [Header("Camera Distance")]
+    [SerializeField] private float defaultDistance = 7f;
+    [SerializeField] private float minDistance = 2f;
+    [SerializeField] private float maxDistance = 12f;
+    [SerializeField] private float zoomSpeed = 10f;
+    [SerializeField] private float zoomSmoothTime = 0.1f;
+    
+    [Header("Camera Rotation")]
+    [SerializeField] private float mouseSensitivityX = 3f;
+    [SerializeField] private float mouseSensitivityY = 3f;
+    [SerializeField] private float minVerticalAngle = -20f;
+    [SerializeField] private float maxVerticalAngle = 70f;
+    [SerializeField] private bool invertY = false;
+    
+    [Header("Camera Smoothing")]
+    [SerializeField] private float positionSmoothTime = 0.2f;
+    [SerializeField] private float verticalSmoothTime = 0.25f;
+    [SerializeField] private float rotationSmoothing = 1f;
+    
+    [Header("Collision Detection")]
+    [SerializeField] private float collisionRadius = 0.3f;
+    [SerializeField] private float collisionBuffer = 0.2f;
+    [SerializeField] private LayerMask collisionLayers = ~0;
 
     private Transform target;
-    private Vector3 currentVelocity;
+    private float currentDistance;
+    private float targetDistance;
+    private float rotationX = 0f;
+    private float rotationY = 0f;
+    private Vector3 positionVelocity;
+    private Vector3 verticalVelocity;
+    private float zoomVelocity;
 
     private void Start()
     {
+        currentDistance = defaultDistance;
+        targetDistance = defaultDistance;
+        
+        // Lock and hide cursor
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+        
         FindLocalPlayerTarget();
     }
 
@@ -28,21 +60,115 @@ public class CameraFollow : MonoBehaviour
             return;
         }
 
-        Vector3 desiredPosition = target.position + offset;
-        Vector3 smoothedPosition = Vector3.SmoothDamp(transform.position, desiredPosition, ref currentVelocity, 1f / smoothSpeed);
-        transform.position = smoothedPosition;
+        HandleMouseInput();
+        HandleZoomInput();
+        UpdateCameraPosition();
+    }
 
-        Vector3 lookAtPosition = target.position + Vector3.up * lookAtHeight;
+    private void HandleMouseInput()
+    {
+        if (Mouse.current == null)
+            return;
+
+        // Get mouse delta (raw pixel movement)
+        Vector2 mouseDelta = Mouse.current.delta.ReadValue();
         
-        if (allowRotation)
+        // Apply sensitivity (much more direct control)
+        float mouseX = mouseDelta.x * mouseSensitivityX * 0.1f;
+        float mouseY = mouseDelta.y * mouseSensitivityY * 0.1f;
+        
+        // Invert Y if needed
+        if (invertY)
+            mouseY = -mouseY;
+        
+        // Update rotation directly (no Time.deltaTime needed for mouse delta)
+        rotationX -= mouseY;
+        rotationY += mouseX;
+        
+        // Clamp vertical rotation
+        rotationX = Mathf.Clamp(rotationX, minVerticalAngle, maxVerticalAngle);
+    }
+
+    private void HandleZoomInput()
+    {
+        if (Mouse.current == null)
+            return;
+
+        // Mouse scroll wheel zoom (faster response)
+        float scroll = Mouse.current.scroll.ReadValue().y;
+        if (Mathf.Abs(scroll) > 0.1f)
         {
-            Quaternion targetRotation = Quaternion.LookRotation(lookAtPosition - transform.position);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRotation, rotationSpeed * Time.deltaTime);
+            targetDistance -= scroll * zoomSpeed * 0.1f;
+            targetDistance = Mathf.Clamp(targetDistance, minDistance, maxDistance);
+        }
+    }
+
+    private void UpdateCameraPosition()
+    {
+        // Calculate desired rotation
+        Quaternion desiredRotation = Quaternion.Euler(rotationX, rotationY, 0f);
+        
+        // Apply rotation smoothing (very light smoothing for responsive feel)
+        if (rotationSmoothing > 0.01f)
+        {
+            transform.rotation = Quaternion.Slerp(transform.rotation, desiredRotation, rotationSmoothing * 60f * Time.deltaTime);
         }
         else
         {
-            transform.LookAt(lookAtPosition);
+            transform.rotation = desiredRotation;
         }
+        
+        // Calculate look at position
+        Vector3 lookAtPosition = target.position + Vector3.up * lookAtHeight;
+        Vector3 cameraDirection = transform.rotation * Vector3.back;
+        
+        // Smooth zoom distance
+        currentDistance = Mathf.SmoothDamp(currentDistance, targetDistance, ref zoomVelocity, zoomSmoothTime);
+        
+        // Check for collisions
+        float finalDistance = CheckCollision(lookAtPosition, cameraDirection, currentDistance);
+        
+        // Calculate desired position
+        Vector3 desiredPosition = lookAtPosition + cameraDirection * finalDistance;
+        
+        // Split into horizontal and vertical components for separate smoothing
+        Vector3 currentPos = transform.position;
+        Vector3 targetHorizontal = new Vector3(desiredPosition.x, currentPos.y, desiredPosition.z);
+        Vector3 targetVertical = new Vector3(currentPos.x, desiredPosition.y, currentPos.z);
+        
+        // Smooth horizontal position (following player)
+        Vector3 smoothedHorizontal = Vector3.SmoothDamp(
+            new Vector3(currentPos.x, 0, currentPos.z),
+            new Vector3(desiredPosition.x, 0, desiredPosition.z),
+            ref positionVelocity,
+            positionSmoothTime
+        );
+        
+        // Smooth vertical position separately (reduces jump jitter)
+        float smoothedVertical = Mathf.SmoothDamp(
+            currentPos.y,
+            desiredPosition.y,
+            ref verticalVelocity.y,
+            verticalSmoothTime
+        );
+        
+        // Combine horizontal and vertical
+        transform.position = new Vector3(smoothedHorizontal.x, smoothedVertical, smoothedHorizontal.z);
+        
+        // Always look at target
+        transform.LookAt(lookAtPosition);
+    }
+
+    private float CheckCollision(Vector3 origin, Vector3 direction, float maxDistance)
+    {
+        // Perform sphere cast from target to camera position
+        if (Physics.SphereCast(origin, collisionRadius, direction, out RaycastHit hit, maxDistance, collisionLayers, QueryTriggerInteraction.Ignore))
+        {
+            // Return distance minus buffer to avoid clipping
+            return Mathf.Max(minDistance, hit.distance - collisionBuffer);
+        }
+        
+        return maxDistance;
     }
 
     private void FindLocalPlayerTarget()
@@ -69,5 +195,30 @@ public class CameraFollow : MonoBehaviour
     public void SetTarget(Transform newTarget)
     {
         target = newTarget;
+        
+        if (target != null)
+        {
+            // Initialize rotation to look at target from behind
+            Vector3 direction = target.position - transform.position;
+            if (direction.sqrMagnitude > 0.01f)
+            {
+                rotationY = Mathf.Atan2(direction.x, direction.z) * Mathf.Rad2Deg;
+                rotationX = Mathf.Asin(-direction.normalized.y) * Mathf.Rad2Deg;
+            }
+        }
+    }
+    
+    private void OnDrawGizmosSelected()
+    {
+        if (target == null) return;
+        
+        // Draw collision sphere
+        Gizmos.color = Color.yellow;
+        Vector3 lookAtPosition = target.position + Vector3.up * lookAtHeight;
+        Gizmos.DrawWireSphere(transform.position, collisionRadius);
+        
+        // Draw line to target
+        Gizmos.color = Color.green;
+        Gizmos.DrawLine(transform.position, lookAtPosition);
     }
 }

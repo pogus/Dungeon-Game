@@ -26,18 +26,22 @@ public class PlayerSetupHelper : EditorWindow
         controller.AddParameter("IsJumping", AnimatorControllerParameterType.Bool);
         controller.AddParameter("IsRunning", AnimatorControllerParameterType.Bool);
         controller.AddParameter("VelocityY", AnimatorControllerParameterType.Float);
+        controller.AddParameter("IsWallSliding", AnimatorControllerParameterType.Bool);
         
         AnimatorStateMachine rootStateMachine = controller.layers[0].stateMachine;
         rootStateMachine.states = new ChildAnimatorState[0];
         rootStateMachine.anyStateTransitions = new AnimatorStateTransition[0];
         rootStateMachine.entryTransitions = new AnimatorTransition[0];
         
-        AnimationClip idleClip = FindAnimationClip("Breathing Idle");
-        AnimationClip walkClip = FindAnimationClip("Walking");
-        AnimationClip runClip = FindAnimationClip("Running");
-        AnimationClip jumpUpClip = FindAnimationClip("Jumping Up");
-        AnimationClip fallingClip = FindAnimationClip("Falling Idle");
+        AnimationClip idleClip = FindAnimationClip("idle");
+        AnimationClip walkClip = FindAnimationClip("walking");
+        AnimationClip runClip = FindAnimationClip("running");
+        AnimationClip jumpUpClip = FindAnimationClip("Jump UP");
+        AnimationClip fallingClip = FindAnimationClip("falling idle");
         AnimationClip landingClip = FindAnimationClip("Landing from falling");
+        AnimationClip wallHangClip = FindAnimationClip("Braced Hang");
+        AnimationClip wallIdleClip = FindAnimationClip("hanging idle");
+        AnimationClip wallDropClip = FindAnimationClip("Braced Hang Drop");
         
         // Set loop settings for clips
         SetClipLoop(idleClip, true);
@@ -46,6 +50,9 @@ public class PlayerSetupHelper : EditorWindow
         SetClipLoop(jumpUpClip, false);
         SetClipLoop(fallingClip, true);
         SetClipLoop(landingClip, false);
+        SetClipLoop(wallHangClip, false);
+        SetClipLoop(wallIdleClip, true);
+        SetClipLoop(wallDropClip, false);
         
         // Ground states (looping animations)
         AnimatorState idleState = rootStateMachine.AddState("Idle", new Vector3(250, 100, 0));
@@ -61,7 +68,7 @@ public class PlayerSetupHelper : EditorWindow
         AnimatorState jumpStartState = rootStateMachine.AddState("Jump Start", new Vector3(550, 100, 0));
         if (jumpUpClip != null) jumpStartState.motion = jumpUpClip;
         jumpStartState.writeDefaultValues = false;
-        jumpStartState.speed = 1.5f; // Speed up the jump animation so it doesn't linger
+        jumpStartState.speed = 1.5f;
         
         AnimatorState jumpFallingState = rootStateMachine.AddState("Jump Falling", new Vector3(550, 200, 0));
         if (fallingClip != null) jumpFallingState.motion = fallingClip;
@@ -70,11 +77,16 @@ public class PlayerSetupHelper : EditorWindow
         AnimatorState jumpEndState = rootStateMachine.AddState("Jump End", new Vector3(550, 300, 0));
         if (landingClip != null) jumpEndState.motion = landingClip;
         jumpEndState.writeDefaultValues = false;
-        jumpEndState.speed = 1.3f; // Speed up landing animation slightly
+        jumpEndState.speed = 1.3f;
+        
+        // Wall slide state (only one - no Wall Hang, no Wall Drop)
+        AnimatorState wallSlideState = rootStateMachine.AddState("Wall Slide", new Vector3(800, 200, 0));
+        if (wallIdleClip != null) wallSlideState.motion = wallIdleClip;
+        wallSlideState.writeDefaultValues = false;
         
         rootStateMachine.defaultState = idleState;
         
-        // Self-transitions for looping states (allows animations to repeat)
+        // Self-transitions for looping states
         AddSelfTransition(idleState);
         AddSelfTransition(walkState);
         AddSelfTransition(runState);
@@ -87,54 +99,77 @@ public class PlayerSetupHelper : EditorWindow
         AddTransition(walkState, runState, "IsRunning", AnimatorConditionMode.If, 0, 0.15f);
         AddTransition(runState, walkState, "IsRunning", AnimatorConditionMode.IfNot, 0, 0.15f);
         
-        // Jump transitions from each ground state (can jump from anywhere)
+        // Jump transitions from ground states
         AddTransition(idleState, jumpStartState, "IsJumping", AnimatorConditionMode.If, 0, 0.05f);
         AddTransition(walkState, jumpStartState, "IsJumping", AnimatorConditionMode.If, 0, 0.05f);
         AddTransition(runState, jumpStartState, "IsJumping", AnimatorConditionMode.If, 0, 0.05f);
         
-        // 3-State Jump Sequence:
-        // 1. Jump Start → Jump Falling (transition earlier - either by exit time OR when falling)
+        // Jump sequence
         AnimatorStateTransition startToFalling1 = jumpStartState.AddTransition(jumpFallingState);
         startToFalling1.hasExitTime = true;
-        startToFalling1.exitTime = 0.6f; // Exit after 60% of jump animation
+        startToFalling1.exitTime = 0.6f;
         startToFalling1.duration = 0.15f;
         
         AnimatorStateTransition startToFalling2 = jumpStartState.AddTransition(jumpFallingState);
         startToFalling2.hasExitTime = false;
         startToFalling2.duration = 0.15f;
-        startToFalling2.AddCondition(AnimatorConditionMode.Less, 0f, "VelocityY"); // Or when velocity becomes negative
+        startToFalling2.AddCondition(AnimatorConditionMode.Less, 0f, "VelocityY");
         
-        // 2. Jump Falling → Jump End (when touching ground)
+        // Jump Falling → Jump End (landing)
         AddTransition(jumpFallingState, jumpEndState, "IsGrounded", AnimatorConditionMode.If, 0, 0.15f);
         
-        // 3. Jump End → Idle/Walk (after landing animation plays, and IsJumping is false)
+        // Jump End → Idle/Walk transitions
         AnimatorStateTransition landingToIdle = jumpEndState.AddTransition(idleState);
         landingToIdle.hasExitTime = true;
-        landingToIdle.exitTime = 0.7f; // Exit earlier at 70%
+        landingToIdle.exitTime = 0.7f;
         landingToIdle.duration = 0.15f;
         landingToIdle.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
         landingToIdle.AddCondition(AnimatorConditionMode.IfNot, 0, "IsJumping");
         
         AnimatorStateTransition landingToWalk = jumpEndState.AddTransition(walkState);
         landingToWalk.hasExitTime = true;
-        landingToWalk.exitTime = 0.7f; // Exit earlier at 70%
+        landingToWalk.exitTime = 0.7f;
         landingToWalk.duration = 0.15f;
         landingToWalk.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
         landingToWalk.AddCondition(AnimatorConditionMode.IfNot, 0, "IsJumping");
         
-        // 4. Jump End → Jump Start (if player jumps again immediately after landing)
+        // Jump End → Jump Start (consecutive jumps)
         AddTransition(jumpEndState, jumpStartState, "IsJumping", AnimatorConditionMode.If, 0, 0.1f);
+        
+        // Wall Slide System - SIMPLE & INSTANT:
+        
+        // Jump Falling → Wall Slide (instant when touching wall)
+        AnimatorStateTransition fallingToSlide = jumpFallingState.AddTransition(wallSlideState);
+        fallingToSlide.hasExitTime = false; // Instant, no waiting!
+        fallingToSlide.duration = 0.1f;
+        fallingToSlide.AddCondition(AnimatorConditionMode.If, 0, "IsWallSliding");
+        
+        // Wall Slide → Jump Falling (instant when leaving wall)
+        AnimatorStateTransition slideToFalling = wallSlideState.AddTransition(jumpFallingState);
+        slideToFalling.hasExitTime = false; // Instant!
+        slideToFalling.duration = 0.1f;
+        slideToFalling.AddCondition(AnimatorConditionMode.IfNot, 0, "IsWallSliding");
+        
+        // Wall Slide → Jump End (instant when landing while on wall)
+        AnimatorStateTransition slideToLanding = wallSlideState.AddTransition(jumpEndState);
+        slideToLanding.hasExitTime = false; // Instant!
+        slideToLanding.duration = 0.15f;
+        slideToLanding.AddCondition(AnimatorConditionMode.If, 0, "IsGrounded");
+        
+        // Wall Slide self-loop (continuous sliding)
+        AddSelfTransition(wallSlideState);
         
         AssetDatabase.SaveAssets();
         
         if (isNew)
-            Debug.Log($"✅ NEW Animator Controller created with 3-state jump system");
+            Debug.Log($"✅ NEW Animator Controller created - INSTANT TRANSITIONS");
         else
-            Debug.Log($"✅ Animator Controller UPDATED with 3-state jump system");
+            Debug.Log($"✅ Animator Controller UPDATED - INSTANT TRANSITIONS");
         
-        Debug.Log("Parameters: Speed, IsGrounded, IsJumping (BOOL), IsRunning, VelocityY");
-        Debug.Log("Jump Sequence: Idle/Walk/Run → Jump Start (60% or falling) → Jump Falling → Jump End (70%) → Idle/Walk");
-        Debug.Log("Jump End → Jump Start: Can jump again immediately after landing!");
+        Debug.Log("Removed Wall Hang - direct Jump Falling → Wall Slide!");
+        Debug.Log("All transitions are INSTANT (hasExitTime = false) - fully responsive!");
+        Debug.Log("Wall Slide → Jump End for landing while on wall!");
+        Debug.Log("Remember to tag walls with 'Climbable' tag!");
         
         Selection.activeObject = controller;
         EditorGUIUtility.PingObject(controller);
