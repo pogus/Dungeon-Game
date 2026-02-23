@@ -1,8 +1,20 @@
+#if !(UNITY_STANDALONE_WIN || UNITY_STANDALONE_LINUX || UNITY_STANDALONE_OSX || STEAMWORKS_WIN || STEAMWORKS_LIN_OSX)
+#define DISABLESTEAMWORKS
+#endif
+
+#if STEAMWORKS_NET
+#define STEAMWORKS_NET_PACKAGE
+#endif
+
 using System.Collections;
 using PurrNet;
 using PurrNet.Logging;
 using PurrNet.Transports;
 using UnityEngine;
+
+#if STEAMWORKS_NET_PACKAGE && !DISABLESTEAMWORKS
+using Steamworks;
+#endif
 
 #if UTP_LOBBYRELAY
 using PurrNet.UTP;
@@ -61,7 +73,8 @@ namespace PurrLobby
 #endif
             
             // For non-relay providers (Steam, etc.), use standard synchronous flow
-            // NetworkManager will start normally in its Start() method
+            // Auto-start is DISABLED in NetworkManager, ConnectionStarter has full manual control
+            PurrLogger.Log("ConnectionStarter: Auto-start disabled, using manual control", this);
         }
         
 #if UTP_LOBBYRELAY
@@ -88,9 +101,92 @@ namespace PurrLobby
             // Skip Start() if using Unity Relay - ConfigureRelayData() handles startup
             if (_useUnityRelay)
                 return;
+            
+            PurrLogger.Log("=== ConnectionStarter.Start() CALLED ===", this);
+            
+            // Check if lobby is already valid (came from another scene)
+            if (_lobbyDataHolder && _lobbyDataHolder.CurrentLobby.IsValid)
+            {
+                PurrLogger.Log("ConnectionStarter.Start(): Lobby already valid, checking Steam and starting network", this);
                 
-            // Standard startup for Steam and other non-relay providers
-            StartNetworkStandard();
+#if STEAMWORKS_NET_PACKAGE && !DISABLESTEAMWORKS
+                // CRITICAL: Check if Steam is initialized when using SteamTransport
+                if (_networkManager.transport.GetType().Name == "SteamTransport")
+                {
+                    if (!SteamAPI.IsSteamRunning())
+                    {
+                        PurrLogger.LogError("STEAM NOT RUNNING! Cannot use SteamTransport. Make sure Steam is running and game is launched via Steam.", this);
+                        PurrLogger.LogError($"Try launching with steam_appid.txt containing '480' in game folder", this);
+                        return;
+                    }
+                    
+                    PurrLogger.Log($"Steam IS running. SteamID: {SteamUser.GetSteamID()}", this);
+                }
+#endif
+                
+                // Standard startup for Steam and other non-relay providers
+                StartNetworkStandard();
+            }
+            else
+            {
+                PurrLogger.Log("ConnectionStarter.Start(): Lobby not yet valid, will wait for OnLobbyUpdated event", this);
+                // If lobby isn't valid yet, it means we're creating/joining in this scene
+                // Subscribe to lobby updates to start network when ready
+                if (_lobbyDataHolder)
+                {
+                    var lobbyManager = FindFirstObjectByType<LobbyManager>();
+                    if (lobbyManager != null)
+                    {
+                        lobbyManager.OnRoomUpdated.AddListener(OnLobbyUpdated);
+                        lobbyManager.OnRoomJoined.AddListener(OnLobbyUpdated);
+                        PurrLogger.Log("ConnectionStarter: Subscribed to lobby events", this);
+                    }
+                    else
+                    {
+                        PurrLogger.LogError("ConnectionStarter: LobbyManager not found!", this);
+                    }
+                }
+            }
+        }
+        
+        private void OnLobbyUpdated(Lobby lobby)
+        {
+            PurrLogger.Log($"=== ConnectionStarter.OnLobbyUpdated CALLED ===", this);
+            PurrLogger.Log($"ConnectionStarter.OnLobbyUpdated: Lobby={lobby.LobbyId}, IsOwner={lobby.IsOwner}, IsValid={lobby.IsValid}", this);
+            
+            // Only start network once
+            if (!_networkManager.isServer && !_networkManager.isClient && lobby.IsValid)
+            {
+                PurrLogger.Log("ConnectionStarter: Network not started yet, checking Steam and starting now", this);
+                
+#if STEAMWORKS_NET_PACKAGE && !DISABLESTEAMWORKS
+                // CRITICAL: Check if Steam is initialized when using SteamTransport
+                if (_networkManager.transport.GetType().Name == "SteamTransport")
+                {
+                    if (!SteamAPI.IsSteamRunning())
+                    {
+                        PurrLogger.LogError("STEAM NOT RUNNING! Cannot use SteamTransport.", this);
+                        return;
+                    }
+                    
+                    PurrLogger.Log($"Steam IS running. SteamID: {SteamUser.GetSteamID()}", this);
+                }
+#endif
+                
+                StartNetworkStandard();
+                
+                // Unsubscribe after starting
+                var lobbyManager = FindFirstObjectByType<LobbyManager>();
+                if (lobbyManager != null)
+                {
+                    lobbyManager.OnRoomUpdated.RemoveListener(OnLobbyUpdated);
+                    lobbyManager.OnRoomJoined.RemoveListener(OnLobbyUpdated);
+                }
+            }
+            else
+            {
+                PurrLogger.Log($"ConnectionStarter: Network already started or lobby invalid. isServer={_networkManager.isServer}, isClient={_networkManager.isClient}", this);
+            }
         }
         
         private void StartNetworkStandard()
@@ -109,17 +205,111 @@ namespace PurrLobby
             
             if (!_lobbyDataHolder.CurrentLobby.IsValid)
             {
-                PurrLogger.LogError($"Failed to start connection. Lobby is invalid!", this);
+                PurrLogger.LogError($"Failed to start connection. Lobby is invalid! LobbyId={_lobbyDataHolder.CurrentLobby.LobbyId ?? "NULL"}", this);
                 return;
             }
 
-            if(_networkManager.transport is PurrTransport) {
-                (_networkManager.transport as PurrTransport).roomName = _lobbyDataHolder.CurrentLobby.LobbyId;
+            // Prevent duplicate starts
+            if (_networkManager.isServer || _networkManager.isClient)
+            {
+                PurrLogger.LogWarning($"Network already started! isServer={_networkManager.isServer}, isClient={_networkManager.isClient}", this);
+                return;
             }
 
-            if(_lobbyDataHolder.CurrentLobby.IsOwner)
+            // Configure transport based on type
+            ConfigureTransport();
+
+            var lobby = _lobbyDataHolder.CurrentLobby;
+            PurrLogger.Log($"Starting network connection. LobbyId={lobby.LobbyId}, IsOwner={lobby.IsOwner}, MemberCount={lobby.Members?.Count ?? 0}", this);
+
+            if(lobby.IsOwner)
+            {
+                PurrLogger.Log("=== STARTING AS SERVER (LOBBY OWNER) ===", this);
                 _networkManager.StartServer();
+                PurrLogger.Log($"NetworkManager.StartServer() called. isServer={_networkManager.isServer}", this);
+            }
+            else
+            {
+                PurrLogger.Log("=== WILL START AS CLIENT ONLY (NOT LOBBY OWNER) ===", this);
+            }
+            
             StartCoroutine(StartClient());
+        }
+
+        private void ConfigureTransport()
+        {
+            // Check if using PurrTransport and set room name
+            if(_networkManager.transport is PurrTransport purrTransport) 
+            {
+                purrTransport.roomName = _lobbyDataHolder.CurrentLobby.LobbyId;
+                PurrLogger.Log($"PurrTransport configured with room: {purrTransport.roomName}", this);
+            }
+#if STEAMWORKS_NET_PACKAGE && !DISABLESTEAMWORKS
+            // Check if using SteamTransport
+            else if(_networkManager.transport.GetType().Name == "SteamTransport")
+            {
+                PurrLogger.Log("=== CONFIGURING STEAMTRANSPORT ===", this);
+                
+                var steamTransport = _networkManager.transport as UnityEngine.Component;
+                var transportType = steamTransport.GetType();
+                
+                // Get the lobby to find host Steam ID
+                var lobby = _lobbyDataHolder.CurrentLobby;
+                
+                // Find the host's Steam ID from lobby members
+                string hostSteamId = null;
+                if (lobby.Members != null && lobby.Members.Count > 0)
+                {
+                    // The first member or the owner should be the host
+                    // Or we can find by checking who created the lobby
+                    foreach (var member in lobby.Members)
+                    {
+                        // In Steam lobbies, we need to find who is the owner
+                        // For now, assume first member is host or check lobby properties
+                        PurrLogger.Log($"Lobby member: {member.DisplayName}, ID: {member.Id}", this);
+                    }
+                    
+                    // Get host ID from Steam lobby owner
+                    var lobbyOwnerId = Steamworks.SteamMatchmaking.GetLobbyOwner(new Steamworks.CSteamID(ulong.Parse(lobby.LobbyId)));
+                    hostSteamId = lobbyOwnerId.m_SteamID.ToString();
+                    PurrLogger.Log($"Steam Lobby Owner ID: {hostSteamId}", this);
+                }
+                
+                if (!lobby.IsOwner && !string.IsNullOrEmpty(hostSteamId))
+                {
+                    // CLIENT: Set the address to the host's Steam ID for P2P connection
+                    var addressField = transportType.GetField("_address", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+                    if (addressField != null)
+                    {
+                        addressField.SetValue(steamTransport, hostSteamId);
+                        PurrLogger.Log($"CLIENT: SteamTransport address set to host Steam ID: {hostSteamId}", this);
+                    }
+                }
+                else if (lobby.IsOwner)
+                {
+                    PurrLogger.Log("HOST: SteamTransport will listen for P2P connections", this);
+                }
+                
+                PurrLogger.Log("SteamTransport P2P configured - Steam will handle NAT traversal", this);
+            }
+            // Check if using CompositeTransport with Steam
+            else if(_networkManager.transport is CompositeTransport composite)
+            {
+                foreach(var transport in composite.transports)
+                {
+                    if(transport.GetType().Name == "SteamTransport")
+                    {
+                        PurrLogger.Log("SteamTransport found in CompositeTransport - Steam P2P will be used", this);
+                        break;
+                    }
+                    else if(transport is PurrTransport purrT)
+                    {
+                        purrT.roomName = _lobbyDataHolder.CurrentLobby.LobbyId;
+                        PurrLogger.Log($"PurrTransport in CompositeTransport configured with room: {purrT.roomName}", this);
+                    }
+                }
+            }
+#endif
         }
 
 #if UTP_LOBBYRELAY
@@ -264,9 +454,22 @@ namespace PurrLobby
 
         private IEnumerator StartClient()
         {
-            // Brief delay to ensure server is fully listening before client connects
-            yield return new WaitForSeconds(1f);
+            // For Steam P2P, give server more time to set up Steam networking session
+            float delay = 1f;
+            
+#if STEAMWORKS_NET_PACKAGE && !DISABLESTEAMWORKS
+            if (_networkManager.transport.GetType().Name == "SteamTransport")
+            {
+                delay = 2f; // Steam P2P needs more time to establish connection
+                PurrLogger.Log("Using SteamTransport - waiting 2 seconds before client connects", this);
+            }
+#endif
+            
+            yield return new WaitForSeconds(delay);
+            
+            PurrLogger.Log($"Starting client connection...", this);
             _networkManager.StartClient();
+            PurrLogger.Log($"NetworkManager.StartClient() called. isClient={_networkManager.isClient}", this);
         }
     }
 }

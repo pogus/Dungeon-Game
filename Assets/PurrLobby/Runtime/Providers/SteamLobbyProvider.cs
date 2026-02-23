@@ -110,6 +110,9 @@ namespace PurrLobby.Providers
                 }
             }
 
+            var localUserId = Steamworks.SteamUser.GetSteamID().m_SteamID.ToString();
+            PurrLogger.Log($"CreateLobby: Created lobby {lobbyId.m_SteamID}, LocalUser={localUserId}, IsOwner=TRUE", this);
+
             return LobbyFactory.Create(
                 lobbyName,
                 lobbyId.m_SteamID.ToString(),
@@ -249,11 +252,18 @@ namespace PurrLobby.Providers
                 return new Lobby { IsValid = false };
             }
 
+            // CRITICAL: Determine ownership by comparing Steam IDs
+            var lobbyOwnerId = Steamworks.SteamMatchmaking.GetLobbyOwner(_currentLobby).m_SteamID.ToString();
+            var localUserId = Steamworks.SteamUser.GetSteamID().m_SteamID.ToString();
+            var isOwner = localUserId == lobbyOwnerId;
+            
+            PurrLogger.Log($"JoinLobby: LocalUser={localUserId}, LobbyOwner={lobbyOwnerId}, IsOwner={isOwner}", this);
+
             var lobby = LobbyFactory.Create(
                 Steamworks.SteamMatchmaking.GetLobbyData(_currentLobby, "Name"),
                 lobbyId,
                 Steamworks.SteamMatchmaking.GetLobbyMemberLimit(_currentLobby),
-                false,
+                isOwner,
                 GetLobbyUsers(cLobbyId),
                 GetLobbyProperties(_currentLobby)
             );

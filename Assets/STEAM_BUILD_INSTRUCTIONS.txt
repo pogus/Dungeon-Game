@@ -1,0 +1,112 @@
+========================================
+  STEAM BUILD & DEBUG INSTRUCTIONS
+========================================
+
+PROBLEM: Works in Unity and when running EXE directly, but NOT when launched via Steam
+CAUSE: Steam initialization timing issue
+
+========================================
+QUICK FIX APPLIED:
+========================================
+
+1. OnScreenDebug now filters spam (animator logs, input errors)
+2. Shows ONLY important messages
+3. Press F1 in-game to toggle on-screen log
+4. Green text = Network starting
+5. Cyan text = Steam messages
+6. Red text = Errors
+
+========================================
+HOW TO SEE WHAT'S HAPPENING:
+========================================
+
+OPTION 1: In-Game Debug (EASIEST)
+1. Build and launch via Steam
+2. Press F1 to show debug overlay
+3. Create lobby > Press Ready
+4. Watch for:
+   - "ConnectionStarter.Start() CALLED" (green)
+   - "Steam IS running" (cyan)
+   - "STARTING AS SERVER" (green)
+   - "isServer=True" (green)
+
+OPTION 2: Find Important Messages in Log File
+1. Open log at: %USERPROFILE%\AppData\LocalLow\[Company]\[Game]\debug_log.txt
+2. Search (Ctrl+F) for these keywords ONE AT A TIME:
+   - "ConnectionStarter.Start"
+   - "STARTING AS SERVER"
+   - "Steam IS running"
+   - "isServer=True"
+   - "ERROR"
+
+========================================
+WHAT THE LOGS MEAN:
+========================================
+
+GOOD FLOW (Working):
+```
+ConnectionStarter.Start() CALLED
+Lobby already valid, checking Steam
+Steam IS running. SteamID: 76561198XXXXXXXX
+=== STARTING AS SERVER (LOBBY OWNER) ===
+NetworkManager.StartServer() called. isServer=True
+NetworkManager.StartClient() called. isClient=True
+```
+
+BAD: Steam Not Running
+```
+STEAM NOT RUNNING! Cannot use SteamTransport
+```
+FIX: Make sure you launched via Steam
+
+BAD: Lobby Invalid
+```
+Lobby is invalid! LobbyId=NULL
+```
+FIX: LobbyDataHolder didn't persist - check it has DontDestroyOnLoad
+
+BAD: Nothing Happens
+```
+ConnectionStarter: Lobby not yet valid, will wait
+(then nothing)
+```
+FIX: Lobby data never arrived, check LobbyManager events
+
+========================================
+TESTING STEPS:
+========================================
+
+1. BUILD THE GAME
+   - Regular build (not development) is fine now
+   - The debug system works in all builds
+
+2. ADD TO STEAM
+   - Steam > Add Non-Steam Game
+   - Select your game.exe
+   - Make sure steam_appid.txt (with "480") is in game folder
+
+3. LAUNCH VIA STEAM
+   - Close any running instances
+   - Launch from Steam library
+   - Press F1 immediately to see debug overlay
+
+4. TEST
+   - Create lobby
+   - Toggle ready
+   - WATCH THE DEBUG OVERLAY
+   - Look for green "STARTING AS SERVER"
+
+5. SEND ME RESULTS
+   If it fails, tell me the LAST message you see in green/cyan/red
+
+========================================
+IMPORTANT NOTES:
+========================================
+
+- The spam (animator logs, input errors) is now FILTERED OUT
+- Only important network/Steam messages show
+- If you see "[Animator Owner]" spam, press F1 to hide it
+- The file log still has everything, but on-screen is clean
+
+========================================
+

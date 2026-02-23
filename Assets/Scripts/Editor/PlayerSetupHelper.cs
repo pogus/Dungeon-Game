@@ -27,6 +27,8 @@ public class PlayerSetupHelper : EditorWindow
         controller.AddParameter("IsRunning", AnimatorControllerParameterType.Bool);
         controller.AddParameter("VelocityY", AnimatorControllerParameterType.Float);
         controller.AddParameter("IsWallSliding", AnimatorControllerParameterType.Bool);
+        controller.AddParameter("IsLedgeHanging", AnimatorControllerParameterType.Bool);
+        controller.AddParameter("ClimbLedge", AnimatorControllerParameterType.Trigger);
         
         AnimatorStateMachine rootStateMachine = controller.layers[0].stateMachine;
         rootStateMachine.states = new ChildAnimatorState[0];
@@ -42,6 +44,7 @@ public class PlayerSetupHelper : EditorWindow
         AnimationClip wallHangClip = FindAnimationClip("Braced Hang");
         AnimationClip wallIdleClip = FindAnimationClip("hanging idle");
         AnimationClip wallDropClip = FindAnimationClip("Braced Hang Drop");
+        AnimationClip ledgeClimbClip = FindAnimationClip("Braced to Crouch");
         
         // Set loop settings for clips
         SetClipLoop(idleClip, true);
@@ -53,6 +56,7 @@ public class PlayerSetupHelper : EditorWindow
         SetClipLoop(wallHangClip, false);
         SetClipLoop(wallIdleClip, true);
         SetClipLoop(wallDropClip, false);
+        SetClipLoop(ledgeClimbClip, false);
         
         // Ground states (looping animations)
         AnimatorState idleState = rootStateMachine.AddState("Idle", new Vector3(250, 100, 0));
@@ -84,6 +88,16 @@ public class PlayerSetupHelper : EditorWindow
         if (wallIdleClip != null) wallSlideState.motion = wallIdleClip;
         wallSlideState.writeDefaultValues = false;
         
+        // Ledge hang state (uses same animation as wall slide but with IsLedgeHanging = true)
+        AnimatorState ledgeHangState = rootStateMachine.AddState("Ledge Hang", new Vector3(800, 300, 0));
+        if (wallIdleClip != null) ledgeHangState.motion = wallIdleClip;
+        ledgeHangState.writeDefaultValues = false;
+        
+        // Ledge climb state (climbing up animation)
+        AnimatorState ledgeClimbState = rootStateMachine.AddState("Ledge Climb", new Vector3(800, 400, 0));
+        if (ledgeClimbClip != null) ledgeClimbState.motion = ledgeClimbClip;
+        ledgeClimbState.writeDefaultValues = false;
+        
         rootStateMachine.defaultState = idleState;
         
         // Self-transitions for looping states
@@ -103,6 +117,25 @@ public class PlayerSetupHelper : EditorWindow
         AddTransition(idleState, jumpStartState, "IsJumping", AnimatorConditionMode.If, 0, 0.05f);
         AddTransition(walkState, jumpStartState, "IsJumping", AnimatorConditionMode.If, 0, 0.05f);
         AddTransition(runState, jumpStartState, "IsJumping", AnimatorConditionMode.If, 0, 0.05f);
+        
+        // CRITICAL: Fall off ledge transitions (instant when not grounded!)
+        AnimatorStateTransition idleToFalling = idleState.AddTransition(jumpFallingState);
+        idleToFalling.hasExitTime = false; // Instant!
+        idleToFalling.duration = 0.05f;
+        idleToFalling.AddCondition(AnimatorConditionMode.IfNot, 0, "IsGrounded");
+        idleToFalling.AddCondition(AnimatorConditionMode.Less, -1f, "VelocityY"); // Falling fast
+        
+        AnimatorStateTransition walkToFalling = walkState.AddTransition(jumpFallingState);
+        walkToFalling.hasExitTime = false; // Instant!
+        walkToFalling.duration = 0.05f;
+        walkToFalling.AddCondition(AnimatorConditionMode.IfNot, 0, "IsGrounded");
+        walkToFalling.AddCondition(AnimatorConditionMode.Less, -1f, "VelocityY"); // Falling fast
+        
+        AnimatorStateTransition runToFalling = runState.AddTransition(jumpFallingState);
+        runToFalling.hasExitTime = false; // Instant!
+        runToFalling.duration = 0.05f;
+        runToFalling.AddCondition(AnimatorConditionMode.IfNot, 0, "IsGrounded");
+        runToFalling.AddCondition(AnimatorConditionMode.Less, -1f, "VelocityY"); // Falling fast
         
         // Jump sequence
         AnimatorStateTransition startToFalling1 = jumpStartState.AddTransition(jumpFallingState);
@@ -156,19 +189,40 @@ public class PlayerSetupHelper : EditorWindow
         slideToLanding.duration = 0.15f;
         slideToLanding.AddCondition(AnimatorConditionMode.If, 0, "IsGrounded");
         
+        // Wall Slide → Ledge Hang (instant when reaching ledge)
+        AnimatorStateTransition slideToLedgeHang = wallSlideState.AddTransition(ledgeHangState);
+        slideToLedgeHang.hasExitTime = false; // Instant!
+        slideToLedgeHang.duration = 0.1f;
+        slideToLedgeHang.AddCondition(AnimatorConditionMode.If, 0, "IsLedgeHanging");
+        
         // Wall Slide self-loop (continuous sliding)
         AddSelfTransition(wallSlideState);
+        
+        // Ledge Hang System:
+        
+        // Ledge Hang → Ledge Climb (when pressing forward or jump)
+        AnimatorStateTransition hangToClimb = ledgeHangState.AddTransition(ledgeClimbState);
+        hangToClimb.hasExitTime = false; // Instant!
+        hangToClimb.duration = 0.05f;
+        hangToClimb.AddCondition(AnimatorConditionMode.If, 0, "ClimbLedge");
+        
+        // Ledge Climb → Idle (ONLY exit time - no conditions to get stuck on!)
+        AnimatorStateTransition climbToIdle = ledgeClimbState.AddTransition(idleState);
+        climbToIdle.hasExitTime = true; // Wait for animation to finish
+        climbToIdle.exitTime = 0.95f; // Play almost full animation
+        climbToIdle.duration = 0.2f;
+        // NO CONDITIONS - just let it exit automatically!
         
         AssetDatabase.SaveAssets();
         
         if (isNew)
-            Debug.Log($"✅ NEW Animator Controller created - INSTANT TRANSITIONS");
+            Debug.Log($"✅ NEW Animator Controller created with FALL OFF LEDGE support!");
         else
-            Debug.Log($"✅ Animator Controller UPDATED - INSTANT TRANSITIONS");
+            Debug.Log($"✅ Animator Controller UPDATED with FALL OFF LEDGE support!");
         
-        Debug.Log("Removed Wall Hang - direct Jump Falling → Wall Slide!");
-        Debug.Log("All transitions are INSTANT (hasExitTime = false) - fully responsive!");
-        Debug.Log("Wall Slide → Jump End for landing while on wall!");
+        Debug.Log("Idle/Walk/Run → Jump Falling (instant when falling off ledge!)");
+        Debug.Log("Wall detection uses SphereCast (0.7 distance) for forgiving grab!");
+        Debug.Log("Ledge Climb → Idle uses ONLY exit time (no conditions)!");
         Debug.Log("Remember to tag walls with 'Climbable' tag!");
         
         Selection.activeObject = controller;

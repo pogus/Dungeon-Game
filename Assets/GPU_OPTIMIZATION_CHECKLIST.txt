@@ -1,0 +1,131 @@
+========================================
+   GPU OPTIMIZATION CHECKLIST
+   (Currently at 40%, should be 5-15%)
+========================================
+
+FIRST: Check What FPS You're Getting
+- Build the game
+- Run it
+- Look at TOP RIGHT corner for FPS counter
+- If showing 200+ FPS → VSync isn't working
+- Should be capped at 60 FPS (your monitor refresh rate)
+
+========================================
+OPTIMIZATION #1: Quality Settings
+========================================
+
+Edit → Project Settings → Quality
+
+1. VSync Count: Set to "Every V Blank" (not "Don't Sync")
+2. Texture Quality: Set to "Half Res" or "Quarter Res" for testing
+3. Shadow Resolution: Set to "Medium" or "Low"
+4. Shadow Distance: Reduce to 20-50 (default is often 150)
+5. Anti Aliasing: Set to "Disabled" or "2x Multi Sampling"
+6. Realtime Reflection Probes: Disable
+
+========================================
+OPTIMIZATION #2: URP Settings
+========================================
+
+Find your URP Asset (likely in Assets/Settings/)
+
+Main Settings:
+1. Rendering Path: Forward
+2. Depth Texture: Disabled (unless needed)
+3. Opaque Texture: Disabled (unless needed)
+4. HDR: Disabled (unless you need it)
+5. Anti Aliasing (MSAA): Disabled or 2x
+
+Shadows:
+1. Max Distance: 50 (or lower)
+2. Cascade Count: 2 (not 4)
+3. Soft Shadows: Disabled
+
+Post-processing:
+1. If you have Global Volume with Post Processing:
+   - Disable Bloom
+   - Disable Ambient Occlusion
+   - Disable Motion Blur
+   - Keep only what you NEED
+
+========================================
+OPTIMIZATION #3: Camera Settings
+========================================
+
+Select Main Camera in each scene:
+
+1. Clear Flags: "Solid Color" (not Skybox if you don't need it)
+2. Culling Mask: Uncheck layers you don't need to render
+3. Allow MSAA: Unchecked
+4. Allow HDR: Unchecked (unless needed)
+
+========================================
+OPTIMIZATION #4: Lighting
+========================================
+
+Window → Rendering → Lighting
+
+1. Realtime Lighting:
+   - Realtime Global Illumination: Disabled
+   - Auto Generate: Enabled
+   
+2. Baked Lighting:
+   - If you have static objects, use baked lighting
+   - Lightmap Resolution: Keep low (0.5-2)
+
+3. Environment Lighting:
+   - Source: Color (not Skybox) if possible
+   - Lower intensity
+
+========================================
+OPTIMIZATION #5: Scene Objects
+========================================
+
+For Lobby_scene GameObjects:
+
+1. Mark static objects as "Static" (checkbox in Inspector)
+2. Reduce polygon count on visible meshes
+3. Check if you have hidden objects still rendering
+4. Remove unnecessary lights
+
+========================================
+QUICK TEST: Lower Target FPS
+========================================
+
+To confirm it's a rendering issue:
+
+1. Open FrameRateLimiter in LobbySample scene
+2. Set Target Frame Rate to 30 (instead of 60)
+3. Set Use VSync to FALSE
+4. Rebuild and test
+5. If GPU drops significantly → problem is rendering
+
+========================================
+EXPECTED RESULTS:
+========================================
+
+After optimizations:
+- Simple lobby scene: 5-15% GPU
+- With 2 players: 10-20% GPU max
+- FPS: Locked at 60 (or 30 if you set it lower)
+
+If still high after ALL optimizations:
+- Check GPU in other games (might be GPU driver issue)
+- Check Windows power settings (High Performance mode)
+- Update GPU drivers
+
+========================================
+MOST LIKELY CULPRIT:
+========================================
+
+Based on 40% GPU usage, my guess is ONE of these:
+1. Running at 200+ FPS (VSync not working)
+2. Expensive post-processing (Bloom, AO, SSR)
+3. High shadow quality/distance
+4. Real-time reflections enabled
+
+Check FPS counter (top right) FIRST!
+If > 100 FPS → that's your problem
+If = 60 FPS → it's rendering quality settings
+
+========================================
