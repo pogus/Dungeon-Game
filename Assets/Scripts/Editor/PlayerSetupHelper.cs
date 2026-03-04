@@ -9,329 +9,339 @@ public class PlayerSetupHelper : EditorWindow
     private static void SetupPlayerAnimatorController()
     {
         string controllerPath = "Assets/Player/PlayerAnimatorController.controller";
-        
+
         AnimatorController controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(controllerPath);
         bool isNew = false;
-        
+
         if (controller == null)
         {
             controller = AnimatorController.CreateAnimatorControllerAtPath(controllerPath);
             isNew = true;
         }
-        
+
+        // ── Parameters ────────────────────────────────────────────────────────
         controller.parameters = new AnimatorControllerParameter[0];
-        
-        controller.AddParameter("Speed", AnimatorControllerParameterType.Float);
-        controller.AddParameter("IsGrounded", AnimatorControllerParameterType.Bool);
-        controller.AddParameter("IsJumping", AnimatorControllerParameterType.Bool);
-        controller.AddParameter("IsRunning", AnimatorControllerParameterType.Bool);
-        controller.AddParameter("VelocityY", AnimatorControllerParameterType.Float);
+
+        // Locomotion
+        controller.AddParameter("Speed",         AnimatorControllerParameterType.Float);
+        controller.AddParameter("IsRunning",     AnimatorControllerParameterType.Bool);
+        controller.AddParameter("IsGrounded",    AnimatorControllerParameterType.Bool);
+        // Airborne
+        controller.AddParameter("IsJumping",     AnimatorControllerParameterType.Bool);
+        controller.AddParameter("VelocityY",     AnimatorControllerParameterType.Float);
         controller.AddParameter("IsWallSliding", AnimatorControllerParameterType.Bool);
+        // Traversal
         controller.AddParameter("IsLedgeHanging", AnimatorControllerParameterType.Bool);
-        controller.AddParameter("ClimbLedge", AnimatorControllerParameterType.Trigger);
-        
-        AnimatorStateMachine rootStateMachine = controller.layers[0].stateMachine;
-        rootStateMachine.states = new ChildAnimatorState[0];
-        rootStateMachine.anyStateTransitions = new AnimatorStateTransition[0];
-        rootStateMachine.entryTransitions = new AnimatorTransition[0];
-        
-        AnimationClip idleClip = FindAnimationClip("idle");
-        AnimationClip walkClip = FindAnimationClip("walking");
-        AnimationClip runClip = FindAnimationClip("running");
-        AnimationClip jumpUpClip = FindAnimationClip("Jump UP");
-        AnimationClip fallingClip = FindAnimationClip("falling idle");
-        AnimationClip landingClip = FindAnimationClip("Landing from falling");
-        AnimationClip wallHangClip = FindAnimationClip("Braced Hang");
-        AnimationClip wallIdleClip = FindAnimationClip("hanging idle");
-        AnimationClip wallDropClip = FindAnimationClip("Braced Hang Drop");
-        AnimationClip ledgeClimbClip = FindAnimationClip("Braced to Crouch");
-        
-        // Set loop settings for clips
-        SetClipLoop(idleClip, true);
-        SetClipLoop(walkClip, true);
-        SetClipLoop(runClip, true);
-        SetClipLoop(jumpUpClip, false);
+        controller.AddParameter("IsShimmyLeft",   AnimatorControllerParameterType.Bool);
+        controller.AddParameter("IsShimmyRight",  AnimatorControllerParameterType.Bool);
+        controller.AddParameter("ClimbLedge",     AnimatorControllerParameterType.Trigger);
+        controller.AddParameter("HopLeft",        AnimatorControllerParameterType.Trigger);
+        controller.AddParameter("HopRight",       AnimatorControllerParameterType.Trigger);
+        controller.AddParameter("DropLedge",      AnimatorControllerParameterType.Trigger);
+        controller.AddParameter("HangUp",         AnimatorControllerParameterType.Trigger);
+
+        // ── Layer setup (IK pass required for hand IK) ────────────────────────
+        AnimatorControllerLayer[] layers = controller.layers;
+        layers[0].iKPass = true;
+        controller.layers = layers;
+
+        AnimatorStateMachine root = controller.layers[0].stateMachine;
+        root.states              = new ChildAnimatorState[0];
+        root.stateMachines       = new ChildAnimatorStateMachine[0];
+        root.anyStateTransitions = new AnimatorStateTransition[0];
+        root.entryTransitions    = new AnimatorTransition[0];
+
+        // ── Animation clips ───────────────────────────────────────────────────
+        AnimationClip idleClip    = FindClip("idle");
+        AnimationClip walkClip    = FindClip("walking");
+        AnimationClip runClip     = FindClip("running");
+        AnimationClip jumpUpClip  = FindClip("Jump UP");
+        AnimationClip fallingClip = FindClip("falling idle");
+        AnimationClip landingClip = FindClip("Landing from falling");
+        AnimationClip wallClip    = FindClip("hanging idle");
+        AnimationClip climbClip   = FindClip("Braced to Crouch");
+        AnimationClip hangUpClip  = FindClip("braced_hang_up");
+        AnimationClip shimmyRClip = FindClip("braced_shimmy_right");
+        AnimationClip shimmyLClip = FindClip("braced_shimmy_left");
+        AnimationClip hopRClip    = FindClip("braced_hop_right");
+        AnimationClip hopLClip    = FindClip("braced_hop_left");
+        AnimationClip dropClip    = FindClip("braced drop");
+
+        SetClipLoop(idleClip,    true);
+        SetClipLoop(walkClip,    true);
+        SetClipLoop(runClip,     true);
         SetClipLoop(fallingClip, true);
+        SetClipLoop(wallClip,    true);
+        SetClipLoop(shimmyRClip, true);
+        SetClipLoop(shimmyLClip, true);
+        SetClipLoop(jumpUpClip,  false);
         SetClipLoop(landingClip, false);
-        SetClipLoop(wallHangClip, false);
-        SetClipLoop(wallIdleClip, true);
-        SetClipLoop(wallDropClip, false);
-        SetClipLoop(ledgeClimbClip, false);
-        
-        // Ground states (looping animations)
-        AnimatorState idleState = rootStateMachine.AddState("Idle", new Vector3(250, 100, 0));
-        if (idleClip != null) idleState.motion = idleClip;
-        
-        AnimatorState walkState = rootStateMachine.AddState("Walk", new Vector3(250, 200, 0));
-        if (walkClip != null) walkState.motion = walkClip;
-        
-        AnimatorState runState = rootStateMachine.AddState("Run", new Vector3(250, 300, 0));
-        if (runClip != null) runState.motion = runClip;
-        
-        // Jump states - 3-state jump system
-        AnimatorState jumpStartState = rootStateMachine.AddState("Jump Start", new Vector3(550, 100, 0));
-        if (jumpUpClip != null) jumpStartState.motion = jumpUpClip;
-        jumpStartState.writeDefaultValues = false;
-        jumpStartState.speed = 1.5f;
-        
-        AnimatorState jumpFallingState = rootStateMachine.AddState("Jump Falling", new Vector3(550, 200, 0));
-        if (fallingClip != null) jumpFallingState.motion = fallingClip;
-        jumpFallingState.writeDefaultValues = false;
-        
-        AnimatorState jumpEndState = rootStateMachine.AddState("Jump End", new Vector3(550, 300, 0));
-        if (landingClip != null) jumpEndState.motion = landingClip;
-        jumpEndState.writeDefaultValues = false;
-        jumpEndState.speed = 1.3f;
-        
-        // Wall slide state (only one - no Wall Hang, no Wall Drop)
-        AnimatorState wallSlideState = rootStateMachine.AddState("Wall Slide", new Vector3(800, 200, 0));
-        if (wallIdleClip != null) wallSlideState.motion = wallIdleClip;
-        wallSlideState.writeDefaultValues = false;
-        
-        // Ledge hang state (uses same animation as wall slide but with IsLedgeHanging = true)
-        AnimatorState ledgeHangState = rootStateMachine.AddState("Ledge Hang", new Vector3(800, 300, 0));
-        if (wallIdleClip != null) ledgeHangState.motion = wallIdleClip;
-        ledgeHangState.writeDefaultValues = false;
-        
-        // Ledge climb state (climbing up animation)
-        AnimatorState ledgeClimbState = rootStateMachine.AddState("Ledge Climb", new Vector3(800, 400, 0));
-        if (ledgeClimbClip != null) ledgeClimbState.motion = ledgeClimbClip;
-        ledgeClimbState.writeDefaultValues = false;
-        
-        rootStateMachine.defaultState = idleState;
-        
-        // Self-transitions for looping states
-        AddSelfTransition(idleState);
-        AddSelfTransition(walkState);
-        AddSelfTransition(runState);
-        AddSelfTransition(jumpFallingState);
-        
-        // Ground movement transitions
-        AddTransition(idleState, walkState, "Speed", AnimatorConditionMode.Greater, 0.1f, 0.25f);
-        AddTransition(walkState, idleState, "Speed", AnimatorConditionMode.Less, 0.1f, 0.25f);
-        
-        AddTransition(walkState, runState, "IsRunning", AnimatorConditionMode.If, 0, 0.15f);
-        AddTransition(runState, walkState, "IsRunning", AnimatorConditionMode.IfNot, 0, 0.15f);
-        
-        // Jump transitions from ground states
-        AddTransition(idleState, jumpStartState, "IsJumping", AnimatorConditionMode.If, 0, 0.05f);
-        AddTransition(walkState, jumpStartState, "IsJumping", AnimatorConditionMode.If, 0, 0.05f);
-        AddTransition(runState, jumpStartState, "IsJumping", AnimatorConditionMode.If, 0, 0.05f);
-        
-        // CRITICAL: Fall off ledge transitions (instant when not grounded!)
-        AnimatorStateTransition idleToFalling = idleState.AddTransition(jumpFallingState);
-        idleToFalling.hasExitTime = false; // Instant!
-        idleToFalling.duration = 0.05f;
-        idleToFalling.AddCondition(AnimatorConditionMode.IfNot, 0, "IsGrounded");
-        idleToFalling.AddCondition(AnimatorConditionMode.Less, -1f, "VelocityY"); // Falling fast
-        
-        AnimatorStateTransition walkToFalling = walkState.AddTransition(jumpFallingState);
-        walkToFalling.hasExitTime = false; // Instant!
-        walkToFalling.duration = 0.05f;
-        walkToFalling.AddCondition(AnimatorConditionMode.IfNot, 0, "IsGrounded");
-        walkToFalling.AddCondition(AnimatorConditionMode.Less, -1f, "VelocityY"); // Falling fast
-        
-        AnimatorStateTransition runToFalling = runState.AddTransition(jumpFallingState);
-        runToFalling.hasExitTime = false; // Instant!
-        runToFalling.duration = 0.05f;
-        runToFalling.AddCondition(AnimatorConditionMode.IfNot, 0, "IsGrounded");
-        runToFalling.AddCondition(AnimatorConditionMode.Less, -1f, "VelocityY"); // Falling fast
-        
-        // Jump sequence
-        AnimatorStateTransition startToFalling1 = jumpStartState.AddTransition(jumpFallingState);
-        startToFalling1.hasExitTime = true;
-        startToFalling1.exitTime = 0.6f;
-        startToFalling1.duration = 0.15f;
-        
-        AnimatorStateTransition startToFalling2 = jumpStartState.AddTransition(jumpFallingState);
-        startToFalling2.hasExitTime = false;
-        startToFalling2.duration = 0.15f;
-        startToFalling2.AddCondition(AnimatorConditionMode.Less, 0f, "VelocityY");
-        
-        // Jump Falling → Jump End (landing)
-        AddTransition(jumpFallingState, jumpEndState, "IsGrounded", AnimatorConditionMode.If, 0, 0.15f);
-        
-        // Jump End → Idle/Walk transitions
-        AnimatorStateTransition landingToIdle = jumpEndState.AddTransition(idleState);
-        landingToIdle.hasExitTime = true;
-        landingToIdle.exitTime = 0.7f;
-        landingToIdle.duration = 0.15f;
-        landingToIdle.AddCondition(AnimatorConditionMode.Less, 0.1f, "Speed");
-        landingToIdle.AddCondition(AnimatorConditionMode.IfNot, 0, "IsJumping");
-        
-        AnimatorStateTransition landingToWalk = jumpEndState.AddTransition(walkState);
-        landingToWalk.hasExitTime = true;
-        landingToWalk.exitTime = 0.7f;
-        landingToWalk.duration = 0.15f;
-        landingToWalk.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
-        landingToWalk.AddCondition(AnimatorConditionMode.IfNot, 0, "IsJumping");
-        
-        // Jump End → Jump Start (consecutive jumps)
-        AddTransition(jumpEndState, jumpStartState, "IsJumping", AnimatorConditionMode.If, 0, 0.1f);
-        
-        // Wall Slide System - SIMPLE & INSTANT:
-        
-        // Jump Falling → Wall Slide (instant when touching wall)
-        AnimatorStateTransition fallingToSlide = jumpFallingState.AddTransition(wallSlideState);
-        fallingToSlide.hasExitTime = false; // Instant, no waiting!
-        fallingToSlide.duration = 0.1f;
-        fallingToSlide.AddCondition(AnimatorConditionMode.If, 0, "IsWallSliding");
-        
-        // Wall Slide → Jump Falling (instant when leaving wall)
-        AnimatorStateTransition slideToFalling = wallSlideState.AddTransition(jumpFallingState);
-        slideToFalling.hasExitTime = false; // Instant!
-        slideToFalling.duration = 0.1f;
-        slideToFalling.AddCondition(AnimatorConditionMode.IfNot, 0, "IsWallSliding");
-        
-        // Wall Slide → Jump End (instant when landing while on wall)
-        AnimatorStateTransition slideToLanding = wallSlideState.AddTransition(jumpEndState);
-        slideToLanding.hasExitTime = false; // Instant!
-        slideToLanding.duration = 0.15f;
-        slideToLanding.AddCondition(AnimatorConditionMode.If, 0, "IsGrounded");
-        
-        // Wall Slide → Ledge Hang (instant when reaching ledge)
-        AnimatorStateTransition slideToLedgeHang = wallSlideState.AddTransition(ledgeHangState);
-        slideToLedgeHang.hasExitTime = false; // Instant!
-        slideToLedgeHang.duration = 0.1f;
-        slideToLedgeHang.AddCondition(AnimatorConditionMode.If, 0, "IsLedgeHanging");
-        
-        // Wall Slide self-loop (continuous sliding)
-        AddSelfTransition(wallSlideState);
-        
-        // Ledge Hang System:
-        
-        // Ledge Hang → Ledge Climb (when pressing forward or jump)
-        AnimatorStateTransition hangToClimb = ledgeHangState.AddTransition(ledgeClimbState);
-        hangToClimb.hasExitTime = false; // Instant!
-        hangToClimb.duration = 0.05f;
-        hangToClimb.AddCondition(AnimatorConditionMode.If, 0, "ClimbLedge");
-        
-        // Ledge Climb → Idle (ONLY exit time - no conditions to get stuck on!)
-        AnimatorStateTransition climbToIdle = ledgeClimbState.AddTransition(idleState);
-        climbToIdle.hasExitTime = true; // Wait for animation to finish
-        climbToIdle.exitTime = 0.95f; // Play almost full animation
-        climbToIdle.duration = 0.2f;
-        // NO CONDITIONS - just let it exit automatically!
-        
+        SetClipLoop(climbClip,   false);
+        SetClipLoop(hangUpClip,  false);
+        SetClipLoop(hopRClip,    false);
+        SetClipLoop(hopLClip,    false);
+        SetClipLoop(dropClip,    false);
+
+        // =====================================================================
+        // SUB-STATE MACHINE: Locomotion
+        // Idle → Walk → Run — all ground movement lives here.
+        // =====================================================================
+        AnimatorStateMachine locoSM = root.AddStateMachine("Locomotion", new Vector3(200, 0, 0));
+
+        AnimatorState idle = locoSM.AddState("Idle", new Vector3(200, 100, 0));
+        AnimatorState walk = locoSM.AddState("Walk", new Vector3(200, 220, 0));
+        AnimatorState run  = locoSM.AddState("Run",  new Vector3(200, 340, 0));
+
+        if (idleClip != null) idle.motion = idleClip;
+        if (walkClip != null) walk.motion = walkClip;
+        if (runClip  != null) run.motion  = runClip;
+
+        locoSM.defaultState = idle;
+        SelfLoop(idle); SelfLoop(walk); SelfLoop(run);
+
+        Tr(idle, walk, "Speed",     AnimatorConditionMode.Greater, 0.1f, 0.2f);
+        Tr(walk, idle, "Speed",     AnimatorConditionMode.Less,    0.1f, 0.2f);
+        Tr(walk, run,  "IsRunning", AnimatorConditionMode.If,      0,    0.15f);
+        Tr(run,  walk, "IsRunning", AnimatorConditionMode.IfNot,   0,    0.15f);
+
+        // =====================================================================
+        // SUB-STATE MACHINE: Airborne
+        // Jump Start → Jump Falling → Jump End, plus Wall Slide.
+        // =====================================================================
+        AnimatorStateMachine airSM = root.AddStateMachine("Airborne", new Vector3(500, 0, 0));
+
+        AnimatorState jumpStart   = airSM.AddState("Jump Start",   new Vector3(200, 100, 0));
+        AnimatorState jumpFalling = airSM.AddState("Jump Falling", new Vector3(200, 220, 0));
+        AnimatorState jumpEnd     = airSM.AddState("Jump End",     new Vector3(200, 340, 0));
+        AnimatorState wallSlide   = airSM.AddState("Wall Slide",   new Vector3(500, 220, 0));
+
+        if (jumpUpClip  != null) { jumpStart.motion   = jumpUpClip;   jumpStart.speed = 1.5f; }
+        if (fallingClip != null)   jumpFalling.motion = fallingClip;
+        if (landingClip != null) { jumpEnd.motion     = landingClip;  jumpEnd.speed   = 1.3f; }
+        if (wallClip    != null)   wallSlide.motion   = wallClip;
+
+        jumpStart.writeDefaultValues = jumpFalling.writeDefaultValues =
+            jumpEnd.writeDefaultValues = wallSlide.writeDefaultValues = false;
+
+        airSM.defaultState = jumpFalling;
+        SelfLoop(jumpFalling); SelfLoop(wallSlide);
+
+        // Jump Start → Falling (exit time OR velocity drops)
+        var js2f1 = jumpStart.AddTransition(jumpFalling);
+        js2f1.hasExitTime = true; js2f1.exitTime = 0.6f; js2f1.duration = 0.15f;
+
+        var js2f2 = jumpStart.AddTransition(jumpFalling);
+        js2f2.hasExitTime = false; js2f2.duration = 0.15f;
+        js2f2.AddCondition(AnimatorConditionMode.Less, 0f, "VelocityY");
+
+        // Falling → Landing
+        Tr(jumpFalling, jumpEnd, "IsGrounded", AnimatorConditionMode.If, 0, 0.15f);
+
+        // Landing → Idle / Walk
+        var l2i = jumpEnd.AddTransition(idle);
+        l2i.hasExitTime = true; l2i.exitTime = 0.7f; l2i.duration = 0.15f;
+        l2i.AddCondition(AnimatorConditionMode.Less,  0.1f, "Speed");
+        l2i.AddCondition(AnimatorConditionMode.IfNot, 0,    "IsJumping");
+
+        var l2w = jumpEnd.AddTransition(walk);
+        l2w.hasExitTime = true; l2w.exitTime = 0.7f; l2w.duration = 0.15f;
+        l2w.AddCondition(AnimatorConditionMode.Greater, 0.1f, "Speed");
+        l2w.AddCondition(AnimatorConditionMode.IfNot,   0,    "IsJumping");
+
+        Tr(jumpEnd, jumpStart, "IsJumping", AnimatorConditionMode.If, 0, 0.1f);
+
+        // Falling ↔ Wall Slide
+        Tr(jumpFalling, wallSlide, "IsWallSliding", AnimatorConditionMode.If, 0, 0.1f);
+
+        // Wall Slide → Falling: IsLedgeHanging guard is critical — prevents this transition
+        // from firing on the same frame that GrabLedge sets IsLedgeHanging=true.
+        var ws2fall = wallSlide.AddTransition(jumpFalling);
+        ws2fall.hasExitTime = false; ws2fall.duration = 0.1f;
+        ws2fall.AddCondition(AnimatorConditionMode.IfNot, 0, "IsWallSliding");
+        ws2fall.AddCondition(AnimatorConditionMode.IfNot, 0, "IsLedgeHanging");
+
+        Tr(wallSlide, jumpEnd, "IsGrounded", AnimatorConditionMode.If, 0, 0.15f);
+
+        // =====================================================================
+        // SUB-STATE MACHINE: Traversal
+        // Ledge Hang is the hub. Arc states (hop/drop/hangup) return via root AnyState.
+        // =====================================================================
+        AnimatorStateMachine travSM = root.AddStateMachine("Traversal", new Vector3(800, 0, 0));
+
+        AnimatorState ledgeHang  = travSM.AddState("Ledge Hang",  new Vector3(200, 220, 0));
+        AnimatorState shimmyR    = travSM.AddState("Shimmy Right", new Vector3(500, 100, 0));
+        AnimatorState shimmyL    = travSM.AddState("Shimmy Left",  new Vector3(500, 340, 0));
+        AnimatorState ledgeClimb = travSM.AddState("Ledge Climb", new Vector3(500, 220, 0));
+        AnimatorState hangUpSt   = travSM.AddState("Hang Up",     new Vector3(200, 460, 0));
+        AnimatorState hopR       = travSM.AddState("Hop Right",   new Vector3(800, 100, 0));
+        AnimatorState hopL       = travSM.AddState("Hop Left",    new Vector3(800, 340, 0));
+        AnimatorState ledgeDrop  = travSM.AddState("Ledge Drop",  new Vector3(200, 600, 0));
+
+        if (wallClip    != null) ledgeHang.motion  = wallClip;
+        if (shimmyRClip != null) shimmyR.motion    = shimmyRClip;
+        if (shimmyLClip != null) shimmyL.motion    = shimmyLClip;
+        if (climbClip   != null) { ledgeClimb.motion = climbClip; ledgeClimb.tag = "LedgeClimb"; }
+        if (hangUpClip  != null) hangUpSt.motion   = hangUpClip;
+        if (hopRClip    != null) hopR.motion        = hopRClip;
+        if (hopLClip    != null) hopL.motion        = hopLClip;
+        if (dropClip    != null) ledgeDrop.motion   = dropClip;
+
+        ledgeHang.writeDefaultValues = shimmyR.writeDefaultValues = shimmyL.writeDefaultValues =
+            ledgeClimb.writeDefaultValues = hangUpSt.writeDefaultValues =
+            hopR.writeDefaultValues = hopL.writeDefaultValues = ledgeDrop.writeDefaultValues = false;
+
+        travSM.defaultState = ledgeHang;
+        SelfLoop(ledgeHang); SelfLoop(shimmyR); SelfLoop(shimmyL);
+
+        // Ledge Hang → action states
+        Tr(ledgeHang, shimmyR,   "IsShimmyRight", AnimatorConditionMode.If, 0, 0.1f);
+        Tr(ledgeHang, shimmyL,   "IsShimmyLeft",  AnimatorConditionMode.If, 0, 0.1f);
+        TrTrig(ledgeHang, ledgeClimb, "ClimbLedge", 0.05f);
+        TrTrig(ledgeHang, hangUpSt,   "HangUp",     0.05f);
+        TrTrig(ledgeHang, hopR,       "HopRight",   0.05f);
+        TrTrig(ledgeHang, hopL,       "HopLeft",    0.05f);
+        TrTrig(ledgeHang, ledgeDrop,  "DropLedge",  0.05f);
+
+        // Shimmy ↔ Ledge Hang
+        Tr(shimmyR, ledgeHang, "IsShimmyRight", AnimatorConditionMode.IfNot, 0, 0.1f);
+        Tr(shimmyL, ledgeHang, "IsShimmyLeft",  AnimatorConditionMode.IfNot, 0, 0.1f);
+
+        // Shimmy direction flip
+        Tr(shimmyR, shimmyL, "IsShimmyLeft",  AnimatorConditionMode.If, 0, 0.1f);
+        Tr(shimmyL, shimmyR, "IsShimmyRight", AnimatorConditionMode.If, 0, 0.1f);
+
+        // Shimmy hop/drop — triggers fire from shimmy states too
+        TrTrig(shimmyR, hopR,      "HopRight",  0.05f);
+        TrTrig(shimmyL, hopL,      "HopLeft",   0.05f);
+        TrTrig(shimmyR, ledgeDrop, "DropLedge", 0.05f);
+        TrTrig(shimmyL, ledgeDrop, "DropLedge", 0.05f);
+
+        // Ledge Climb → Idle on animation completion (code sets State=None simultaneously)
+        var climb2idle = ledgeClimb.AddTransition(idle);
+        climb2idle.hasExitTime = true; climb2idle.exitTime = 0.95f; climb2idle.duration = 0.2f;
+
+        // =====================================================================
+        // ROOT-LEVEL CROSS-MACHINE TRANSITIONS  (kept minimal)
+        // =====================================================================
+
+        // → Jump Start  (not during traversal or wall slide)
+        var any2jump = root.AddAnyStateTransition(jumpStart);
+        any2jump.hasExitTime = false; any2jump.duration = 0.05f;
+        any2jump.canTransitionToSelf = false;
+        any2jump.AddCondition(AnimatorConditionMode.If,    0, "IsJumping");
+        any2jump.AddCondition(AnimatorConditionMode.IfNot, 0, "IsLedgeHanging");
+        any2jump.AddCondition(AnimatorConditionMode.IfNot, 0, "IsWallSliding");
+
+        // → Jump Falling  (fell off something — not traversal, not jumping, not already sliding)
+        var any2fall = root.AddAnyStateTransition(jumpFalling);
+        any2fall.hasExitTime = false; any2fall.duration = 0.08f;
+        any2fall.canTransitionToSelf = false;
+        any2fall.AddCondition(AnimatorConditionMode.IfNot, 0,    "IsGrounded");
+        any2fall.AddCondition(AnimatorConditionMode.Less,  -1f,  "VelocityY");
+        any2fall.AddCondition(AnimatorConditionMode.IfNot, 0,    "IsJumping");
+        any2fall.AddCondition(AnimatorConditionMode.IfNot, 0,    "IsLedgeHanging");
+        any2fall.AddCondition(AnimatorConditionMode.IfNot, 0,    "IsWallSliding");
+
+        // → Ledge Hang  (universal grab catcher; hop/drop/hang-up completions land here)
+        //   shimmy guards prevent re-entry while shimmy bools are still true on the arrival frame
+        var any2hang = root.AddAnyStateTransition(ledgeHang);
+        any2hang.hasExitTime = false; any2hang.duration = 0.08f;
+        any2hang.canTransitionToSelf = false;
+        any2hang.AddCondition(AnimatorConditionMode.If,    0, "IsLedgeHanging");
+        any2hang.AddCondition(AnimatorConditionMode.IfNot, 0, "IsShimmyLeft");
+        any2hang.AddCondition(AnimatorConditionMode.IfNot, 0, "IsShimmyRight");
+
+        // → Idle  (safe landing catch-all — grounded, stopped, not traversing)
+        var any2idle = root.AddAnyStateTransition(idle);
+        any2idle.hasExitTime = false; any2idle.duration = 0.15f;
+        any2idle.canTransitionToSelf = false;
+        any2idle.AddCondition(AnimatorConditionMode.If,    0,    "IsGrounded");
+        any2idle.AddCondition(AnimatorConditionMode.IfNot, 0,    "IsJumping");
+        any2idle.AddCondition(AnimatorConditionMode.IfNot, 0,    "IsLedgeHanging");
+        any2idle.AddCondition(AnimatorConditionMode.IfNot, 0,    "IsWallSliding");
+        any2idle.AddCondition(AnimatorConditionMode.Less,  0.1f, "Speed");
+
         AssetDatabase.SaveAssets();
-        
-        if (isNew)
-            Debug.Log($"✅ NEW Animator Controller created with FALL OFF LEDGE support!");
-        else
-            Debug.Log($"✅ Animator Controller UPDATED with FALL OFF LEDGE support!");
-        
-        Debug.Log("Idle/Walk/Run → Jump Falling (instant when falling off ledge!)");
-        Debug.Log("Wall detection uses SphereCast (0.7 distance) for forgiving grab!");
-        Debug.Log("Ledge Climb → Idle uses ONLY exit time (no conditions)!");
-        Debug.Log("Remember to tag walls with 'Climbable' tag!");
-        
+
+        string label = isNew ? "Created" : "Updated";
+        Debug.Log($"[PlayerSetup] ✅ {label} — sub-machines: Locomotion | Airborne | Traversal");
+        Debug.Log("[PlayerSetup] Controls: A/D=Shimmy | Space=Climb | W+Space=HangUp | A/D+Space=Hop | Ctrl=Drop");
+        Debug.Log("[PlayerSetup] Tag ledge geometry with 'Climbable' for grab detection to work.");
+
         Selection.activeObject = controller;
         EditorGUIUtility.PingObject(controller);
     }
-    
-    private static AnimationClip FindAnimationClip(string clipName)
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // HELPERS
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private static AnimationClip FindClip(string clipName)
     {
-        string[] guids = AssetDatabase.FindAssets($"{clipName} t:AnimationClip", new[] { "Assets/Player/Animation_player" });
-        if (guids.Length > 0)
+        string[] guids = AssetDatabase.FindAssets("t:AnimationClip", new[] { "Assets/Player/Animation_player" });
+        foreach (string guid in guids)
         {
-            string path = AssetDatabase.GUIDToAssetPath(guids[0]);
-            Object[] objects = AssetDatabase.LoadAllAssetsAtPath(path);
-            AnimationClip clip = objects.OfType<AnimationClip>().FirstOrDefault(c => c.name == clipName || c.name.Contains(clipName));
-            if (clip != null)
-            {
-                Debug.Log($"✓ Found animation: {clipName} at {path}");
-                return clip;
-            }
+            string path = AssetDatabase.GUIDToAssetPath(guid);
+            AnimationClip clip = AssetDatabase.LoadAllAssetsAtPath(path)
+                .OfType<AnimationClip>()
+                .FirstOrDefault(c => string.Equals(c.name, clipName, System.StringComparison.OrdinalIgnoreCase));
+            if (clip != null) { Debug.Log($"[PlayerSetup] ✓ '{clipName}'"); return clip; }
         }
-        Debug.LogWarning($"⚠ Animation not found: {clipName}");
+        Debug.LogWarning($"[PlayerSetup] ⚠ Clip not found: '{clipName}'");
         return null;
     }
 
     private static void SetClipLoop(AnimationClip clip, bool loop)
     {
-        if (clip == null)
-            return;
+        if (clip == null) return;
 
         string assetPath = AssetDatabase.GetAssetPath(clip);
         ModelImporter importer = AssetImporter.GetAtPath(assetPath) as ModelImporter;
-        
+
         if (importer != null)
         {
-            ModelImporterClipAnimation[] clipAnimations = importer.clipAnimations;
-            if (clipAnimations.Length == 0)
-            {
-                clipAnimations = importer.defaultClipAnimations;
-            }
-
+            ModelImporterClipAnimation[] clips = importer.clipAnimations;
+            if (clips.Length == 0) clips = importer.defaultClipAnimations;
             bool changed = false;
-            for (int i = 0; i < clipAnimations.Length; i++)
+            for (int i = 0; i < clips.Length; i++)
             {
-                if (clipAnimations[i].name == clip.name)
-                {
-                    if (clipAnimations[i].loopTime != loop)
-                    {
-                        clipAnimations[i].loopTime = loop;
-                        changed = true;
-                        Debug.Log($"  → Set '{clip.name}' loop to {loop}");
-                    }
-                    break;
-                }
+                if (clips[i].name != clip.name) continue;
+                if (clips[i].loopTime == loop) break;
+                clips[i].loopTime = loop;
+                changed = true;
+                break;
             }
-
-            if (changed)
-            {
-                importer.clipAnimations = clipAnimations;
-                importer.SaveAndReimport();
-            }
+            if (changed) { importer.clipAnimations = clips; importer.SaveAndReimport(); }
         }
         else
         {
-            SerializedObject serializedClip = new SerializedObject(clip);
-            SerializedProperty loopProp = serializedClip.FindProperty("m_AnimationClipSettings.m_LoopTime");
-            if (loopProp != null && loopProp.boolValue != loop)
-            {
-                loopProp.boolValue = loop;
-                serializedClip.ApplyModifiedProperties();
-                Debug.Log($"  → Set '{clip.name}' loop to {loop}");
-            }
+            var so = new SerializedObject(clip);
+            var lp = so.FindProperty("m_AnimationClipSettings.m_LoopTime");
+            if (lp != null && lp.boolValue != loop) { lp.boolValue = loop; so.ApplyModifiedProperties(); }
         }
     }
-    
-    private static void AddTransition(AnimatorState from, AnimatorState to, string paramName, AnimatorConditionMode mode, float threshold, float duration)
+
+    /// <summary>One-condition, no-exit-time transition between two states.</summary>
+    private static void Tr(AnimatorState from, AnimatorState to,
+        string param, AnimatorConditionMode mode, float threshold, float duration)
     {
-        AnimatorStateTransition transition = from.AddTransition(to);
-        transition.hasExitTime = false;
-        transition.exitTime = 0;
-        transition.duration = duration;
-        transition.AddCondition(mode, threshold, paramName);
+        var t = from.AddTransition(to);
+        t.hasExitTime = false; t.duration = duration;
+        t.AddCondition(mode, threshold, param);
     }
-    
-    private static void AddSelfTransition(AnimatorState state)
+
+    /// <summary>Trigger-based transition (no exit time).</summary>
+    private static void TrTrig(AnimatorState from, AnimatorState to, string trigger, float duration)
     {
-        AnimatorStateTransition selfTransition = state.AddTransition(state);
-        selfTransition.hasExitTime = true;
-        selfTransition.exitTime = 0.95f;
-        selfTransition.duration = 0;
-        selfTransition.hasFixedDuration = true;
+        var t = from.AddTransition(to);
+        t.hasExitTime = false; t.duration = duration;
+        t.AddCondition(AnimatorConditionMode.If, 0, trigger);
     }
-    
-    private static void AddTransition(AnimatorState from, AnimatorState to, string param1, AnimatorConditionMode mode1, float threshold1, float duration, string param2, AnimatorConditionMode mode2, float threshold2)
+
+    /// <summary>Self-loop to keep looping animation clips cycling continuously.</summary>
+    private static void SelfLoop(AnimatorState state)
     {
-        AnimatorStateTransition transition = from.AddTransition(to);
-        transition.hasExitTime = false;
-        transition.exitTime = 0;
-        transition.duration = duration;
-        transition.AddCondition(mode1, threshold1, param1);
-        transition.AddCondition(mode2, threshold2, param2);
-    }
-    
-    private static void AddAnyStateTransition(AnimatorStateMachine stateMachine, AnimatorState to, string triggerName, float duration)
-    {
-        AnimatorStateTransition transition = stateMachine.AddAnyStateTransition(to);
-        transition.hasExitTime = false;
-        transition.exitTime = 0;
-        transition.duration = duration;
-        transition.canTransitionToSelf = false;
-        transition.AddCondition(AnimatorConditionMode.If, 0, triggerName);
+        var t = state.AddTransition(state);
+        t.hasExitTime = true; t.exitTime = 0.95f; t.duration = 0; t.hasFixedDuration = true;
     }
 }

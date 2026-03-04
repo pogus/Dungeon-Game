@@ -28,16 +28,12 @@ public class ButtonHoverEffect : MonoBehaviour, IPointerEnterHandler, IPointerEx
 
     public void OnPointerEnter(PointerEventData eventData)
     {
-        Debug.Log($"POINTER ENTERED: {gameObject.name}");
         if (button.interactable)
-        {
             outline.enabled = true;
-        }
     }
 
     public void OnPointerExit(PointerEventData eventData)
     {
-        Debug.Log($"POINTER EXITED: {gameObject.name}");
         outline.enabled = false;
     }
 }

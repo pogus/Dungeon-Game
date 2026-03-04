@@ -23,8 +23,12 @@ public class CameraFollow : MonoBehaviour
     
     [Header("Camera Smoothing")]
     [SerializeField] private float positionSmoothTime = 0.2f;
-    [SerializeField] private float verticalSmoothTime = 0.25f;
+    [SerializeField] private float verticalSmoothTime = 0.35f;
     [SerializeField] private float rotationSmoothing = 1f;
+    [Tooltip("Maximum speed (m/s) the camera can move vertically. " +
+             "Caps sudden Y snaps (e.g. ledge climb) so the camera rises smoothly " +
+             "rather than lurching. Set higher if camera lags too much during jumps.")]
+    [SerializeField] private float maxVerticalSpeed = 6f;
     
     [Header("Collision Detection")]
     [SerializeField] private float collisionRadius = 0.3f;
@@ -144,12 +148,14 @@ public class CameraFollow : MonoBehaviour
             positionSmoothTime
         );
         
-        // Smooth vertical position separately (reduces jump jitter)
+        // Smooth vertical position separately — verticalSmoothTime + maxVerticalSpeed
+        // prevent sudden Y snaps (e.g. ledge climb, landing) from lurching the camera.
         float smoothedVertical = Mathf.SmoothDamp(
             currentPos.y,
             desiredPosition.y,
             ref verticalVelocity.y,
-            verticalSmoothTime
+            verticalSmoothTime,
+            maxVerticalSpeed
         );
         
         // Combine horizontal and vertical

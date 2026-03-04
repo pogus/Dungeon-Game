@@ -21,15 +21,17 @@ public class PlayerController : NetworkBehaviour
     [SerializeField] private bool enableWallJump = true;
     [SerializeField] private float wallJumpHeight = 2.0f;
     [SerializeField] private float wallSlideSpeed = -1.2f;
-    [SerializeField] private float wallCheckDistance = 0.7f; // Increased for better detection
+    [SerializeField] private float wallCheckDistance = 0.7f;
     [SerializeField] private LayerMask wallJumpLayers = ~0;
     [SerializeField] private string wallJumpTag = "Climbable";
     [SerializeField] private bool requireWallAlternation = true;
-    
-    [Header("Ledge Climb")]
+
+    [Header("Ledge Detection")]
     [SerializeField] private bool enableLedgeClimb = true;
     [SerializeField] private float ledgeDetectionHeight = 0.5f;
     [SerializeField] private float ledgeGrabDistance = 0.6f;
+    // Shimmy speed, hop, drop, hang-up, corner wrap, and climb curve settings
+    // are on the TraversalMotor component.
 
     [Header("Ground Check")]
     [SerializeField] private float groundCheckDistance = 0.3f;
@@ -45,70 +47,73 @@ public class PlayerController : NetworkBehaviour
     [SerializeField] private SyncInput<Vector3> cameraForward = new SyncInput<Vector3>(Vector3.forward);
     [SerializeField] private SyncInput<Vector3> cameraRight = new SyncInput<Vector3>(Vector3.right);
 
-    [Header("Network State Sync (Owner Authority)")]
-    [Tooltip("Synced via NetworkAnimator - Do NOT use SyncVar for animator parameters")]
+    [Header("Network")]
     [SerializeField] private bool useNetworkAnimator = true;
 
+    // ─── Components ───────────────────────────────────────────────────────────
     private CharacterController controller;
     private Animator animator;
     private Transform cameraTransform;
+    private TraversalMotor traversalMotor;
 
+    // ─── Core physics ─────────────────────────────────────────────────────────
     private Vector3 velocity;
     private bool isGrounded;
     private float lastGroundedTime;
+    private bool isMushroomBouncing;
+
+    // ─── Input flags ──────────────────────────────────────────────────────────
+    // Captured in Update() so FixedUpdate() never misses a single-frame press.
     private bool jumpFlag;
     private bool isJumping;
-    
+    private bool dropFlag;
+
+    // Set true for exactly one LateUpdate frame when a jump fires — drives the
+    // one-shot IsJumping pulse so AnyState→Jump Start only fires once.
+    private bool jumpAnimPulse;
+
+    // ─── Wall ─────────────────────────────────────────────────────────────────
     private bool isWallSliding;
     private Vector3 wallNormal;
     private RaycastHit wallHit;
     private Transform lastWallTransform;
+    private Vector3 lastWallNormal;
     private Transform currentWallTransform;
-    
-    private bool isLedgeHanging;
-    private bool isClimbingLedge;
-    private Vector3 ledgePosition;
-    private Vector3 ledgeTopPosition; // Where player should end up after climb
-    private float ledgeClimbTimer;
 
-    private static readonly int Speed = Animator.StringToHash("Speed");
-    private static readonly int IsGrounded = Animator.StringToHash("IsGrounded");
-    private static readonly int IsRunning = Animator.StringToHash("IsRunning");
-    private static readonly int IsJumping = Animator.StringToHash("IsJumping");
-    private static readonly int VelocityY = Animator.StringToHash("VelocityY");
-    private static readonly int IsWallSliding = Animator.StringToHash("IsWallSliding");
-    private static readonly int IsLedgeHanging = Animator.StringToHash("IsLedgeHanging");
-    private static readonly int ClimbLedge = Animator.StringToHash("ClimbLedge");
+    // ─── IK fade (IK targets come from TraversalMotor) ────────────────────────
+    private float ikWeight;
+
+    // ─── Animator hashes ──────────────────────────────────────────────────────
+    private static readonly int HashSpeed = Animator.StringToHash("Speed");
+    private static readonly int HashIsGrounded = Animator.StringToHash("IsGrounded");
+    private static readonly int HashIsRunning = Animator.StringToHash("IsRunning");
+    private static readonly int HashIsJumping = Animator.StringToHash("IsJumping");
+    private static readonly int HashVelocityY = Animator.StringToHash("VelocityY");
+    private static readonly int HashIsWallSliding = Animator.StringToHash("IsWallSliding");
+    private static readonly int HashJumpStart = Animator.StringToHash("Jump Start");
+
+    // =========================================================================
+    // LIFECYCLE
+    // =========================================================================
 
     private void Awake()
     {
         controller = GetComponent<CharacterController>();
         animator = GetComponent<Animator>();
+        traversalMotor = GetComponent<TraversalMotor>();
+        traversalMotor.Initialize(controller, animator, wallJumpLayers, wallJumpTag);
 
         jumpInput.onChanged += OnJumpServer;
         jumpInput.onSentData += OnJumpSent;
-        
-        // Find main camera for camera-relative movement
-        if (Camera.main != null)
-        {
-            cameraTransform = Camera.main.transform;
-        }
+
+        if (Camera.main != null) cameraTransform = Camera.main.transform;
     }
 
     protected override void OnSpawned(bool asServer)
     {
         base.OnSpawned(asServer);
-        
-        // CRITICAL: Disable PlayerInput for non-owned players
-        var playerInput = GetComponent<UnityEngine.InputSystem.PlayerInput>();
-        if (playerInput != null)
-        {
-            playerInput.enabled = isOwner;
-            if (!isOwner)
-            {
-                Debug.Log($"PlayerInput disabled for non-owned player");
-            }
-        }
+        var pi = GetComponent<UnityEngine.InputSystem.PlayerInput>();
+        if (pi != null) pi.enabled = isOwner;
     }
 
     protected override void OnDestroy()
@@ -120,595 +125,378 @@ public class PlayerController : NetworkBehaviour
 
     private void Update()
     {
-        if (!isOwner)
-            return;
+        if (!isOwner) return;
 
-        // Update camera reference if needed
-        if (cameraTransform == null && Camera.main != null)
-        {
-            cameraTransform = Camera.main.transform;
-        }
+        if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
 
-        // Send camera direction to server for camera-relative movement
         if (cameraTransform != null)
         {
-            Vector3 forward = cameraTransform.forward;
-            Vector3 right = cameraTransform.right;
-            
-            forward.y = 0f;
-            right.y = 0f;
-            
-            forward.Normalize();
-            right.Normalize();
-            
-            cameraForward.value = forward;
-            cameraRight.value = right;
+            Vector3 f = cameraTransform.forward; f.y = 0; f.Normalize();
+            Vector3 r = cameraTransform.right; r.y = 0; r.Normalize();
+            cameraForward.value = f;
+            cameraRight.value = r;
         }
 
-        Vector2 input = Vector2.zero;
+        Vector2 inp = Vector2.zero;
         if (Keyboard.current != null)
         {
-            if (Keyboard.current.wKey.isPressed) input.y += 1;
-            if (Keyboard.current.sKey.isPressed) input.y -= 1;
-            if (Keyboard.current.aKey.isPressed) input.x -= 1;
-            if (Keyboard.current.dKey.isPressed) input.x += 1;
+            if (Keyboard.current.wKey.isPressed) inp.y += 1;
+            if (Keyboard.current.sKey.isPressed) inp.y -= 1;
+            if (Keyboard.current.aKey.isPressed) inp.x -= 1;
+            if (Keyboard.current.dKey.isPressed) inp.x += 1;
         }
-        moveInput.value = input;
+        moveInput.value = inp;
+        runInput.value = Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
 
-        bool isRunning = Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
-        runInput.value = isRunning;
-
+        if (Keyboard.current != null && Keyboard.current.leftCtrlKey.wasPressedThisFrame) dropFlag = true;
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame && !jumpFlag)
         {
             jumpFlag = true;
             jumpInput.value = true;
-            
-            if (showDebugLogs)
-                Debug.Log($"[Jump] Client sending jump input");
         }
     }
 
     private void FixedUpdate()
     {
-        // Owner simulates their own physics for instant response
-        // Server also simulates for validation and syncing to other clients
-        if (!isOwner && !isServer)
+        if (!isOwner && !isServer) return;
+
+        // ── Traversal motor owns all movement when active ──────────────────────
+        if (traversalMotor.IsActive)
+        {
+            // Prevent wall-slide state bleeding into traversal frames
+            if (isWallSliding) isWallSliding = false;
+
+            traversalMotor.Tick(moveInput.value, jumpFlag, dropFlag);
+            jumpFlag = false;
+            dropFlag = false;
+            velocity = Vector3.zero;
+            // FIX #5: Don't run CheckGround while traversal is active.
+            // CheckGround was still running every frame and setting isGrounded=true
+            // when the player grabbed a ledge near the ground (edge walk-off).
+            // This caused: animator IsGrounded=true while hanging (could trigger any2idle),
+            // and velocity.y being reset to -2 by the ground check's landing logic.
+            // Ground state is irrelevant during traversal — gravity is zeroed anyway.
             return;
+        }
 
         CheckGround();
         CheckWall();
         CheckLedge();
-        
-        // Handle jump for owner (instant) or for server (validation)
-        if (jumpInput.value)
-        {
-            HandleJump();
-            jumpInput.value = false;
-        }
-        
+        CheckEdgeWalkOff();
+
+        if (jumpFlag) { HandleJump(); jumpFlag = false; }
+        dropFlag = false;
+
         HandleMovement();
         ApplyGravity();
-
-        // NetworkAnimator handles animation sync automatically when _autoSyncParameters is true
     }
+
+    // =========================================================================
+    // JUMP DISPATCH
+    // =========================================================================
 
     private void HandleJump()
     {
-        // Ledge climb takes priority
-        if (isLedgeHanging)
-        {
-            PerformLedgeClimb();
-            return;
-        }
+        if (traversalMotor.IsActive) return;
 
-        // Wall jump takes priority
-        if (enableWallJump && isWallSliding)
-        {
-            PerformWallJump();
-            return;
-        }
+        if (enableWallJump && isWallSliding) { PerformWallJump(); return; }
 
         bool canJump = isGrounded || (Time.time - lastGroundedTime <= coyoteTime);
-
-        if (showDebugLogs)
-            Debug.Log($"[Jump] Handling jump. CanJump: {canJump}, isGrounded: {isGrounded}, isJumping: {isJumping}");
-
         if (canJump && !isJumping)
         {
             velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
             isJumping = true;
-
-            if (showDebugLogs)
-                Debug.Log($"[Jump] Jump executed! Velocity.y: {velocity.y:F2}, isJumping set to TRUE");
-        }
-        else if (showDebugLogs && isJumping)
-        {
-            Debug.Log($"[Jump] Jump rejected - already jumping");
+            jumpAnimPulse = true;
         }
     }
 
-    private void LateUpdate()
-    {
-        UpdateAnimator();
-    }
+    private void LateUpdate() { UpdateAnimator(); }
+    private void OnJumpServer(bool v) { }
+    private void OnJumpSent() { jumpFlag = false; }
+    public void OnMove(InputAction.CallbackContext ctx) { if (isOwner) moveInput.value = ctx.ReadValue<Vector2>(); }
+    public void OnRun(InputAction.CallbackContext ctx) { if (isOwner) runInput.value = ctx.performed; }
 
-    private void OnJumpServer(bool shouldJump)
-    {
-        // No longer used - jump is handled directly in FixedUpdate for client-authoritative movement
-    }
-
-    private void OnJumpSent()
-    {
-        jumpFlag = false;
-        
-        if (showDebugLogs)
-            Debug.Log($"[Jump] Client jump sent, jumpFlag reset");
-    }
-
-    public void OnMove(InputAction.CallbackContext context)
-    {
-        if (!isOwner) return;
-        moveInput.value = context.ReadValue<Vector2>();
-    }
-
-    public void OnRun(InputAction.CallbackContext context)
-    {
-        if (!isOwner) return;
-        runInput.value = context.performed;
-    }
+    // =========================================================================
+    // GROUND CHECK
+    // =========================================================================
 
     private void CheckGround()
     {
-        bool controllerGrounded = controller.isGrounded;
-
-        Vector3 rayStart = transform.position + Vector3.up * 0.1f;
-        bool raycastGrounded = Physics.Raycast(rayStart, Vector3.down, groundCheckDistance + 0.1f, groundMask);
-
-        Vector3 spherePos = transform.position + Vector3.up * (controller.radius * 0.5f);
-        bool sphereGrounded = Physics.SphereCast(spherePos, controller.radius * 0.9f, Vector3.down, out RaycastHit hit, groundCheckDistance, groundMask);
+        bool cg = controller.isGrounded;
+        bool rg = Physics.Raycast(transform.position + Vector3.up * 0.1f, Vector3.down,
+                      groundCheckDistance + 0.1f, groundMask);
+        bool sg = Physics.SphereCast(transform.position + Vector3.up * (controller.radius * 0.5f),
+                      controller.radius * 0.9f, Vector3.down, out _, groundCheckDistance, groundMask);
 
         bool wasGrounded = isGrounded;
-        isGrounded = controllerGrounded || raycastGrounded || sphereGrounded;
+        isGrounded = cg || rg || sg;
 
         if (isGrounded)
         {
             lastGroundedTime = Time.time;
-            
-            if (velocity.y < 0)
-            {
-                velocity.y = -2f;
-            }
-            
-            // Reset isJumping when we land
-            if (isJumping && !wasGrounded)
-            {
-                isJumping = false;
-                
-                if (showDebugLogs)
-                    Debug.Log($"[Jump] Landed - isJumping reset to FALSE");
-            }
-            
-            // Reset wall sliding when grounded
-            if (isWallSliding)
-            {
-                isWallSliding = false;
-                
-                if (showDebugLogs)
-                    Debug.Log($"[Wall] Landed from wall slide");
-            }
-            
-            // CRITICAL: Reset wall memory when landing on ground
-            // This allows restarting climb from any wall after landing
-            if (lastWallTransform != null)
-            {
-                if (showDebugLogs)
-                    Debug.Log($"[Wall] Ground reached - wall memory reset. Can climb any wall now!");
-                    
-                lastWallTransform = null;
-            }
+            if (velocity.y < 0) velocity.y = -2f;
+            if (isJumping && !wasGrounded) isJumping = false;
+            if (isWallSliding) isWallSliding = false;
+            if (lastWallTransform != null) { lastWallTransform = null; lastWallNormal = Vector3.zero; }
         }
     }
 
+    // =========================================================================
+    // WALL SLIDE
+    // =========================================================================
+
     private void CheckWall()
     {
-        if (!enableWallJump || isGrounded)
-        {
-            isWallSliding = false;
-            return;
-        }
+        if (!enableWallJump || isGrounded || traversalMotor.IsActive)
+        { isWallSliding = false; return; }
 
-        // Check when falling (works for both jumping AND falling off ledges)
-        // Allow grabbing even when going up slightly to catch walls early
-        if (velocity.y > 0.5f) // Only skip if going up fast
-        {
-            isWallSliding = false;
-            return;
-        }
+        if (velocity.y > 0.5f) { isWallSliding = false; return; }
 
-        // Raycast forward to detect wall (use larger radius for better detection)
-        Vector3 checkOrigin = transform.position + Vector3.up * (controller.height * 0.5f);
-        
-        // Use SphereCast for more forgiving detection when falling
-        bool hitWall = Physics.SphereCast(
-            checkOrigin,
-            controller.radius * 0.8f, // Wider detection
-            transform.forward,
-            out wallHit,
-            wallCheckDistance,
-            wallJumpLayers,
-            QueryTriggerInteraction.Ignore
-        );
+        Vector3 origin = transform.position + Vector3.up * (controller.height * 0.5f);
+        bool hit = Physics.SphereCast(origin, controller.radius * 0.8f, transform.forward,
+                       out wallHit, wallCheckDistance, wallJumpLayers, QueryTriggerInteraction.Ignore);
 
-        // Check tag
-        if (hitWall && !string.IsNullOrEmpty(wallJumpTag))
-        {
-            if (!wallHit.collider.CompareTag(wallJumpTag))
-            {
-                hitWall = false;
-            }
-        }
+        if (hit && !string.IsNullOrEmpty(wallJumpTag) && !wallHit.collider.CompareTag(wallJumpTag)) hit = false;
 
-        // Check if this is a different wall (Require alternating walls during climb)
-        // BUT: Allow re-grabbing same wall if player landed on ground first
-        if (hitWall && requireWallAlternation && lastWallTransform != null)
-        {
-            Transform hitWallTransform = wallHit.collider.transform;
-            
-            // Block if trying to grab same wall we just jumped from
-            if (hitWallTransform == lastWallTransform)
-            {
-                hitWall = false;
-                
-                if (showDebugLogs && Time.frameCount % 30 == 0)
-                    Debug.Log($"[Wall] Can't grab same wall '{lastWallTransform.name}' - need different wall!");
-            }
-        }
+        if (hit && requireWallAlternation && lastWallTransform != null &&
+            wallHit.collider.transform == lastWallTransform &&
+            Vector3.Dot(wallHit.normal, lastWallNormal) > 0.9f)
+            hit = false;
 
-        bool wasWallSliding = isWallSliding;
-        isWallSliding = hitWall;
+        bool wasSl = isWallSliding;
+        isWallSliding = hit;
 
-        if (isWallSliding && !wasWallSliding)
+        if (isWallSliding && !wasSl)
         {
             wallNormal = wallHit.normal;
             currentWallTransform = wallHit.collider.transform;
-            
-            // Face the wall instantly
-            Vector3 faceDir = -wallNormal;
-            faceDir.y = 0;
-            if (faceDir.sqrMagnitude > 0.01f)
-            {
-                transform.rotation = Quaternion.LookRotation(faceDir);
-            }
-            
-            // Push player slightly away from wall to prevent clipping
-            Vector3 pushAway = wallNormal * (controller.radius * 0.1f);
-            controller.Move(pushAway);
-            
-            if (showDebugLogs)
-                Debug.Log($"[Wall] Grabbed wall '{currentWallTransform.name}' while falling (velocity.y: {velocity.y:F2})");
-        }
-        else if (!isWallSliding && wasWallSliding)
-        {
-            if (showDebugLogs)
-                Debug.Log($"[Wall] Left wall");
+            Vector3 fd = -wallNormal; fd.y = 0;
+            if (fd.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(fd);
+            controller.Move(wallNormal * (controller.radius * 0.1f));
         }
     }
 
     private void PerformWallJump()
     {
-        // Vertical jump only
         velocity.y = Mathf.Sqrt(wallJumpHeight * -2f * gravity);
-        
-        // Remember this wall so we can't grab it again until we grab a different wall
         lastWallTransform = currentWallTransform;
-        
-        // Leave wall
+        lastWallNormal = wallNormal;
         isWallSliding = false;
-        
-        if (showDebugLogs)
-            Debug.Log($"[Wall] Wall jump from '{lastWallTransform.name}' - must grab different wall next!");
+        isJumping = true;
+        jumpAnimPulse = true;
     }
+
+    // =========================================================================
+    // LEDGE DETECTION
+    // =========================================================================
 
     private void CheckLedge()
     {
-        // Only check for ledge when wall sliding
-        if (!enableLedgeClimb || !isWallSliding || isLedgeHanging || isClimbingLedge)
-        {
-            return;
-        }
+        if (!enableLedgeClimb || !isWallSliding || traversalMotor.IsActive) return;
 
-        // Check if there's a ledge above (empty space above the wall)
-        Vector3 checkOrigin = transform.position + Vector3.up * (controller.height + ledgeDetectionHeight);
-        
-        // Check if there's NO wall above (meaning we found the top)
-        bool hasWallAbove = Physics.Raycast(
-            checkOrigin,
-            transform.forward,
-            wallCheckDistance,
-            wallJumpLayers,
-            QueryTriggerInteraction.Ignore
-        );
+        Vector3 topCheckOrigin = transform.position + Vector3.up * (controller.height + ledgeDetectionHeight);
 
-        // If no wall above, we found a ledge!
-        if (!hasWallAbove)
+        bool wallContinuesAbove = Physics.Raycast(topCheckOrigin, transform.forward,
+                                      wallCheckDistance * 0.55f, wallJumpLayers, QueryTriggerInteraction.Ignore);
+        if (wallContinuesAbove) return;
+
+        Vector3 ledgeCheckOrigin = topCheckOrigin + transform.forward * ledgeGrabDistance;
+        float castDown = controller.height + ledgeDetectionHeight + 0.5f;
+
+        if (Physics.Raycast(ledgeCheckOrigin, Vector3.down, out RaycastHit ledgeHit, castDown, wallJumpLayers))
         {
-            // Raycast down from above to find the ledge surface
-            Vector3 ledgeCheckOrigin = checkOrigin + transform.forward * ledgeGrabDistance;
-            
-            if (Physics.Raycast(ledgeCheckOrigin, Vector3.down, out RaycastHit ledgeHit, ledgeDetectionHeight + 0.5f, wallJumpLayers))
-            {
-                // Found the ledge!
-                isLedgeHanging = true;
-                isWallSliding = false;
-                
-                // Calculate hanging position (below the ledge)
-                ledgePosition = ledgeHit.point - transform.forward * (controller.radius + 0.1f);
-                ledgePosition.y = ledgeHit.point.y - controller.height;
-                
-                // Calculate final position on top of ledge (where player should end up after climb)
-                ledgeTopPosition = ledgeHit.point + Vector3.up * 0.1f; // Slightly above surface
-                ledgeTopPosition -= transform.forward * controller.radius * 0.5f; // Pull back from edge a bit
-                
-                transform.position = ledgePosition;
-                velocity = Vector3.zero;
-                
-                if (showDebugLogs)
-                    Debug.Log($"[Ledge] Grabbed ledge! Hang position: {ledgePosition}, Top position: {ledgeTopPosition}. Press W or Space to climb!");
-            }
+            isWallSliding = false;
+            isGrounded = false; // FIX #5: prevent ground-check flicker while hanging
+            traversalMotor.GrabLedge(wallHit, ledgeHit);
         }
     }
 
-    private void PerformLedgeClimb()
+    private void CheckEdgeWalkOff()
     {
-        if (!isLedgeHanging || isClimbingLedge)
-            return;
+        if (!enableLedgeClimb || !isGrounded || traversalMotor.IsActive || isWallSliding) return;
+        if (runInput.value) return;
+        if (moveInput.value.sqrMagnitude < 0.1f) return;
 
-        // ONLY trigger on jump input (Space), NOT on forward movement
-        // This prevents accidental triggers when player is just moving
-        if (jumpInput.value)
-        {
-            isClimbingLedge = true;
-            isLedgeHanging = false;
-            isJumping = false; // CRITICAL: Reset isJumping to prevent auto-jump after climb
-            ledgeClimbTimer = 0f;
-            
-            if (showDebugLogs)
-                Debug.Log($"[Ledge] Starting climb up animation! isJumping reset to prevent auto-jump.");
-        }
+        float edgeDist = controller.radius + 0.25f;
+        Vector3 ahead = transform.position + transform.forward * edgeDist + Vector3.up * 0.1f;
+        if (Physics.Raycast(ahead, Vector3.down, 0.35f, groundMask)) return;
+
+        Vector3 footOrigin = transform.position + Vector3.up * 0.08f;
+        Vector3 footDir = (transform.forward + Vector3.down * 0.2f).normalized;
+
+        if (!Physics.Raycast(footOrigin, footDir, out RaycastHit edgeWall,
+                edgeDist + 0.3f, wallJumpLayers, QueryTriggerInteraction.Ignore)) return;
+        if (!string.IsNullOrEmpty(wallJumpTag) && !edgeWall.collider.CompareTag(wallJumpTag)) return;
+
+        if (!Physics.Raycast(transform.position + Vector3.up * 0.15f, Vector3.down,
+                out RaycastHit topSurf, 0.3f, groundMask)) return;
+
+        wallHit = edgeWall;
+        wallNormal = edgeWall.normal;
+        isWallSliding = false;
+        isGrounded = false; // FIX #5: prevent ground-check flicker while hanging
+        traversalMotor.GrabLedge(edgeWall, topSurf);
     }
+
+    // =========================================================================
+    // ANIMATOR IK
+    // =========================================================================
+
+    private void OnAnimatorMove()
+    {
+        if (!isOwner && !isServer) return;
+        if (traversalMotor.IsActive) return;
+    }
+
+    private void OnAnimatorIK(int layerIndex)
+    {
+        if (!isOwner && !isServer) return;
+
+        float target = traversalMotor.WantsIK ? 1f : 0f;
+        ikWeight = Mathf.MoveTowards(ikWeight, target, Time.deltaTime * 8f);
+        if (ikWeight <= 0f) return;
+
+        animator.SetIKPositionWeight(AvatarIKGoal.LeftHand, ikWeight);
+        animator.SetIKRotationWeight(AvatarIKGoal.LeftHand, ikWeight);
+        animator.SetIKPosition(AvatarIKGoal.LeftHand, traversalMotor.LeftHandTarget);
+        animator.SetIKRotation(AvatarIKGoal.LeftHand, traversalMotor.LeftHandRot);
+
+        animator.SetIKPositionWeight(AvatarIKGoal.RightHand, ikWeight);
+        animator.SetIKRotationWeight(AvatarIKGoal.RightHand, ikWeight);
+        animator.SetIKPosition(AvatarIKGoal.RightHand, traversalMotor.RightHandTarget);
+        animator.SetIKRotation(AvatarIKGoal.RightHand, traversalMotor.RightHandRot);
+    }
+
+    // =========================================================================
+    // MOVEMENT
+    // =========================================================================
 
     private void HandleMovement()
     {
-        // Handle ledge climbing animation
-        if (isClimbingLedge)
-        {
-            ledgeClimbTimer += Time.fixedDeltaTime;
-            
-            // Climb duration should match "Braced to Crouch" animation length
-            float climbDuration = 1.2f;
-            float lerpStartTime = climbDuration * 0.70f; // Start moving at 70% (0.84s)
-            float lerpEndTime = climbDuration * 0.95f;   // Finish moving at 95% (1.14s)
-            
-            if (ledgeClimbTimer < lerpStartTime)
-            {
-                // Phase 1 (0% - 70%): Keep player at ledge position during early animation
-                transform.position = ledgePosition;
-                velocity = Vector3.zero;
-                
-                if (showDebugLogs && Time.frameCount % 30 == 0)
-                    Debug.Log($"[Ledge] Climbing: {ledgeClimbTimer / climbDuration * 100:F0}% - Animation playing at hang position");
-                
-                return;
-            }
-            else if (ledgeClimbTimer < lerpEndTime)
-            {
-                // Phase 2 (70% - 95%): Smoothly lerp from hang to top position
-                float lerpDuration = lerpEndTime - lerpStartTime; // 0.3 seconds
-                float lerpProgress = (ledgeClimbTimer - lerpStartTime) / lerpDuration;
-                lerpProgress = Mathf.Clamp01(lerpProgress);
-                
-                // Smooth interpolation
-                Vector3 targetPos = Vector3.Lerp(ledgePosition, ledgeTopPosition, lerpProgress);
-                transform.position = targetPos;
-                velocity = Vector3.zero;
-                
-                if (showDebugLogs && Time.frameCount % 30 == 0)
-                    Debug.Log($"[Ledge] Climbing: {ledgeClimbTimer / climbDuration * 100:F0}% - Lerping to top ({lerpProgress * 100:F0}% lerp)");
-                
-                return;
-            }
-            else if (ledgeClimbTimer < climbDuration)
-            {
-                // Phase 3 (95% - 100%): Hold at top position
-                transform.position = ledgeTopPosition;
-                velocity = Vector3.zero;
-                
-                if (showDebugLogs && Time.frameCount % 30 == 0)
-                    Debug.Log($"[Ledge] Holding at top position, waiting for state cleanup");
-                
-                return;
-            }
-            else
-            {
-                // Timer complete - clean up state
-                isClimbingLedge = false;
-                isGrounded = true;
-                isJumping = false;
-                velocity = Vector3.zero;
-                
-                if (showDebugLogs)
-                    Debug.Log($"[Ledge] Climb state complete! Ready for Idle transition.");
-            }
-        }
-        
-        // No movement while hanging on ledge
-        if (isLedgeHanging)
-        {
-            velocity = Vector3.zero;
-            return;
-        }
-        
         Vector2 input = moveInput.value;
-        
-        if (input.sqrMagnitude < 0.01f)
-            return;
+        if (input.sqrMagnitude < 0.01f) return;
 
-        Vector3 direction;
-        
+        Vector3 dir;
         if (useCameraRelativeMovement)
         {
-            Vector3 forward, right;
-            
-            // Owner uses their local camera for instant response
+            Vector3 fwd, rgt;
             if (isOwner && cameraTransform != null)
             {
-                forward = cameraTransform.forward;
-                right = cameraTransform.right;
-                
-                forward.y = 0f;
-                right.y = 0f;
-                forward.Normalize();
-                right.Normalize();
+                fwd = cameraTransform.forward; fwd.y = 0; fwd.Normalize();
+                rgt = cameraTransform.right; rgt.y = 0; rgt.Normalize();
             }
             else
             {
-                // Non-owners (server/other clients) use synced camera directions
-                forward = cameraForward.value;
-                right = cameraRight.value;
-                
-                // Ensure they are normalized and flat
-                if (forward.sqrMagnitude < 0.01f)
-                    forward = Vector3.forward;
-                if (right.sqrMagnitude < 0.01f)
-                    right = Vector3.right;
-                    
-                forward.y = 0f;
-                right.y = 0f;
-                forward.Normalize();
-                right.Normalize();
+                fwd = cameraForward.value; fwd.y = 0;
+                if (fwd.sqrMagnitude < 0.01f) fwd = Vector3.forward; fwd.Normalize();
+                rgt = cameraRight.value; rgt.y = 0;
+                if (rgt.sqrMagnitude < 0.01f) rgt = Vector3.right; rgt.Normalize();
             }
-            
-            direction = forward * input.y + right * input.x;
+            dir = fwd * input.y + rgt * input.x;
         }
         else
         {
-            direction = new Vector3(input.x, 0f, input.y);
+            dir = new Vector3(input.x, 0f, input.y);
         }
 
-        if (direction.sqrMagnitude > 1f)
-            direction.Normalize();
+        if (dir.sqrMagnitude > 1f) dir.Normalize();
 
-        bool isRunning = runInput.value;
-        float speed = isRunning ? runSpeed : walkSpeed;
+        float speed = runInput.value ? runSpeed : walkSpeed;
+        if (isWallSliding) { speed *= 0.25f; dir = Vector3.ProjectOnPlane(dir, wallNormal); }
 
-        // Reduce speed while wall sliding
-        if (isWallSliding)
-        {
-            speed *= 0.25f;
-        }
+        controller.Move(dir * speed * Time.fixedDeltaTime);
 
-        Vector3 move = direction * speed * Time.fixedDeltaTime;
-        controller.Move(move);
-
-        // Rotate during ground movement (not while wall sliding)
-        if (direction != Vector3.zero && !isWallSliding)
-        {
-            Quaternion targetRot = Quaternion.LookRotation(direction);
-            transform.rotation = Quaternion.Slerp(transform.rotation, targetRot, rotationSpeed * Time.fixedDeltaTime);
-        }
+        if (dir != Vector3.zero && !isWallSliding)
+            transform.rotation = Quaternion.Slerp(transform.rotation,
+                Quaternion.LookRotation(dir), rotationSpeed * Time.fixedDeltaTime);
     }
 
     private void ApplyGravity()
     {
-        // No gravity during ledge hang or climb
-        if (isLedgeHanging || isClimbingLedge)
-        {
-            velocity = Vector3.zero;
-            return;
-        }
-        
+        if (traversalMotor.IsActive || isMushroomBouncing) { velocity = Vector3.zero; return; }
+
         if (!isGrounded)
         {
             if (isWallSliding)
             {
                 velocity.y = wallSlideSpeed;
+                if (wallHit.collider != null)
+                {
+                    Vector3 tgt = wallHit.point + wallNormal * controller.radius;
+                    controller.Move(new Vector3(tgt.x - transform.position.x, 0, tgt.z - transform.position.z));
+                }
             }
-            else
-            {
-                velocity.y += gravity * Time.fixedDeltaTime;
-            }
+            else velocity.y += gravity * Time.fixedDeltaTime;
         }
-        
-        CollisionFlags collisionFlags = controller.Move(velocity * Time.fixedDeltaTime);
-        
-        // Check ceiling collision
-        if ((collisionFlags & CollisionFlags.Above) != 0)
+
+        CollisionFlags flags = controller.Move(velocity * Time.fixedDeltaTime);
+        if ((flags & CollisionFlags.Above) != 0)
         {
-            if (isJumping)
-            {
-                isJumping = false;
-                velocity.y = 0;
-                
-                if (showDebugLogs)
-                    Debug.Log($"[Jump] Hit head! Jump cancelled");
-            }
-            else if (velocity.y > 0)
-            {
-                velocity.y = 0;
-            }
+            if (isJumping) isJumping = false;
+            if (velocity.y > 0) velocity.y = 0;
         }
     }
+
+    // =========================================================================
+    // ANIMATOR
+    // =========================================================================
 
     private void UpdateAnimator()
     {
-        Vector2 input = moveInput.value;
+        Vector2 inp = moveInput.value;
         bool isRunning = runInput.value;
-        
-        float speed = input.magnitude * (isRunning ? runSpeed : walkSpeed);
 
-        // NetworkAnimator handles syncing these parameters automatically
-        animator.SetFloat(Speed, speed);
-        animator.SetBool(IsGrounded, isGrounded);
-        animator.SetBool(IsRunning, isRunning && input.magnitude > 0.1f);
-        animator.SetBool(IsJumping, isJumping);
-        animator.SetBool(IsWallSliding, isWallSliding);
-        animator.SetBool(IsLedgeHanging, isLedgeHanging);
-        animator.SetFloat(VelocityY, velocity.y);
-        
-        if (isOwner && isClimbingLedge && ledgeClimbTimer < 0.1f)
-        {
-            animator.SetTrigger(ClimbLedge);
-        }
-        
-        if (showDebugLogs && Time.frameCount % 60 == 0)
-        {
-            string source = isOwner ? "Owner" : "Remote";
-            Debug.Log($"[Animator {source}] Speed: {speed:F2}, Input: {input}, IsRunning: {isRunning}, IsGrounded: {isGrounded}, IsJumping: {isJumping}, VelocityY: {velocity.y:F2}");
-        }
+        animator.SetFloat(HashSpeed, inp.magnitude * (isRunning ? runSpeed : walkSpeed));
+        animator.SetBool(HashIsGrounded, isGrounded);
+        animator.SetBool(HashIsRunning, isRunning && inp.magnitude > 0.1f);
+        animator.SetBool(HashIsWallSliding, isWallSliding);
+        animator.SetFloat(HashVelocityY, velocity.y);
+
+        // FIX #6: IsJumping is a one-frame pulse — written before clearing the flag
+        // so the animator reads true exactly once, preventing AnyState→Jump Start looping.
+        animator.SetBool(HashIsJumping, jumpAnimPulse);
+        jumpAnimPulse = false;
+
+        // Traversal animator params (IsLedgeHanging, IsShimmyLeft/Right, ClimbLedge,
+        // HopL/R, DropLedge, HangUp) are driven exclusively by TraversalMotor.
     }
+
+    // =========================================================================
+    // MUSHROOM BOUNCE
+    // =========================================================================
+
+    public void StartMushroomBounce() { isMushroomBouncing = true; velocity.y = 0f; isJumping = false; }
+    public void ApplyMushroomMovement(float delta, bool _) { if (isMushroomBouncing) controller.Move(Vector3.up * delta); }
+    public void SetBounceVelocity(float force)
+    {
+        isMushroomBouncing = false;
+        velocity.y = force;
+        isJumping = true;
+        jumpAnimPulse = true;
+        lastGroundedTime = -coyoteTime;
+        animator.CrossFade(HashJumpStart, 0.05f, 0);
+    }
+
+    // =========================================================================
+    // DEBUG GIZMOS
+    // =========================================================================
 
     private void OnDrawGizmosSelected()
     {
         if (controller == null) return;
 
-        // Ground check visualization
-        Vector3 spherePos = transform.position + Vector3.up * (controller.radius * 0.5f);
         Gizmos.color = isGrounded ? Color.green : Color.red;
-        Gizmos.DrawWireSphere(spherePos + Vector3.down * groundCheckDistance, controller.radius * 0.9f);
-        
-        // Wall check visualization
+        Gizmos.DrawWireSphere(
+            transform.position + Vector3.up * (controller.radius * 0.5f - groundCheckDistance),
+            controller.radius * 0.9f);
+
         if (enableWallJump)
         {
-            Vector3 checkOrigin = transform.position + Vector3.up * (controller.height * 0.5f);
+            Vector3 wo = transform.position + Vector3.up * (controller.height * 0.5f);
             Gizmos.color = isWallSliding ? Color.cyan : Color.yellow;
-            Gizmos.DrawWireSphere(checkOrigin + transform.forward * wallCheckDistance, controller.radius * 0.9f);
-            Gizmos.DrawLine(checkOrigin, checkOrigin + transform.forward * wallCheckDistance);
-            
-            if (isWallSliding)
-            {
-                Gizmos.color = Color.magenta;
-                Gizmos.DrawLine(wallHit.point, wallHit.point + wallNormal * 2f);
-            }
+            Gizmos.DrawWireSphere(wo + transform.forward * wallCheckDistance, controller.radius * 0.8f);
+            Gizmos.DrawLine(wo, wo + transform.forward * wallCheckDistance);
+            if (isWallSliding) { Gizmos.color = Color.magenta; Gizmos.DrawLine(wallHit.point, wallHit.point + wallNormal); }
         }
     }
 }

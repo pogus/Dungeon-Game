@@ -1,223 +1,158 @@
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
-using UnityEngine.UI;
+using UnityEngine.InputSystem;
 using PurrNet;
 
-public class PauseMenuController : NetworkBehaviour
+/// <summary>
+/// Scene-level pause menu controller. Place this on a scene GameObject (NOT on the player prefab).
+/// Finds the local player at runtime via PurrNet isOwner. Uses Keyboard.current from
+/// the new Input System so it never conflicts with the EventSystem.
+/// </summary>
+public class PauseMenuController : MonoBehaviour
 {
-    [Header("UI References")]
-    [SerializeField] private GameObject pauseMenuPanel;
-    
-    [Header("Settings")]
-    [SerializeField] private bool pauseGameTimeScale = false;
-    [SerializeField] private string mainMenuSceneName = "MainMenu";
-    
-    private bool isPaused = false;
-    private PlayerInput playerInput;
-    private PlayerController playerController;
+    [Header("UI")]
+    [Tooltip("Assign the pause menu panel that is shown/hidden.")]
+    public GameObject pauseMenuUI;
+
+    [Header("Scene")]
+    [SerializeField] private string mainMenuSceneName = "LobbySample";
+
+    [Header("Options Menu")]
+    [SerializeField] private OptionsMenuController optionsMenu;
+
+    public static bool GameIsPaused = false;
+
+    private PlayerController localPlayerController;
     private CameraFollow cameraFollow;
-    private Animator animator;
-    
-    private static readonly int Speed = Animator.StringToHash("Speed");
+    private Animator localAnimator;
 
-    private void Awake()
+    private bool wasPlayerControllerEnabled;
+
+    private static readonly int AnimSpeed = Animator.StringToHash("Speed");
+
+    private void Start()
     {
-        if (pauseMenuPanel != null)
-        {
-            pauseMenuPanel.SetActive(false);
-        }
-        
-        playerInput = GetComponent<PlayerInput>();
-        playerController = GetComponent<PlayerController>();
-        animator = GetComponent<Animator>();
-        
-        cameraFollow = FindObjectOfType<CameraFollow>();
+        if (pauseMenuUI != null)
+            pauseMenuUI.SetActive(false);
+
+        cameraFollow = FindFirstObjectByType<CameraFollow>();
         if (cameraFollow == null)
+            Debug.LogWarning("[PauseMenu] CameraFollow not found in scene.");
+    }
+
+    private void Update()
+    {
+        // Let OptionsMenuController handle ESC while options are open
+        if (optionsMenu != null && optionsMenu.gameObject.activeSelf)
+            return;
+
+        if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
-            Debug.LogWarning("CameraFollow script not found in scene");
-        }
-        
-        if (playerInput != null)
-        {
-            var pauseAction = playerInput.actions.FindAction("Pause");
-            if (pauseAction != null)
-            {
-                pauseAction.performed += OnPause;
-                Debug.Log("Pause action subscribed successfully");
-            }
+            if (GameIsPaused)
+                ResumeGame();
             else
-            {
-                Debug.LogWarning("Pause action not found in Player Input actions");
-            }
+                PauseGame();
         }
     }
 
-    protected override void OnDestroy()
+    /// <summary>
+    /// Finds the local player (PurrNet owner) at the moment of pausing.
+    /// </summary>
+    private void FindLocalPlayer()
     {
-        base.OnDestroy();
-        
-        if (playerInput != null)
-        {
-            var pauseAction = playerInput.actions.FindAction("Pause");
-            if (pauseAction != null)
-            {
-                pauseAction.performed -= OnPause;
-            }
-        }
-    }
-
-    protected override void OnSpawned(bool asServer)
-    {
-        base.OnSpawned(asServer);
-        
-        if (!isOwner && pauseMenuPanel != null)
-        {
-            Debug.Log("Player spawned as non-owner - disabling pause menu");
-            pauseMenuPanel.SetActive(false);
-        }
-    }
-
-    public void OnPause(InputAction.CallbackContext context)
-    {
-        if (!isOwner)
-            return;
-            
-        if (context.performed)
-        {
-            TogglePauseMenu();
-        }
-    }
-
-    public void TogglePauseMenu()
-    {
-        if (!isOwner)
+        if (localPlayerController != null)
             return;
 
-        isPaused = !isPaused;
-        
-        Debug.Log($"Pause menu toggled. isPaused: {isPaused}");
-        
-        if (pauseMenuPanel != null)
+        var allControllers = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+        foreach (var controller in allControllers)
         {
-            pauseMenuPanel.SetActive(isPaused);
+            if (controller.isOwner)
+            {
+                localPlayerController = controller;
+                localAnimator = controller.GetComponent<Animator>();
+                Debug.Log($"[PauseMenu] Linked to local player: {controller.name}");
+                return;
+            }
         }
 
-        if (pauseGameTimeScale)
-        {
-            Time.timeScale = isPaused ? 0f : 1f;
-        }
-
-        SetPlayerControlsEnabled(!isPaused);
-
-        Cursor.visible = isPaused;
-        Cursor.lockState = isPaused ? CursorLockMode.None : CursorLockMode.Locked;
-        
-        Debug.Log($"Cursor visible: {Cursor.visible}, Cursor lock state: {Cursor.lockState}");
-        Debug.Log($"Player controls enabled: {!isPaused}");
+        Debug.LogWarning("[PauseMenu] No local player (owner) found yet.");
     }
 
-    private void SetPlayerControlsEnabled(bool enabled)
+    /// <summary>Opens the pause menu and disables player controls.</summary>
+    public void PauseGame()
     {
-        if (playerController != null)
+        FindLocalPlayer();
+
+        if (pauseMenuUI != null)
+            pauseMenuUI.SetActive(true);
+
+        GameIsPaused = true;
+        Cursor.lockState = CursorLockMode.None;
+        Cursor.visible = true;
+
+        if (localPlayerController != null)
         {
-            playerController.enabled = enabled;
-            Debug.Log($"PlayerController enabled: {enabled}");
+            wasPlayerControllerEnabled = localPlayerController.enabled;
+            localPlayerController.enabled = false;
         }
+
+        if (localAnimator != null)
+            localAnimator.SetFloat(AnimSpeed, 0f);
 
         if (cameraFollow != null)
-        {
-            cameraFollow.enabled = enabled;
-            Debug.Log($"CameraFollow enabled: {enabled}");
-        }
-
-        if (animator != null)
-        {
-            if (!enabled)
-            {
-                animator.SetFloat(Speed, 0f);
-                Debug.Log("Animator speed set to 0 (idle)");
-            }
-        }
+            cameraFollow.enabled = false;
     }
 
+    /// <summary>Closes the pause menu and restores player controls.</summary>
     public void ResumeGame()
     {
-        Debug.Log("=================================");
-        Debug.Log("RESUMEGAME() CALLED!!!");
-        Debug.Log("=================================");
-        
-        if (!isOwner)
-            return;
+        if (pauseMenuUI != null)
+            pauseMenuUI.SetActive(false);
 
-        Debug.Log("ResumeGame() executing");
-        
-        isPaused = false;
-        
-        if (pauseMenuPanel != null)
-        {
-            pauseMenuPanel.SetActive(false);
-        }
-
-        if (pauseGameTimeScale)
-        {
-            Time.timeScale = 1f;
-        }
-
-        SetPlayerControlsEnabled(true);
-
-        Cursor.visible = false;
+        GameIsPaused = false;
         Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+
+        if (localPlayerController != null)
+            localPlayerController.enabled = wasPlayerControllerEnabled;
+
+        if (cameraFollow != null)
+            cameraFollow.enabled = true;
     }
 
-    public void OpenOptions()
+    /// <summary>Returns to the main menu scene.</summary>
+    public void GoToMainMenu()
     {
-        Debug.Log("=================================");
-        Debug.Log("OPENOPTIONS() CALLED!!!");
-        Debug.Log("=================================");
+        GameIsPaused = false;
+        SceneManager.LoadScene(mainMenuSceneName);
     }
 
-    public void ReturnToMainMenu()
-    {
-        Debug.Log("=================================");
-        Debug.Log("RETURNTOMAINMENU() CALLED!!!");
-        Debug.Log("=================================");
-        
-        if (!isOwner)
-            return;
-
-        Debug.Log("ReturnToMainMenu() executing");
-
-        if (pauseGameTimeScale)
-        {
-            Time.timeScale = 1f;
-        }
-
-        if (!string.IsNullOrEmpty(mainMenuSceneName))
-        {
-            SceneManager.LoadScene(mainMenuSceneName);
-        }
-        else
-        {
-            Debug.LogWarning("Main menu scene name not set in PauseMenuController");
-        }
-    }
-
+    /// <summary>Quits the application.</summary>
     public void ExitGame()
     {
-        Debug.Log("=================================");
-        Debug.Log("EXITGAME() CALLED!!!");
-        Debug.Log("=================================");
-        
-        if (!isOwner)
-            return;
-
-        Debug.Log("ExitGame() executing - Stopping play mode");
-        
         #if UNITY_EDITOR
         UnityEditor.EditorApplication.isPlaying = false;
         #else
         Application.Quit();
         #endif
+    }
+
+    /// <summary>Opens the options panel and hides the pause panel.</summary>
+    public void OpenOptions()
+    {
+        if (pauseMenuUI != null)
+            pauseMenuUI.SetActive(false);
+
+        if (optionsMenu != null)
+            optionsMenu.Open(this);
+        else
+            Debug.LogWarning("[PauseMenu] OptionsMenuController not assigned.");
+    }
+
+    /// <summary>Restores the pause panel. Called by OptionsMenuController on Back.</summary>
+    public void ShowPausePanel()
+    {
+        if (pauseMenuUI != null)
+            pauseMenuUI.SetActive(true);
     }
 }
