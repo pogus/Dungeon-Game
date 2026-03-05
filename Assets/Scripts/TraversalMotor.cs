@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>
 /// Self-contained ledge traversal state machine.
 /// Attach to the same GameObject as PlayerController.
-/// Call Initialize() from PlayerController.Awake(), then Tick() every FixedUpdate when IsActive.
+/// Call Initialize()bgfdbfgf from PlayerController.Awake(), then Tick() every FixedUpdate when IsActive.
 /// </summary>
 public class TraversalMotor : MonoBehaviour
 {
@@ -16,17 +16,20 @@ public class TraversalMotor : MonoBehaviour
         None,
         LedgeHang,   // hanging idle — awaiting input
         Shimmy,      // moving laterally along the ledge edge
-        CornerWrap,  // Bezier arc around a convex corner
-        Hop,         // arc to adjacent ledge          (A/D + Space)
-        Drop,        // arc down to lower ledge        (Left Ctrl)
-        HangUp,      // arc up to higher ledge         (W + Space)
-        Climb        // pulling up onto platform top   (Space alone)
+        CornerWrap,  // Bezier arc around a convex 90° corner
+        Hop,         // arc laterally to an adjacent ledge  (A/D + Space)
+        Drop,        // arc down to a lower ledge            (Left Ctrl)
+        HangUp,      // arc up to a higher ledge             (W + Space)
+        Climb        // pulling up onto platform top          (Space)
     }
 
+    /// <summary>Current traversal state. Only one state can be active at a time.</summary>
     public TraversalState State { get; private set; } = TraversalState.None;
+
+    /// <summary>True while any traversal state is active. PlayerController must gate movement/gravity on this.</summary>
     public bool IsActive => State != TraversalState.None;
 
-    /// <summary>IK at full weight during hang / shimmy / corner wrap. Fades out for arcs and climb.</summary>
+    /// <summary>True during states that want hand IK at full weight.</summary>
     public bool WantsIK => State == TraversalState.LedgeHang
                         || State == TraversalState.Shimmy
                         || State == TraversalState.CornerWrap;
@@ -96,18 +99,18 @@ public class TraversalMotor : MonoBehaviour
     private CharacterController controller;
     private Animator animator;
 
-    // Current ledge data
+    // Current ledge
     private Vector3 hangPosition;   // capsule-origin position while hanging
     private Vector3 surfacePoint;   // world position of the ledge top surface
     private Vector3 wallNormal;
     private RaycastHit wallHit;
 
-    // Snap-to-hang on grab
+    // Snap-to-hang
     private Vector3 snapFrom;
     private float snapTimer;
     private const float SnapDuration = 0.12f;
 
-    // Arc state — shared between Hop, Drop, and HangUp
+    // Arc state — shared by Hop, Drop, and HangUp
     private Vector3 arcFrom, arcTo;
     private Vector3 arcNewNormal;
     private RaycastHit arcNewWallHit;
@@ -136,9 +139,10 @@ public class TraversalMotor : MonoBehaviour
     private static readonly int HashHangUp = Animator.StringToHash("HangUp");
 
     // =========================================================================
-    // INITIALIZE
+    // INITIALIZE — call from PlayerController.Awake
     // =========================================================================
 
+    /// <summary>Wires up required dependencies. Must be called before any Tick() or GrabLedge() calls.</summary>
     public void Initialize(CharacterController cc, Animator anim, LayerMask layers, string tag)
     {
         controller = cc;
@@ -151,6 +155,9 @@ public class TraversalMotor : MonoBehaviour
     // ENTER — called by PlayerController when a ledge grab is detected
     // =========================================================================
 
+    /// <summary>
+    /// Transitions into LedgeHang. wallHitIn is the wall-face contact; surfaceHit is the top-surface contact.
+    /// </summary>
     public void GrabLedge(RaycastHit wallHitIn, RaycastHit surfaceHit)
     {
         wallHit = wallHitIn;
@@ -167,9 +174,10 @@ public class TraversalMotor : MonoBehaviour
         SetAnimatorHang(true);
         SetState(TraversalState.LedgeHang);
 
-        if (showDebugLogs) Debug.Log($"[Traversal] GrabLedge hangPos={hangPosition} surfY={surfacePoint.y:F2}");
+        if (showDebugLogs) Debug.Log($"[Traversal] GrabLedge → hangPos={hangPosition}  surfaceY={surfacePoint.y:F2}");
     }
 
+    /// <summary>Drops off the ledge without arcing — player falls freely.</summary>
     public void Release()
     {
         SetAnimatorHang(false);
@@ -178,9 +186,13 @@ public class TraversalMotor : MonoBehaviour
     }
 
     // =========================================================================
-    // TICK
+    // TICK — call every FixedUpdate when IsActive
     // =========================================================================
 
+    /// <summary>
+    /// Advances the state machine one physics step.
+    /// jumpPressed and dropPressed are single-frame flags; PlayerController clears them after this call.
+    /// </summary>
     public void Tick(Vector2 moveInput, bool jumpPressed, bool dropPressed)
     {
         switch (State)
@@ -196,17 +208,18 @@ public class TraversalMotor : MonoBehaviour
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    // HANG IDLE
+    // HANG
     // ─────────────────────────────────────────────────────────────────────────
 
     private void TickHang(Vector2 input, bool jumpPressed, bool dropPressed)
     {
-        // Smooth snap toward hang position; skip immediately on any lateral input
+        // Smooth snap toward hang position
         if (snapTimer < SnapDuration)
         {
             snapTimer += Time.fixedDeltaTime;
             float st = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(snapTimer / SnapDuration));
             MovePlayerTo(Vector3.Lerp(snapFrom, hangPosition, st));
+            // Skip remaining snap as soon as lateral input arrives
             if (Mathf.Abs(input.x) > 0.2f) snapTimer = SnapDuration;
         }
 
@@ -214,19 +227,19 @@ public class TraversalMotor : MonoBehaviour
 
         if (jumpPressed)
         {
-            // FIX #1: Hop check was COMPLETELY MISSING from TickHang.
-            // A/D + Space from idle hang always fell through to StartClimb() instead
-            // of hopping, because the hop dispatch only existed in TickShimmy.
-            // Now: A/D + Space → hop first, W + Space → hang-up, Space alone → climb.
-            if (Mathf.Abs(input.x) > 0.4f && TryHop(Mathf.Sign(input.x))) return;
+            // W + Space: jump up to a higher ledge on the same wall if one exists
             if (input.y > 0.4f && TryHangUp()) return;
+            // Space (any other direction, or W+Space with no valid higher ledge): climb onto platform
             StartClimb();
             return;
         }
 
-        // Lateral input → begin shimmy (no immediate step this frame; step starts next)
+        // Lateral input → begin shimmy
         if (Mathf.Abs(input.x) > 0.2f)
+        {
             SetState(TraversalState.Shimmy);
+            TickShimmy(input, false, false);
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -235,6 +248,7 @@ public class TraversalMotor : MonoBehaviour
 
     private void TickShimmy(Vector2 input, bool jumpPressed, bool dropPressed)
     {
+        // No lateral input → return to idle hang
         if (Mathf.Abs(input.x) < 0.1f)
         {
             SetState(TraversalState.LedgeHang);
@@ -247,7 +261,9 @@ public class TraversalMotor : MonoBehaviour
 
         if (jumpPressed)
         {
+            // Strong lateral + jump → hop to adjacent ledge in shimmy direction
             if (Mathf.Abs(input.x) > 0.4f && TryHop(Mathf.Sign(input.x))) return;
+            // Weak or hop failed → climb current ledge
             StartClimb();
             return;
         }
@@ -264,7 +280,7 @@ public class TraversalMotor : MonoBehaviour
         }
         else if (TryStartCornerWrap(sign, snap))
         {
-            // Corner arc started — restore snapshot; TickCornerWrap drives position
+            // Arc started — restore snapshot; TickCornerWrap drives position from here
             MovePlayerTo(snap.Position);
             RestoreSnapshot(snap);
             animator.SetBool(HashIsShimmyLeft, sign < 0);
@@ -272,7 +288,7 @@ public class TraversalMotor : MonoBehaviour
         }
         else
         {
-            // End of ledge — revert
+            // End of ledge — revert everything
             MovePlayerTo(snap.Position);
             RestoreSnapshot(snap);
             animator.SetBool(HashIsShimmyLeft, false);
@@ -300,7 +316,7 @@ public class TraversalMotor : MonoBehaviour
             hangPosition = cwTo;
             surfacePoint = new Vector3(cwTo.x, cwSurfaceY, cwTo.z);
             RefreshIK();
-            snapTimer = SnapDuration;
+            snapTimer = SnapDuration; // already at target — skip snap
             animator.SetBool(HashIsShimmyLeft, false);
             animator.SetBool(HashIsShimmyRight, false);
             SetState(TraversalState.LedgeHang);
@@ -309,7 +325,7 @@ public class TraversalMotor : MonoBehaviour
     }
 
     // ─────────────────────────────────────────────────────────────────────────
-    // ARC  (Hop / Drop / HangUp — share the same update; differ only by arcHeight)
+    // ARC  (Hop / Drop / HangUp — differ only in arcHeight and the trigger fired)
     // ─────────────────────────────────────────────────────────────────────────
 
     private void TickArc()
@@ -319,7 +335,7 @@ public class TraversalMotor : MonoBehaviour
         float s = Mathf.SmoothStep(0f, 1f, t);
 
         Vector3 pos = Vector3.Lerp(arcFrom, arcTo, s);
-        pos.y += arcHeight * 4f * t * (1f - t);
+        pos.y += arcHeight * 4f * t * (1f - t);     // parabolic arc component
         MovePlayerTo(pos);
 
         if (t >= 1f)
@@ -343,7 +359,7 @@ public class TraversalMotor : MonoBehaviour
 
     private void StartClimb()
     {
-        MovePlayerTo(hangPosition);
+        MovePlayerTo(hangPosition);         // snap to exact hang first so curve math is clean
         climbStartPos = hangPosition;
         climbTargetPos = ComputeClimbTarget();
         climbTriggerSent = false;
@@ -382,13 +398,12 @@ public class TraversalMotor : MonoBehaviour
     }
 
     // =========================================================================
-    // HOP
+    // HOP  — arc to adjacent ledge  (A/D + Space)
     // =========================================================================
 
     private bool TryHop(float sign)
     {
-        // Cast from hand height so the probe hits the upper portion of the target wall,
-        // not the middle — important because we need to find the ledge top surface.
+        // Cast from hand height — hands are at ledge surface level while hanging
         float handY = transform.position.y + controller.center.y + controller.height * 0.45f;
         Vector3 origin = new Vector3(transform.position.x, handY, transform.position.z);
         Vector3 dir = transform.right * sign;
@@ -398,8 +413,7 @@ public class TraversalMotor : MonoBehaviour
             || !IsClimbable(wallResult.collider))
         { if (showDebugLogs) Debug.Log("[Hop] No climbable wall hit."); return false; }
 
-        // Surface scan: start well above the current surface and cast generously down
-        // so the ledge top is always found regardless of the wall-contact height.
+        // Surface scan: start generously above and cast far down to always find the ledge top
         float currentSurfY = transform.position.y + controller.center.y + controller.height * 0.5f;
         float scanTopY = Mathf.Max(currentSurfY, wallResult.point.y) + 3f;
         Vector3 scanOrigin = new Vector3(
@@ -411,9 +425,8 @@ public class TraversalMotor : MonoBehaviour
         if (!Physics.Raycast(scanOrigin, Vector3.down, out RaycastHit surfHit, 10f, ledgeLayers))
         { if (showDebugLogs) Debug.Log("[Hop] Surface scan missed."); return false; }
 
-        // Reject if the target surface is unreachably far above/below
         if (Mathf.Abs(surfHit.point.y - currentSurfY) > 4f)
-        { if (showDebugLogs) Debug.Log("[Hop] Surface out of vertical range."); return false; }
+        { if (showDebugLogs) Debug.Log("[Hop] Target surface out of vertical range."); return false; }
 
         float targetHangY = surfHit.point.y - controller.center.y - controller.height * 0.5f;
         Vector3 targetPos = new Vector3(
@@ -429,15 +442,15 @@ public class TraversalMotor : MonoBehaviour
     }
 
     // =========================================================================
-    // DROP
+    // DROP  — arc down to lower ledge  (Left Ctrl)
     // =========================================================================
 
     private void TryDrop()
     {
-        // FIX: Cast origin shifted halfway toward the wall (not from player origin which
-        // is one radius OUT from the wall face). This keeps the downward cast near the
-        // wall face so it reliably hits horizontal ledge surfaces on the wall, not open air.
-        // Also start from slightly below hangPosition.y so we skip the current ledge geometry.
+        // Start below the current hang position so the cast skips the ledge we are
+        // already holding and finds the next one down. Using transform.position.y + 0.1f
+        // (capsule centre) caused the sphere to graze the current ledge edge and land
+        // on whatever was further below it rather than the immediately lower ledge.
         Vector3 castOrigin = new Vector3(
             hangPosition.x - wallNormal.x * (controller.radius * 0.5f),
             hangPosition.y - 0.35f,
@@ -449,7 +462,7 @@ public class TraversalMotor : MonoBehaviour
             || !IsClimbable(lowerHit.collider))
         {
             Release();
-            if (showDebugLogs) Debug.Log("[Drop] No lower Climbable ledge — releasing.");
+            if (showDebugLogs) Debug.Log("[Drop] No lower ledge — releasing.");
             return;
         }
 
@@ -458,11 +471,11 @@ public class TraversalMotor : MonoBehaviour
 
         StartArc(TraversalState.Drop, targetPos, wallHit, lowerHit.point.y, dropDuration, 0f);
         animator.SetTrigger(HashDropLedge);
-        if (showDebugLogs) Debug.Log($"[Drop] → {targetPos} (surfY={lowerHit.point.y:F2})");
+        if (showDebugLogs) Debug.Log($"[Drop] → {targetPos}  (surfY={lowerHit.point.y:F2})");
     }
 
     // =========================================================================
-    // HANG UP
+    // HANG UP  — arc to higher ledge on same wall  (W + Space)
     // =========================================================================
 
     private bool TryHangUp()
@@ -473,19 +486,17 @@ public class TraversalMotor : MonoBehaviour
         if (!Physics.SphereCast(origin, controller.radius * 0.4f, Vector3.up,
                 out RaycastHit ceilHit, hangUpMaxDistance, ledgeLayers, QueryTriggerInteraction.Ignore)
             || !IsClimbable(ceilHit.collider))
-        { if (showDebugLogs) Debug.Log("[HangUp] No climbable geometry above."); return false; }
+        { if (showDebugLogs) Debug.Log("[HangUp] No geometry above."); return false; }
 
-        // FIX #4: Threshold was controller.height * 0.5f (~0.9m for a standard capsule).
-        // This rejected valid "sandwiched" ledges that were close but still higher than the
-        // player's head — e.g. a mid-level ledge 0.6m above head was blocked.
-        // Lowered to controller.height * 0.25f (~0.45m) to accept closely-stacked ledges
-        // while still rejecting false hits on the underside of the current ledge itself.
-        float verticalGain = ceilHit.point.y - headY;
-        if (verticalGain < controller.height * 0.25f)
-        { if (showDebugLogs) Debug.Log("[HangUp] Geometry not high enough above head."); return false; }
+        // Allow any climbable geometry above — the previous same-collider restriction
+        // rejected valid higher ledges (separate collider) and fell back to StartClimb(),
+        // which then clipped through the platform above. Instead, verify there is enough
+        // vertical gain to rule out false hits on the underside of the current ledge.
+        float verticalGain = ceilHit.point.y - (transform.position.y + controller.center.y + controller.height * 0.5f);
+        if (verticalGain < controller.height * 0.5f)
+        { if (showDebugLogs) Debug.Log("[HangUp] Hit geometry is not high enough above — ignoring."); return false; }
 
-        // Top-surface scan: start 2m above the underside to cover thick platforms.
-        // Old: 0.5m lift + 0.7m cast → only 0.2m below underside; missed anything thicker.
+        // Top-surface scan: start 2 m above the underside hit to handle thick platforms
         Vector3 topScan = new Vector3(transform.position.x, ceilHit.point.y + 2f, transform.position.z);
         if (!Physics.Raycast(topScan, Vector3.down, out RaycastHit topHit, 3f, ledgeLayers))
         { if (showDebugLogs) Debug.Log("[HangUp] Top surface scan missed."); return false; }
@@ -495,7 +506,7 @@ public class TraversalMotor : MonoBehaviour
 
         StartArc(TraversalState.HangUp, targetPos, wallHit, topHit.point.y, hangUpDuration, 0f);
         animator.SetTrigger(HashHangUp);
-        if (showDebugLogs) Debug.Log($"[HangUp] → {targetPos} (surfY={topHit.point.y:F2})");
+        if (showDebugLogs) Debug.Log($"[HangUp] → {targetPos}  (surfY={topHit.point.y:F2})");
         return true;
     }
 
@@ -507,6 +518,7 @@ public class TraversalMotor : MonoBehaviour
     {
         float surfY = snap.Position.y + controller.center.y + controller.height * 0.5f;
 
+        // Probe origin: one cornerLookAhead step in the shimmy direction, at surface level
         Vector3 probeOrigin = new Vector3(
             snap.Position.x + transform.right.x * sign * cornerLookAhead,
             surfY - 0.1f,
@@ -516,6 +528,7 @@ public class TraversalMotor : MonoBehaviour
         RaycastHit newWH = default;
         bool found = false;
 
+        // Sweep from 15° to 165° around the shimmy direction to locate the new wall face
         for (float angle = 15f; angle <= 165f; angle += 10f)
         {
             Vector3 probe = Quaternion.AngleAxis(sign * angle, Vector3.up) * (-snap.WallNormal);
@@ -535,16 +548,13 @@ public class TraversalMotor : MonoBehaviour
 
         if (!found) return false;
 
-        // FIX #3: Widened corner surface scan.
-        // Was: surfY + 0.2f origin, 0.6f cast → only 0.4m total window, missed corners
-        // where the new wall face has a slightly different surface height.
-        // Now: surfY + 0.4f origin, 1.0f cast → 0.6m window below estimated surface.
+        // Tight surface scan on new wall — same 0.4 m window as TryRefreshContact
         Vector3 surfScanOrigin = new Vector3(
             newWH.point.x + newWH.normal.x * 0.1f,
-            surfY + 0.4f,
+            surfY + 0.2f,
             newWH.point.z + newWH.normal.z * 0.1f
         );
-        if (!Physics.Raycast(surfScanOrigin, Vector3.down, out RaycastHit surfHit, 1.0f, ledgeLayers))
+        if (!Physics.Raycast(surfScanOrigin, Vector3.down, out RaycastHit surfHit, 0.6f, ledgeLayers))
             return false;
 
         float newHangY = surfHit.point.y - controller.center.y - controller.height * 0.5f;
@@ -554,7 +564,7 @@ public class TraversalMotor : MonoBehaviour
             newWH.point.z + newWH.normal.z * controller.radius
         );
 
-        // Bezier control point at the exact corner vertex, pulled slightly outward
+        // Bezier control point: the corner vertex, pulled outward from both wall faces
         Vector3 cornerVtx = ComputeCornerVertex2D(snap.WallNormal, snap.WallHit.point,
                                                    newWH.normal, newWH.point, surfHit.point.y);
         Vector3 outDir = (snap.WallNormal + newWH.normal).normalized;
@@ -573,41 +583,36 @@ public class TraversalMotor : MonoBehaviour
         cwSign = sign;
         SetState(TraversalState.CornerWrap);
 
-        if (showDebugLogs) Debug.Log($"[CornerWrap] {snap.HangPos} → {newLedge}");
+        if (showDebugLogs) Debug.Log($"[CornerWrap] Started: {snap.HangPos} → {newLedge}");
         return true;
     }
 
     // =========================================================================
-    // CONTACT REFRESH — verifies the ledge is still valid after a shimmy step
+    // CONTACT REFRESH  — verifies ledge is still valid after a shimmy step
     // =========================================================================
 
     private bool TryRefreshContact()
     {
         float surfY = transform.position.y + controller.center.y + controller.height * 0.5f;
         Vector3 origin = new Vector3(transform.position.x, surfY - 0.1f, transform.position.z);
-
-        // -wallNormal = stable "toward wall" direction; never drifts like transform.forward does.
-        // Using transform.forward caused intermittent shimmy stops because it only updates
-        // on successful steps and diverges from the wall after lateral movement.
         Vector3 toWall = -wallNormal; toWall.y = 0f; toWall.Normalize();
 
+        // Using -wallNormal (not transform.forward) so the cast stays perpendicular
+        // to the wall face even as the player drifts laterally along it
         if (!Physics.Raycast(origin, toWall, out RaycastHit newWH,
                 controller.radius + 0.25f, ledgeLayers, QueryTriggerInteraction.Ignore)
             || !IsClimbable(newWH.collider))
             return false;
 
-        // FIX #2: Widened surface scan window.
-        // Was: surfY + 0.2f origin, 0.4f cast → only ±0.2m from estimated surface.
-        // Any slight height undulation in the ledge geometry caused the scan to miss
-        // and the shimmy step to revert — the root cause of "random stops while shimmying".
-        // Now: surfY + 0.4f origin, 0.8f cast → ±0.4m window; handles platform variation
-        // while still being narrow enough to not pick up a higher ledge above.
+        // Tight surface scan: 0.4 m window just above current surface level.
+        // The narrow window prevents a higher ledge from being mistaken for this one,
+        // which was causing shimmy to fail on sandwiched ledge geometry.
         Vector3 surfOrigin = new Vector3(
             transform.position.x + toWall.x * (controller.radius + 0.05f),
-            surfY + 0.4f,
+            surfY + 0.2f,
             transform.position.z + toWall.z * (controller.radius + 0.05f)
         );
-        if (!Physics.Raycast(surfOrigin, Vector3.down, out RaycastHit surfHit, 0.8f, ledgeLayers))
+        if (!Physics.Raycast(surfOrigin, Vector3.down, out RaycastHit surfHit, 0.4f, ledgeLayers))
             return false;
 
         // Commit
@@ -620,6 +625,7 @@ public class TraversalMotor : MonoBehaviour
         );
         surfacePoint = surfHit.point;
 
+        // Y-correct the player to sit flush with the refreshed ledge height
         transform.position = hangPosition;
         ApplyFacing(wallNormal);
         RefreshIK();
@@ -647,11 +653,13 @@ public class TraversalMotor : MonoBehaviour
     }
 
     private Vector3 ComputeHangPos(Vector3 wallPoint, float surfaceY)
-        => new Vector3(
+    {
+        return new Vector3(
             wallPoint.x + wallNormal.x * controller.radius,
             surfaceY - controller.center.y - controller.height * 0.5f,
             wallPoint.z + wallNormal.z * controller.radius
         );
+    }
 
     private Vector3 ComputeClimbTarget()
     {
@@ -702,7 +710,7 @@ public class TraversalMotor : MonoBehaviour
         State = newState;
     }
 
-    // ─── Snapshot — used to revert a shimmy step on failure ──────────────────
+    // ─── Snapshot struct — for shimmy revert on miss ──────────────────────────
 
     private struct ShimmySnapshot
     {
@@ -741,15 +749,12 @@ public class TraversalMotor : MonoBehaviour
         return u * u * a + 2f * u * t * b + t * t * c;
     }
 
-    /// <summary>
-    /// Finds the XZ intersection of two vertical wall planes — the actual physical corner vertex.
-    /// Solved as a 2D linear system from the two plane equations; exact for any corner angle.
-    /// </summary>
+    /// <summary>Finds the XZ intersection of two vertical wall planes (the wall corner vertex).</summary>
     private static Vector3 ComputeCornerVertex2D(
         Vector3 nA, Vector3 pA, Vector3 nB, Vector3 pB, float y)
     {
         float det = nA.x * nB.z - nA.z * nB.x;
-        if (Mathf.Abs(det) < 0.001f) return Vector3.Lerp(pA, pB, 0.5f);
+        if (Mathf.Abs(det) < 0.001f) return Vector3.Lerp(pA, pB, 0.5f); // nearly parallel — fallback
         float da = nA.x * pA.x + nA.z * pA.z;
         float db = nB.x * pB.x + nB.z * pB.z;
         return new Vector3((da * nB.z - db * nA.z) / det, y, (nA.x * db - nB.x * da) / det);
@@ -763,21 +768,26 @@ public class TraversalMotor : MonoBehaviour
 
         Gizmos.color = Color.cyan;
         Gizmos.DrawWireSphere(hangPosition, 0.12f);
-        Gizmos.color = Color.green;
-        Gizmos.DrawWireSphere(ComputeClimbTarget(), 0.10f);
+
+        if (State != TraversalState.Climb)
+        {
+            Gizmos.color = Color.green;
+            Gizmos.DrawWireSphere(ComputeClimbTarget(), 0.10f);
+        }
+
         Gizmos.color = Color.blue;
         Gizmos.DrawLine(hangPosition, hangPosition + wallNormal * 0.8f);
 
         if (State == TraversalState.CornerWrap)
         {
             Gizmos.color = Color.yellow;
-            Gizmos.DrawWireSphere(cwControl, 0.08f);
             for (int i = 0; i < 12; i++)
             {
                 float t0 = i / 12f, t1 = (i + 1) / 12f;
                 Gizmos.DrawLine(QuadBezier(cwFrom, cwControl, cwTo, t0),
                                 QuadBezier(cwFrom, cwControl, cwTo, t1));
             }
+            Gizmos.DrawWireSphere(cwControl, 0.08f);
         }
 
         if (State == TraversalState.Hop || State == TraversalState.Drop || State == TraversalState.HangUp)

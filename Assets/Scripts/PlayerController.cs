@@ -68,9 +68,11 @@ public class PlayerController : NetworkBehaviour
     private bool isJumping;
     private bool dropFlag;
 
-    // Set true for exactly one LateUpdate frame when a jump fires — drives the
-    // one-shot IsJumping pulse so AnyState→Jump Start only fires once.
-    private bool jumpAnimPulse;
+    // Holds IsJumping = true long enough for the Animator to reliably pick it up
+    // and begin the Jump Start crossfade, but clears before Jump Start exits
+    // to Jump Falling (preventing an AnyState re-entry loop).
+    private float jumpAnimHoldTimer;
+    private const float JumpAnimHoldDuration = 0.15f;
 
     // ─── Wall ─────────────────────────────────────────────────────────────────
     private bool isWallSliding;
@@ -206,7 +208,8 @@ public class PlayerController : NetworkBehaviour
         {
             velocity.y = Mathf.Sqrt(jumpHeight * -2f * gravity);
             isJumping = true;
-            jumpAnimPulse = true;
+            jumpAnimHoldTimer = JumpAnimHoldDuration;
+            animator.CrossFade(HashJumpStart, 0.05f, 0);
         }
     }
 
@@ -283,7 +286,8 @@ public class PlayerController : NetworkBehaviour
         lastWallNormal = wallNormal;
         isWallSliding = false;
         isJumping = true;
-        jumpAnimPulse = true;
+        jumpAnimHoldTimer = JumpAnimHoldDuration;
+        animator.CrossFade(HashJumpStart, 0.05f, 0);
     }
 
     // =========================================================================
@@ -452,10 +456,12 @@ public class PlayerController : NetworkBehaviour
         animator.SetBool(HashIsWallSliding, isWallSliding);
         animator.SetFloat(HashVelocityY, velocity.y);
 
-        // FIX #6: IsJumping is a one-frame pulse — written before clearing the flag
-        // so the animator reads true exactly once, preventing AnyState→Jump Start looping.
-        animator.SetBool(HashIsJumping, jumpAnimPulse);
-        jumpAnimPulse = false;
+        // Hold IsJumping true for a short window so the Animator reliably picks
+        // it up, then clear it before Jump Start exits to Jump Falling.
+        if (jumpAnimHoldTimer > 0f)
+            jumpAnimHoldTimer -= Time.deltaTime;
+
+        animator.SetBool(HashIsJumping, jumpAnimHoldTimer > 0f);
 
         // Traversal animator params (IsLedgeHanging, IsShimmyLeft/Right, ClimbLedge,
         // HopL/R, DropLedge, HangUp) are driven exclusively by TraversalMotor.
@@ -472,7 +478,7 @@ public class PlayerController : NetworkBehaviour
         isMushroomBouncing = false;
         velocity.y = force;
         isJumping = true;
-        jumpAnimPulse = true;
+        jumpAnimHoldTimer = JumpAnimHoldDuration;
         lastGroundedTime = -coyoteTime;
         animator.CrossFade(HashJumpStart, 0.05f, 0);
     }
