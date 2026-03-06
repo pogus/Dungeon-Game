@@ -163,6 +163,11 @@ public class PlayerController : NetworkBehaviour
         if (!isOwner && !isServer) return;
 
         // ── Traversal motor owns all movement when active ──────────────────────
+        // Always tick the release cooldown — it runs even when traversal is inactive.
+        // If we only tick it inside Tick() (which requires IsActive), after Release()
+        // sets State=None the timer freezes at > 0 and CheckLedge is blocked forever.
+        traversalMotor.TickCooldowns();
+
         if (traversalMotor.IsActive)
         {
             // Prevent wall-slide state bleeding into traversal frames
@@ -172,12 +177,6 @@ public class PlayerController : NetworkBehaviour
             jumpFlag = false;
             dropFlag = false;
             velocity = Vector3.zero;
-            // FIX #5: Don't run CheckGround while traversal is active.
-            // CheckGround was still running every frame and setting isGrounded=true
-            // when the player grabbed a ledge near the ground (edge walk-off).
-            // This caused: animator IsGrounded=true while hanging (could trigger any2idle),
-            // and velocity.y being reset to -2 by the ground check's landing logic.
-            // Ground state is irrelevant during traversal — gravity is zeroed anyway.
             return;
         }
 
@@ -215,7 +214,12 @@ public class PlayerController : NetworkBehaviour
 
     private void LateUpdate() { UpdateAnimator(); }
     private void OnJumpServer(bool v) { }
-    private void OnJumpSent() { jumpFlag = false; }
+    // Do NOT clear jumpFlag here. onSentData fires synchronously inside Update()
+    // the moment jumpInput.value is assigned — before FixedUpdate ever runs.
+    // Clearing here meant FixedUpdate always received jumpFlag=false, so every
+    // traversal jump (hop/hangup/climb) silently never fired.
+    // FixedUpdate clears jumpFlag itself after passing it to the traversal motor.
+    private void OnJumpSent() { }
     public void OnMove(InputAction.CallbackContext ctx) { if (isOwner) moveInput.value = ctx.ReadValue<Vector2>(); }
     public void OnRun(InputAction.CallbackContext ctx) { if (isOwner) runInput.value = ctx.performed; }
 
@@ -296,7 +300,9 @@ public class PlayerController : NetworkBehaviour
 
     private void CheckLedge()
     {
-        if (!enableLedgeClimb || !isWallSliding || traversalMotor.IsActive) return;
+        // IsInReleaseCooldown: player just did a free drop — don't re-grab the same ledge.
+        // Only block the grab here, NOT in CheckWall, so wall-slide still works normally.
+        if (!enableLedgeClimb || !isWallSliding || traversalMotor.IsActive || traversalMotor.IsInReleaseCooldown) return;
 
         Vector3 topCheckOrigin = transform.position + Vector3.up * (controller.height + ledgeDetectionHeight);
 
@@ -310,7 +316,7 @@ public class PlayerController : NetworkBehaviour
         if (Physics.Raycast(ledgeCheckOrigin, Vector3.down, out RaycastHit ledgeHit, castDown, wallJumpLayers))
         {
             isWallSliding = false;
-            isGrounded = false; // FIX #5: prevent ground-check flicker while hanging
+            isGrounded = false;
             traversalMotor.GrabLedge(wallHit, ledgeHit);
         }
     }
@@ -338,7 +344,7 @@ public class PlayerController : NetworkBehaviour
         wallHit = edgeWall;
         wallNormal = edgeWall.normal;
         isWallSliding = false;
-        isGrounded = false; // FIX #5: prevent ground-check flicker while hanging
+        isGrounded = false;
         traversalMotor.GrabLedge(edgeWall, topSurf);
     }
 
