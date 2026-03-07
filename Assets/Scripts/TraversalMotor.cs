@@ -114,6 +114,10 @@ public class TraversalMotor : MonoBehaviour
     private float arcCooldownTimer;
     [SerializeField] private float arcCooldown = 0.35f;
 
+    // Corner snap cooldown — after a snap, wait this many FixedUpdate frames before
+    // allowing TryCornerSnap again. Prevents the immediate re-snap on the same edge.
+    private int cornerSnapCooldown;
+
     // Release grace — after Release() (free drop) block CheckLedge re-grab only.
     // Must NOT block CheckWall — player needs wall-slide on the next wall immediately.
     private float releaseCooldownTimer;
@@ -311,12 +315,23 @@ public class TraversalMotor : MonoBehaviour
             RestoreSnapshot(snap);
 
             // Attempt instant corner snap: look for an adjacent wall face.
-            // On success: facing and ledge data update and shimmy continues
-            // on the new face next frame. On failure: true end of ledge.
-            if (TryCornerSnap(sign))
+            // Cooldown: skip N frames after a successful snap so TryRefreshContact
+            // has time to verify the new face before we try snapping again.
+            if (cornerSnapCooldown > 0) { cornerSnapCooldown--; }
+            else if (TryCornerSnap(sign))
             {
-                animator.SetBool(HashIsShimmyLeft, sign < 0);
-                animator.SetBool(HashIsShimmyRight, sign > 0);
+                // After a successful snap: return to LedgeHang and run the brief
+                // snap-to-hang motion. This settles the player solidly on the new
+                // face before shimmy resumes. Without this, the very next shimmy step
+                // starts at the corner edge where TryRefreshContact immediately fails,
+                // the snapshot rolls back the move (but NOT the face swap), and the
+                // game reaches an inconsistent state. Holding D re-enters shimmy
+                // automatically as soon as snapTimer expires (~0.12 s).
+                snapFrom = transform.position;
+                snapTimer = 0f;
+                animator.SetBool(HashIsShimmyLeft, false);
+                animator.SetBool(HashIsShimmyRight, false);
+                SetState(TraversalState.LedgeHang);
             }
             else
             {
@@ -363,13 +378,19 @@ public class TraversalMotor : MonoBehaviour
     private void StartClimb()
     {
         MovePlayerTo(hangPosition);
-        climbStartPos = hangPosition;
+        climbStartPos = transform.position; // use actual CC position after move
         climbTargetPos = ComputeClimbTarget();
-        climbTriggerSent = false;
         climbTimer = 0f;
+
+        // Set ClimbLedge trigger BEFORE SetAnimatorHang.
+        // If the animator is in a shimmy state, trigger transitions fire immediately
+        // (before the IsShimmyX=false condition transition can fire). This ensures
+        // LedgeClimb is entered in the same frame, not deferred via LedgeHang.
+        animator.SetTrigger(HashClimbLedge);
+        climbTriggerSent = true; // already sent
+
         SetAnimatorHang(false);
         SetState(TraversalState.Climb);
-        // Always log climb positions — helps diagnose teleport issues
         Debug.Log($"[Climb] start={climbStartPos}  target={climbTargetPos}  hangPos={hangPosition}  surfPt={surfacePoint}");
     }
 
@@ -377,11 +398,8 @@ public class TraversalMotor : MonoBehaviour
     {
         climbTimer += Time.fixedDeltaTime;
 
-        if (!climbTriggerSent)
-        {
-            animator.SetTrigger(HashClimbLedge);
-            climbTriggerSent = true;
-        }
+        // Trigger already sent in StartClimb — nothing to do here.
+        // (climbTriggerSent is always true when TickClimb runs)
 
         // Safety timeout: if animator never enters LedgeClimb tag
         // (trigger consumed mid-transition, tag missing, etc.) teleport to
@@ -519,6 +537,8 @@ public class TraversalMotor : MonoBehaviour
 
     private void TryDrop()
     {
+        Debug.Log($"[Drop] TryDrop called  hangPos={hangPosition}  surfY={surfacePoint.y:F2}  maxDist={dropMaxDistance}");
+
         Vector3 castOrigin = new Vector3(
             hangPosition.x - wallNormal.x * 0.05f,
             surfacePoint.y - 0.15f,          // just below current surface — not capsule centre
@@ -528,14 +548,16 @@ public class TraversalMotor : MonoBehaviour
         if (!Physics.SphereCast(castOrigin, 0.12f, Vector3.down,
                 out RaycastHit lowerHit, dropMaxDistance, ledgeLayers, QueryTriggerInteraction.Ignore)
             || !IsClimbable(lowerHit.collider))
-        { Release(); if (showDebugLogs) Debug.Log("[Drop] No lower ledge — releasing."); return; }
+        { Release(); Debug.Log("[Drop] No lower ledge — releasing."); return; }
 
         // Require at least 0.25 m gap to avoid re-grabbing the same surface
         if (surfacePoint.y - lowerHit.point.y < 0.25f)
-        { Release(); if (showDebugLogs) Debug.Log("[Drop] Too close to current surface — releasing."); return; }
+        { Release(); Debug.Log($"[Drop] Too close (gap={surfacePoint.y - lowerHit.point.y:F2}) — releasing."); return; }
 
         float targetHangY = lowerHit.point.y - controller.center.y - controller.height * 0.5f;
         Vector3 targetPos = new Vector3(hangPosition.x, targetHangY, hangPosition.z);
+
+        Debug.Log($"[Drop] Found ledge at y={lowerHit.point.y:F2}  targetPos={targetPos}");
 
         // Fire trigger BEFORE StartArc clears IsLedgeHanging so the animator
         // is still in the hang state when it receives the trigger.
@@ -559,48 +581,72 @@ public class TraversalMotor : MonoBehaviour
 
     private bool TryHangUp()
     {
-        // Offset origin AWAY from the wall (in wallNormal direction) so the upward cast
-        // travels through open air. Without this, the cast origin is pressed against the
-        // wall face and the SphereCast immediately hits the wall geometry above the current
-        // ledge — ceilHit.point.y ≈ surfacePoint.y, fails the 0.5f gap check, returns false.
-        Vector3 origin = new Vector3(
-            transform.position.x + wallNormal.x * (controller.radius + 0.1f),
-            surfacePoint.y + 0.15f,
-            transform.position.z + wallNormal.z * (controller.radius + 0.1f)
-        );
+        // The upward ray MUST start at the wall face XZ (wallHit.point), not the player XZ.
+        // If the player has shimmied sideways, transform.position.x/z drifts away from the
+        // ledge. A straight-up ray from the player position misses the upper ledge entirely.
+        // wallHit.point is refreshed every shimmy step by TryRefreshContact, so it always
+        // reflects the current face contact point, not the original grab point.
+        float castStartY = surfacePoint.y + 0.35f;
 
-        // All HangUp logs are unconditional — always need to see these to debug
-        Debug.Log($"[HangUp] Casting up from {origin} wallNormal={wallNormal}");
+        // Three cast origins, all at wall face XZ with varying z-depth:
+        // 0: right at wallHit.point (on the face)
+        // 1: slightly inside the wall (catches bottom face of ledges flush with the wall)
+        // 2: slightly in front of the wall (catches ledges with an overhang)
+        float inset = controller.radius * 0.5f;
+        Vector3[] origins = new Vector3[]
+        {
+            new Vector3(wallHit.point.x,                       castStartY, wallHit.point.z),
+            new Vector3(wallHit.point.x - wallNormal.x * inset, castStartY, wallHit.point.z - wallNormal.z * inset),
+            new Vector3(wallHit.point.x + wallNormal.x * 0.05f, castStartY, wallHit.point.z + wallNormal.z * 0.05f),
+        };
 
-        if (!Physics.SphereCast(origin, controller.radius * 0.3f, Vector3.up,
-                out RaycastHit ceilHit, hangUpMaxDistance, ledgeLayers, QueryTriggerInteraction.Ignore)
-            || !IsClimbable(ceilHit.collider))
-        { Debug.Log("[HangUp] No climbable geometry above."); return false; }
+        Debug.Log($"[HangUp] surfY={surfacePoint.y:F2}  wallHit={wallHit.point}  wallNormal={wallNormal}");
 
-        Debug.Log($"[HangUp] Hit {ceilHit.collider.name} at y={ceilHit.point.y:F2}  surfY={surfacePoint.y:F2}  gap={ceilHit.point.y - surfacePoint.y:F2}");
+        RaycastHit ceilHit = default;
+        bool found = false;
 
-        if (ceilHit.point.y - surfacePoint.y < 0.5f)
-        { Debug.Log("[HangUp] Too close — gap < 0.5m."); return false; }
+        foreach (Vector3 orig in origins)
+        {
+            Debug.Log($"[HangUp] Casting up from {orig}");
+            if (!Physics.Raycast(orig, Vector3.up, out RaycastHit h, hangUpMaxDistance, ledgeLayers, QueryTriggerInteraction.Ignore))
+            { Debug.Log("[HangUp]   miss"); continue; }
+            if (!IsClimbable(h.collider))
+            { Debug.Log($"[HangUp]   not climbable: {h.collider.name}"); continue; }
+            float gap = h.point.y - surfacePoint.y;
+            Debug.Log($"[HangUp]   hit {h.collider.name} y={h.point.y:F2} gap={gap:F2}");
+            if (gap < 0.4f) { Debug.Log("[HangUp]   gap too small"); continue; }
+            ceilHit = h; found = true;
+            break;
+        }
 
-        // Top-surface scan: offset AWAY from wall so ray hits the upper platform top,
-        // not the top edge of the current wall face (which is at same XZ as transform.pos).
-        Vector3 topScanXZ = new Vector3(
-            transform.position.x + wallNormal.x * (controller.radius + 0.15f),
-            ceilHit.point.y + 2f,
-            transform.position.z + wallNormal.z * (controller.radius + 0.15f)
-        );
-        Debug.Log($"[HangUp] Top-surface scan from {topScanXZ} down 3f");
-        if (!Physics.Raycast(topScanXZ, Vector3.down, out RaycastHit topHit, 3f, ledgeLayers))
-        { Debug.Log("[HangUp] Top surface scan missed."); return false; }
+        if (!found) { Debug.Log("[HangUp] No climbable ledge found above."); return false; }
+
+        // Top-surface scan: cast down from above the detected ledge underside.
+        // Offset AGAINST wallNormal (inward) so the ray lands on the ledge top surface.
+        float huInset = controller.radius * 0.5f;
+        Vector3 topScan1 = new Vector3(wallHit.point.x - wallNormal.x * huInset,
+                                        ceilHit.point.y + 2f,
+                                        wallHit.point.z - wallNormal.z * huInset);
+        Debug.Log($"[HangUp] Top-surface scan from {topScan1} down 3f");
+
+        RaycastHit topHit;
+        if (!Physics.Raycast(topScan1, Vector3.down, out topHit, 3f, ledgeLayers))
+        {
+            // Fallback: scan directly above ceilHit point
+            Vector3 topScan2 = new Vector3(ceilHit.point.x, ceilHit.point.y + 2f, ceilHit.point.z);
+            Debug.Log($"[HangUp] Top-surface retry from {topScan2}");
+            if (!Physics.Raycast(topScan2, Vector3.down, out topHit, 3f, ledgeLayers))
+            { Debug.Log("[HangUp] Top surface scan missed — both probes."); return false; }
+        }
         Debug.Log($"[HangUp] Top surface at y={topHit.point.y:F2}");
 
         float targetHangY = topHit.point.y - controller.center.y - controller.height * 0.5f;
+        // Keep same XZ as player so the arc goes straight up (not diagonally)
         Vector3 targetPos = new Vector3(transform.position.x, targetHangY, transform.position.z);
 
-        // Fire trigger BEFORE StartArc clears IsLedgeHanging
         animator.SetTrigger(HashHangUp);
-        StartArc(TraversalState.HangUp, targetPos, wallHit, topHit.point.y, hangUpDuration, 0f);
-        if (showDebugLogs) Debug.Log($"[HangUp] → {targetPos} (surfY={topHit.point.y:F2})");
+        StartArc(TraversalState.HangUp, targetPos, wallHit, topHit.point.y, hangUpDuration, 0.5f);
+        Debug.Log($"[HangUp] Arc → {targetPos}  surfY={topHit.point.y:F2}");
         return true;
     }
 
@@ -644,10 +690,14 @@ public class TraversalMotor : MonoBehaviour
         // Origin: step slightly around the corner (in N2 direction) so we are in
         // front of the adjacent face, then cast in -N2 direction toward it.
         Vector3 N2 = Quaternion.AngleAxis(-90f * sign, Vector3.up) * wallNormal;
-        Vector3 aroundCorner = origin + N2 * (controller.radius + 0.2f);
+        // Push slightly inward past the corner seam so aroundCorner is clearly in
+        // front of the adjacent face, not sitting on the shared edge.
+        Vector3 aroundCorner = origin
+                             + N2 * (controller.radius + 0.25f)
+                             - wallNormal * 0.15f;   // step past the edge seam
         Vector3 castInward = -N2;
 
-        if (showDebugLogs) Debug.Log($"[CornerSnap] sign={sign}  wallFaceOrigin={origin}  N2={N2}  aroundCorner={aroundCorner}");
+        Debug.Log($"[CornerSnap] sign={sign}  wallFaceOrigin={origin}  N2={N2}  aroundCorner={aroundCorner}");
 
         // Probe list: geometric primary first, then angular fallbacks
         var probeList = new (Vector3 o, Vector3 d)[] {
@@ -666,45 +716,64 @@ public class TraversalMotor : MonoBehaviour
         {
             var (o, d) = probeList[i];
             if (!Physics.Raycast(o, d, out RaycastHit h, 1.5f, ledgeLayers, QueryTriggerInteraction.Ignore))
-            { if (showDebugLogs) Debug.Log($"[CornerSnap] Probe {i} miss  origin={o}  dir={d}"); continue; }
+            { Debug.Log($"[CornerSnap] Probe {i} miss  origin={o}  dir={d}"); continue; }
             if (!IsClimbable(h.collider))
-            { if (showDebugLogs) Debug.Log($"[CornerSnap] Probe {i} not climbable: {h.collider.name}"); continue; }
+            { Debug.Log($"[CornerSnap] Probe {i} not climbable: {h.collider.name}"); continue; }
             float dot = Vector3.Dot(h.normal, wallNormal);
             if (dot > 0.85f)
-            { if (showDebugLogs) Debug.Log($"[CornerSnap] Probe {i} same face dot={dot:F2}"); continue; }
-            if (showDebugLogs) Debug.Log($"[CornerSnap] Probe {i} HIT {h.collider.name}  normal={h.normal}  point={h.point}");
+            { Debug.Log($"[CornerSnap] Probe {i} same face dot={dot:F2}"); continue; }
+            Debug.Log($"[CornerSnap] Probe {i} HIT {h.collider.name}  normal={h.normal}  point={h.point}");
             hit = h;
             found = true;
             break;
         }
 
-        if (!found) { if (showDebugLogs) Debug.Log("[CornerSnap] All probes failed — end of ledge."); return false; }
+        if (!found) { Debug.Log("[CornerSnap] All probes failed — end of ledge."); return false; }
 
-        // Find top surface of the new face
+        // Surface scan: offset AGAINST hit.normal (inward, over the cube top).
+        // hit.normal is the outward face normal — adding it moves OUTSIDE the cube
+        // (no surface there). Subtracting moves inward onto the cube top.
+        // Also widen search: start from surfY + 1.5f and cast 3f down so ledges
+        // at slightly different heights are caught.
+        float csInset = controller.radius + 0.05f;
         Vector3 surfScan = new Vector3(
-            hit.point.x + hit.normal.x * 0.1f,
-            surfY + 0.5f,
-            hit.point.z + hit.normal.z * 0.1f
+            hit.point.x - hit.normal.x * csInset,
+            surfY + 1.5f,
+            hit.point.z - hit.normal.z * csInset
         );
-        if (showDebugLogs) Debug.Log($"[CornerSnap] Surface scan from {surfScan} down 1.2f");
-        if (!Physics.Raycast(surfScan, Vector3.down, out RaycastHit surfHit, 1.2f, ledgeLayers))
-        { if (showDebugLogs) Debug.Log("[CornerSnap] Surface scan missed — corner snap aborted."); return false; }
+        Debug.Log($"[CornerSnap] Surface scan from {surfScan} down 3f  (inward inset={csInset:F2})");
+        if (!Physics.Raycast(surfScan, Vector3.down, out RaycastHit surfHit, 3f, ledgeLayers))
+        { Debug.Log("[CornerSnap] Surface scan missed — corner snap aborted."); return false; }
 
         // Commit: instant face swap
+        Vector3 oldNormal = wallNormal; // save before overwrite
         wallNormal = hit.normal;
         wallHit = hit;
-        hangPosition = new Vector3(
+
+        Vector3 newHang = new Vector3(
             hit.point.x + hit.normal.x * controller.radius,
             surfHit.point.y - controller.center.y - controller.height * 0.5f,
             hit.point.z + hit.normal.z * controller.radius
         );
-        surfacePoint = surfHit.point;
+
+        // After snap the player is placed at the corner edge of the new face.
+        // Any shimmy step in the same direction immediately fails TryRefreshContact
+        // because the new face doesn't exist past that corner point. Nudge the hang
+        // position AGAINST the old normal (into the new face) so the player starts
+        // solidly on the new wall face, not at its endpoint.
+        float nudgeAmt = controller.radius * 1.2f;
+        newHang.x -= oldNormal.x * nudgeAmt;
+        newHang.z -= oldNormal.z * nudgeAmt;
+
+        hangPosition = newHang;
+        surfacePoint = new Vector3(newHang.x, surfHit.point.y, newHang.z);
 
         MovePlayerTo(hangPosition);
         ApplyFacing(wallNormal);
         RefreshIK();
 
-        if (showDebugLogs) Debug.Log($"[CornerSnap] Snapped to new face. Normal={wallNormal}");
+        cornerSnapCooldown = 4; // skip 4 frames before allowing another snap
+        Debug.Log($"[CornerSnap] Snapped. Normal={wallNormal}  hangPos={hangPosition}  nudge={nudgeAmt:F2}");
         return true;
     }
 
@@ -740,9 +809,16 @@ public class TraversalMotor : MonoBehaviour
         if (!Physics.Raycast(surfOrigin, Vector3.down, out RaycastHit surfHit, 1.0f, ledgeLayers))
         {
             // Wall is present but surface scan missed (seam / thin mesh edge).
-            // Accept the step without Y correction rather than aborting shimmy.
+            // Accept step WITHOUT Y correction — but MUST update hangPosition XZ.
+            // If we skip this, hangPosition stays at the original grab point.
+            // StartClimb calls MovePlayerTo(hangPosition) → teleport back to start.
             wallNormal = newWH.normal;
             wallHit = newWH;
+            hangPosition = new Vector3(
+                transform.position.x,
+                hangPosition.y,           // keep last known Y — no surface to correct from
+                transform.position.z
+            );
             ApplyFacing(wallNormal);
             RefreshIK();
             return true;
@@ -775,7 +851,7 @@ public class TraversalMotor : MonoBehaviour
     private void StartArc(TraversalState arcState, Vector3 to, RaycastHit newWallHit,
                            float newSurfaceY, float duration, float height)
     {
-        arcFrom = hangPosition;
+        arcFrom = transform.position; // not hangPosition — CC may not land exactly there
         arcTo = to;
         arcNewNormal = newWallHit.normal;
         arcNewWallHit = newWallHit;
