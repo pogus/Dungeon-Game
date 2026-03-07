@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
@@ -152,6 +153,10 @@ public class TraversalMotor : MonoBehaviour
     private static readonly int HashDropLedge = Animator.StringToHash("DropLedge");
     private static readonly int HashHangUp = Animator.StringToHash("HangUp");
 
+    // Animation clip lengths — populated once in Initialize().
+    // Used to scale animator.speed so arc animations fill the arc duration exactly.
+    private Dictionary<string, float> clipLengths = new Dictionary<string, float>();
+
     // =========================================================================
     // INITIALIZE — call from PlayerController.Awake
     // =========================================================================
@@ -162,6 +167,18 @@ public class TraversalMotor : MonoBehaviour
         animator = anim;
         ledgeLayers = layers;
         climbableTag = tag;
+
+        // Cache animation clip lengths for arc-speed matching.
+        // Clip name == asset name (filename without extension).
+        clipLengths.Clear();
+        if (animator != null && animator.runtimeAnimatorController != null)
+        {
+            foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+            {
+                if (!clipLengths.ContainsKey(clip.name))
+                    clipLengths[clip.name] = clip.length;
+            }
+        }
     }
 
     // =========================================================================
@@ -188,6 +205,7 @@ public class TraversalMotor : MonoBehaviour
 
     public void Release()
     {
+        animator.speed = 1f; // restore in case we were mid-arc
         releaseCooldownTimer = releaseCooldown; // block CheckLedge re-grab only (see IsInReleaseCooldown)
         SetAnimatorHang(false);
         SetState(TraversalState.None);
@@ -403,6 +421,7 @@ public class TraversalMotor : MonoBehaviour
 
         if (t >= 1f)
         {
+            animator.speed = 1f; // restore normal playback speed after arc
             wallNormal = arcNewNormal;
             wallHit = arcNewWallHit;
             hangPosition = arcTo;
@@ -423,6 +442,12 @@ public class TraversalMotor : MonoBehaviour
 
     private void StartClimb()
     {
+        // Sync hangPosition XZ to the player's actual position before moving.
+        // During shimmy, hangPosition is updated every step by TryRefreshContact,
+        // but the Y may lag slightly. Syncing XZ here prevents any teleport back
+        // to a stale lateral position from before shimmy/drop sequences, while
+        // MovePlayerTo still corrects the player to the proper hang height.
+        hangPosition = new Vector3(transform.position.x, hangPosition.y, transform.position.z);
         MovePlayerTo(hangPosition);
         climbStartPos = transform.position; // use actual CC position after move
         climbTargetPos = ComputeClimbTarget();
@@ -564,8 +589,9 @@ public class TraversalMotor : MonoBehaviour
         );
 
         // Fire trigger BEFORE StartArc clears IsLedgeHanging
+        string hopClip = sign > 0 ? "braced_hop_right" : "braced_hop_left";
         animator.SetTrigger(sign > 0 ? HashHopRight : HashHopLeft);
-        StartArc(TraversalState.Hop, targetPos, wallResult, surfHit.point.y, hopDuration, hopArcHeight);
+        StartArc(TraversalState.Hop, targetPos, wallResult, surfHit.point.y, hopDuration, hopArcHeight, hopClip);
         if (showDebugLogs) Debug.Log($"[Hop] {(sign > 0 ? "Right" : "Left")} → {targetPos}");
         return true;
     }
@@ -607,14 +633,16 @@ public class TraversalMotor : MonoBehaviour
         { Release(); Debug.Log($"[Drop] Too close (gap={surfacePoint.y - lowerHit.point.y:F2}) — releasing."); return; }
 
         float targetHangY = lowerHit.point.y - controller.center.y - controller.height * 0.5f;
-        Vector3 targetPos = new Vector3(hangPosition.x, targetHangY, hangPosition.z);
+        // Use current transform.position XZ — not hangPosition which may be stale
+        // after shimmy (especially when surface scan missed during a shimmy step).
+        Vector3 targetPos = new Vector3(transform.position.x, targetHangY, transform.position.z);
 
         Debug.Log($"[Drop] Found ledge at y={lowerHit.point.y:F2}  targetPos={targetPos}");
 
         // Fire trigger BEFORE StartArc clears IsLedgeHanging so the animator
         // is still in the hang state when it receives the trigger.
         animator.SetTrigger(HashDropLedge);
-        StartArc(TraversalState.Drop, targetPos, wallHit, lowerHit.point.y, dropDuration, 0f);
+        StartArc(TraversalState.Drop, targetPos, wallHit, lowerHit.point.y, dropDuration, 0f, "braced drop");
         if (showDebugLogs) Debug.Log($"[Drop] → {targetPos} (surfY={lowerHit.point.y:F2})");
     }
 
@@ -666,7 +694,7 @@ public class TraversalMotor : MonoBehaviour
             { Debug.Log($"[HangUp]   not climbable: {h.collider.name}"); continue; }
             float gap = h.point.y - surfacePoint.y;
             Debug.Log($"[HangUp]   hit {h.collider.name} y={h.point.y:F2} gap={gap:F2}");
-            if (gap < 0.4f) { Debug.Log("[HangUp]   gap too small"); continue; }
+            if (gap < 0.15f) { Debug.Log("[HangUp]   gap too small"); continue; }
             ceilHit = h; found = true;
             break;
         }
@@ -683,7 +711,7 @@ public class TraversalMotor : MonoBehaviour
         Vector3 targetPos = new Vector3(transform.position.x, targetHangY, transform.position.z);
 
         animator.SetTrigger(HashHangUp);
-        StartArc(TraversalState.HangUp, targetPos, wallHit, topSurfaceY, hangUpDuration, 0.5f);
+        StartArc(TraversalState.HangUp, targetPos, wallHit, topSurfaceY, hangUpDuration, 0.5f, "braced_hang_up");
         Debug.Log($"[HangUp] Arc → {targetPos}  surfY={topSurfaceY:F2}");
         return true;
     }
@@ -765,20 +793,11 @@ public class TraversalMotor : MonoBehaviour
 
         if (!found) { Debug.Log("[CornerSnap] All probes failed — end of ledge."); return false; }
 
-        // Surface scan: offset AGAINST hit.normal (inward, over the cube top).
-        // hit.normal is the outward face normal — adding it moves OUTSIDE the cube
-        // (no surface there). Subtracting moves inward onto the cube top.
-        // Also widen search: start from surfY + 1.5f and cast 3f down so ledges
-        // at slightly different heights are caught.
-        float csInset = controller.radius + 0.05f;
-        Vector3 surfScan = new Vector3(
-            hit.point.x - hit.normal.x * csInset,
-            surfY + 1.5f,
-            hit.point.z - hit.normal.z * csInset
-        );
-        Debug.Log($"[CornerSnap] Surface scan from {surfScan} down 3f  (inward inset={csInset:F2})");
-        if (!Physics.Raycast(surfScan, Vector3.down, out RaycastHit surfHit, 3f, ledgeLayers))
-        { Debug.Log("[CornerSnap] Surface scan missed — corner snap aborted."); return false; }
+        // Use the hit collider's AABB to get the top surface Y.
+        // The old downcast from surfY + 1.5f overshoots and hits nearby higher
+        // ledges, causing the player to jump to a different height at corners.
+        float cornerTopY = hit.collider.bounds.max.y;
+        Debug.Log($"[CornerSnap] Top surface at y={cornerTopY:F2} (from bounds of {hit.collider.name})");
 
         // Commit: instant face swap
         Vector3 oldNormal = wallNormal; // save before overwrite
@@ -787,7 +806,7 @@ public class TraversalMotor : MonoBehaviour
 
         Vector3 newHang = new Vector3(
             hit.point.x + hit.normal.x * controller.radius,
-            surfHit.point.y - controller.center.y - controller.height * 0.5f,
+            cornerTopY - controller.center.y - controller.height * 0.5f,
             hit.point.z + hit.normal.z * controller.radius
         );
 
@@ -801,7 +820,7 @@ public class TraversalMotor : MonoBehaviour
         newHang.z -= oldNormal.z * nudgeAmt;
 
         hangPosition = newHang;
-        surfacePoint = new Vector3(newHang.x, surfHit.point.y, newHang.z);
+        surfacePoint = new Vector3(newHang.x, cornerTopY, newHang.z);
 
         // Start smooth corner wrap instead of instant teleport.
         // Position and rotation lerp over cornerWrapDuration seconds.
@@ -892,7 +911,8 @@ public class TraversalMotor : MonoBehaviour
     // =========================================================================
 
     private void StartArc(TraversalState arcState, Vector3 to, RaycastHit newWallHit,
-                           float newSurfaceY, float duration, float height)
+                           float newSurfaceY, float duration, float height,
+                           string arcClipName = null)
     {
         arcFrom = transform.position; // not hangPosition — CC may not land exactly there
         arcTo = to;
@@ -903,13 +923,27 @@ public class TraversalMotor : MonoBehaviour
         arcDuration = duration;
         arcHeight = height;
 
-        // Keep IsLedgeHanging true during HangUp so the animator processes the
-        // HangUp trigger from the hanging state rather than racing with the
-        // "IsLedgeHanging=false → Falling" transition.
-        // Drop intentionally clears it — the falling animation looks better than
-        // a frozen idle-hang pose sliding downward during the arc.
-        if (arcState != TraversalState.HangUp)
-            SetAnimatorHang(false);
+        // Scale animator speed so the arc animation fills the arc duration exactly.
+        // If the clip is longer than the arc, speed up; if shorter, slow down.
+        // Restores to 1.0 in TickArc when the arc completes.
+        if (!string.IsNullOrEmpty(arcClipName)
+            && clipLengths.TryGetValue(arcClipName, out float clipLen)
+            && clipLen > 0f && duration > 0f)
+        {
+            animator.speed = clipLen / duration;
+            if (showDebugLogs) Debug.Log($"[Arc] Anim speed={animator.speed:F2}  clip={arcClipName} ({clipLen:F2}s)  arc={duration:F2}s");
+        }
+        else
+        {
+            animator.speed = 1f;
+        }
+
+        // Always clear IsLedgeHanging during arcs. This prevents the
+        // AnyState → Ledge Hang transition (condition: IsLedgeHanging=true)
+        // from yanking the animator out of the Hang Up / Drop / Hop state
+        // back to idle hang within ~0.1s. The hang bool is restored when
+        // the arc completes in TickArc.
+        SetAnimatorHang(false);
 
         SetState(arcState);
     }

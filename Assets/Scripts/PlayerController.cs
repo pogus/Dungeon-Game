@@ -460,7 +460,13 @@ public class PlayerController : NetworkBehaviour
         animator.SetBool(HashIsGrounded, isGrounded);
         animator.SetBool(HashIsRunning, isRunning && inp.magnitude > 0.1f);
         animator.SetBool(HashIsWallSliding, isWallSliding);
-        animator.SetFloat(HashVelocityY, velocity.y);
+
+        // During traversal arcs (HangUp, Drop, Hop) IsLedgeHanging is cleared so the
+        // AnyState → Ledge Hang transition doesn't yank the animator back to idle hang.
+        // But clearing it would let AnyState → Jump Falling fire (requires VelocityY < -1
+        // AND IsLedgeHanging = false). Override VelocityY to 0 during traversal so that
+        // transition stays blocked. velocity.y is stale during traversal anyway.
+        animator.SetFloat(HashVelocityY, traversalMotor.IsActive ? 0f : velocity.y);
 
         // Hold IsJumping true for a short window so the Animator reliably picks
         // it up, then clear it before Jump Start exits to Jump Falling.
