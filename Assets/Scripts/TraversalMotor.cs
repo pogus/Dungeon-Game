@@ -16,8 +16,7 @@ public class TraversalMotor : MonoBehaviour
         None,
         LedgeHang,  // hanging idle — awaiting input
         Shimmy,     // moving laterally along the ledge edge
-        // NOTE: CornerWrap removed. Corners are handled by an instant face-swap
-        // (TryCornerSnap) inside TickShimmy with no intermediate arc state.
+        CornerWrap, // smooth arc around a wall corner (position + rotation lerp)
         Hop,        // targeted arc to adjacent ledge  (A/D + Space)
         Drop,       // targeted arc to lower ledge     (Left Ctrl)
         HangUp,     // targeted arc to higher ledge    (W + Space)
@@ -27,9 +26,10 @@ public class TraversalMotor : MonoBehaviour
     public TraversalState State { get; private set; } = TraversalState.None;
     public bool IsActive => State != TraversalState.None;
 
-    // IK at full weight during hang and shimmy only
+    // IK at full weight during hang, shimmy, and corner wrap
     public bool WantsIK => State == TraversalState.LedgeHang
-                        || State == TraversalState.Shimmy;
+                        || State == TraversalState.Shimmy
+                        || State == TraversalState.CornerWrap;
 
     // IK outputs — read by PlayerController.OnAnimatorIK
     public Vector3 LeftHandTarget { get; private set; }
@@ -118,10 +118,22 @@ public class TraversalMotor : MonoBehaviour
     // allowing TryCornerSnap again. Prevents the immediate re-snap on the same edge.
     private int cornerSnapCooldown;
 
+    // Tracks the shimmy sign (+1 or -1) that failed all corner snap probes.
+    // Blocks repeated futile TryCornerSnap calls in the same direction.
+    // Cleared when the player releases input, changes direction, or shimmy succeeds.
+    private float cornerSnapBlockedSign;
+
+    // Corner wrap — smooth arc around a wall corner instead of instant snap.
+    // Lerps position and slerps rotation over cornerWrapDuration seconds.
+    private Vector3 cornerWrapFrom, cornerWrapTo;
+    private Quaternion cornerWrapRotFrom, cornerWrapRotTo;
+    private float cornerWrapTimer;
+    [SerializeField] private float cornerWrapDuration = 0.25f;
+
     // Release grace — after Release() (free drop) block CheckLedge re-grab only.
     // Must NOT block CheckWall — player needs wall-slide on the next wall immediately.
     private float releaseCooldownTimer;
-    [SerializeField] private float releaseCooldown = 0.15f;  // just blocks same-frame re-grab
+    [SerializeField] private float releaseCooldown = 0.4f;  // blocks re-grab after free drop
     public bool IsInReleaseCooldown => releaseCooldownTimer > 0f;
 
     // Climb
@@ -201,6 +213,7 @@ public class TraversalMotor : MonoBehaviour
         {
             case TraversalState.LedgeHang: TickHang(moveInput, jumpPressed, dropPressed); break;
             case TraversalState.Shimmy: TickShimmy(moveInput, jumpPressed, dropPressed); break;
+            case TraversalState.CornerWrap: TickCornerWrap(); break;
             case TraversalState.Hop:
             case TraversalState.Drop:
             case TraversalState.HangUp: TickArc(); break;
@@ -271,10 +284,9 @@ public class TraversalMotor : MonoBehaviour
     // Nothing stops shimmy except a genuine end of wall (TryRefreshContact fails
     // AND TryCornerSnap finds no adjacent face).
     //
-    // Corners: TryCornerSnap does an instant face-swap — wallNormal, hangPosition
-    // and facing update in the same frame, no arc state, no timer. Works for any
-    // corner angle including 90° boxes. The player's facing snaps at the corner
-    // which is the standard behaviour for all box-wall platformers.
+    // Corners: TryCornerSnap detects the adjacent face, commits the new ledge
+    // data, then enters CornerWrap state which smoothly lerps position and
+    // rotation around the corner over ~0.25s.
     // ─────────────────────────────────────────────────────────────────────────
 
     private void TickShimmy(Vector2 input, bool jumpPressed, bool dropPressed)
@@ -282,6 +294,7 @@ public class TraversalMotor : MonoBehaviour
         // No lateral input → return to idle hang
         if (Mathf.Abs(input.x) < 0.1f)
         {
+            cornerSnapBlockedSign = 0f;
             SetState(TraversalState.LedgeHang);
             animator.SetBool(HashIsShimmyLeft, false);
             animator.SetBool(HashIsShimmyRight, false);
@@ -297,6 +310,11 @@ public class TraversalMotor : MonoBehaviour
         }
 
         float sign = Mathf.Sign(input.x);
+
+        // Clear blocked direction when player reverses shimmy
+        if (Mathf.Abs(cornerSnapBlockedSign) > 0f && Mathf.Sign(cornerSnapBlockedSign) != Mathf.Sign(sign))
+            cornerSnapBlockedSign = 0f;
+
         var snap = TakeSnapshot();
 
         // Move one step laterally
@@ -305,6 +323,7 @@ public class TraversalMotor : MonoBehaviour
         if (TryRefreshContact())
         {
             // Ledge still valid at new position — continue
+            cornerSnapBlockedSign = 0f;
             animator.SetBool(HashIsShimmyLeft, sign < 0);
             animator.SetBool(HashIsShimmyRight, sign > 0);
         }
@@ -314,30 +333,57 @@ public class TraversalMotor : MonoBehaviour
             MovePlayerTo(snap.Position);
             RestoreSnapshot(snap);
 
-            // Attempt instant corner snap: look for an adjacent wall face.
-            // Cooldown: skip N frames after a successful snap so TryRefreshContact
-            // has time to verify the new face before we try snapping again.
             if (cornerSnapCooldown > 0) { cornerSnapCooldown--; }
-            else if (TryCornerSnap(sign))
+            else if (Mathf.Abs(cornerSnapBlockedSign) > 0f && Mathf.Sign(cornerSnapBlockedSign) == Mathf.Sign(sign))
             {
-                // After a successful snap: return to LedgeHang and run the brief
-                // snap-to-hang motion. This settles the player solidly on the new
-                // face before shimmy resumes. Without this, the very next shimmy step
-                // starts at the corner edge where TryRefreshContact immediately fails,
-                // the snapshot rolls back the move (but NOT the face swap), and the
-                // game reaches an inconsistent state. Holding D re-enters shimmy
-                // automatically as soon as snapTimer expires (~0.12 s).
-                snapFrom = transform.position;
-                snapTimer = 0f;
+                // Already proven no adjacent face in this direction — stop retrying.
                 animator.SetBool(HashIsShimmyLeft, false);
                 animator.SetBool(HashIsShimmyRight, false);
-                SetState(TraversalState.LedgeHang);
+            }
+            else if (TryCornerSnap(sign))
+            {
+                // TryCornerSnap entered CornerWrap state — nothing else needed here.
+                cornerSnapBlockedSign = 0f;
             }
             else
             {
+                cornerSnapBlockedSign = sign;
                 animator.SetBool(HashIsShimmyLeft, false);
                 animator.SetBool(HashIsShimmyRight, false);
             }
+        }
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // CORNER WRAP — smooth arc around a wall corner
+    //
+    // Lerps position and slerps rotation over cornerWrapDuration so the
+    // player slides around the corner visually instead of snapping 90°.
+    // On completion enters LedgeHang at the new face.
+    // ─────────────────────────────────────────────────────────────────────────
+
+    private void TickCornerWrap()
+    {
+        cornerWrapTimer += Time.fixedDeltaTime;
+        float t = Mathf.Clamp01(cornerWrapTimer / cornerWrapDuration);
+        float s = Mathf.SmoothStep(0f, 1f, t);
+
+        Vector3 pos = Vector3.Lerp(cornerWrapFrom, cornerWrapTo, s);
+        transform.rotation = Quaternion.Slerp(cornerWrapRotFrom, cornerWrapRotTo, s);
+
+        controller.enabled = false;
+        transform.position = pos;
+        controller.enabled = true;
+
+        RefreshIK();
+
+        if (t >= 1f)
+        {
+            snapFrom = transform.position;
+            snapTimer = SnapDuration; // already at target — skip snap-to-hang
+            cornerSnapCooldown = 8;
+            SetState(TraversalState.LedgeHang);
+            if (showDebugLogs) Debug.Log("[CornerWrap] Complete → LedgeHang.");
         }
     }
 
@@ -539,10 +585,16 @@ public class TraversalMotor : MonoBehaviour
     {
         Debug.Log($"[Drop] TryDrop called  hangPos={hangPosition}  surfY={surfacePoint.y:F2}  maxDist={dropMaxDistance}");
 
+        // Cast origin must be at/behind the wall face, NOT in front.
+        // hangPosition is controller.radius in front of the face — the sphere from
+        // there misses flush-stacked ledges whose top surface ends at the wall plane.
+        // Using wallHit.point (on the face) with a small inward offset ensures the
+        // sphere intersects the lower ledge's top surface. The origin is inside the
+        // current ledge's collider volume, which Physics.SphereCast ignores (starts inside).
         Vector3 castOrigin = new Vector3(
-            hangPosition.x - wallNormal.x * 0.05f,
-            surfacePoint.y - 0.15f,          // just below current surface — not capsule centre
-            hangPosition.z - wallNormal.z * 0.05f
+            wallHit.point.x - wallNormal.x * 0.1f,
+            surfacePoint.y - 0.15f,          // just below current surface
+            wallHit.point.z - wallNormal.z * 0.1f
         );
 
         if (!Physics.SphereCast(castOrigin, 0.12f, Vector3.down,
@@ -621,39 +673,23 @@ public class TraversalMotor : MonoBehaviour
 
         if (!found) { Debug.Log("[HangUp] No climbable ledge found above."); return false; }
 
-        // Top-surface scan: cast down from above the detected ledge underside.
-        // Offset AGAINST wallNormal (inward) so the ray lands on the ledge top surface.
-        float huInset = controller.radius * 0.5f;
-        Vector3 topScan1 = new Vector3(wallHit.point.x - wallNormal.x * huInset,
-                                        ceilHit.point.y + 2f,
-                                        wallHit.point.z - wallNormal.z * huInset);
-        Debug.Log($"[HangUp] Top-surface scan from {topScan1} down 3f");
+        // Use the collider's AABB to get the top surface Y of the ledge we hit.
+        // The old approach cast down from ceilHit.point.y + 2f which overshot past
+        // higher stacked ledges and landed on the wrong one.
+        float topSurfaceY = ceilHit.collider.bounds.max.y;
+        Debug.Log($"[HangUp] Top surface at y={topSurfaceY:F2} (from bounds of {ceilHit.collider.name})");
 
-        RaycastHit topHit;
-        if (!Physics.Raycast(topScan1, Vector3.down, out topHit, 3f, ledgeLayers))
-        {
-            // Fallback: scan directly above ceilHit point
-            Vector3 topScan2 = new Vector3(ceilHit.point.x, ceilHit.point.y + 2f, ceilHit.point.z);
-            Debug.Log($"[HangUp] Top-surface retry from {topScan2}");
-            if (!Physics.Raycast(topScan2, Vector3.down, out topHit, 3f, ledgeLayers))
-            { Debug.Log("[HangUp] Top surface scan missed — both probes."); return false; }
-        }
-        Debug.Log($"[HangUp] Top surface at y={topHit.point.y:F2}");
-
-        float targetHangY = topHit.point.y - controller.center.y - controller.height * 0.5f;
-        // Keep same XZ as player so the arc goes straight up (not diagonally)
+        float targetHangY = topSurfaceY - controller.center.y - controller.height * 0.5f;
         Vector3 targetPos = new Vector3(transform.position.x, targetHangY, transform.position.z);
 
         animator.SetTrigger(HashHangUp);
-        StartArc(TraversalState.HangUp, targetPos, wallHit, topHit.point.y, hangUpDuration, 0.5f);
-        Debug.Log($"[HangUp] Arc → {targetPos}  surfY={topHit.point.y:F2}");
+        StartArc(TraversalState.HangUp, targetPos, wallHit, topSurfaceY, hangUpDuration, 0.5f);
+        Debug.Log($"[HangUp] Arc → {targetPos}  surfY={topSurfaceY:F2}");
         return true;
     }
 
     // =========================================================================
-    // CORNER SNAP — instant face-swap when shimmy reaches a wall edge
-    //
-    // Replaces the CornerWrap arc-state system that failed across many iterations.
+    // CORNER SNAP — detect adjacent face and start smooth CornerWrap arc
     //
     // How it works: cast in the shimmy direction (transform.right * sign) from the
     // current hang position. For a 90° box corner this vector is exactly
@@ -661,10 +697,9 @@ public class TraversalMotor : MonoBehaviour
     // no rotation math required. A small ±15°, ±30° sweep handles non-90° angles
     // and minor positional error.
     //
-    // On success: wallNormal, wallHit, hangPosition, surfacePoint and facing all
-    // update in the same physics frame. Shimmy continues on the new face immediately.
-    // No arc, no timer, no intermediate state — the player's facing snaps at the
-    // corner, which is the standard behaviour for box-wall platformers.
+    // On success: wallNormal, wallHit, hangPosition, surfacePoint update
+    // immediately, then CornerWrap state lerps position and rotation over
+    // cornerWrapDuration seconds for a smooth visual transition.
     // =========================================================================
 
     private bool TryCornerSnap(float sign)
@@ -768,12 +803,20 @@ public class TraversalMotor : MonoBehaviour
         hangPosition = newHang;
         surfacePoint = new Vector3(newHang.x, surfHit.point.y, newHang.z);
 
-        MovePlayerTo(hangPosition);
-        ApplyFacing(wallNormal);
-        RefreshIK();
+        // Start smooth corner wrap instead of instant teleport.
+        // Position and rotation lerp over cornerWrapDuration seconds.
+        cornerWrapFrom = transform.position;
+        cornerWrapTo = hangPosition;
+        cornerWrapRotFrom = transform.rotation;
+        cornerWrapRotTo = Quaternion.LookRotation(-wallNormal);
+        cornerWrapTimer = 0f;
 
-        cornerSnapCooldown = 4; // skip 4 frames before allowing another snap
-        Debug.Log($"[CornerSnap] Snapped. Normal={wallNormal}  hangPos={hangPosition}  nudge={nudgeAmt:F2}");
+        animator.SetBool(HashIsShimmyLeft, false);
+        animator.SetBool(HashIsShimmyRight, false);
+        SetState(TraversalState.CornerWrap);
+
+        cornerSnapCooldown = 8;
+        Debug.Log($"[CornerSnap] Starting wrap. Normal={wallNormal}  hangPos={hangPosition}  nudge={nudgeAmt:F2}");
         return true;
     }
 
@@ -859,7 +902,15 @@ public class TraversalMotor : MonoBehaviour
         arcTimer = 0f;
         arcDuration = duration;
         arcHeight = height;
-        SetAnimatorHang(false);
+
+        // Keep IsLedgeHanging true during HangUp so the animator processes the
+        // HangUp trigger from the hanging state rather than racing with the
+        // "IsLedgeHanging=false → Falling" transition.
+        // Drop intentionally clears it — the falling animation looks better than
+        // a frozen idle-hang pose sliding downward during the arc.
+        if (arcState != TraversalState.HangUp)
+            SetAnimatorHang(false);
+
         SetState(arcState);
     }
 
