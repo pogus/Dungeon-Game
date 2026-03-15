@@ -245,6 +245,9 @@ public class PlayerController : NetworkBehaviour
             if (isJumping && !wasGrounded) isJumping = false;
             if (isWallSliding) isWallSliding = false;
             if (lastWallTransform != null) { lastWallTransform = null; lastWallNormal = Vector3.zero; }
+
+            // Player landed — allow re-grabbing the ledge they last released from.
+            traversalMotor.ClearReleaseMemory();
         }
     }
 

@@ -53,6 +53,7 @@ public class TraversalMotor : MonoBehaviour
     [SerializeField] private float hopMaxDistance = 3.5f;
     [SerializeField] private float hopArcHeight = 1.2f;
     [SerializeField] private float hopDuration = 0.6f;
+    [SerializeField] private float hopMaxVerticalDelta = 1.5f;
 
     [Header("Drop — Left Ctrl (arcs to lower ledge; releases if none found)")]
     [SerializeField] private float dropMaxDistance = 3.0f;
@@ -137,6 +138,12 @@ public class TraversalMotor : MonoBehaviour
     [SerializeField] private float releaseCooldown = 0.4f;  // blocks re-grab after free drop
     public bool IsInReleaseCooldown => releaseCooldownTimer > 0f;
 
+    // Track collider we just released from so we don't re-grab the SAME ledge after
+    // cooldown expires. Cleared when the player grabs a different ledge or lands.
+    private Collider releasedFromCollider;
+    private float releasedFromSurfaceY;
+    private const float ReleasedFromYTolerance = 0.5f;
+
     // Climb
     private Vector3 climbStartPos, climbTargetPos;
     private bool climbTriggerSent;
@@ -187,6 +194,30 @@ public class TraversalMotor : MonoBehaviour
 
     public void GrabLedge(RaycastHit wallHitIn, RaycastHit surfaceHit)
     {
+        // Sanity check: reject grabs where the surface is unreachably high above the
+        // player. The player can only grab ledges roughly at head/hand height — if the
+        // surface is much higher it means the downcast hit the wrong geometry (overhead
+        // ceiling, a higher ledge, etc.) and the grab would look wrong.
+        float maxReach = controller.height + 0.5f;
+        if (surfaceHit.point.y > transform.position.y + maxReach)
+        {
+            Debug.Log($"[Traversal] GrabLedge REJECTED — surface {surfaceHit.point.y:F2} is {surfaceHit.point.y - transform.position.y:F2}m above player (max reach {maxReach:F2}m).");
+            return;
+        }
+
+        // If we just released from this exact same collider/surface, reject the re-grab
+        // to let the player wall-slide past it instead of ping-ponging.
+        if (releasedFromCollider != null
+            && wallHitIn.collider == releasedFromCollider
+            && Mathf.Abs(surfaceHit.point.y - releasedFromSurfaceY) < ReleasedFromYTolerance)
+        {
+            Debug.Log("[Traversal] GrabLedge BLOCKED — same collider/surface we just released from.");
+            return;
+        }
+
+        // New grab on a different ledge — clear released tracking.
+        releasedFromCollider = null;
+
         wallHit = wallHitIn;
         wallNormal = wallHitIn.normal;
         hangPosition = ComputeHangPos(wallHitIn.point, surfaceHit.point.y);
@@ -206,10 +237,25 @@ public class TraversalMotor : MonoBehaviour
     public void Release()
     {
         animator.speed = 1f; // restore in case we were mid-arc
+
+        // Store what we released from so GrabLedge can block re-grabs of the same surface.
+        releasedFromCollider = wallHit.collider;
+        releasedFromSurfaceY = surfacePoint.y;
+
         releaseCooldownTimer = releaseCooldown; // block CheckLedge re-grab only (see IsInReleaseCooldown)
         SetAnimatorHang(false);
         SetState(TraversalState.None);
         if (showDebugLogs) Debug.Log("[Traversal] Released.");
+    }
+
+    /// <summary>
+    /// Call from PlayerController when the player touches the ground.
+    /// Clears the released-collider tracking so the same ledge can be
+    /// re-grabbed after landing (only blocks immediate re-grabs after drop).
+    /// </summary>
+    public void ClearReleaseMemory()
+    {
+        releasedFromCollider = null;
     }
 
     // =========================================================================
@@ -449,6 +495,13 @@ public class TraversalMotor : MonoBehaviour
         // MovePlayerTo still corrects the player to the proper hang height.
         hangPosition = new Vector3(transform.position.x, hangPosition.y, transform.position.z);
         MovePlayerTo(hangPosition);
+
+        // Refresh surfacePoint with a fresh raycast. After shimmy steps where the
+        // surface scan missed (seam / thin mesh), surfacePoint XZ can be stuck at
+        // the original grab position. ComputeClimbTarget uses surfacePoint for XZ,
+        // so a stale value causes the climb to teleport the player laterally.
+        RefreshSurfacePointForClimb();
+
         climbStartPos = transform.position; // use actual CC position after move
         climbTargetPos = ComputeClimbTarget();
         climbTimer = 0f;
@@ -558,6 +611,16 @@ public class TraversalMotor : MonoBehaviour
         { Debug.Log("[Hop] Surface scan missed — no ledge top found."); return false; }
 
         Debug.Log($"[Hop] Surface found at y={surfHit.point.y:F2}  currentSurfY={surfacePoint.y:F2}");
+
+        // Reject hops where the target surface is at a very different height.
+        // Hops are meant to be lateral — large vertical gaps indicate the scan
+        // hit a different geometry piece (invisible wall, distant ledge, etc.).
+        float vertDelta = Mathf.Abs(surfHit.point.y - surfacePoint.y);
+        if (vertDelta > hopMaxVerticalDelta)
+        {
+            Debug.Log($"[Hop] Vertical delta too large ({vertDelta:F2} > {hopMaxVerticalDelta:F2}) — rejecting.");
+            return false;
+        }
 
         // The SphereCast hit the SIDE face of the target ledge (the face perpendicular
         // to the hop direction). We want the SAME-FACING face — the one whose normal
@@ -957,11 +1020,18 @@ public class TraversalMotor : MonoBehaviour
 
     private Vector3 ComputeClimbTarget()
     {
-        float inset = controller.radius + 0.15f;
+        // Derive target XZ purely from hangPosition (always synced to the CC).
+        // surfacePoint XZ can be stale after shimmy steps where the surface scan missed.
+        // Geometry: hangPosition sits controller.radius away from the wall face.
+        // The climb target is on top of the ledge, inset past the edge:
+        //   wallFace   = hangPosition - wallNormal * radius
+        //   target XZ  = wallFace - wallNormal * (radius + 0.2)
+        //              = hangPosition - wallNormal * (2*radius + 0.2)
+        float offset = controller.radius * 2f + 0.2f;
         return new Vector3(
-            surfacePoint.x - wallNormal.x * inset,
+            hangPosition.x - wallNormal.x * offset,
             surfacePoint.y + 0.05f,
-            surfacePoint.z - wallNormal.z * inset
+            hangPosition.z - wallNormal.z * offset
         );
     }
 
@@ -973,6 +1043,38 @@ public class TraversalMotor : MonoBehaviour
         RightHandTarget = edge + transform.right * 0.25f;
         LeftHandRot = Quaternion.LookRotation(-wallNormal, Vector3.up);
         RightHandRot = Quaternion.LookRotation(-wallNormal, Vector3.up);
+    }
+
+    /// <summary>
+    /// Re-casts straight down from above the current hang position to refresh
+    /// surfacePoint Y. Called before ComputeClimbTarget so the climb-target height
+    /// matches the ledge the player is actually on (surfacePoint Y can drift after
+    /// shimmy steps where the surface scan missed).
+    /// XZ is no longer needed here — ComputeClimbTarget derives XZ from hangPosition.
+    /// </summary>
+    private void RefreshSurfacePointForClimb()
+    {
+        float surfY = hangPosition.y + controller.center.y + controller.height * 0.5f;
+        Vector3 toWall = -wallNormal;
+        toWall.y = 0f;
+        toWall.Normalize();
+
+        Vector3 scanOrigin = new Vector3(
+            hangPosition.x + toWall.x * (controller.radius + 0.05f),
+            surfY + 1.0f,
+            hangPosition.z + toWall.z * (controller.radius + 0.05f)
+        );
+
+        if (Physics.Raycast(scanOrigin, Vector3.down, out RaycastHit freshSurf, 3.0f, ledgeLayers))
+        {
+            if (showDebugLogs && Mathf.Abs(surfacePoint.y - freshSurf.point.y) > 0.1f)
+                Debug.Log($"[Climb] Refreshed surfacePoint Y: {surfacePoint.y:F2} → {freshSurf.point.y:F2}");
+            surfacePoint = freshSurf.point;
+        }
+        else if (showDebugLogs)
+        {
+            Debug.LogWarning($"[Climb] RefreshSurfacePoint MISSED from {scanOrigin} — using stale surfPt.y={surfacePoint.y:F2}");
+        }
     }
 
     private void ApplyFacing(Vector3 normal)
