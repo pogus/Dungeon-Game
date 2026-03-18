@@ -115,17 +115,59 @@ public class RoomShellEditor : Editor
         EditorGUILayout.Space(6);
         ConnectionSocket[] sockets = shell.GetComponentsInChildren<ConnectionSocket>();
         EditorGUILayout.LabelField("Sockets", EditorStyles.boldLabel);
-        EditorGUI.indentLevel++;
-        foreach (ConnectionSocket socket in sockets)
-        {
-            string label = $"{socket.Side} ({socket.Type}) — local: {socket.transform.localPosition:F1}";
-            EditorGUILayout.LabelField(label);
-        }
+
         if (sockets.Length == 0)
         {
+            EditorGUI.indentLevel++;
             EditorGUILayout.LabelField("No sockets found.");
+            EditorGUI.indentLevel--;
         }
-        EditorGUI.indentLevel--;
+
+        foreach (ConnectionSocket socket in sockets)
+        {
+            EditorGUILayout.BeginVertical(EditorStyles.helpBox);
+
+            // Header: side, type, current position
+            EditorGUILayout.LabelField(
+                $"{socket.Side}  ({socket.Type})   pos: {socket.transform.localPosition:F1}",
+                EditorStyles.miniBoldLabel);
+
+            // Door prefab field — editing it auto-spawns/removes the door child
+            SerializedObject socketSO = new SerializedObject(socket);
+            socketSO.Update();
+            SerializedProperty doorPrefabProp = socketSO.FindProperty("doorPrefab");
+
+            EditorGUI.BeginChangeCheck();
+            EditorGUILayout.PropertyField(doorPrefabProp, new GUIContent("Door Prefab"));
+            if (EditorGUI.EndChangeCheck())
+            {
+                socketSO.ApplyModifiedProperties();
+                Undo.RecordObject(socket.gameObject, "Set Door Prefab");
+                socket.SpawnOrReplaceDoor();
+                EditorUtility.SetDirty(shell);
+                SceneView.RepaintAll();
+            }
+            else
+            {
+                socketSO.ApplyModifiedProperties();
+            }
+
+            // Manual respawn button — useful if the Door child was accidentally deleted
+            EditorGUI.BeginDisabledGroup(socket.DoorPrefab == null);
+            GUI.backgroundColor = new Color(0.5f, 0.7f, 1f);
+            if (GUILayout.Button("Respawn Door", GUILayout.Height(20)))
+            {
+                Undo.RecordObject(socket.gameObject, "Respawn Door");
+                socket.SpawnOrReplaceDoor();
+                EditorUtility.SetDirty(shell);
+                SceneView.RepaintAll();
+            }
+            GUI.backgroundColor = Color.white;
+            EditorGUI.EndDisabledGroup();
+
+            EditorGUILayout.EndVertical();
+            EditorGUILayout.Space(2);
+        }
 
         // ── Action Buttons ──
         EditorGUILayout.Space(12);
@@ -308,9 +350,8 @@ public class RoomShellEditor : Editor
         {
             Vector3 localPos = socket.transform.localPosition;
             float halfDW = shell.DoorWidth / 2f;
-            float halfDH = shell.DoorHeight / 2f;
 
-            GetDoorCorners(socket.Side, localPos, halfDW, halfDH,
+            GetDoorCorners(socket.Side, localPos, halfDW, shell.DoorHeight,
                 out Vector3 bl, out Vector3 br, out Vector3 tr, out Vector3 tl);
 
             Vector3 wBL = shell.transform.TransformPoint(bl);
@@ -331,25 +372,28 @@ public class RoomShellEditor : Editor
     }
 
     private void GetDoorCorners(ConnectionSocket.WallSide side, Vector3 localPos,
-        float halfDW, float halfDH,
+        float halfDW, float doorHeight,
         out Vector3 bl, out Vector3 br, out Vector3 tr, out Vector3 tl)
     {
-        float y = localPos.y;
+        // Socket Y is the BOTTOM of the opening. Door extends upward by doorHeight.
+        float bottom = localPos.y;
+        float top = localPos.y + doorHeight;
+
         switch (side)
         {
             case ConnectionSocket.WallSide.North:
             case ConnectionSocket.WallSide.South:
-                bl = new Vector3(localPos.x - halfDW, y - halfDH, localPos.z);
-                br = new Vector3(localPos.x + halfDW, y - halfDH, localPos.z);
-                tr = new Vector3(localPos.x + halfDW, y + halfDH, localPos.z);
-                tl = new Vector3(localPos.x - halfDW, y + halfDH, localPos.z);
+                bl = new Vector3(localPos.x - halfDW, bottom, localPos.z);
+                br = new Vector3(localPos.x + halfDW, bottom, localPos.z);
+                tr = new Vector3(localPos.x + halfDW, top, localPos.z);
+                tl = new Vector3(localPos.x - halfDW, top, localPos.z);
                 break;
             case ConnectionSocket.WallSide.East:
             case ConnectionSocket.WallSide.West:
-                bl = new Vector3(localPos.x, y - halfDH, localPos.z - halfDW);
-                br = new Vector3(localPos.x, y - halfDH, localPos.z + halfDW);
-                tr = new Vector3(localPos.x, y + halfDH, localPos.z + halfDW);
-                tl = new Vector3(localPos.x, y + halfDH, localPos.z - halfDW);
+                bl = new Vector3(localPos.x, bottom, localPos.z - halfDW);
+                br = new Vector3(localPos.x, bottom, localPos.z + halfDW);
+                tr = new Vector3(localPos.x, top, localPos.z + halfDW);
+                tl = new Vector3(localPos.x, top, localPos.z - halfDW);
                 break;
             default:
                 bl = br = tr = tl = localPos;

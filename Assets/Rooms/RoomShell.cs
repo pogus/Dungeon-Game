@@ -24,6 +24,13 @@ public class RoomShell : MonoBehaviour
     [HideInInspector]
     [SerializeField] private RoomBuildSettings buildSettings;
 
+    // Persisted materials — survive floor/ceiling toggle-off and room rebuilds.
+    // Updated every time geometry is written; restored when geometry is re-created.
+    [HideInInspector][SerializeField] private Material savedWallMaterial;
+    [HideInInspector][SerializeField] private Material savedDoorFrameMaterial;
+    [HideInInspector][SerializeField] private Material savedFloorMaterial;
+    [HideInInspector][SerializeField] private Material savedCeilingMaterial;
+
     [Header("Structure Toggles")]
     [SerializeField] private bool generateFloor = true;
     [SerializeField] private bool generateCeiling = true;
@@ -75,9 +82,8 @@ public class RoomShell : MonoBehaviour
         float halfW = RoomWidth / 2f;
         float halfD = RoomDepth / 2f;
         float halfDoorW = DoorWidth / 2f;
-        float halfDoorH = DoorHeight / 2f;
-        float minY = halfDoorH;
-        float maxY = RoomHeight - halfDoorH;
+        float minY = 0f;
+        float maxY = RoomHeight - DoorHeight;
 
         Vector3 pos = socket.transform.localPosition;
         Vector3 outward;
@@ -183,7 +189,7 @@ public class RoomShell : MonoBehaviour
         {
             float halfW = RoomWidth / 2f;
             float halfD = RoomDepth / 2f;
-            float defaultY = DoorHeight / 2f;
+            float defaultY = 0f;
 
             Vector3 pos;
             Vector3 outward;
@@ -272,11 +278,11 @@ public class RoomShell : MonoBehaviour
             doors.Add(new DoorOpening
             {
                 CenterAlong = posAlong,
-                CenterY = posY,
+                CenterY = posY + DoorHeight / 2f,
                 Left = posAlong - DoorWidth / 2f,
                 Right = posAlong + DoorWidth / 2f,
-                Bottom = posY - DoorHeight / 2f,
-                Top = posY + DoorHeight / 2f
+                Bottom = posY,
+                Top = posY + DoorHeight
             });
         }
 
@@ -474,7 +480,10 @@ public class RoomShell : MonoBehaviour
     }
 
     /// <summary>
-    /// Scans existing geometry and captures one material per category.
+    /// Reads materials from whatever geometry currently exists and writes them into
+    /// the persistent serialized fields on this component.  That way the values
+    /// survive a floor/ceiling toggle-off (which destroys the GameObject) and are
+    /// still available the next time geometry is created.
     /// </summary>
     private CapturedMaterials CaptureExistingMaterials()
     {
@@ -500,27 +509,42 @@ public class RoomShell : MonoBehaviour
             }
         }
 
-        // Floor
+        // Floor — read from live object if present, otherwise keep whatever was saved
         Transform floor = transform.Find(FloorObjectName);
         if (floor != null)
         {
             Renderer fr = floor.GetComponent<Renderer>();
             if (fr != null) mats.Floor = fr.sharedMaterial;
         }
+        else
+        {
+            mats.Floor = savedFloorMaterial;   // preserve across toggle-off
+        }
 
-        // Ceiling
+        // Ceiling — same pattern
         Transform ceiling = transform.Find(CeilingObjectName);
         if (ceiling != null)
         {
             Renderer cr = ceiling.GetComponent<Renderer>();
             if (cr != null) mats.Ceiling = cr.sharedMaterial;
         }
+        else
+        {
+            mats.Ceiling = savedCeilingMaterial;  // preserve across toggle-off
+        }
+
+        // Persist everything we found back onto the component
+        if (mats.Wall != null) savedWallMaterial = mats.Wall;
+        if (mats.DoorFrame != null) savedDoorFrameMaterial = mats.DoorFrame;
+        if (mats.Floor != null) savedFloorMaterial = mats.Floor;
+        if (mats.Ceiling != null) savedCeilingMaterial = mats.Ceiling;
 
         return mats;
     }
 
     /// <summary>
-    /// Applies captured materials to newly created geometry.
+    /// Applies captured materials to newly created geometry and refreshes the
+    /// persistent fields so they stay in sync.
     /// </summary>
     private void ApplyMaterials(CapturedMaterials mats)
     {
@@ -546,18 +570,26 @@ public class RoomShell : MonoBehaviour
 
         // Floor
         Transform floor = transform.Find(FloorObjectName);
-        if (floor != null && mats.Floor != null)
+        if (floor != null)
         {
             Renderer r = floor.GetComponent<Renderer>();
-            if (r != null) r.sharedMaterial = mats.Floor;
+            if (r != null && mats.Floor != null)
+            {
+                r.sharedMaterial = mats.Floor;
+                savedFloorMaterial = mats.Floor;   // keep in sync
+            }
         }
 
         // Ceiling
         Transform ceiling = transform.Find(CeilingObjectName);
-        if (ceiling != null && mats.Ceiling != null)
+        if (ceiling != null)
         {
             Renderer r = ceiling.GetComponent<Renderer>();
-            if (r != null) r.sharedMaterial = mats.Ceiling;
+            if (r != null && mats.Ceiling != null)
+            {
+                r.sharedMaterial = mats.Ceiling;
+                savedCeilingMaterial = mats.Ceiling;  // keep in sync
+            }
         }
     }
 

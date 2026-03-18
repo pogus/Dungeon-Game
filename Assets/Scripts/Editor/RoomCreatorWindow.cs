@@ -30,6 +30,12 @@ public class RoomCreatorWindow : EditorWindow
     private bool doorWest;
     private bool randomizeDoors;
 
+    // Per-direction door prefabs (optional)
+    private GameObject doorPrefabNorth;
+    private GameObject doorPrefabSouth;
+    private GameObject doorPrefabEast;
+    private GameObject doorPrefabWest;
+
     // Room tags
     private RoomTag primaryTag = RoomTag.Puzzle;
     private int difficultyTier = 1;
@@ -55,7 +61,7 @@ public class RoomCreatorWindow : EditorWindow
     private static void ShowWindow()
     {
         RoomCreatorWindow window = GetWindow<RoomCreatorWindow>("Room Creator");
-        window.minSize = new Vector2(380, 560);
+        window.minSize = new Vector2(380, 660);
         window.Show();
     }
 
@@ -131,21 +137,42 @@ public class RoomCreatorWindow : EditorWindow
         EditorGUILayout.Space(16, false);
         EditorGUILayout.BeginVertical();
 
-        doorNorth = EditorGUILayout.Toggle("North", doorNorth);
-        doorSouth = EditorGUILayout.Toggle("South", doorSouth);
-        doorEast = EditorGUILayout.Toggle("East", doorEast);
-        doorWest = EditorGUILayout.Toggle("West", doorWest);
+        DrawDoorToggleWithPrefab("North", ref doorNorth, ref doorPrefabNorth);
+        DrawDoorToggleWithPrefab("South", ref doorSouth, ref doorPrefabSouth);
+        DrawDoorToggleWithPrefab("East", ref doorEast, ref doorPrefabEast);
+        DrawDoorToggleWithPrefab("West", ref doorWest, ref doorPrefabWest);
 
         EditorGUILayout.EndVertical();
         EditorGUILayout.EndHorizontal();
         EditorGUI.EndDisabledGroup();
 
         if (!randomizeDoors && !doorNorth && !doorSouth && !doorEast && !doorWest)
-        {
             EditorGUILayout.HelpBox("A room needs at least one door.", MessageType.Warning);
-        }
+
+        EditorGUILayout.HelpBox(
+            "Door prefabs are spawned as children of their socket.\n" +
+            "Design them with the pivot at the base — they sit at the socket position,\n" +
+            "which is the bottom of the opening. Sockets (and their doors) can be moved\n" +
+            "up/down and left/right in the RoomShell editor after creation.",
+            MessageType.None);
 
         EditorGUILayout.Space(4);
+    }
+
+    /// <summary>Toggle + optional door-prefab field for one wall side.</summary>
+    private void DrawDoorToggleWithPrefab(string label, ref bool enabled, ref GameObject prefab)
+    {
+        enabled = EditorGUILayout.Toggle(label, enabled);
+        if (enabled)
+        {
+            EditorGUI.indentLevel++;
+            prefab = (GameObject)EditorGUILayout.ObjectField("Door Prefab", prefab, typeof(GameObject), false);
+            EditorGUI.indentLevel--;
+        }
+        else
+        {
+            prefab = null;
+        }
     }
 
     private void DrawClassificationSection()
@@ -224,13 +251,13 @@ public class RoomCreatorWindow : EditorWindow
         GameObject socketsParent = CreateChild(root.transform, "Sockets");
 
         CreateWall(wallsParent.transform, socketsParent.transform,
-            ConnectionSocket.WallSide.North, hasNorth);
+            ConnectionSocket.WallSide.North, hasNorth, doorPrefabNorth);
         CreateWall(wallsParent.transform, socketsParent.transform,
-            ConnectionSocket.WallSide.South, hasSouth);
+            ConnectionSocket.WallSide.South, hasSouth, doorPrefabSouth);
         CreateWall(wallsParent.transform, socketsParent.transform,
-            ConnectionSocket.WallSide.East, hasEast);
+            ConnectionSocket.WallSide.East, hasEast, doorPrefabEast);
         CreateWall(wallsParent.transform, socketsParent.transform,
-            ConnectionSocket.WallSide.West, hasWest);
+            ConnectionSocket.WallSide.West, hasWest, doorPrefabWest);
 
         // Organizer nodes for the designer
         CreateChild(root.transform, "Props");
@@ -299,7 +326,7 @@ public class RoomCreatorWindow : EditorWindow
 
     /// <summary>Creates a wall on the given side, splitting it if a door is present.</summary>
     private void CreateWall(Transform wallsParent, Transform socketsParent,
-        ConnectionSocket.WallSide side, bool hasDoor)
+        ConnectionSocket.WallSide side, bool hasDoor, GameObject doorPrefab = null)
     {
         float halfWidth = customWidth / 2f;
         float halfDepth = customDepth / 2f;
@@ -307,51 +334,49 @@ public class RoomCreatorWindow : EditorWindow
 
         if (!hasDoor)
         {
-            // Solid wall — no gap
             GameObject wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
             wall.name = $"Wall_{side}";
             wall.transform.SetParent(wallsParent, false);
-
             SetWallTransform(wall.transform, side, halfWidth, halfDepth, wallCenterY,
                 customWidth, customDepth, roomHeight);
-
             if (wallMaterial != null)
-            {
                 wall.GetComponent<Renderer>().sharedMaterial = wallMaterial;
-            }
         }
         else
         {
-            // Split wall with door gap in the center
             CreateSplitWallWithDoor(wallsParent, socketsParent, side,
-                halfWidth, halfDepth, wallCenterY);
+                halfWidth, halfDepth, wallCenterY, doorPrefab);
         }
     }
 
-    /// <summary>Creates two wall segments with a door gap and a connection socket.</summary>
+    /// <summary>
+    /// Creates two wall segments with a door gap, a connection socket at the bottom of the
+    /// opening, and optionally spawns a door prefab as a child of that socket.
+    /// </summary>
     private void CreateSplitWallWithDoor(Transform wallsParent, Transform socketsParent,
-        ConnectionSocket.WallSide side, float halfWidth, float halfDepth, float wallCenterY)
+        ConnectionSocket.WallSide side, float halfWidth, float halfDepth, float wallCenterY,
+        GameObject doorPrefab = null)
     {
         bool isNorthSouth = side == ConnectionSocket.WallSide.North ||
                             side == ConnectionSocket.WallSide.South;
         float wallLength = isNorthSouth ? customWidth : customDepth;
         float segmentLength = (wallLength - DoorWidth) / 2f;
 
-        // Left segment
+        // Left wall segment
         GameObject leftWall = GameObject.CreatePrimitive(PrimitiveType.Cube);
         leftWall.name = $"Wall_{side}_Left";
         leftWall.transform.SetParent(wallsParent, false);
         SetSplitWallTransform(leftWall.transform, side, halfWidth, halfDepth,
             wallCenterY, segmentLength, isLeft: true);
 
-        // Right segment
+        // Right wall segment
         GameObject rightWall = GameObject.CreatePrimitive(PrimitiveType.Cube);
         rightWall.name = $"Wall_{side}_Right";
         rightWall.transform.SetParent(wallsParent, false);
         SetSplitWallTransform(rightWall.transform, side, halfWidth, halfDepth,
             wallCenterY, segmentLength, isLeft: false);
 
-        // Door lintel (top piece above the door gap)
+        // Lintel above door gap
         if (roomHeight > DoorHeight)
         {
             float lintelHeight = roomHeight - DoorHeight;
@@ -359,11 +384,8 @@ public class RoomCreatorWindow : EditorWindow
             lintel.name = $"Wall_{side}_Lintel";
             lintel.transform.SetParent(wallsParent, false);
             SetLintelTransform(lintel.transform, side, halfWidth, halfDepth, lintelHeight);
-
             if (wallMaterial != null)
-            {
                 lintel.GetComponent<Renderer>().sharedMaterial = wallMaterial;
-            }
         }
 
         if (wallMaterial != null)
@@ -372,19 +394,34 @@ public class RoomCreatorWindow : EditorWindow
             rightWall.GetComponent<Renderer>().sharedMaterial = wallMaterial;
         }
 
-        // Connection socket at the door gap center
+        // ── Connection socket ──
+        // Y = 0: socket sits at floor level (bottom of the door opening).
+        // After creation the designer can drag the socket up/down in the RoomShell editor;
+        // it will stay clamped between 0 and (RoomHeight - DoorHeight).
         GameObject socketObj = new GameObject($"Socket_{side}");
         socketObj.transform.SetParent(socketsParent, false);
-        SetSocketTransform(socketObj.transform, side, halfWidth, halfDepth);
+        SetSocketTransform(socketObj.transform, side, halfWidth, halfDepth);  // Y stays 0
 
         ConnectionSocket socket = socketObj.AddComponent<ConnectionSocket>();
-        // Socket fields are serialized, set via SerializedObject for prefab compatibility
         var so = new SerializedObject(socket);
         so.FindProperty("wallSide").enumValueIndex = (int)side;
         so.FindProperty("socketType").enumValueIndex = (int)ConnectionSocket.SocketType.Standard;
+        so.FindProperty("doorPrefab").objectReferenceValue = doorPrefab;
         so.ApplyModifiedPropertiesWithoutUndo();
 
-        // Door frame visual marker (thin wireframe-style posts)
+        // Spawn door as child of socket so it moves with it automatically
+        if (doorPrefab != null)
+        {
+            GameObject doorInstance = PrefabUtility.InstantiatePrefab(doorPrefab, socketObj.transform) as GameObject;
+            if (doorInstance == null)
+                doorInstance = Object.Instantiate(doorPrefab, socketObj.transform);
+            doorInstance.name = "Door";
+            doorInstance.transform.localPosition = Vector3.zero;
+            doorInstance.transform.localRotation = Quaternion.identity;
+            doorInstance.transform.localScale = Vector3.one;
+        }
+
+        // Visual door-frame marker posts
         CreateDoorFrameMarker(wallsParent, side, halfWidth, halfDepth);
     }
 
