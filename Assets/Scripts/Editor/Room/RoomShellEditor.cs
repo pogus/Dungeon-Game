@@ -38,18 +38,7 @@ public class RoomShellEditor : Editor
         if (shell.RoomDefinition == null && !PrefabUtility.IsPartOfPrefabAsset(shell.gameObject))
         {
             if (shell.TryAutoLinkDefinition())
-            {
                 EditorUtility.SetDirty(shell);
-            }
-        }
-
-        // Auto-link RoomBuildSettings if not assigned
-        if (shell.BuildSettings == null && !PrefabUtility.IsPartOfPrefabAsset(shell.gameObject))
-        {
-            if (shell.TryAutoLinkBuildSettings())
-            {
-                EditorUtility.SetDirty(shell);
-            }
         }
     }
 
@@ -111,10 +100,10 @@ public class RoomShellEditor : Editor
             EditorUtility.SetDirty(shell);
         }
 
-        // ── Socket Summary ──
+        // ── Socket / Door Summary ──
         EditorGUILayout.Space(6);
         ConnectionSocket[] sockets = shell.GetComponentsInChildren<ConnectionSocket>();
-        EditorGUILayout.LabelField("Sockets", EditorStyles.boldLabel);
+        EditorGUILayout.LabelField("Sockets & Doors", EditorStyles.boldLabel);
 
         if (sockets.Length == 0)
         {
@@ -127,18 +116,17 @@ public class RoomShellEditor : Editor
         {
             EditorGUILayout.BeginVertical(EditorStyles.helpBox);
 
-            // Header: side, type, current position
             EditorGUILayout.LabelField(
                 $"{socket.Side}  ({socket.Type})   pos: {socket.transform.localPosition:F1}",
                 EditorStyles.miniBoldLabel);
 
-            // Door prefab field — editing it auto-spawns/removes the door child
+            // Read/write doorPrefab through SerializedObject so the change is undoable and saved
             SerializedObject socketSO = new SerializedObject(socket);
             socketSO.Update();
-            SerializedProperty doorPrefabProp = socketSO.FindProperty("doorPrefab");
+            SerializedProperty doorProp = socketSO.FindProperty("doorPrefab");
 
             EditorGUI.BeginChangeCheck();
-            EditorGUILayout.PropertyField(doorPrefabProp, new GUIContent("Door Prefab"));
+            EditorGUILayout.PropertyField(doorProp, new GUIContent("Door Prefab"));
             if (EditorGUI.EndChangeCheck())
             {
                 socketSO.ApplyModifiedProperties();
@@ -152,7 +140,6 @@ public class RoomShellEditor : Editor
                 socketSO.ApplyModifiedProperties();
             }
 
-            // Manual respawn button — useful if the Door child was accidentally deleted
             EditorGUI.BeginDisabledGroup(socket.DoorPrefab == null);
             GUI.backgroundColor = new Color(0.5f, 0.7f, 1f);
             if (GUILayout.Button("Respawn Door", GUILayout.Height(20)))
@@ -349,9 +336,9 @@ public class RoomShellEditor : Editor
         foreach (ConnectionSocket socket in sockets)
         {
             Vector3 localPos = socket.transform.localPosition;
-            float halfDW = shell.DoorWidth / 2f;
+            float halfDW = shell.GetDoorWidth() / 2f;
 
-            GetDoorCorners(socket.Side, localPos, halfDW, shell.DoorHeight,
+            GetDoorCorners(socket.Side, localPos, halfDW, shell.GetDoorHeight(),
                 out Vector3 bl, out Vector3 br, out Vector3 tr, out Vector3 tl);
 
             Vector3 wBL = shell.transform.TransformPoint(bl);
@@ -375,10 +362,8 @@ public class RoomShellEditor : Editor
         float halfDW, float doorHeight,
         out Vector3 bl, out Vector3 br, out Vector3 tr, out Vector3 tl)
     {
-        // Socket Y is the BOTTOM of the opening. Door extends upward by doorHeight.
         float bottom = localPos.y;
         float top = localPos.y + doorHeight;
-
         switch (side)
         {
             case ConnectionSocket.WallSide.North:

@@ -36,15 +36,17 @@ public class ConnectionSocket : MonoBehaviour
     [Tooltip("Whether this socket is currently connected to another room.")]
     [SerializeField] private bool isConnected;
 
-    [Header("Door")]
-    [Tooltip("Optional door prefab to spawn at this opening. Design with its pivot at the base so it sits flush at the socket position.")]
-    [SerializeField] private GameObject doorPrefab;
+    // Stored here so it survives prefab saves, but managed via RoomShell inspector — not shown directly.
+    [HideInInspector][SerializeField] private GameObject doorPrefab;
 
     /// <summary>The type tag of this socket.</summary>
     public SocketType Type => socketType;
 
     /// <summary>Which wall side this socket belongs to.</summary>
     public WallSide Side => wallSide;
+
+    /// <summary>Updates the wall side. Called by RoomShell when a socket crosses a corner.</summary>
+    public void SetWallSide(WallSide side) => wallSide = side;
 
     /// <summary>Whether this socket is currently connected to another room.</summary>
     public bool IsConnected
@@ -53,13 +55,12 @@ public class ConnectionSocket : MonoBehaviour
         set => isConnected = value;
     }
 
-    /// <summary>The door prefab assigned to this socket.</summary>
+    /// <summary>The door prefab assigned to this socket. Managed via the RoomShell inspector.</summary>
     public GameObject DoorPrefab => doorPrefab;
 
     /// <summary>
-    /// Removes any existing door child and re-spawns the assigned doorPrefab as a child of
-    /// this socket. Because the door is a child it automatically follows when the socket
-    /// is constrained or dragged. Editor-only.
+    /// Removes any existing door child and re-spawns the doorPrefab as a child of this socket.
+    /// Because it is a child it moves automatically when the socket is dragged. Editor-only.
     /// </summary>
     public void SpawnOrReplaceDoor()
     {

@@ -21,19 +21,21 @@ public class RoomShell : MonoBehaviour
     [Tooltip("Auto-linked from room name. Override manually if naming convention differs.")]
     [SerializeField] private RoomDefinition roomDefinition;
 
-    [HideInInspector]
-    [SerializeField] private RoomBuildSettings buildSettings;
-
-    // Persisted materials — survive floor/ceiling toggle-off and room rebuilds.
-    // Updated every time geometry is written; restored when geometry is re-created.
-    [HideInInspector][SerializeField] private Material savedWallMaterial;
-    [HideInInspector][SerializeField] private Material savedDoorFrameMaterial;
-    [HideInInspector][SerializeField] private Material savedFloorMaterial;
-    [HideInInspector][SerializeField] private Material savedCeilingMaterial;
+    // ── Build constants — edit here if you ever need to change them ───────────
+    private const float DoorWidth = 3f;
+    private const float DoorHeight = 4f;
+    private const float WallThickness = 0.5f;
+    private const float FloorThickness = 0.3f;
 
     [Header("Structure Toggles")]
     [SerializeField] private bool generateFloor = true;
     [SerializeField] private bool generateCeiling = true;
+
+    // Persisted materials — survive floor/ceiling toggle-off and rebuilds.
+    [HideInInspector][SerializeField] private Material savedWallMaterial;
+    [HideInInspector][SerializeField] private Material savedDoorFrameMaterial;
+    [HideInInspector][SerializeField] private Material savedFloorMaterial;
+    [HideInInspector][SerializeField] private Material savedCeilingMaterial;
 
     /// <summary>Room width (X axis), sourced from RoomDefinition if assigned.</summary>
     public float RoomWidth => roomDefinition != null ? roomDefinition.RoomWidth : 16f;
@@ -47,20 +49,9 @@ public class RoomShell : MonoBehaviour
     /// <summary>The linked RoomDefinition asset.</summary>
     public RoomDefinition RoomDefinition => roomDefinition;
 
-    /// <summary>The shared build settings asset.</summary>
-    public RoomBuildSettings BuildSettings => buildSettings;
-
-    /// <summary>Width of every door opening (from shared settings).</summary>
-    public float DoorWidth => buildSettings != null ? buildSettings.DoorWidth : 3f;
-
-    /// <summary>Height of every door opening (from shared settings).</summary>
-    public float DoorHeight => buildSettings != null ? buildSettings.DoorHeight : 4f;
-
-    /// <summary>Thickness of walls (from shared settings).</summary>
-    public float WallThickness => buildSettings != null ? buildSettings.WallThickness : 0.5f;
-
-    /// <summary>Thickness of floor and ceiling slabs (from shared settings).</summary>
-    public float FloorThickness => buildSettings != null ? buildSettings.FloorThickness : 0.3f;
+    // Accessors so editor code can read constants without duplicating values.
+    public float GetDoorWidth() => DoorWidth;
+    public float GetDoorHeight() => DoorHeight;
 
     /// <summary>Whether to generate a floor slab.</summary>
     public bool GenerateFloor => generateFloor;
@@ -72,11 +63,6 @@ public class RoomShell : MonoBehaviour
     // SOCKET CONSTRAINT
     // ─────────────────────────────────────────────────────────────────────────
 
-    /// <summary>
-    /// Constrains a socket to stay on its designated wall face.
-    /// Clamps position so the door opening doesn't exceed room bounds.
-    /// Updates socket rotation to face outward from the wall.
-    /// </summary>
     public void ConstrainSocket(ConnectionSocket socket)
     {
         float halfW = RoomWidth / 2f;
@@ -86,37 +72,45 @@ public class RoomShell : MonoBehaviour
         float maxY = RoomHeight - DoorHeight;
 
         Vector3 pos = socket.transform.localPosition;
-        Vector3 outward;
 
-        switch (socket.Side)
+        // Nearest-wall detection — lets sockets snap around corners
+        float distN = Mathf.Abs(pos.z - halfD);
+        float distS = Mathf.Abs(pos.z + halfD);
+        float distE = Mathf.Abs(pos.x - halfW);
+        float distW = Mathf.Abs(pos.x + halfW);
+        float minDist = Mathf.Min(distN, distS, distE, distW);
+
+        ConnectionSocket.WallSide nearest;
+        if (minDist == distN) nearest = ConnectionSocket.WallSide.North;
+        else if (minDist == distS) nearest = ConnectionSocket.WallSide.South;
+        else if (minDist == distE) nearest = ConnectionSocket.WallSide.East;
+        else nearest = ConnectionSocket.WallSide.West;
+
+        if (socket.Side != nearest) socket.SetWallSide(nearest);
+
+        Vector3 outward;
+        switch (nearest)
         {
             case ConnectionSocket.WallSide.North:
                 pos.z = halfD;
                 pos.x = Mathf.Clamp(pos.x, -halfW + halfDoorW + WallThickness, halfW - halfDoorW - WallThickness);
                 pos.y = Mathf.Clamp(pos.y, minY, maxY);
-                outward = Vector3.forward;
-                break;
+                outward = Vector3.forward; break;
             case ConnectionSocket.WallSide.South:
                 pos.z = -halfD;
                 pos.x = Mathf.Clamp(pos.x, -halfW + halfDoorW + WallThickness, halfW - halfDoorW - WallThickness);
                 pos.y = Mathf.Clamp(pos.y, minY, maxY);
-                outward = Vector3.back;
-                break;
+                outward = Vector3.back; break;
             case ConnectionSocket.WallSide.East:
                 pos.x = halfW;
                 pos.z = Mathf.Clamp(pos.z, -halfD + halfDoorW + WallThickness, halfD - halfDoorW - WallThickness);
                 pos.y = Mathf.Clamp(pos.y, minY, maxY);
-                outward = Vector3.right;
-                break;
-            case ConnectionSocket.WallSide.West:
+                outward = Vector3.right; break;
+            default: // West
                 pos.x = -halfW;
                 pos.z = Mathf.Clamp(pos.z, -halfD + halfDoorW + WallThickness, halfD - halfDoorW - WallThickness);
                 pos.y = Mathf.Clamp(pos.y, minY, maxY);
-                outward = Vector3.left;
-                break;
-            default:
-                outward = Vector3.forward;
-                break;
+                outward = Vector3.left; break;
         }
 
         socket.transform.localPosition = pos;
@@ -229,52 +223,38 @@ public class RoomShell : MonoBehaviour
         float depth = RoomDepth;
         float height = RoomHeight;
 
-        // Determine axis and position based on wall side
-        bool isXAxis; // true = wall runs along X (N/S), false = along Z (E/W)
+        bool isXAxis;
         float wallLength;
-        float normalPos; // position on the normal axis (Z for N/S, X for E/W)
+        float normalPos;
 
         switch (side)
         {
             case ConnectionSocket.WallSide.North:
-                isXAxis = true; wallLength = width; normalPos = depth / 2f;
-                break;
+                isXAxis = true; wallLength = width; normalPos = depth / 2f; break;
             case ConnectionSocket.WallSide.South:
-                isXAxis = true; wallLength = width; normalPos = -depth / 2f;
-                break;
+                isXAxis = true; wallLength = width; normalPos = -depth / 2f; break;
             case ConnectionSocket.WallSide.East:
-                isXAxis = false; wallLength = depth; normalPos = width / 2f;
-                break;
+                isXAxis = false; wallLength = depth; normalPos = width / 2f; break;
             case ConnectionSocket.WallSide.West:
-                isXAxis = false; wallLength = depth; normalPos = -width / 2f;
-                break;
-            default:
-                return;
+                isXAxis = false; wallLength = depth; normalPos = -width / 2f; break;
+            default: return;
         }
 
-        // Filter and sort sockets for this side
-        List<ConnectionSocket> sideSockets = allSockets
-            .Where(s => s.Side == side)
-            .OrderBy(s => isXAxis ? s.transform.localPosition.x : s.transform.localPosition.z)
-            .ToList();
-
+        List<ConnectionSocket> sideSockets = allSockets.Where(s => s.Side == side).ToList();
         float halfLength = wallLength / 2f;
 
         if (sideSockets.Count == 0)
         {
-            // No doors — single full wall
-            CreateWallCube($"Wall_{side}", side, -halfLength, halfLength, 0f, height,
-                normalPos, isXAxis, parent);
+            CreateWallCube($"Wall_{side}", side, -halfLength, halfLength, 0f, height, normalPos, isXAxis, parent);
             return;
         }
 
-        // Build door openings
+        // Build door rectangles — socket Y is the bottom of the opening
         List<DoorOpening> doors = new List<DoorOpening>();
         foreach (ConnectionSocket socket in sideSockets)
         {
             float posAlong = isXAxis ? socket.transform.localPosition.x : socket.transform.localPosition.z;
             float posY = socket.transform.localPosition.y;
-
             doors.Add(new DoorOpening
             {
                 CenterAlong = posAlong,
@@ -286,48 +266,67 @@ public class RoomShell : MonoBehaviour
             });
         }
 
-        // Build full-height wall segments between door openings
-        float cursor = -halfLength;
-        int segIndex = 0;
+        // ── 2D: slice wall into columns at every door left/right edge ─────────
+        // Within each column, merge overlapping Y intervals so stacked or
+        // adjacent doors never generate geometry that blocks the opening.
 
+        SortedSet<float> xSet = new SortedSet<float>();
+        xSet.Add(-halfLength);
+        xSet.Add(halfLength);
+        foreach (DoorOpening d in doors)
+        {
+            xSet.Add(Mathf.Clamp(d.Left, -halfLength, halfLength));
+            xSet.Add(Mathf.Clamp(d.Right, -halfLength, halfLength));
+        }
+        float[] xs = new float[xSet.Count];
+        xSet.CopyTo(xs);
+
+        int seg = 0;
+        for (int xi = 0; xi + 1 < xs.Length; xi++)
+        {
+            float x0 = xs[xi];
+            float x1 = xs[xi + 1];
+            if (x1 - x0 <= MinSegmentSize) continue;
+
+            // Doors that fully span this column
+            List<DoorOpening> col = doors
+                .Where(d => d.Left <= x0 + MinSegmentSize &&
+                            d.Right >= x1 - MinSegmentSize)
+                .OrderBy(d => d.Bottom)
+                .ToList();
+
+            if (col.Count == 0)
+            {
+                CreateWallCube($"Wall_{side}_Seg{seg++}", side, x0, x1, 0f, height, normalPos, isXAxis, parent);
+                continue;
+            }
+
+            // Merge overlapping/touching Y intervals
+            List<(float bot, float top)> merged = new List<(float, float)>();
+            (float bot, float top) cur = (col[0].Bottom, col[0].Top);
+            for (int k = 1; k < col.Count; k++)
+            {
+                if (col[k].Bottom <= cur.top + MinSegmentSize)
+                    cur.top = Mathf.Max(cur.top, col[k].Top);
+                else { merged.Add(cur); cur = (col[k].Bottom, col[k].Top); }
+            }
+            merged.Add(cur);
+
+            // Fill gaps around the merged openings
+            float y = 0f;
+            foreach ((float bot, float top) interval in merged)
+            {
+                if (interval.bot - y > MinSegmentSize)
+                    CreateWallCube($"Wall_{side}_Seg{seg++}", side, x0, x1, y, interval.bot, normalPos, isXAxis, parent);
+                y = interval.top;
+            }
+            if (height - y > MinSegmentSize)
+                CreateWallCube($"Wall_{side}_Seg{seg++}", side, x0, x1, y, height, normalPos, isXAxis, parent);
+        }
+
+        // Door frame posts — one set per door
         for (int i = 0; i < doors.Count; i++)
-        {
-            DoorOpening door = doors[i];
-
-            // Wall segment from cursor to left edge of this door
-            if (door.Left - cursor > MinSegmentSize)
-            {
-                CreateWallCube($"Wall_{side}_Seg{segIndex}", side, cursor, door.Left, 0f, height,
-                    normalPos, isXAxis, parent);
-                segIndex++;
-            }
-
-            // Lintel above the door opening
-            if (height - door.Top > MinSegmentSize)
-            {
-                CreateWallCube($"Lintel_{side}_{i}", side, door.Left, door.Right, door.Top, height,
-                    normalPos, isXAxis, parent);
-            }
-
-            // Sub-door piece below an elevated door
-            if (door.Bottom > MinSegmentSize)
-            {
-                CreateWallCube($"SubDoor_{side}_{i}", side, door.Left, door.Right, 0f, door.Bottom,
-                    normalPos, isXAxis, parent);
-            }
-
-            // Door frame posts (left and right of opening)
-            CreateDoorFrame(side, door, normalPos, isXAxis, parent, i);
-
-            cursor = door.Right;
-        }
-
-        // Final wall segment from last door to wall end
-        if (halfLength - cursor > MinSegmentSize)
-        {
-            CreateWallCube($"Wall_{side}_Seg{segIndex}", side, cursor, halfLength, 0f, height,
-                normalPos, isXAxis, parent);
-        }
+            CreateDoorFrame(side, doors[i], normalPos, isXAxis, parent, i);
     }
 
     /// <summary>
@@ -480,16 +479,12 @@ public class RoomShell : MonoBehaviour
     }
 
     /// <summary>
-    /// Reads materials from whatever geometry currently exists and writes them into
-    /// the persistent serialized fields on this component.  That way the values
-    /// survive a floor/ceiling toggle-off (which destroys the GameObject) and are
-    /// still available the next time geometry is created.
+    /// Scans existing geometry and captures one material per category.
     /// </summary>
     private CapturedMaterials CaptureExistingMaterials()
     {
         CapturedMaterials mats = new CapturedMaterials();
 
-        // Walls and door frames
         Transform walls = transform.Find(WallsContainerName);
         if (walls != null)
         {
@@ -497,43 +492,21 @@ public class RoomShell : MonoBehaviour
             {
                 Renderer r = child.GetComponent<Renderer>();
                 if (r == null || r.sharedMaterial == null) continue;
-
                 if (child.name.StartsWith("DoorFrame_"))
-                {
-                    if (mats.DoorFrame == null) mats.DoorFrame = r.sharedMaterial;
-                }
+                { if (mats.DoorFrame == null) mats.DoorFrame = r.sharedMaterial; }
                 else
-                {
-                    if (mats.Wall == null) mats.Wall = r.sharedMaterial;
-                }
+                { if (mats.Wall == null) mats.Wall = r.sharedMaterial; }
             }
         }
 
-        // Floor — read from live object if present, otherwise keep whatever was saved
         Transform floor = transform.Find(FloorObjectName);
-        if (floor != null)
-        {
-            Renderer fr = floor.GetComponent<Renderer>();
-            if (fr != null) mats.Floor = fr.sharedMaterial;
-        }
-        else
-        {
-            mats.Floor = savedFloorMaterial;   // preserve across toggle-off
-        }
+        if (floor != null) { Renderer fr = floor.GetComponent<Renderer>(); if (fr != null) mats.Floor = fr.sharedMaterial; }
+        else mats.Floor = savedFloorMaterial;
 
-        // Ceiling — same pattern
         Transform ceiling = transform.Find(CeilingObjectName);
-        if (ceiling != null)
-        {
-            Renderer cr = ceiling.GetComponent<Renderer>();
-            if (cr != null) mats.Ceiling = cr.sharedMaterial;
-        }
-        else
-        {
-            mats.Ceiling = savedCeilingMaterial;  // preserve across toggle-off
-        }
+        if (ceiling != null) { Renderer cr = ceiling.GetComponent<Renderer>(); if (cr != null) mats.Ceiling = cr.sharedMaterial; }
+        else mats.Ceiling = savedCeilingMaterial;
 
-        // Persist everything we found back onto the component
         if (mats.Wall != null) savedWallMaterial = mats.Wall;
         if (mats.DoorFrame != null) savedDoorFrameMaterial = mats.DoorFrame;
         if (mats.Floor != null) savedFloorMaterial = mats.Floor;
@@ -542,13 +515,8 @@ public class RoomShell : MonoBehaviour
         return mats;
     }
 
-    /// <summary>
-    /// Applies captured materials to newly created geometry and refreshes the
-    /// persistent fields so they stay in sync.
-    /// </summary>
     private void ApplyMaterials(CapturedMaterials mats)
     {
-        // Wall segments and door frames
         Transform walls = transform.Find(WallsContainerName);
         if (walls != null)
         {
@@ -556,41 +524,18 @@ public class RoomShell : MonoBehaviour
             {
                 Renderer r = child.GetComponent<Renderer>();
                 if (r == null) continue;
-
                 if (child.name.StartsWith("DoorFrame_"))
-                {
-                    if (mats.DoorFrame != null) r.sharedMaterial = mats.DoorFrame;
-                }
+                { if (mats.DoorFrame != null) r.sharedMaterial = mats.DoorFrame; }
                 else
-                {
-                    if (mats.Wall != null) r.sharedMaterial = mats.Wall;
-                }
+                { if (mats.Wall != null) r.sharedMaterial = mats.Wall; }
             }
         }
 
-        // Floor
         Transform floor = transform.Find(FloorObjectName);
-        if (floor != null)
-        {
-            Renderer r = floor.GetComponent<Renderer>();
-            if (r != null && mats.Floor != null)
-            {
-                r.sharedMaterial = mats.Floor;
-                savedFloorMaterial = mats.Floor;   // keep in sync
-            }
-        }
+        if (floor != null) { Renderer r = floor.GetComponent<Renderer>(); if (r != null && mats.Floor != null) { r.sharedMaterial = mats.Floor; savedFloorMaterial = mats.Floor; } }
 
-        // Ceiling
         Transform ceiling = transform.Find(CeilingObjectName);
-        if (ceiling != null)
-        {
-            Renderer r = ceiling.GetComponent<Renderer>();
-            if (r != null && mats.Ceiling != null)
-            {
-                r.sharedMaterial = mats.Ceiling;
-                savedCeilingMaterial = mats.Ceiling;  // keep in sync
-            }
-        }
+        if (ceiling != null) { Renderer r = ceiling.GetComponent<Renderer>(); if (r != null && mats.Ceiling != null) { r.sharedMaterial = mats.Ceiling; savedCeilingMaterial = mats.Ceiling; } }
     }
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -625,11 +570,6 @@ public class RoomShell : MonoBehaviour
         public float Top;
     }
 
-    /// <summary>
-    /// Tries to auto-link the RoomDefinition based on naming convention.
-    /// Room "second_Room" looks for "second_Room_Def.asset" in the Definitions folder.
-    /// Returns true if a definition was found and assigned.
-    /// </summary>
     public bool TryAutoLinkDefinition()
     {
 #if UNITY_EDITOR
@@ -650,37 +590,6 @@ public class RoomShell : MonoBehaviour
         return false;
 #else
         return roomDefinition != null;
-#endif
-    }
-
-    /// <summary>
-    /// Tries to auto-link the default RoomBuildSettings asset.
-    /// Searches for any RoomBuildSettings asset in the project.
-    /// Returns true if settings were found and assigned.
-    /// </summary>
-    public bool TryAutoLinkBuildSettings()
-    {
-#if UNITY_EDITOR
-        if (buildSettings != null) return true;
-
-        // Search for any RoomBuildSettings asset in the project
-        string[] guids = UnityEditor.AssetDatabase.FindAssets("t:RoomBuildSettings");
-        if (guids.Length > 0)
-        {
-            string path = UnityEditor.AssetDatabase.GUIDToAssetPath(guids[0]);
-            RoomBuildSettings found = UnityEditor.AssetDatabase.LoadAssetAtPath<RoomBuildSettings>(path);
-            if (found != null)
-            {
-                buildSettings = found;
-                Debug.Log($"[RoomShell] Auto-linked build settings: {path}");
-                return true;
-            }
-        }
-
-        Debug.LogWarning("[RoomShell] No RoomBuildSettings asset found in project. Create one via Create > Reliquary > Room Build Settings.");
-        return false;
-#else
-        return buildSettings != null;
 #endif
     }
 }
