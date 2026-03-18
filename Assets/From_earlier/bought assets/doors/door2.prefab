@@ -1,0 +1,136 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &2805549338295028810
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 29.002188
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 51.85773
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 28.13638
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.70710695
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.000000026692542
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7071066
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.000000026692527
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -7292326836489620160, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+      propertyPath: m_Name
+      value: dooranim
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+      propertyPath: m_Name
+      value: door2
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: -1482965781517588568}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1361180955508494025}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 4976410422493072443}
+  m_SourcePrefab: {fileID: 100100000, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+--- !u!1 &3039430105683554587 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ac6f6dbfc33048b47b241c3ad4683a39, type: 3}
+  m_PrefabInstance: {fileID: 2805549338295028810}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &-1482965781517588568
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3039430105683554587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4ee3102fab4c6984da10d7ec701ddd22, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Door
+--- !u!114 &1361180955508494025
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3039430105683554587}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e7b598b9d8509d64abb9fdaf07fa3f6e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: PurrNet.Runtime::PurrNet.NetworkAnimator
+  _isSetup: 0
+  _prefabId: -2147483648
+  _componentIndex: -2147483648
+  _shouldBePooled: 0
+  _parent: {fileID: 0}
+  _invertedPathToNearestParent: 
+  _directChildren: []
+  _networkRules: {fileID: 0}
+  _visitiblityRules: {fileID: 0}
+  _animator: {fileID: 4976410422493072443}
+  _ownerAuth: 1
+  _autoSyncParameters: 1
+  _dontSyncParameters: []
+--- !u!95 &4976410422493072443
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3039430105683554587}
+  m_Enabled: 1
+  m_Avatar: {fileID: 0}
+  m_Controller: {fileID: 9100000, guid: e7ba6613c172249409399eaed5367771, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
