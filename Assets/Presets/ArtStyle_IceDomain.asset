@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e05de39dec6be34dbce7c596f5c637e, type: 3}
+  m_Name: ArtStyle_IceDomain
+  m_EditorClassIdentifier: Assembly-CSharp::ArtStylePreset
+  displayName: Ice Domain
+  description: Frozen cold palette with blue-cyan tones, slight desaturation, and
+    bright highlights. Evokes glacial, crystalline environments.
+  saturation: -10
+  contrast: 15
+  temperature: -35
+  tint: -8
+  postExposure: 0.2
+  hueShift: 5
+  colorFilter: {r: 0.85, g: 0.95, b: 1, a: 1}
+  lutTexture: {fileID: 0}
+  lutContribution: 1
+  tonemapping: 1
+  shadingMode: 1
+  celBands: 4
+  shadowIntensity: 0.4
+  shadowSharpness: 0.04
+  colorBoost: 1.3
+  posterizeSteps: 0
+  textureFlatten: 0.15
+  rimPower: 3
+  rimIntensity: 0.5
+  rimColor: {r: 0.7, g: 0.9, b: 1, a: 1}
+  enableScreenOutline: 1
+  screenOutlineWidth: 0.8
+  screenOutlineColor: {r: 0.15, g: 0.2, b: 0.3, a: 0.8}
+  screenOutlineDepthThreshold: 0.2
+  screenOutlineNormalThreshold: 0.4
+  screenOutlineDepthMultiplier: 1
+  enableObjectOutline: 0
+  overrideSurface: 1
+  smoothnessOverride: 0.85
+  metallicOverride: 0.15
+  enableEmission: 0
+  emissionColor: {r: 0, g: 0, b: 0, a: 1}
+  extraFloats: []
+  extraColors: []

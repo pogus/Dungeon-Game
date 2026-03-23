@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e05de39dec6be34dbce7c596f5c637e, type: 3}
+  m_Name: ArtStyle_LavaRealm
+  m_EditorClassIdentifier: Assembly-CSharp::ArtStylePreset
+  displayName: Lava Realm
+  description: Scorching hot palette with orange-red tones, high contrast, and warm
+    temperature. Makes everything look volcanic and dangerous.
+  saturation: 20
+  contrast: 35
+  temperature: 40
+  tint: 10
+  postExposure: 0.15
+  hueShift: -5
+  colorFilter: {r: 1, g: 0.85, b: 0.7, a: 1}
+  lutTexture: {fileID: 0}
+  lutContribution: 1
+  tonemapping: 2
+  shadingMode: 1
+  celBands: 4
+  shadowIntensity: 0.2
+  shadowSharpness: 0.03
+  colorBoost: 2
+  posterizeSteps: 0
+  textureFlatten: 0.1
+  rimPower: 2.5
+  rimIntensity: 0.45
+  rimColor: {r: 1, g: 0.4, b: 0.1, a: 1}
+  enableScreenOutline: 1
+  screenOutlineWidth: 0.8
+  screenOutlineColor: {r: 0.15, g: 0.02, b: 0, a: 0.9}
+  screenOutlineDepthThreshold: 0.25
+  screenOutlineNormalThreshold: 0.5
+  screenOutlineDepthMultiplier: 0.8
+  enableObjectOutline: 0
+  overrideSurface: 1
+  smoothnessOverride: 0.15
+  metallicOverride: 0.1
+  enableEmission: 1
+  emissionColor: {r: 0.3, g: 0.05, b: 0, a: 1}
+  extraFloats: []
+  extraColors: []

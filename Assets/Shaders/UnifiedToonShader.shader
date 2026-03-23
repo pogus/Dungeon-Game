@@ -5,8 +5,11 @@ Shader "Reliquary/UnifiedToon"
         _BaseMap ("Base Texture", 2D) = "white" {}
         _BaseColor ("Base Color", Color) = (1, 1, 1, 1)
         
+        [Normal] _BumpMap ("Normal Map", 2D) = "bump" {}
+        _BumpScale ("Normal Strength", Range(0, 2)) = 1
+        
         [Header(Shading)]
-        _ShadingMode ("Shading Mode", Float) = 1
+        _ShadingMode ("Shading Mode (0=Real 1=Toon 2=Flat)", Float) = 1
         _CelBands ("Cel Shading Bands", Float) = 3
         _ShadowIntensity ("Shadow Intensity", Range(0, 1)) = 0.5
         _ShadowSharpness ("Shadow Edge Sharpness", Range(0.001, 0.5)) = 0.05
@@ -16,14 +19,23 @@ Shader "Reliquary/UnifiedToon"
         _OutlineWidth ("Outline Width", Range(0.001, 0.1)) = 0.02
         _OutlineColor ("Outline Color", Color) = (0.1, 0.1, 0.1, 1)
         
-        [Header(Toon Enhancement)]
+        [Header(Rim Light)]
         _RimPower ("Rim Light Power", Range(0.1, 8)) = 3
         _RimIntensity ("Rim Light Intensity", Range(0, 1)) = 0.5
+        _RimColor ("Rim Light Color", Color) = (1, 1, 1, 1)
+        
+        [Header(Color)]
         _ColorBoost ("Color Saturation Boost", Range(1, 3)) = 1.5
+        _Posterize ("Color Posterize Steps (0=off)", Range(0, 32)) = 0
+        _TextureFlatten ("Texture Flatten (0=original 1=flat)", Range(0, 1)) = 0
         
         [Header(Surface)]
         _Smoothness ("Smoothness", Range(0, 1)) = 0.5
         _Metallic ("Metallic", Range(0, 1)) = 0
+        
+        [Header(Specular)]
+        _SpecularIntensity ("Specular Intensity", Range(0, 2)) = 0.5
+        _SpecularSize ("Specular Size", Range(1, 256)) = 32
         
         [Header(Emission)]
         [Toggle(_EMISSION)] _EmissionEnabled ("Enable Emission", Float) = 0
@@ -40,7 +52,7 @@ Shader "Reliquary/UnifiedToon"
         }
         LOD 300
 
-        // OUTLINE PASS
+        // ── OUTLINE PASS ──────────────────────────────────────────────────────
         Pass
         {
             Name "Outline"
@@ -70,6 +82,26 @@ Shader "Reliquary/UnifiedToon"
                 float _OutlineWidth;
                 float4 _OutlineColor;
                 float _OutlineEnabled;
+                // All per-material properties declared for SRP Batcher compatibility
+                float4 _BaseMap_ST;
+                float4 _BaseColor;
+                float4 _BumpMap_ST;
+                float _BumpScale;
+                float _ShadingMode;
+                float _CelBands;
+                float _ShadowIntensity;
+                float _ShadowSharpness;
+                float _RimPower;
+                float _RimIntensity;
+                float4 _RimColor;
+                float _ColorBoost;
+                float _Posterize;
+                float _TextureFlatten;
+                float _Smoothness;
+                float _Metallic;
+                float _SpecularIntensity;
+                float _SpecularSize;
+                float4 _EmissionColor;
             CBUFFER_END
 
             Varyings OutlineVert(Attributes input)
@@ -79,10 +111,8 @@ Shader "Reliquary/UnifiedToon"
                 #ifdef _OUTLINE_ON
                     if (_OutlineEnabled > 0.5)
                     {
-                        // Expand in view space for consistent thickness
                         float3 positionVS = TransformWorldToView(TransformObjectToWorld(input.positionOS.xyz));
                         float3 normalVS = normalize(mul((float3x3)UNITY_MATRIX_IT_MV, input.normalOS));
-                        
                         positionVS.xy += normalVS.xy * _OutlineWidth * 10.0;
                         output.positionCS = TransformWViewToHClip(positionVS);
                     }
@@ -112,7 +142,7 @@ Shader "Reliquary/UnifiedToon"
             ENDHLSL
         }
 
-        // MAIN SHADING PASS
+        // ── MAIN SHADING PASS ─────────────────────────────────────────────────
         Pass
         {
             Name "ForwardLit"
@@ -123,9 +153,9 @@ Shader "Reliquary/UnifiedToon"
             HLSLPROGRAM
             #pragma vertex LitVert
             #pragma fragment LitFrag
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS
-            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS_CASCADE
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE
             #pragma multi_compile _ _SHADOWS_SOFT
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS_VERTEX _ADDITIONAL_LIGHTS
             #pragma multi_compile _ _EMISSION
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
@@ -135,6 +165,7 @@ Shader "Reliquary/UnifiedToon"
             {
                 float4 positionOS : POSITION;
                 float3 normalOS : NORMAL;
+                float4 tangentOS : TANGENT;
                 float2 uv : TEXCOORD0;
             };
 
@@ -145,25 +176,63 @@ Shader "Reliquary/UnifiedToon"
                 float3 positionWS : TEXCOORD1;
                 float3 normalWS : TEXCOORD2;
                 float3 viewDirWS : TEXCOORD3;
+                float3 tangentWS : TEXCOORD4;
+                float3 bitangentWS : TEXCOORD5;
             };
 
             TEXTURE2D(_BaseMap);
             SAMPLER(sampler_BaseMap);
+            TEXTURE2D(_BumpMap);
+            SAMPLER(sampler_BumpMap);
 
             CBUFFER_START(UnityPerMaterial)
                 float4 _BaseMap_ST;
                 float4 _BaseColor;
+                float4 _BumpMap_ST;
+                float _BumpScale;
                 float _ShadingMode;
                 float _CelBands;
                 float _ShadowIntensity;
                 float _ShadowSharpness;
+                float _OutlineWidth;
+                float4 _OutlineColor;
+                float _OutlineEnabled;
                 float _RimPower;
                 float _RimIntensity;
+                float4 _RimColor;
                 float _ColorBoost;
+                float _Posterize;
+                float _TextureFlatten;
                 float _Smoothness;
                 float _Metallic;
+                float _SpecularIntensity;
+                float _SpecularSize;
                 float4 _EmissionColor;
             CBUFFER_END
+
+            // Compute cel-shaded lighting from NdotL and shadow
+            half ComputeCelLighting(float NdotL, float shadowAtten)
+            {
+                float litAmount = saturate(NdotL * shadowAtten);
+                float bandStep = 1.0 / max(_CelBands, 1.0);
+                float band = floor(litAmount / bandStep) * bandStep;
+                float nextBand = band + bandStep;
+                float transition = smoothstep(band - _ShadowSharpness, band + _ShadowSharpness, litAmount);
+                return lerp(band, nextBand, transition);
+            }
+
+            // Compute specular highlight (toon-thresholded in cel mode)
+            half ComputeSpecular(float3 normalWS, float3 viewDirWS, float3 lightDir)
+            {
+                float3 halfDir = normalize(lightDir + viewDirWS);
+                float NdotH = saturate(dot(normalWS, halfDir));
+                float spec = pow(NdotH, _SpecularSize) * _SpecularIntensity;
+                if (_ShadingMode > 0.5 && _ShadingMode < 1.5)
+                {
+                    spec = step(0.5, spec) * _SpecularIntensity;
+                }
+                return spec;
+            }
 
             Varyings LitVert(Attributes input)
             {
@@ -173,76 +242,102 @@ Shader "Reliquary/UnifiedToon"
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
                 output.viewDirWS = GetWorldSpaceViewDir(output.positionWS);
                 output.uv = TRANSFORM_TEX(input.uv, _BaseMap);
+                output.tangentWS = TransformObjectToWorldDir(input.tangentOS.xyz);
+                output.bitangentWS = cross(output.normalWS, output.tangentWS) * input.tangentOS.w;
                 return output;
             }
 
             half4 LitFrag(Varyings input) : SV_Target
             {
-                // Sample texture
+                // Sample textures
                 half4 baseMap = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, input.uv);
                 half3 albedo = baseMap.rgb * _BaseColor.rgb;
+
+                // Texture flattening — lerp toward base color for unified look
+                albedo = lerp(albedo, _BaseColor.rgb, _TextureFlatten);
+
+                // Color posterization — quantize to fewer color steps
+                if (_Posterize > 1.5)
+                {
+                    albedo = floor(albedo * _Posterize + 0.5) / _Posterize;
+                }
+
+                // Normal mapping
+                half3 normalTS = UnpackNormalScale(
+                    SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, input.uv), _BumpScale);
+                float3 normalWS = normalize(
+                    normalTS.x * normalize(input.tangentWS) +
+                    normalTS.y * normalize(input.bitangentWS) +
+                    normalTS.z * normalize(input.normalWS));
                 
-                // DRAMATIC COLOR BOOST
-                half3 grayScale = dot(albedo, half3(0.299, 0.587, 0.114));
-                albedo = lerp(grayScale, albedo, _ColorBoost);
-                albedo = saturate(albedo);
-                
-                // Vectors
-                float3 normalWS = normalize(input.normalWS);
                 float3 viewDirWS = normalize(input.viewDirWS);
                 
-                // Main light
-                Light mainLight = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
+                // Color saturation boost
+                half gray = dot(albedo, half3(0.299, 0.587, 0.114));
+                albedo = lerp((half3)gray, albedo, _ColorBoost);
+                albedo = saturate(albedo);
+                
+                // ── Main Light ────────────────────────────────────────────────
+                float4 shadowCoord = TransformWorldToShadowCoord(input.positionWS);
+                Light mainLight = GetMainLight(shadowCoord);
                 float NdotL = dot(normalWS, mainLight.direction);
                 float shadowAtten = mainLight.shadowAttenuation;
                 
-                // CEL-SHADING
                 half lighting = 1.0;
-                
                 if (_ShadingMode < 0.5)
                 {
-                    // Realistic
                     lighting = saturate(NdotL) * shadowAtten;
                 }
                 else if (_ShadingMode < 1.5)
                 {
-                    // Toon - DRAMATIC bands
-                    float litAmount = saturate(NdotL * shadowAtten);
-                    float bandStep = 1.0 / _CelBands;
-                    float band = floor(litAmount / bandStep) * bandStep;
-                    float nextBand = band + bandStep;
-                    float transition = smoothstep(band - _ShadowSharpness, band + _ShadowSharpness, litAmount);
-                    lighting = lerp(band, nextBand, transition);
-                }
-                else
-                {
-                    // Flat
-                    lighting = 1.0;
+                    lighting = ComputeCelLighting(NdotL, shadowAtten);
                 }
                 
                 lighting = lerp(_ShadowIntensity, 1.0, lighting);
+                half spec = ComputeSpecular(normalWS, viewDirWS, mainLight.direction);
+                half3 mainContrib = albedo * mainLight.color * lighting + mainLight.color * spec;
                 
-                // RIM LIGHTING
+                // ── Additional Lights ─────────────────────────────────────────
+                half3 addLightContrib = half3(0, 0, 0);
+                #ifdef _ADDITIONAL_LIGHTS
+                {
+                    uint addCount = GetAdditionalLightsCount();
+                    for (uint li = 0u; li < addCount; li++)
+                    {
+                        Light addLight = GetAdditionalLight(li, input.positionWS);
+                        float addNdotL = dot(normalWS, addLight.direction);
+                        half addLit;
+                        if (_ShadingMode < 0.5)
+                            addLit = saturate(addNdotL) * addLight.shadowAttenuation * addLight.distanceAttenuation;
+                        else if (_ShadingMode < 1.5)
+                            addLit = ComputeCelLighting(addNdotL, addLight.shadowAttenuation) * addLight.distanceAttenuation;
+                        else
+                            addLit = addLight.distanceAttenuation;
+                        addLightContrib += albedo * addLight.color * addLit * 0.5;
+                    }
+                }
+                #endif
+
+                // ── Rim Light ─────────────────────────────────────────────────
                 float NdotV = 1.0 - saturate(dot(normalWS, viewDirWS));
-                float rimLight = pow(NdotV, _RimPower) * _RimIntensity;
-                lighting = saturate(lighting + rimLight);
+                half3 rimContrib = pow(NdotV, _RimPower) * _RimIntensity * _RimColor.rgb;
                 
-                // FINAL COLOR
-                half3 finalColor = albedo * mainLight.color * lighting;
-                finalColor += albedo * 0.1; // Low ambient
+                // ── Ambient ───────────────────────────────────────────────────
+                half3 ambient = albedo * 0.08;
+                
+                // ── Final Composite ───────────────────────────────────────────
+                half3 finalColor = mainContrib + addLightContrib + rimContrib + ambient;
                 
                 #ifdef _EMISSION
                     finalColor += _EmissionColor.rgb;
                 #endif
                 
-                finalColor = saturate(finalColor * 1.1);
-                
-                return half4(finalColor, _BaseColor.a);
+                return half4(saturate(finalColor), _BaseColor.a);
             }
             ENDHLSL
         }
 
-        // SHADOW CASTER
+        // ── SHADOW CASTER ─────────────────────────────────────────────────────
         Pass
         {
             Name "ShadowCaster"
@@ -287,7 +382,7 @@ Shader "Reliquary/UnifiedToon"
             ENDHLSL
         }
 
-        // DEPTH ONLY
+        // ── DEPTH ONLY ────────────────────────────────────────────────────────
         Pass
         {
             Name "DepthOnly"

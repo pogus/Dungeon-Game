@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e05de39dec6be34dbce7c596f5c637e, type: 3}
+  m_Name: ArtStyle_HeavenlyLight
+  m_EditorClassIdentifier: Assembly-CSharp::ArtStylePreset
+  displayName: Heavenly Light
+  description: Radiant, overexposed warmth with soft shadows and golden rim lighting.
+    Divine, celestial atmosphere for sacred or heavenly spaces.
+  saturation: -5
+  contrast: -10
+  temperature: 18
+  tint: 5
+  postExposure: 0.6
+  hueShift: 0
+  colorFilter: {r: 1, g: 0.97, b: 0.9, a: 1}
+  lutTexture: {fileID: 0}
+  lutContribution: 1
+  tonemapping: 1
+  shadingMode: 0
+  celBands: 3
+  shadowIntensity: 0.55
+  shadowSharpness: 0.1
+  colorBoost: 1.15
+  posterizeSteps: 0
+  textureFlatten: 0.15
+  rimPower: 2
+  rimIntensity: 0.55
+  rimColor: {r: 1, g: 0.95, b: 0.75, a: 1}
+  enableScreenOutline: 0
+  screenOutlineWidth: 1
+  screenOutlineColor: {r: 0.5, g: 0.45, b: 0.35, a: 0.3}
+  screenOutlineDepthThreshold: 0.3
+  screenOutlineNormalThreshold: 0.5
+  screenOutlineDepthMultiplier: 0.5
+  enableObjectOutline: 0
+  overrideSurface: 1
+  smoothnessOverride: 0.6
+  metallicOverride: 0
+  enableEmission: 1
+  emissionColor: {r: 0.15, g: 0.12, b: 0.05, a: 1}
+  extraFloats: []
+  extraColors: []

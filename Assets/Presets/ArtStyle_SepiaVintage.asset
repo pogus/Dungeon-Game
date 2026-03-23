@@ -1,0 +1,51 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3e05de39dec6be34dbce7c596f5c637e, type: 3}
+  m_Name: ArtStyle_SepiaVintage
+  m_EditorClassIdentifier: Assembly-CSharp::ArtStylePreset
+  displayName: Sepia Vintage
+  description: Warm, desaturated sepia tone with soft lighting. Old photograph feel,
+    great for flashback sequences or nostalgic areas.
+  saturation: -40
+  contrast: 10
+  temperature: 25
+  tint: 5
+  postExposure: -0.1
+  hueShift: 0
+  colorFilter: {r: 1, g: 0.93, b: 0.82, a: 1}
+  lutTexture: {fileID: 0}
+  lutContribution: 1
+  tonemapping: 1
+  shadingMode: 0
+  celBands: 3
+  shadowIntensity: 0.35
+  shadowSharpness: 0.08
+  colorBoost: 1
+  posterizeSteps: 0
+  textureFlatten: 0.1
+  rimPower: 4
+  rimIntensity: 0.15
+  rimColor: {r: 1, g: 0.95, b: 0.85, a: 1}
+  enableScreenOutline: 0
+  screenOutlineWidth: 1
+  screenOutlineColor: {r: 0.3, g: 0.2, b: 0.1, a: 1}
+  screenOutlineDepthThreshold: 0.2
+  screenOutlineNormalThreshold: 0.4
+  screenOutlineDepthMultiplier: 1
+  enableObjectOutline: 0
+  overrideSurface: 0
+  smoothnessOverride: 0.5
+  metallicOverride: 0
+  enableEmission: 0
+  emissionColor: {r: 0, g: 0, b: 0, a: 1}
+  extraFloats: []
+  extraColors: []
