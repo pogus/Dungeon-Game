@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4fdad23d539e8c144a5ff4df429e2206, type: 3}
+  m_Name: WaterToolSettings
+  m_EditorClassIdentifier: Assembly-CSharp::SO_WaterToolSettings
+  defaultWidthLeft: 10
+  defaultWidthRight: 10
+  defaultWaterHeight: 2
+  subdivisions: 8
+  waterfallSlopeThreshold: 40
+  foamTransitionRange: 15
+  uvTilingX: 1
+  uvTilingY: 1
+  hitMask:
+    serializedVersion: 2
+    m_Bits: 1
+  waterfallMaterial: {fileID: 2100000, guid: 99de496642a72894cba0fdec518ab635, type: 2}
+  flatWaterMaterial: {fileID: 2100000, guid: cf128b0e3f437264da290c4b90bbeced, type: 2}
+  foamMaterial: {fileID: 2100000, guid: 149cfb40e5d745b41b71d070ee6cea1f, type: 2}
