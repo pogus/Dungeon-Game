@@ -229,13 +229,17 @@ public class WaterPainterWindow : EditorWindow
         {
             AutoDetectWaterHeights();
         }
-        if (GUILayout.Button("Set All Heights"))
+        if (GUILayout.Button("Auto-Detect Widths"))
         {
-            SetAllWaterHeights(toolSettings.defaultWaterHeight);
+            AutoDetectWidths();
         }
         EditorGUILayout.EndHorizontal();
 
         EditorGUILayout.BeginHorizontal();
+        if (GUILayout.Button("Set All Heights"))
+        {
+            SetAllWaterHeights(toolSettings.defaultWaterHeight);
+        }
         if (GUILayout.Button("Set All Widths"))
         {
             SetAllWidths(toolSettings.defaultWidthLeft, toolSettings.defaultWidthRight);
@@ -749,6 +753,20 @@ public class WaterPainterWindow : EditorWindow
             point.widthLeft = left;
             point.widthRight = right;
         }
+        SceneView.RepaintAll();
+        Repaint();
+    }
+
+    /// <summary>
+    /// Uses raycasting to auto-detect channel width at each point.
+    /// </summary>
+    private void AutoDetectWidths()
+    {
+        if (splineData == null || splineData.PointCount < 2) return;
+
+        Undo.RecordObject(splineData, "Auto-Detect Water Widths");
+        WaterMeshGenerator.AutoDetectWidths(splineData.Points, toolSettings);
+        Debug.Log($"[Water Painter] Auto-detected widths for {splineData.PointCount} points.");
         SceneView.RepaintAll();
         Repaint();
     }

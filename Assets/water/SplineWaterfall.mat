@@ -29,15 +29,23 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _FlowSpeed: 3
+    - _EdgeFadeEnd: 0.1
+    - _EdgeFadeStart: 0.01
+    - _FlowSpeed: 1.5
     - _FoamAmount: 0.5
+    - _FoamScale: 6
+    - _FoamSharpness: 0.55
+    - _FoamSpeed: 1.2
     - _FresnelPower: 2
-    - _NormalStrength: 0.8
+    - _NormalScale: 0.4
+    - _NormalStrength: 0.6
     - _Smoothness: 0.7
+    - _WaveFreq: 5
+    - _WaveHeight: 0.04
     - _WaveScale: 1.5
     m_Colors:
-    - _DeepColor: {r: 0.1, g: 0.3, b: 0.6, a: 0.95}
-    - _FoamColor: {r: 1, g: 1, b: 1, a: 0.9}
-    - _ShallowColor: {r: 0.5, g: 0.85, b: 0.95, a: 0.85}
+    - _DeepColor: {r: 0.08, g: 0.25, b: 0.55, a: 0.95}
+    - _FoamColor: {r: 0.92, g: 0.96, b: 1, a: 0.95}
+    - _ShallowColor: {r: 0.45, g: 0.8, b: 0.92, a: 0.85}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

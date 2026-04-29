@@ -18,9 +18,9 @@ public class SO_WaterToolSettings : ScriptableObject
     public float defaultWaterHeight = 0.3f;
 
     [Header("Mesh Generation")]
-    [Range(1, 20)]
+    [Range(4, 40)]
     [Tooltip("Number of interpolation steps between control points. Higher = smoother curves.")]
-    public int subdivisions = 8;
+    public int subdivisions = 16;
 
     [Header("Slope Detection")]
     [Range(10f, 70f)]
@@ -36,7 +36,7 @@ public class SO_WaterToolSettings : ScriptableObject
     public float uvTilingX = 1f;
 
     [Tooltip("UV tiling along the flow direction of the water.")]
-    public float uvTilingY = 1f;
+    public float uvTilingY = 0.4f;
 
     [Header("Painting")]
     [Tooltip("Layer mask for raycasting when painting spline points.")]

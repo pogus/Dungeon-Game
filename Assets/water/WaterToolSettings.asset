@@ -12,14 +12,14 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 4fdad23d539e8c144a5ff4df429e2206, type: 3}
   m_Name: WaterToolSettings
   m_EditorClassIdentifier: Assembly-CSharp::SO_WaterToolSettings
-  defaultWidthLeft: 10
-  defaultWidthRight: 10
-  defaultWaterHeight: 2
-  subdivisions: 8
+  defaultWidthLeft: 1
+  defaultWidthRight: 1
+  defaultWaterHeight: 0.3
+  subdivisions: 16
   waterfallSlopeThreshold: 40
   foamTransitionRange: 15
   uvTilingX: 1
-  uvTilingY: 1
+  uvTilingY: 0.4
   hitMask:
     serializedVersion: 2
     m_Bits: 1
