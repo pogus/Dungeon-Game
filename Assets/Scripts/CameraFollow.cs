@@ -179,7 +179,7 @@ public class CameraFollow : MonoBehaviour
 
     private void FindLocalPlayerTarget()
     {
-        PlayerController[] players = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+        PlayerController[] players = FindObjectsByType<PlayerController>();
         
         foreach (var player in players)
         {

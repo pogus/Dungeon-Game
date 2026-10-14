@@ -40,7 +40,7 @@ namespace PurrLobby.Editor
 
         private void DrawProviderDropdown(LobbyManager lobbyManager)
         {
-            var providers = FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Exclude, FindObjectsSortMode.None); 
+            var providers = FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Exclude); 
             var providerOptions = new List<MonoBehaviour>();
             foreach (var provider in providers)
             {

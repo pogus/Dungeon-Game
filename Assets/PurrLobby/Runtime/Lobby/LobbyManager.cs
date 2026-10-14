@@ -72,7 +72,7 @@ namespace PurrLobby
 
         private void SetupDataHolder()
         {
-            _lobbyDataHolder = FindFirstObjectByType<LobbyDataHolder>();
+            _lobbyDataHolder = FindAnyObjectByType<LobbyDataHolder>();
 
             if (!_lobbyDataHolder)
             {

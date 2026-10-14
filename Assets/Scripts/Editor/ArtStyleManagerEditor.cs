@@ -37,7 +37,7 @@ public class ArtStyleManagerEditor : EditorWindow
     private int successCount, failCount, skipCount;
 
     // ── Material Backup ───────────────────────────────────────────────────────
-    private static readonly Dictionary<int, MaterialBackupData> backups = new Dictionary<int, MaterialBackupData>();
+    private static readonly Dictionary<EntityId, MaterialBackupData> backups = new Dictionary<EntityId, MaterialBackupData>();
 
     [System.Serializable]
     private struct MaterialBackupData
@@ -329,7 +329,7 @@ public class ArtStyleManagerEditor : EditorWindow
         }
 
         // 3. Find any lingering global Volumes with art style profiles and clean them
-        Volume[] allVolumes = FindObjectsByType<Volume>(FindObjectsSortMode.None);
+        Volume[] allVolumes = FindObjectsByType<Volume>();
         foreach (Volume v in allVolumes)
         {
             if (v == null || v.profile == null) continue;
@@ -548,7 +548,7 @@ public class ArtStyleManagerEditor : EditorWindow
         log.Add($"[Scene] Found {renderers.Count} renderers.");
 
         // Track unique materials to avoid converting the same shared material twice
-        HashSet<int> processedMaterials = new HashSet<int>();
+        HashSet<EntityId> processedMaterials = new HashSet<EntityId>();
 
         foreach (Renderer renderer in renderers)
         {
@@ -560,7 +560,7 @@ public class ArtStyleManagerEditor : EditorWindow
                 Material mat = mats[i];
                 if (mat == null) continue;
 
-                int matId = mat.GetInstanceID();
+                EntityId matId = mat.GetEntityId();
                 if (processedMaterials.Contains(matId)) continue;
                 processedMaterials.Add(matId);
 
@@ -651,7 +651,7 @@ public class ArtStyleManagerEditor : EditorWindow
 
         ClearLog();
 
-        Dictionary<int, Material> sceneMats = CollectSceneMaterials();
+        Dictionary<EntityId, Material> sceneMats = CollectSceneMaterials();
         int restored = 0;
         int failed = 0;
 
@@ -764,8 +764,8 @@ public class ArtStyleManagerEditor : EditorWindow
     private List<Renderer> GatherAllRenderers()
     {
         List<Renderer> result = new List<Renderer>();
-        result.AddRange(FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None));
-        result.AddRange(FindObjectsByType<SkinnedMeshRenderer>(FindObjectsSortMode.None));
+        result.AddRange(FindObjectsByType<MeshRenderer>());
+        result.AddRange(FindObjectsByType<SkinnedMeshRenderer>());
         return result;
     }
 
@@ -791,15 +791,15 @@ public class ArtStyleManagerEditor : EditorWindow
         return count;
     }
 
-    private Dictionary<int, Material> CollectSceneMaterials()
+    private Dictionary<EntityId, Material> CollectSceneMaterials()
     {
-        Dictionary<int, Material> result = new Dictionary<int, Material>();
+        Dictionary<EntityId, Material> result = new Dictionary<EntityId, Material>();
         foreach (Renderer r in GatherAllRenderers())
         {
             if (r == null) continue;
             foreach (Material m in r.sharedMaterials)
             {
-                if (m != null) result[m.GetInstanceID()] = m;
+                if (m != null) result[m.GetEntityId()] = m;
             }
         }
         return result;
@@ -879,7 +879,7 @@ public class ArtStyleManagerEditor : EditorWindow
 
     private static void BackupMaterial(Material mat)
     {
-        int id = mat.GetInstanceID();
+        EntityId id = mat.GetEntityId();
         if (backups.ContainsKey(id)) return;
 
         MaterialBackupData backup = new MaterialBackupData

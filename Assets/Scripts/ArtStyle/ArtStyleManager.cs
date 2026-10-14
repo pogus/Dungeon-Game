@@ -267,7 +267,7 @@ public class ArtStyleManager : MonoBehaviour
     {
         cachedRenderers.Clear();
 
-        Renderer[] allRenderers = FindObjectsByType<Renderer>(FindObjectsSortMode.None);
+        Renderer[] allRenderers = FindObjectsByType<Renderer>();
         foreach (Renderer renderer in allRenderers)
         {
             if (renderer == null) continue;

@@ -414,7 +414,7 @@ public class GrassComputeScript : MonoBehaviour
         {
             m_InstantiatedComputeShader.SetFloat("_MinFadeDist", currentPresets.minFadeDistance);
             m_InstantiatedComputeShader.SetFloat("_MaxFadeDist", currentPresets.maxDrawDistance);
-            interactors = FindObjectsByType<ShaderInteractor>(FindObjectsSortMode.None);
+            interactors = FindObjectsByType<ShaderInteractor>();
         }
         else
         {
@@ -471,7 +471,7 @@ public class GrassComputeScript : MonoBehaviour
         interactorRefreshTimer -= Time.deltaTime;
         if (interactorRefreshTimer <= 0f)
         {
-            interactors = FindObjectsByType<ShaderInteractor>(FindObjectsSortMode.None);
+            interactors = FindObjectsByType<ShaderInteractor>();
             interactorRefreshTimer = INTERACTOR_REFRESH_INTERVAL;
         }
 

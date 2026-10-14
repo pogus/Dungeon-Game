@@ -35,7 +35,7 @@ public class VisualStyleManager : EditorWindow
     private int skippedCount = 0;
 
     // Material backup system (persistent across sessions)
-    private static Dictionary<int, MaterialBackup> materialBackups = new Dictionary<int, MaterialBackup>();
+    private static Dictionary<EntityId, MaterialBackup> materialBackups = new Dictionary<EntityId, MaterialBackup>();
 
     [System.Serializable]
     private struct MaterialBackup
@@ -249,8 +249,8 @@ public class VisualStyleManager : EditorWindow
         
         // FIX 1: Get ALL renderers (both MeshRenderer and SkinnedMeshRenderer)
         List<Renderer> allRenderers = new List<Renderer>();
-        allRenderers.AddRange(FindObjectsOfType<MeshRenderer>(true));
-        allRenderers.AddRange(FindObjectsOfType<SkinnedMeshRenderer>(true));
+        allRenderers.AddRange(FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include));
+        allRenderers.AddRange(FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Include));
         processLog.Add($"[Scene] Found {allRenderers.Count} renderers (including children & skinned meshes).");
 
         Undo.RegisterCompleteObjectUndo(allRenderers.ToArray(), "Apply Visual Style to Scene");
@@ -488,7 +488,7 @@ public class VisualStyleManager : EditorWindow
 
     private void BackupMaterial(Material mat)
     {
-        int id = mat.GetInstanceID();
+        EntityId id = mat.GetEntityId();
         if (materialBackups.ContainsKey(id)) return; // Already backed up
 
         MaterialBackup backup = new MaterialBackup
@@ -528,30 +528,30 @@ public class VisualStyleManager : EditorWindow
         int failed = 0;
 
         // Collect all materials in scene (both MeshRenderer and SkinnedMeshRenderer)
-        Dictionary<int, Material> sceneMaterials = new Dictionary<int, Material>();
-        foreach (Renderer renderer in FindObjectsOfType<MeshRenderer>(true))
+        Dictionary<EntityId, Material> sceneMaterials = new Dictionary<EntityId, Material>();
+        foreach (Renderer renderer in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include))
         {
             if (renderer == null) continue;
             foreach (Material mat in renderer.sharedMaterials)
             {
                 if (mat != null)
-                    sceneMaterials[mat.GetInstanceID()] = mat;
+                    sceneMaterials[mat.GetEntityId()] = mat;
             }
         }
-        foreach (Renderer renderer in FindObjectsOfType<SkinnedMeshRenderer>(true))
+        foreach (Renderer renderer in FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Include))
         {
             if (renderer == null) continue;
             foreach (Material mat in renderer.sharedMaterials)
             {
                 if (mat != null)
-                    sceneMaterials[mat.GetInstanceID()] = mat;
+                    sceneMaterials[mat.GetEntityId()] = mat;
             }
         }
 
         // Restore each backed-up material
         foreach (var kvp in materialBackups.ToList())
         {
-            int id = kvp.Key;
+            EntityId id = kvp.Key;
             MaterialBackup backup = kvp.Value;
 
             if (!sceneMaterials.TryGetValue(id, out Material mat))
@@ -620,30 +620,30 @@ public class VisualStyleManager : EditorWindow
         int failed = 0;
 
         // Collect all materials in scene (both MeshRenderer and SkinnedMeshRenderer)
-        Dictionary<int, Material> sceneMaterials = new Dictionary<int, Material>();
-        foreach (Renderer renderer in FindObjectsOfType<MeshRenderer>(true))
+        Dictionary<EntityId, Material> sceneMaterials = new Dictionary<EntityId, Material>();
+        foreach (Renderer renderer in FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include))
         {
             if (renderer == null) continue;
             foreach (Material mat in renderer.sharedMaterials)
             {
                 if (mat != null)
-                    sceneMaterials[mat.GetInstanceID()] = mat;
+                    sceneMaterials[mat.GetEntityId()] = mat;
             }
         }
-        foreach (Renderer renderer in FindObjectsOfType<SkinnedMeshRenderer>(true))
+        foreach (Renderer renderer in FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Include))
         {
             if (renderer == null) continue;
             foreach (Material mat in renderer.sharedMaterials)
             {
                 if (mat != null)
-                    sceneMaterials[mat.GetInstanceID()] = mat;
+                    sceneMaterials[mat.GetEntityId()] = mat;
             }
         }
 
         // Restore each backed-up material
         foreach (var kvp in materialBackups.ToList())
         {
-            int id = kvp.Key;
+            EntityId id = kvp.Key;
             MaterialBackup backup = kvp.Value;
 
             if (!sceneMaterials.TryGetValue(id, out Material mat))
@@ -722,8 +722,8 @@ public class VisualStyleManager : EditorWindow
 
         // Get ALL renderers in scene
         List<Renderer> allRenderers = new List<Renderer>();
-        allRenderers.AddRange(FindObjectsOfType<MeshRenderer>(true));
-        allRenderers.AddRange(FindObjectsOfType<SkinnedMeshRenderer>(true));
+        allRenderers.AddRange(FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include));
+        allRenderers.AddRange(FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Include));
 
         foreach (Renderer renderer in allRenderers)
         {

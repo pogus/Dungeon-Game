@@ -108,7 +108,7 @@ public class GrassPainterWindow : EditorWindow
 
         if (grassObject == null)
         {
-            grassObject = FindFirstObjectByType<GrassComputeScript>()?.gameObject;
+            grassObject = FindAnyObjectByType<GrassComputeScript>()?.gameObject;
 
         }
 

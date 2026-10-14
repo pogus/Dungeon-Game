@@ -51,7 +51,7 @@ namespace PurrLobby
                 return;
             }
             
-            _lobbyDataHolder = FindFirstObjectByType<LobbyDataHolder>();
+            _lobbyDataHolder = FindAnyObjectByType<LobbyDataHolder>();
             if(!_lobbyDataHolder) {
                 PurrLogger.LogError($"Failed to get {nameof(LobbyDataHolder)} component.", this);
                 return;
@@ -134,7 +134,7 @@ namespace PurrLobby
                 // Subscribe to lobby updates to start network when ready
                 if (_lobbyDataHolder)
                 {
-                    var lobbyManager = FindFirstObjectByType<LobbyManager>();
+                    var lobbyManager = FindAnyObjectByType<LobbyManager>();
                     if (lobbyManager != null)
                     {
                         lobbyManager.OnRoomUpdated.AddListener(OnLobbyUpdated);
@@ -176,7 +176,7 @@ namespace PurrLobby
                 StartNetworkStandard();
                 
                 // Unsubscribe after starting
-                var lobbyManager = FindFirstObjectByType<LobbyManager>();
+                var lobbyManager = FindAnyObjectByType<LobbyManager>();
                 if (lobbyManager != null)
                 {
                     lobbyManager.OnRoomUpdated.RemoveListener(OnLobbyUpdated);

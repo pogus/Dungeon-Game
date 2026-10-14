@@ -35,7 +35,7 @@ public class PauseMenuController : MonoBehaviour
         if (pauseMenuUI != null)
             pauseMenuUI.SetActive(false);
 
-        cameraFollow = FindFirstObjectByType<CameraFollow>();
+        cameraFollow = FindAnyObjectByType<CameraFollow>();
         if (cameraFollow == null)
             Debug.LogWarning("[PauseMenu] CameraFollow not found in scene.");
     }
@@ -63,7 +63,7 @@ public class PauseMenuController : MonoBehaviour
         if (localPlayerController != null)
             return;
 
-        var allControllers = FindObjectsByType<PlayerController>(FindObjectsSortMode.None);
+        var allControllers = FindObjectsByType<PlayerController>();
         foreach (var controller in allControllers)
         {
             if (controller.isOwner)
