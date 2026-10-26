@@ -53,7 +53,8 @@ namespace PurrLobby
             
             _lobbyDataHolder = FindAnyObjectByType<LobbyDataHolder>();
             if(!_lobbyDataHolder) {
-                PurrLogger.LogError($"Failed to get {nameof(LobbyDataHolder)} component.", this);
+                // Normal when the game scene is played directly (DevNetworkStarter then runs a local session).
+                PurrLogger.LogWarning($"No {nameof(LobbyDataHolder)} - scene was not started from the lobby.", this);
                 return;
             }
             

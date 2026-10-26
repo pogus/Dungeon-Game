@@ -37,6 +37,8 @@ namespace PurrLobby
                 if (!string.IsNullOrEmpty(matchingMember.Id))
                 {
                     member.SetReady(matchingMember.IsReady);
+                    member.SetCharacter(matchingMember.CharacterId);
+                    member.SetAvatar(matchingMember.Avatar);
                 }
             }
         }

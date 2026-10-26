@@ -240,7 +240,8 @@ namespace PurrLobby.Providers {
                         Id = player.Id,
                         DisplayName = player.Data["Name"]?.Value,
                         IsReady = player.Data["IsReady"]?.Value == "True",
-                        Avatar = null
+                        Avatar = null,
+                        CharacterId = player.Data.TryGetValue("Character", out var character) ? character?.Value : null
                     });
                 } catch { } //player dataobject can throw
             }
@@ -593,6 +594,12 @@ namespace PurrLobby.Providers {
             if(!IsUnityServiceAvailable || CurrentLobby == null || LocalPlayer == null) { return; }
 
             await SetPlayerDataAsync("IsReady", $"{isReady}");
+        }
+
+        public async Task SetLocalMemberDataAsync(string key, string value) {
+            if(!IsUnityServiceAvailable || CurrentLobby == null || LocalPlayer == null) { return; }
+
+            await SetPlayerDataAsync(key, value);
         }
 
         public async Task SetAllReadyAsync() {

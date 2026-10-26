@@ -354,6 +354,18 @@ namespace PurrLobby.Providers
             return Task.FromResult(Task.CompletedTask);
         }
 
+        public Task SetLocalMemberDataAsync(string key, string value)
+        {
+            if (IsSteamClientAvailable && _currentLobby != Steamworks.CSteamID.Nil)
+            {
+                Steamworks.SteamMatchmaking.SetLobbyMemberData(_currentLobby, key, value);
+                // Member data alone doesn't wake every client's lobby view; the trigger does (same as IsReady).
+                Steamworks.SteamMatchmaking.SetLobbyData(_currentLobby, "UpdateTrigger", DateTime.UtcNow.Ticks.ToString());
+            }
+
+            return Task.FromResult(Task.CompletedTask);
+        }
+
         public Task SetLobbyDataAsync(string key, string value)
         {
             if (IsSteamClientAvailable)
@@ -438,6 +450,7 @@ namespace PurrLobby.Providers
             var displayName = Steamworks.SteamFriends.GetFriendPersonaName(steamId);
             var isReadyString = Steamworks.SteamMatchmaking.GetLobbyMemberData(lobbyId, steamId, "IsReady");
             var isReady = !string.IsNullOrEmpty(isReadyString) && isReadyString == "True";
+            var characterId = Steamworks.SteamMatchmaking.GetLobbyMemberData(lobbyId, steamId, "Character");
 
             var avatarHandle = Steamworks.SteamFriends.GetLargeFriendAvatar(steamId);
             Texture2D avatar = null;
@@ -459,7 +472,8 @@ namespace PurrLobby.Providers
                 Id = steamId.m_SteamID.ToString(),
                 DisplayName = displayName,
                 IsReady = isReady,
-                Avatar = avatar
+                Avatar = avatar,
+                CharacterId = characterId
             };
         }
 

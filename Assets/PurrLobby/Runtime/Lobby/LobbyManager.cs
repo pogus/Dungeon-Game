@@ -289,6 +289,16 @@ namespace PurrLobby
             });
         }
 
+        /// <summary>Sets a value on the local member that every lobby member can read (e.g. the chosen character).</summary>
+        public void SetLocalMemberData(string key, string value)
+        {
+            RunTask(async () =>
+            {
+                EnsureProviderSet();
+                await _currentProvider.SetLocalMemberDataAsync(key, value);
+            });
+        }
+
         public void SetLobbyData(string key, string value)
         {
             RunTask(async () =>
