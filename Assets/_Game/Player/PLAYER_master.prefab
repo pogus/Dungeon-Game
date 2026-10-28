@@ -2395,8 +2395,8 @@ CharacterController:
   serializedVersion: 3
   m_Height: 1.8
   m_Radius: 0.3
-  m_SlopeLimit: 45
-  m_StepOffset: 0.3
+  m_SlopeLimit: 55
+  m_StepOffset: 0.35
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
   m_Center: {x: 0, y: 0.9, z: 0}
@@ -2445,13 +2445,25 @@ MonoBehaviour:
   _parent: {fileID: 0}
   _invertedPathToNearestParent: 
   _directChildren: []
-  walkSpeed: 2
-  runSpeed: 5
+  walkSpeed: 1.5
+  runSpeed: 4.2
   rotationSpeed: 10
   useCameraRelativeMovement: 1
-  jumpHeight: 5
-  gravity: -15
-  coyoteTime: 0.1
+  groundAcceleration: 14
+  groundDeceleration: 20
+  airAcceleration: 7
+  jumpHeight: 2
+  gravity: -30
+  fallGravityMultiplier: 1.6
+  jumpReleaseGravityMultiplier: 3
+  maxFallSpeed: 22
+  coyoteTime: 0.12
+  jumpBufferTime: 0.12
+  groundSnapDistance: 0.45
+  landingClipMinAirTime: 0.8
+  fitModelToLedge: 1
+  ledgeHandGrip: 0.06
+  headSteadyWeight: 0.6
   enableWallJump: 1
   wallJumpHeight: 2
   wallSlideSpeed: -1.2
@@ -2481,6 +2493,10 @@ MonoBehaviour:
     _value: 0
     _initialValue: 0
     _simulatedHostPing: 0
+  jumpHeldInput:
+    _value: 0
+    _initialValue: 0
+    _simulatedHostPing: 0
   cameraForward:
     _value: {x: 0, y: 0, z: 1}
     _initialValue: {x: 0, y: 0, z: 1}
@@ -2490,6 +2506,11 @@ MonoBehaviour:
     _initialValue: {x: 1, y: 0, z: 0}
     _simulatedHostPing: 0
   useNetworkAnimator: 1
+  interpolateVisuals: 1
+  compensateSkinWidth: 1
+  walkClipSpeed: 1.2
+  runClipSpeed: 2.85
+  maxClipSpeedup: 2.2
 --- !u!114 &4096177371283576475
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2794,8 +2815,62 @@ MonoBehaviour:
       inWeight: 0
       outWeight: 0
     - serializedVersion: 3
-      time: 0.45
+      time: 0.12
       value: 0
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.3
+      value: 0.3
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.5
+      value: 0.41
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.6
+      value: 0.47
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.7
+      value: 0.61
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.8
+      value: 0.81
+      inSlope: 0
+      outSlope: 0
+      tangentMode: 0
+      weightedMode: 0
+      inWeight: 0
+      outWeight: 0
+    - serializedVersion: 3
+      time: 0.9
+      value: 0.95
       inSlope: 0
       outSlope: 0
       tangentMode: 0
@@ -2814,7 +2889,8 @@ MonoBehaviour:
     m_PreInfinity: 2
     m_PostInfinity: 2
     m_RotationOrder: 4
-  ikHandYOffset: -0.26
+  hangHandHeight: 1.43
+  ikHandYOffset: -0.06
   showDebugLogs: 0
   arcCooldown: 0.35
   cornerWrapDuration: 0.25

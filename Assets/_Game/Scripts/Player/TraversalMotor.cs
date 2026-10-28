@@ -27,6 +27,9 @@ public class TraversalMotor : MonoBehaviour
     public TraversalState State { get; private set; } = TraversalState.None;
     public bool IsActive => State != TraversalState.None;
 
+    /// <summary>World Y of the top of the ledge currently held (or last climbed).</summary>
+    public float LedgeSurfaceY => surfacePoint.y;
+
     // IK at full weight during hang, shimmy, and corner wrap
     public bool WantsIK => State == TraversalState.LedgeHang
                         || State == TraversalState.Shimmy
@@ -74,15 +77,32 @@ public class TraversalMotor : MonoBehaviour
         new Keyframe(1f, 1f, 1.2f, 0f)
     );
 
+    [Tooltip("Forward progress over the climb clip; follows the clip's own root path (Braced to Crouch " +
+             "has its forward motion unbaked, so the body moves only with the root).")]
     [SerializeField]
     private AnimationCurve climbCurveXZ = new AnimationCurve(
         new Keyframe(0f, 0f),
-        new Keyframe(0.45f, 0f),
+        new Keyframe(0.12f, 0f),
+        new Keyframe(0.3f, 0.3f),
+        new Keyframe(0.5f, 0.41f),
+        new Keyframe(0.6f, 0.47f),
+        new Keyframe(0.7f, 0.61f),
+        new Keyframe(0.8f, 0.81f),
+        new Keyframe(0.9f, 0.95f),
         new Keyframe(1f, 1f)
     );
 
+    [Header("Hang")]
+    [Tooltip("Height of the hands above the feet in the hanging pose. The hang position is set from " +
+             "it, so the hands reach the ledge (the elves are 1.43; the capsule height is not the reach).")]
+    [SerializeField] private float hangHandHeight = 1.43f;
+
     [Header("IK")]
-    [SerializeField] private float ikHandYOffset = -0.26f;
+    [Tooltip("Hand IK target below the ledge top. Keep equal to -PlayerController.ledgeHandGrip.")]
+    [SerializeField] private float ikHandYOffset = -0.06f;
+
+    // How far the root hangs below the ledge top.
+    private float HangDrop => hangHandHeight - ikHandYOffset;
 
     [Header("Debug")]
     [SerializeField] private bool showDebugLogs;
@@ -548,7 +568,11 @@ public class TraversalMotor : MonoBehaviour
             new Vector3(climbStartPos.x, 0f, climbStartPos.z),
             new Vector3(climbTargetPos.x, 0f, climbTargetPos.z), tXZ);
 
-        controller.Move(new Vector3(xz.x, targetY, xz.z) - transform.position);
+        // Scripted path: the capsule would catch on the wall below the top and then cover the
+        // whole step forward in a frame or two once it cleared the edge.
+        controller.enabled = false;
+        transform.position = new Vector3(xz.x, targetY, xz.z);
+        controller.enabled = true;
 
         if (norm >= 1f)
         {
@@ -571,7 +595,7 @@ public class TraversalMotor : MonoBehaviour
         Debug.Log($"[Hop] TryHop called sign={sign}  pos={transform.position}  right={transform.right}");
 
         // Cast from hand height (hands are near surface level while hanging)
-        float handY = transform.position.y + controller.center.y + controller.height * 0.45f;
+        float handY = transform.position.y + hangHandHeight;
         Vector3 origin = new Vector3(transform.position.x, handY, transform.position.z);
         Vector3 dir = transform.right * sign;
 
@@ -644,7 +668,7 @@ public class TraversalMotor : MonoBehaviour
             Debug.Log($"[Hop] Could not find same-facing face (dot too low or miss) — using side face");
         }
 
-        float targetHangY = surfHit.point.y - controller.center.y - controller.height * 0.5f;
+        float targetHangY = surfHit.point.y - HangDrop;
         Vector3 targetPos = new Vector3(
             wallResult.point.x + wallResult.normal.x * controller.radius,
             targetHangY,
@@ -695,7 +719,7 @@ public class TraversalMotor : MonoBehaviour
         if (surfacePoint.y - lowerHit.point.y < 0.25f)
         { Release(); Debug.Log($"[Drop] Too close (gap={surfacePoint.y - lowerHit.point.y:F2}) — releasing."); return; }
 
-        float targetHangY = lowerHit.point.y - controller.center.y - controller.height * 0.5f;
+        float targetHangY = lowerHit.point.y - HangDrop;
         // Use current transform.position XZ — not hangPosition which may be stale
         // after shimmy (especially when surface scan missed during a shimmy step).
         Vector3 targetPos = new Vector3(transform.position.x, targetHangY, transform.position.z);
@@ -770,7 +794,7 @@ public class TraversalMotor : MonoBehaviour
         float topSurfaceY = ceilHit.collider.bounds.max.y;
         Debug.Log($"[HangUp] Top surface at y={topSurfaceY:F2} (from bounds of {ceilHit.collider.name})");
 
-        float targetHangY = topSurfaceY - controller.center.y - controller.height * 0.5f;
+        float targetHangY = topSurfaceY - HangDrop;
         Vector3 targetPos = new Vector3(transform.position.x, targetHangY, transform.position.z);
 
         animator.SetTrigger(HashHangUp);
@@ -795,7 +819,7 @@ public class TraversalMotor : MonoBehaviour
 
     private bool TryCornerSnap(float sign)
     {
-        float surfY = hangPosition.y + controller.center.y + controller.height * 0.5f;
+        float surfY = hangPosition.y + HangDrop;
         // Offset to wall face plane — hangPosition is controller.radius in front of the face.
         // Adjacent wall geometry starts at the corner edge; a ray from in front of the face
         // misses the box geometry of the adjacent wall entirely.
@@ -869,7 +893,7 @@ public class TraversalMotor : MonoBehaviour
 
         Vector3 newHang = new Vector3(
             hit.point.x + hit.normal.x * controller.radius,
-            cornerTopY - controller.center.y - controller.height * 0.5f,
+            cornerTopY - HangDrop,
             hit.point.z + hit.normal.z * controller.radius
         );
 
@@ -914,7 +938,7 @@ public class TraversalMotor : MonoBehaviour
 
     private bool TryRefreshContact()
     {
-        float surfY = transform.position.y + controller.center.y + controller.height * 0.5f;
+        float surfY = transform.position.y + HangDrop;
         Vector3 origin = new Vector3(transform.position.x, surfY - 0.1f, transform.position.z);
         Vector3 toWall = -wallNormal; toWall.y = 0f; toWall.Normalize();
 
@@ -958,7 +982,7 @@ public class TraversalMotor : MonoBehaviour
         wallHit = newWH;
         hangPosition = new Vector3(
             transform.position.x,
-            surfHit.point.y - controller.center.y - controller.height * 0.5f,
+            surfHit.point.y - HangDrop,
             transform.position.z
         );
         surfacePoint = surfHit.point;
@@ -1014,7 +1038,7 @@ public class TraversalMotor : MonoBehaviour
     private Vector3 ComputeHangPos(Vector3 wallPoint, float surfaceY)
         => new Vector3(
             wallPoint.x + wallNormal.x * controller.radius,
-            surfaceY - controller.center.y - controller.height * 0.5f,
+            surfaceY - HangDrop,
             wallPoint.z + wallNormal.z * controller.radius
         );
 
@@ -1054,7 +1078,7 @@ public class TraversalMotor : MonoBehaviour
     /// </summary>
     private void RefreshSurfacePointForClimb()
     {
-        float surfY = hangPosition.y + controller.center.y + controller.height * 0.5f;
+        float surfY = hangPosition.y + HangDrop;
         Vector3 toWall = -wallNormal;
         toWall.y = 0f;
         toWall.Normalize();
