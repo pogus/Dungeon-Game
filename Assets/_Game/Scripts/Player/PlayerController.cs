@@ -8,7 +8,7 @@ public class PlayerController : NetworkBehaviour
 {
     [Header("Movement")]
     [SerializeField] private float walkSpeed = 1.5f;
-    [SerializeField] private float runSpeed = 4.2f;
+    [SerializeField] private float runSpeed = 5.2f;
     [SerializeField] private float rotationSpeed = 10f;
     [SerializeField] private bool useCameraRelativeMovement = true;
     [Tooltip("m/s² towards the input speed on the ground; lower = more weight when starting.")]
@@ -20,14 +20,14 @@ public class PlayerController : NetworkBehaviour
 
     [Header("Jump")]
     [Tooltip("Height of a full jump (jump held). A tap gives about a third of it.")]
-    [SerializeField] private float jumpHeight = 2f;
+    [SerializeField] private float jumpHeight = 3.5f;
     [Tooltip("Gravity while rising with jump held.")]
     [SerializeField] private float gravity = -30f;
     [Tooltip("Gravity multiplier while falling: a quick drop reads less floaty than a symmetric arc.")]
-    [SerializeField] private float fallGravityMultiplier = 1.6f;
+    [SerializeField] private float fallGravityMultiplier = 1.25f;
     [Tooltip("Gravity multiplier while rising after jump is released: tap = small hop, hold = full jump.")]
     [SerializeField] private float jumpReleaseGravityMultiplier = 3f;
-    [SerializeField] private float maxFallSpeed = 22f;
+    [SerializeField] private float maxFallSpeed = 20f;
     [SerializeField] private float coyoteTime = 0.12f;
     [Tooltip("Seconds a jump press is remembered before landing.")]
     [SerializeField] private float jumpBufferTime = 0.12f;
@@ -65,6 +65,11 @@ public class PlayerController : NetworkBehaviour
     [SerializeField] private bool enableLedgeClimb = true;
     [SerializeField] private float ledgeDetectionHeight = 0.5f;
     [SerializeField] private float ledgeGrabDistance = 0.6f;
+    [Tooltip("While falling past a wall, only grab tops at least this far above the feet (about chest " +
+             "height). Lower ones used to snap the player down into a hang at knee height.")]
+    [SerializeField] private float minGrabHeight = 1.0f;
+    [Tooltip("Walking slowly off a climbable edge only turns into a hang if the drop below is at least this deep.")]
+    [SerializeField] private float minHangDrop = 1.4f;
     // Shimmy speed, hop, drop, hang-up, corner wrap, and climb curve settings
     // are on the TraversalMotor component.
 
@@ -108,7 +113,7 @@ public class PlayerController : NetworkBehaviour
     [Tooltip("Ground speed (m/s) the run clip covers at playback speed 1 on the elves.")]
     [SerializeField] private float runClipSpeed = 2.85f;
     [Tooltip("Upper limit on the walk/run playback speed; past this the legs look frantic and the feet slide instead.")]
-    [SerializeField] private float maxClipSpeedup = 2.2f;
+    [SerializeField] private float maxClipSpeedup = 1.3f;
 
     // Editor play-test hook: when set, replaces keyboard move/run input (scripts can't focus the Game view).
     public static Vector2? TestMoveOverride;
@@ -599,7 +604,8 @@ public class PlayerController : NetworkBehaviour
         Vector3 ledgeCheckOrigin = topCheckOrigin + transform.forward * ledgeGrabDistance;
         float castDown = controller.height + ledgeDetectionHeight + 0.5f;
 
-        if (Physics.Raycast(ledgeCheckOrigin, Vector3.down, out RaycastHit ledgeHit, castDown, wallJumpLayers))
+        if (Physics.Raycast(ledgeCheckOrigin, Vector3.down, out RaycastHit ledgeHit, castDown, wallJumpLayers)
+            && ledgeHit.point.y >= transform.position.y + minGrabHeight)
         {
             isWallSliding = false;
             isGrounded = false;
@@ -615,7 +621,8 @@ public class PlayerController : NetworkBehaviour
 
         float edgeDist = controller.radius + 0.25f;
         Vector3 ahead = transform.position + transform.forward * edgeDist + Vector3.up * 0.1f;
-        if (Physics.Raycast(ahead, Vector3.down, 0.35f, groundMask)) return;
+        // Ground close below the edge: just step down, don't hang (hanging there put the feet in the floor).
+        if (Physics.Raycast(ahead, Vector3.down, minHangDrop, groundMask)) return;
 
         Vector3 footOrigin = transform.position + Vector3.up * 0.08f;
         Vector3 footDir = (transform.forward + Vector3.down * 0.2f).normalized;
@@ -867,12 +874,13 @@ public class PlayerController : NetworkBehaviour
         sb.Append($"Traversal: {traversalMotor.State}   Grounded: {isGrounded}   VelY: {velocity.y:+0.0;-0.0}\n");
         sb.Append($"Jump: full {jumpHeight:F2} m, last apex {lastJumpHeight:F2} m (tap is lower)\n");
         sb.Append($"Feet lifted off floor: {footLift:F2} m (max {maxFootLift:F2})   should stay ~0\n");
-        sb.Append($"Ledge fit offset: {ledgeOffset:+0.00;-0.00} m (max {maxLedgeOffset:F2})");
+        sb.Append($"Ledge fit offset: {ledgeOffset:+0.00;-0.00} m (max {maxLedgeOffset:F2})\n");
+        sb.Append($"Last ledge refused: {traversalMotor.LastLedgeRejection}");
 
         GUI.color = new Color(0f, 0f, 0f, 0.75f);
-        GUI.Box(new Rect(Screen.width - 470, 10, 460, 112), "");
+        GUI.Box(new Rect(Screen.width - 470, 10, 460, 130), "");
         GUI.color = Color.white;
-        GUI.Label(new Rect(Screen.width - 462, 14, 450, 108), sb.ToString());
+        GUI.Label(new Rect(Screen.width - 462, 14, 450, 126), sb.ToString());
     }
 
     // =========================================================================
