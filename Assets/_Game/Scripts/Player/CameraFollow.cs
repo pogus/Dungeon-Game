@@ -139,11 +139,15 @@ public class CameraFollow : MonoBehaviour
         // Smooth zoom distance
         currentDistance = Mathf.SmoothDamp(currentDistance, targetDistance, ref zoomVelocity, zoomSmoothTime);
         
-        // Check for collisions
-        float finalDistance = CheckCollision(lookAtPosition, cameraDirection, currentDistance);
-        
-        // Calculate desired position
-        Vector3 desiredPosition = lookAtPosition + cameraDirection * finalDistance;
+        // Where the camera wants to be, then pull it in if something is between it and the player.
+        // The check starts at the player's live head, not the smoothed look-at point: that point
+        // lags below the player on a climb, can sit inside the ledge, and a cast that starts inside
+        // a collider ignores it - the camera briefly clipped through walls.
+        Vector3 desiredPosition = lookAtPosition + cameraDirection * currentDistance;
+        Vector3 head = target.position + Vector3.up * lookAtHeight;
+        Vector3 toCamera = desiredPosition - head;
+        float clear = CheckCollision(head, toCamera.normalized, toCamera.magnitude);
+        if (clear < toCamera.magnitude) desiredPosition = head + toCamera.normalized * clear;
         
         // Split into horizontal and vertical components for separate smoothing
         Vector3 currentPos = transform.position;

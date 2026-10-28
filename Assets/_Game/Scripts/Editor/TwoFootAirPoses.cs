@@ -7,9 +7,12 @@ using UnityEngine;
 /// <summary>
 /// Builds the air poses for the "Air" blend tree (Jump Start / Jump Falling) from the two-foot
 /// standing jump, so the player no longer jumps with one knee up and kicks the legs in the fall:
-///   rise (VelocityY  5) : Jump UP.anim  0.62 - 0.80 s  (legs extending after push-off)
-///   apex (VelocityY  0) : Jump UP.anim  0.80 - 0.83 s  (top of the jump, held)
+///   rise (VelocityY  5) : Jump UP.anim pose at 0.72 s, held (legs extending after push-off)
+///   apex (VelocityY  0) : Jump UP.anim pose at 0.83 s, held (top of the jump)
 ///   fall (VelocityY -6) : falling idle.anim            (calm fall, loops)
+/// The held poses are as long as the fall loop. A blend tree plays its clips time-synced at the
+/// weighted average of their lengths, so a 0.03 s pose next to the 0.7 s loop made the whole tree -
+/// and the fall loop's legs - run many times too fast near the top of every jump.
 /// The new clips follow the import rules in Docs/ANIMATION_SYSTEM.md: Root Y baked, based on Feet.
 ///
 /// Runs once automatically (when the clips don't exist yet) and from
@@ -30,8 +33,14 @@ public static class TwoFootAirPoses
 
     static TwoFootAirPoses()
     {
-        if (!File.Exists(RisePath))
-            EditorApplication.delayCall += () => { if (!File.Exists(RisePath)) Build(); };
+        EditorApplication.delayCall += () => { if (NeedsBuild()) Build(); };
+    }
+
+    // Missing, or built by the first version (short clips that sped the tree up).
+    private static bool NeedsBuild()
+    {
+        var rise = AssetDatabase.LoadAssetAtPath<AnimationClip>(RisePath);
+        return rise == null || rise.length < 0.5f;
     }
 
     [MenuItem("Tools/Reliquary/Animation/Use Two-Foot Jump Poses")]
@@ -41,9 +50,9 @@ public static class TwoFootAirPoses
         var fall = AssetDatabase.LoadAssetAtPath<AnimationClip>(FallSource);
         if (jump == null || fall == null) { Debug.LogError("[TwoFootAirPoses] Source clips missing."); return; }
 
-        var rise = Trim(jump, 0.62f, 0.80f, RisePath, loop: false);
-        var apex = Trim(jump, 0.80f, jump.length, ApexPath, loop: false);
         var fallLoop = Trim(fall, 0f, fall.length, FallPath, loop: true);
+        var rise = Hold(jump, 0.72f, fall.length, RisePath);
+        var apex = Hold(jump, jump.length - 0.001f, fall.length, ApexPath);
 
         var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
         var tree = AssetDatabase.LoadAllAssetsAtPath(ControllerPath).OfType<BlendTree>()
@@ -61,6 +70,18 @@ public static class TwoFootAirPoses
         EditorUtility.SetDirty(controller);
         AssetDatabase.SaveAssets();
         Debug.Log("[TwoFootAirPoses] Air blend tree now uses the two-foot jump poses (air_rise_2foot, air_apex_2foot, air_fall_2foot).");
+    }
+
+    // One pose of a clip held for `length` seconds (a looping still).
+    private static AnimationClip Hold(AnimationClip src, float time, float length, string path)
+    {
+        var clip = new AnimationClip { frameRate = 30f };
+        foreach (var binding in AnimationUtility.GetCurveBindings(src))
+        {
+            float v = AnimationUtility.GetEditorCurve(src, binding).Evaluate(time);
+            AnimationUtility.SetEditorCurve(clip, binding, AnimationCurve.Constant(0f, length, v));
+        }
+        return Save(clip, path, loop: true);
     }
 
     // Copies [from, to] of a humanoid clip into a new clip starting at 0, sampled at 30 fps.
@@ -83,7 +104,11 @@ public static class TwoFootAirPoses
             for (int k = 0; k < keys.Length; k++) trimmed.SmoothTangents(k, 0f);
             AnimationUtility.SetEditorCurve(clip, binding, trimmed);
         }
+        return Save(clip, path, loop);
+    }
 
+    private static AnimationClip Save(AnimationClip clip, string path, bool loop)
+    {
         var set = AnimationUtility.GetAnimationClipSettings(clip);
         set.loopTime = loop;
         set.loopBlend = false;
@@ -92,8 +117,12 @@ public static class TwoFootAirPoses
         set.loopBlendPositionXZ = true;   set.keepOriginalPositionXZ = false;
         AnimationUtility.SetAnimationClipSettings(clip, set);
 
-        AssetDatabase.DeleteAsset(path);
-        AssetDatabase.CreateAsset(clip, path);
-        return clip;
+        // Overwrite in place so the asset keeps its GUID.
+        var existing = AssetDatabase.LoadAssetAtPath<AnimationClip>(path);
+        if (existing == null) { AssetDatabase.CreateAsset(clip, path); return clip; }
+        EditorUtility.CopySerialized(clip, existing);
+        existing.name = Path.GetFileNameWithoutExtension(path);
+        EditorUtility.SetDirty(existing);
+        return existing;
     }
 }
