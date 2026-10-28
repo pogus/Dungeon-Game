@@ -44,6 +44,9 @@ public class PlayerController : NetworkBehaviour
              "is shifted so the hands sit this far below the ledge top, and the feet land on it at the end of the climb.")]
     [SerializeField] private bool fitModelToLedge = true;
     [SerializeField] private float ledgeHandGrip = 0.06f;
+    [Tooltip("Outside ledge moves, never draw the feet below the capsule bottom. Catches clips imported " +
+             "with the wrong root height (Based Upon: Center of Mass) - F2 shows how much it had to lift.")]
+    [SerializeField] private bool keepFeetAboveFloor = true;
 
     [Header("Head")]
     [Tooltip("Look-at IK weight that keeps the head level against the run cycle's nodding (0 = off).")]
@@ -71,6 +74,8 @@ public class PlayerController : NetworkBehaviour
 
     [Header("Debug")]
     [SerializeField] private bool showDebugLogs = false;
+    [Tooltip("F2 in play mode: clip, state, jump height and visual corrections on screen. F3 resets the maxima.")]
+    [SerializeField] private bool showAnimationHud = false;
 
     [Header("Network Input")]
     [SerializeField] private SyncInput<Vector2> moveInput = new SyncInput<Vector2>();
@@ -163,6 +168,12 @@ public class PlayerController : NetworkBehaviour
     private float groundSpeed;
     private float ledgeOffset;
     private float ledgeFitWeight;
+    private float footLift;
+
+    // ─── HUD measurements ─────────────────────────────────────────────────────
+    private float jumpTakeoffY, jumpPeakY, lastJumpHeight;
+    private bool trackingJump;
+    private float maxFootLift, maxLedgeOffset;
 
     // ─── Animator hashes ──────────────────────────────────────────────────────
     private static readonly int HashSpeed = Animator.StringToHash("Speed");
@@ -239,6 +250,9 @@ public class PlayerController : NetworkBehaviour
         runInput.value = TestMoveOverride.HasValue ? TestRunOverride
                        : Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
 
+        if (Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame) showAnimationHud = !showAnimationHud;
+        if (Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame) { maxFootLift = 0f; maxLedgeOffset = 0f; }
+
         jumpHeld = TestJumpHeld || (Keyboard.current != null && Keyboard.current.spaceKey.isPressed);
         jumpHeldInput.value = jumpHeld;
         if (Keyboard.current != null && Keyboard.current.leftCtrlKey.wasPressedThisFrame) dropFlag = true;
@@ -293,6 +307,12 @@ public class PlayerController : NetworkBehaviour
 
         HandleMovement();
         ApplyGravity();
+
+        if (trackingJump)
+        {
+            jumpPeakY = Mathf.Max(jumpPeakY, transform.position.y);
+            if (velocity.y <= 0f) { lastJumpHeight = jumpPeakY - jumpTakeoffY; trackingJump = false; }
+        }
     }
 
     // =========================================================================
@@ -340,7 +360,8 @@ public class PlayerController : NetworkBehaviour
         {
             float sink = compensateSkinWidth ? controller.skinWidth : 0f;
             UpdateLedgeFit(model, drawPos.y - sink);
-            model.localPosition = offset + Vector3.down * sink + toLocal * Vector3.up * ledgeOffset;
+            UpdateFootFloor(model);
+            model.localPosition = offset + Vector3.down * sink + toLocal * Vector3.up * (ledgeOffset + footLift);
             model.localRotation = localRot;
         }
 
@@ -395,6 +416,29 @@ public class PlayerController : NetworkBehaviour
         else ledgeOffset = Mathf.Lerp(ledgeOffset, 0f, 1f - Mathf.Exp(-Time.deltaTime * 15f));
     }
 
+    // The capsule bottom is the floor: lift the model if the pose puts a foot below it. Only lifts,
+    // so a correct clip is untouched; a big lift means the clip's import settings are wrong (see
+    // Docs/ANIMATION_SYSTEM.md). Off during ledge moves, where UpdateLedgeFit places the body.
+    private void UpdateFootFloor(Transform model)
+    {
+        float target = 0f;
+        if (keepFeetAboveFloor && !traversalMotor.IsActive && ledgeFitWeight <= 0f)
+        {
+            Transform lf = animator.GetBoneTransform(HumanBodyBones.LeftToes) ?? animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+            Transform rf = animator.GetBoneTransform(HumanBodyBones.RightToes) ?? animator.GetBoneTransform(HumanBodyBones.RightFoot);
+            if (lf != null && rf != null)
+            {
+                // Lowest foot relative to the model origin (the floor) in the last evaluated pose.
+                float footRel = Mathf.Min(lf.position.y, rf.position.y) - model.position.y;
+                target = Mathf.Max(0f, -footRel);
+            }
+        }
+        // Up at once (no frame inside the floor), down eased (no jitter).
+        footLift = target > footLift ? target : Mathf.Lerp(footLift, target, 1f - Mathf.Exp(-Time.deltaTime * 15f));
+        maxFootLift = Mathf.Max(maxFootLift, footLift);
+        maxLedgeOffset = Mathf.Max(maxLedgeOffset, Mathf.Abs(ledgeOffset));
+    }
+
     // Walk/run clips are in place, so the feet only stay planted when the clip plays at the speed
     // the body really moves. Measured from what is drawn, so it works for remote players too.
     // Sets animator.speed directly (not NetworkAnimator.speed), so every machine does its own.
@@ -439,6 +483,7 @@ public class PlayerController : NetworkBehaviour
         jumpAnimHoldTimer = JumpAnimHoldDuration;
         jumpCanCut = true;
         animator.CrossFadeInFixedTime(HashJumpStart, 0.08f, 0);
+        StartJumpMeasure();
         return true;
     }
 
@@ -532,6 +577,7 @@ public class PlayerController : NetworkBehaviour
         jumpAnimHoldTimer = JumpAnimHoldDuration;
         jumpCanCut = true;
         animator.CrossFadeInFixedTime(HashJumpStart, 0.08f, 0);
+        StartJumpMeasure();
     }
 
     // =========================================================================
@@ -795,6 +841,38 @@ public class PlayerController : NetworkBehaviour
         lastGroundedTime = -coyoteTime;
         jumpCanCut = false;
         animator.CrossFadeInFixedTime(HashJumpStart, 0.08f, 0);
+        StartJumpMeasure();
+    }
+
+    private void StartJumpMeasure()
+    {
+        jumpTakeoffY = jumpPeakY = transform.position.y;
+        trackingJump = true;
+    }
+
+    // =========================================================================
+    // ANIMATION HUD (F2) — numbers to report instead of "it looks off"
+    // =========================================================================
+
+    private void OnGUI()
+    {
+        if (!isOwner || !showAnimationHud) return;
+
+        var sb = new System.Text.StringBuilder("ANIMATION HUD   F2 hide, F3 reset max\n");
+        var state = animator.GetCurrentAnimatorStateInfo(0);
+        sb.Append($"State t={state.normalizedTime:F2}{(animator.IsInTransition(0) ? "  (blending)" : "")}  clips: ");
+        foreach (var c in animator.GetCurrentAnimatorClipInfo(0))
+            if (c.weight > 0.05f) sb.Append($"{c.clip.name} {c.weight:F1}  ");
+        sb.Append('\n');
+        sb.Append($"Traversal: {traversalMotor.State}   Grounded: {isGrounded}   VelY: {velocity.y:+0.0;-0.0}\n");
+        sb.Append($"Jump: full {jumpHeight:F2} m, last apex {lastJumpHeight:F2} m (tap is lower)\n");
+        sb.Append($"Feet lifted off floor: {footLift:F2} m (max {maxFootLift:F2})   should stay ~0\n");
+        sb.Append($"Ledge fit offset: {ledgeOffset:+0.00;-0.00} m (max {maxLedgeOffset:F2})");
+
+        GUI.color = new Color(0f, 0f, 0f, 0.75f);
+        GUI.Box(new Rect(Screen.width - 470, 10, 460, 112), "");
+        GUI.color = Color.white;
+        GUI.Label(new Rect(Screen.width - 462, 14, 450, 108), sb.ToString());
     }
 
     // =========================================================================

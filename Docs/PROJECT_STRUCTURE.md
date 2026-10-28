@@ -11,7 +11,7 @@ Assets/
       _Shared/     CharacterPreview controller (idle, for the lobby preview)
     Scripts/
       Characters/  CharacterDefinition, CharacterRoster, CharacterSelection, CharacterModel
-      Player/      PlayerController, TraversalMotor (ledges), CameraFollow, PlayerCharacter (synced character)
+      Player/      PlayerController, TraversalMotor (ledges), CameraFollow, PlayerCharacter (synced character) - see Docs/ANIMATION_SYSTEM.md
       UI/          pause/options/graphics/sound menus, CharacterSelectPanel, CharacterPreviewStage/Drag
       WorldGen/    FloorManager, GraphGenerator, RoomPlacer, RoomShell, data SOs
       ArtStyle/    ArtStyleManager, presets, screen-space outline feature

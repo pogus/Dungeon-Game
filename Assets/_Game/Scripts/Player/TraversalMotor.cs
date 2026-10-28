@@ -101,6 +101,12 @@ public class TraversalMotor : MonoBehaviour
     [Tooltip("Hand IK target below the ledge top. Keep equal to -PlayerController.ledgeHandGrip.")]
     [SerializeField] private float ikHandYOffset = -0.06f;
 
+    [Tooltip("Wrist distance in front of the wall face. Each hand is placed on the real surface, " +
+             "so hands wrap round pillars instead of floating on a straight line.")]
+    [SerializeField] private float handWallGap = 0.05f;
+    [Tooltip("How fast the player turns to face a curved wall while shimmying (degrees/s).")]
+    [SerializeField] private float shimmyTurnSpeed = 540f;
+
     // How far the root hangs below the ledge top.
     private float HangDrop => hangHandHeight - ikHandYOffset;
 
@@ -523,7 +529,13 @@ public class TraversalMotor : MonoBehaviour
         RefreshSurfacePointForClimb();
 
         climbStartPos = transform.position; // use actual CC position after move
-        climbTargetPos = ComputeClimbTarget();
+        if (!TryComputeClimbTarget(out climbTargetPos))
+        {
+            // Nothing to stand on (top too narrow or blocked): stay hanging instead of being
+            // pushed into a wall or off the far side of a thin pillar.
+            Debug.Log("[Climb] No room on top of this ledge — staying on the ledge.");
+            return;
+        }
         climbTimer = 0f;
 
         // Set ClimbLedge trigger BEFORE SetAnimatorHang.
@@ -788,11 +800,12 @@ public class TraversalMotor : MonoBehaviour
 
         if (!found) { Debug.Log("[HangUp] No climbable ledge found above."); return false; }
 
-        // Use the collider's AABB to get the top surface Y of the ledge we hit.
-        // The old approach cast down from ceilHit.point.y + 2f which overshot past
-        // higher stacked ledges and landed on the wrong one.
-        float topSurfaceY = ceilHit.collider.bounds.max.y;
-        Debug.Log($"[HangUp] Top surface at y={topSurfaceY:F2} (from bounds of {ceilHit.collider.name})");
+        // Walk up the upper ledge's face until it ends. Collider bounds were wrong for any
+        // MeshCollider: a temple mesh's bounds top is its roof, not this ledge.
+        Vector3 upperFace = new Vector3(wallHit.point.x, ceilHit.point.y + 0.02f, wallHit.point.z);
+        if (!TryFindLedgeTop(upperFace, wallNormal, hangUpMaxDistance, out float topSurfaceY))
+        { Debug.Log("[HangUp] Found a ledge above but not its top surface."); return false; }
+        Debug.Log($"[HangUp] Top surface at y={topSurfaceY:F2} ({ceilHit.collider.name})");
 
         float targetHangY = topSurfaceY - HangDrop;
         Vector3 targetPos = new Vector3(transform.position.x, targetHangY, transform.position.z);
@@ -880,11 +893,11 @@ public class TraversalMotor : MonoBehaviour
 
         if (!found) { Debug.Log("[CornerSnap] All probes failed — end of ledge."); return false; }
 
-        // Use the hit collider's AABB to get the top surface Y.
-        // The old downcast from surfY + 1.5f overshoots and hits nearby higher
-        // ledges, causing the player to jump to a different height at corners.
-        float cornerTopY = hit.collider.bounds.max.y;
-        Debug.Log($"[CornerSnap] Top surface at y={cornerTopY:F2} (from bounds of {hit.collider.name})");
+        // Where this face ends (collider bounds were wrong for MeshColliders).
+        if (!TryFindLedgeTop(hit.point, hit.normal, 1.0f, out float cornerTopY)
+            || Mathf.Abs(cornerTopY - surfY) > 0.5f)
+        { Debug.Log("[CornerSnap] Adjacent face has no ledge at this height — end of ledge."); return false; }
+        Debug.Log($"[CornerSnap] Top surface at y={cornerTopY:F2} ({hit.collider.name})");
 
         // Commit: instant face swap
         Vector3 oldNormal = wallNormal; // save before overwrite
@@ -963,12 +976,10 @@ public class TraversalMotor : MonoBehaviour
             // StartClimb calls MovePlayerTo(hangPosition) → teleport back to start.
             wallNormal = newWH.normal;
             wallHit = newWH;
-            hangPosition = new Vector3(
-                transform.position.x,
-                hangPosition.y,           // keep last known Y — no surface to correct from
-                transform.position.z
-            );
-            ApplyFacing(wallNormal);
+            Vector3 onWall = SnapToWall(newWH);
+            hangPosition = new Vector3(onWall.x, hangPosition.y, onWall.z); // keep last known Y
+            controller.Move(hangPosition - transform.position);
+            TurnToFace(wallNormal);
             RefreshIK();
             return true;
         }
@@ -980,15 +991,19 @@ public class TraversalMotor : MonoBehaviour
         // making the climb lerp start from the wrong place.
         wallNormal = newWH.normal;
         wallHit = newWH;
+        // Re-project onto the wall every step. On a flat wall this changes nothing; on a round
+        // pillar a sideways step moves away from the surface, and without this the player
+        // drifted off until the wall ray missed and the shimmy stopped.
+        Vector3 snapped = SnapToWall(newWH);
         hangPosition = new Vector3(
-            transform.position.x,
+            snapped.x,
             surfHit.point.y - HangDrop,
-            transform.position.z
+            snapped.z
         );
         surfacePoint = surfHit.point;
 
         controller.Move(hangPosition - transform.position);
-        ApplyFacing(wallNormal);
+        TurnToFace(wallNormal);
         RefreshIK();
         return true;
     }
@@ -1042,6 +1057,86 @@ public class TraversalMotor : MonoBehaviour
             wallPoint.z + wallNormal.z * controller.radius
         );
 
+    /// <summary>
+    /// Where the climb ends: on the ledge top, inset from the edge, with room for the capsule.
+    /// Tries the normal inset first, then shallower ones for narrow tops (thin pillars).
+    /// </summary>
+    private bool TryComputeClimbTarget(out Vector3 target)
+    {
+        Vector3 n = wallNormal; n.y = 0f; n.Normalize();
+        Vector3 face = hangPosition - n * controller.radius;
+        float r = controller.radius;
+        float[] insets = { r + 0.2f, r + 0.05f, r * 0.6f };
+
+        foreach (float inset in insets)
+        {
+            Vector3 p = new Vector3(face.x - n.x * inset, surfacePoint.y, face.z - n.z * inset);
+            if (!Physics.Raycast(p + Vector3.up * 0.6f, Vector3.down, out RaycastHit top, 1.2f,
+                    ledgeLayers, QueryTriggerInteraction.Ignore)) continue;
+            if (Mathf.Abs(top.point.y - surfacePoint.y) > 0.35f) continue;
+
+            Vector3 feet = new Vector3(p.x, top.point.y + 0.05f, p.z);
+            Vector3 capBottom = feet + Vector3.up * (r + controller.skinWidth + 0.02f);
+            Vector3 capTop = feet + Vector3.up * (controller.height - r);
+            if (Physics.CheckCapsule(capBottom, capTop, r * 0.9f, ledgeLayers, QueryTriggerInteraction.Ignore))
+                continue;
+
+            target = feet;
+            return true;
+        }
+
+        target = ComputeClimbTarget();
+        return false;
+    }
+
+    /// <summary>
+    /// Walks up a wall face in small steps until it ends, then drops onto the top just behind
+    /// the edge. Finds the ledge belonging to this face (never a higher one stacked above) and
+    /// works for MeshColliders - round, fluted, ornate - as well as boxes.
+    /// </summary>
+    private bool TryFindLedgeTop(Vector3 facePoint, Vector3 faceNormal, float maxUp, out float topY)
+    {
+        topY = 0f;
+        Vector3 n = faceNormal; n.y = 0f;
+        if (n.sqrMagnitude < 0.01f) return false;
+        n.Normalize();
+
+        const float step = 0.05f, back = 0.3f;
+        for (float h = 0f; h <= maxUp; h += step)
+        {
+            Vector3 probe = facePoint + Vector3.up * h + n * back;
+            if (Physics.Raycast(probe, -n, back + 0.1f, ledgeLayers, QueryTriggerInteraction.Ignore)) continue;
+
+            // The face ended between h - step and h: drop onto the top just behind the edge.
+            Vector3 down = facePoint + Vector3.up * (h + 0.05f) - n * 0.1f;
+            if (Physics.Raycast(down, Vector3.down, out RaycastHit top, step + 0.15f,
+                    ledgeLayers, QueryTriggerInteraction.Ignore))
+            {
+                topY = top.point.y;
+                return true;
+            }
+            return false;
+        }
+        return false;
+    }
+
+    private Vector3 SnapToWall(RaycastHit hit)
+    {
+        Vector3 n = hit.normal; n.y = 0f;
+        if (n.sqrMagnitude < 0.01f) return transform.position;
+        return hit.point + n.normalized * controller.radius;
+    }
+
+    // Turn toward the wall over time: a MeshCollider pillar is flat facets, and snapping to each
+    // facet's normal made the player twitch while shimmying.
+    private void TurnToFace(Vector3 normal)
+    {
+        Vector3 fd = -normal; fd.y = 0f;
+        if (fd.sqrMagnitude < 0.01f) return;
+        transform.rotation = Quaternion.RotateTowards(transform.rotation,
+            Quaternion.LookRotation(fd), shimmyTurnSpeed * Time.fixedDeltaTime);
+    }
+
     private Vector3 ComputeClimbTarget()
     {
         // Derive target XZ purely from hangPosition (always synced to the CC).
@@ -1061,12 +1156,39 @@ public class TraversalMotor : MonoBehaviour
 
     private void RefreshIK()
     {
-        Vector3 edge = hangPosition;
-        edge.y = surfacePoint.y + ikHandYOffset;
-        LeftHandTarget = edge + transform.right * -0.25f;
-        RightHandTarget = edge + transform.right * 0.25f;
-        LeftHandRot = Quaternion.LookRotation(-wallNormal, Vector3.up);
-        RightHandRot = Quaternion.LookRotation(-wallNormal, Vector3.up);
+        PlaceHand(-1f, out Vector3 l, out Quaternion lr);
+        PlaceHand(1f, out Vector3 r, out Quaternion rr);
+        LeftHandTarget = l; LeftHandRot = lr;
+        RightHandTarget = r; RightHandRot = rr;
+    }
+
+    // Puts one hand on the real wall surface just below the ledge top, a hand-width to the side.
+    // On a flat wall that is a straight line; on a round pillar each hand follows the curve and
+    // turns with it. Narrower spread if the pillar is too thin for the full one.
+    private void PlaceHand(float side, out Vector3 pos, out Quaternion rot)
+    {
+        Vector3 n = wallNormal; n.y = 0f; n.Normalize();
+        float handY = surfacePoint.y + ikHandYOffset;
+        foreach (float spread in new[] { 0.25f, 0.15f })
+        {
+            // Start just in front of the face (inside or behind the player's own capsule).
+            Vector3 from = hangPosition - n * (controller.radius - 0.1f) + transform.right * (side * spread);
+            from.y = surfacePoint.y - 0.08f;
+            if (Physics.Raycast(from, -n, out RaycastHit h, 0.5f, ledgeLayers, QueryTriggerInteraction.Ignore)
+                && h.collider != controller)
+            {
+                Vector3 hn = h.normal; hn.y = 0f;
+                if (hn.sqrMagnitude < 0.01f) continue;
+                hn.Normalize();
+                pos = new Vector3(h.point.x + hn.x * handWallGap, handY, h.point.z + hn.z * handWallGap);
+                rot = Quaternion.LookRotation(-hn, Vector3.up);
+                return;
+            }
+        }
+        // No surface found: on the wall plane.
+        Vector3 face = hangPosition - n * (controller.radius - handWallGap);
+        pos = new Vector3(face.x, handY, face.z) + transform.right * (side * 0.2f);
+        rot = Quaternion.LookRotation(-n, Vector3.up);
     }
 
     /// <summary>
