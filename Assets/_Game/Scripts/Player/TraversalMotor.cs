@@ -142,6 +142,7 @@ public class TraversalMotor : MonoBehaviour
     private Vector3 snapFrom;
     private float snapTimer;
     private const float SnapDuration = 0.12f;
+    private float snapDuration = SnapDuration;   // longer for bigger moves (e.g. out from under an overhang)
 
     // Arc state — shared by Hop, Drop, and HangUp
     private Vector3 arcFrom, arcTo;
@@ -278,6 +279,7 @@ public class TraversalMotor : MonoBehaviour
         ApplyFacing(wallNormal);
         snapFrom = transform.position;
         snapTimer = 0f;
+        snapDuration = Mathf.Clamp(Vector3.Distance(snapFrom, hangPosition) / 4f, SnapDuration, 0.3f);
 
         RefreshIK();
         SetAnimatorHang(true);
@@ -344,13 +346,14 @@ public class TraversalMotor : MonoBehaviour
     private void TickHang(Vector2 input, bool jumpPressed, bool dropPressed)
     {
         // Smooth snap toward hang position; any input skips the remainder immediately
-        if (snapTimer < SnapDuration)
+        if (snapTimer < snapDuration)
         {
             snapTimer += Time.fixedDeltaTime;
-            float st = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(snapTimer / SnapDuration));
-            MovePlayerTo(Vector3.Lerp(snapFrom, hangPosition, st));
-            if (Mathf.Abs(input.x) > 0.2f || jumpPressed || dropPressed)
-                snapTimer = SnapDuration;
+            float t = Mathf.Clamp01(snapTimer / snapDuration);
+            // Input ends the snap early, but always at the hang spot - stopping part-way left
+            // the player stuck under overhangs.
+            if (Mathf.Abs(input.x) > 0.2f || jumpPressed || dropPressed) { snapTimer = snapDuration; t = 1f; }
+            PlacePlayerAt(SnapPath(snapFrom, hangPosition, t));
             return;
         }
 
@@ -496,7 +499,7 @@ public class TraversalMotor : MonoBehaviour
         if (t >= 1f)
         {
             snapFrom = transform.position;
-            snapTimer = SnapDuration; // already at target — skip snap-to-hang
+            snapTimer = snapDuration = SnapDuration; // already at target — skip snap-to-hang
             cornerSnapCooldown = 8;
             SetState(TraversalState.LedgeHang);
             if (showDebugLogs) Debug.Log("[CornerWrap] Complete → LedgeHang.");
@@ -515,7 +518,9 @@ public class TraversalMotor : MonoBehaviour
 
         Vector3 pos = Vector3.Lerp(arcFrom, arcTo, s);
         pos.y += arcHeight * 4f * t * (1f - t);   // parabolic vertical arc
-        MovePlayerTo(pos);
+        // Placed, not swept: the end point is a checked ledge, and a swept move caught on
+        // overhangs and stopped short (the player ended up inside or under the ledge).
+        PlacePlayerAt(pos);
 
         if (t >= 1f)
         {
@@ -526,7 +531,7 @@ public class TraversalMotor : MonoBehaviour
             surfacePoint = new Vector3(arcTo.x, arcSurfaceY, arcTo.z);
             ApplyFacing(wallNormal);
             RefreshIK();
-            snapTimer = SnapDuration; // already at target — skip snap
+            snapTimer = snapDuration = SnapDuration; // already at target — skip snap
             arcCooldownTimer = arcCooldown;  // block drop/hangup re-trigger for a moment
             SetAnimatorHang(true);
             SetState(TraversalState.LedgeHang);
@@ -1367,6 +1372,25 @@ public class TraversalMotor : MonoBehaviour
     {
         Vector3 fd = -normal; fd.y = 0f;
         if (fd.sqrMagnitude > 0.01f) transform.rotation = Quaternion.LookRotation(fd);
+    }
+
+    // Grab snap path. Going up to a lip that sticks out (an overhanging capital), move out first
+    // and then up, so the body never passes through the overhang.
+    private static Vector3 SnapPath(Vector3 from, Vector3 to, float t)
+    {
+        if (to.y <= from.y) return Vector3.Lerp(from, to, Mathf.SmoothStep(0f, 1f, t));
+        float tXZ = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(t / 0.6f));
+        float tY = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((t - 0.3f) / 0.7f));
+        Vector3 p = Vector3.Lerp(from, to, tXZ);
+        p.y = Mathf.Lerp(from.y, to.y, tY);
+        return p;
+    }
+
+    private void PlacePlayerAt(Vector3 target)
+    {
+        controller.enabled = false;
+        transform.position = target;
+        controller.enabled = true;
     }
 
     private void MovePlayerTo(Vector3 target)

@@ -120,6 +120,11 @@ public class PlayerController : NetworkBehaviour
     public static bool TestRunOverride;
     public static bool TestJumpHeld;
 
+    /// <summary>On the ground this physics step (read by CameraFollow).</summary>
+    public bool IsGrounded => isGrounded;
+    /// <summary>Hanging, shimmying or climbing (read by CameraFollow).</summary>
+    public bool IsTraversing => traversalMotor != null && traversalMotor.IsActive;
+
     // ─── Components ───────────────────────────────────────────────────────────
     private CharacterController controller;
     private Animator animator;

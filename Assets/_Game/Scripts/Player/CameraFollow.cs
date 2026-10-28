@@ -29,6 +29,10 @@ public class CameraFollow : MonoBehaviour
              "Caps sudden Y snaps (e.g. ledge climb) so the camera rises smoothly " +
              "rather than lurching. Set higher if camera lags too much during jumps.")]
     [SerializeField] private float maxVerticalSpeed = 6f;
+    [Tooltip("While the player is in the air the camera height stays put until they rise this far above " +
+             "where they left the ground, so small hops don't bob the camera. Follows normally on the " +
+             "ground, on ledges, and when falling below the take-off height.")]
+    [SerializeField] private float airDeadZone = 1.0f;
     
     [Header("Collision Detection")]
     [SerializeField] private float collisionRadius = 0.3f;
@@ -41,8 +45,12 @@ public class CameraFollow : MonoBehaviour
     private float rotationX = 0f;
     private float rotationY = 0f;
     private Vector3 positionVelocity;
-    private Vector3 verticalVelocity;
     private float zoomVelocity;
+    private PlayerController player;
+    private float anchorY;        // height the camera wants to follow (dead zone applied)
+    private float followY;        // smoothed anchorY - used for BOTH position and look-at
+    private float followYVelocity;
+    private bool followInit;
 
     private void Start()
     {
@@ -122,8 +130,10 @@ public class CameraFollow : MonoBehaviour
             transform.rotation = desiredRotation;
         }
         
-        // Calculate look at position
-        Vector3 lookAtPosition = target.position + Vector3.up * lookAtHeight;
+        // One smoothed follow height for both where the camera sits and where it looks. Looking
+        // at the live position while the position lagged made the view nod on every small hop.
+        UpdateFollowHeight();
+        Vector3 lookAtPosition = new Vector3(target.position.x, followY, target.position.z) + Vector3.up * lookAtHeight;
         Vector3 cameraDirection = transform.rotation * Vector3.back;
         
         // Smooth zoom distance
@@ -148,21 +158,24 @@ public class CameraFollow : MonoBehaviour
             positionSmoothTime
         );
         
-        // Smooth vertical position separately — verticalSmoothTime + maxVerticalSpeed
-        // prevent sudden Y snaps (e.g. ledge climb, landing) from lurching the camera.
-        float smoothedVertical = Mathf.SmoothDamp(
-            currentPos.y,
-            desiredPosition.y,
-            ref verticalVelocity.y,
-            verticalSmoothTime,
-            maxVerticalSpeed
-        );
-        
-        // Combine horizontal and vertical
-        transform.position = new Vector3(smoothedHorizontal.x, smoothedVertical, smoothedHorizontal.z);
+        // Vertical is already smoothed through followY (verticalSmoothTime + maxVerticalSpeed).
+        transform.position = new Vector3(smoothedHorizontal.x, desiredPosition.y, smoothedHorizontal.z);
         
         // Always look at target
         transform.LookAt(lookAtPosition);
+    }
+
+    private void UpdateFollowHeight()
+    {
+        float y = target.position.y;
+        if (!followInit) { anchorY = followY = y; followInit = true; }
+
+        bool airborne = player != null && !player.IsGrounded && !player.IsTraversing;
+        if (!airborne) anchorY = y;
+        else if (y > anchorY + airDeadZone) anchorY = y - airDeadZone;  // high jump: follow above the dead zone
+        else if (y < anchorY) anchorY = y;                               // falling below take-off: follow down
+
+        followY = Mathf.SmoothDamp(followY, anchorY, ref followYVelocity, verticalSmoothTime, maxVerticalSpeed);
     }
 
     private float CheckCollision(Vector3 origin, Vector3 direction, float maxDistance)
@@ -201,6 +214,8 @@ public class CameraFollow : MonoBehaviour
     public void SetTarget(Transform newTarget)
     {
         target = newTarget;
+        player = target != null ? target.GetComponentInParent<PlayerController>() : null;
+        followInit = false;
         
         if (target != null)
         {
