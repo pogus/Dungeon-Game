@@ -11,7 +11,8 @@ How movement and animation fit together, so a fix is a measurement and not a gue
 | Correction | When | What |
 |---|---|---|
 | Interpolation | always (owner) | draws the model between physics steps |
-| Ledge fit (`UpdateLedgeFit`) | climbing | hands on the ledge, then feet on the top, measured from the bones |
+| Ledge fit (`UpdateLedgeFit`, runs in LateUpdate after the Animator) | climbing | hands on the ledge, then feet on the top, measured from the bones |
+| Ledge fit | hop, drop, hang-up | holds the hands at their hanging height above the capsule, so each clip's own body height can't pop the body |
 | Feet above floor (`UpdateFootFloor`) | everything else | lifts the model if a foot is drawn below the capsule bottom |
 
 The ledge fit and the feet guard measure the real bones, so they work for every character's proportions.
@@ -22,7 +23,8 @@ These settings decide where Unity draws the body relative to the capsule. Get th
 
 | Clip kind | Root Transform Position (Y) | Based Upon |
 |---|---|---|
-| Locomotion, idle, air poses, falls, landings | **Bake Into Pose on** | **Feet** |
+| Locomotion, idle, falls, landings | **Bake Into Pose on** | **Feet** |
+| Hand-built air poses (`air_*_2foot.anim`) | Bake Into Pose on | **Original**, root height set in `TwoFootAirPoses` (Feet drew the hips about 0.75 m low on these) |
 | Ledge clips (`*.anim` hang/shimmy/hop/drop/hang-up/climb) | Bake Into Pose on | Original |
 | Rotation | Bake Into Pose on | Original |
 
@@ -38,6 +40,8 @@ Tag the collider `Climbable`. Box or MeshCollider, flat or round, all go through
 - a **lip**: the outermost vertical face just below the top, found from in front. An overhanging capital gives its outer edge, not the shaft under it, and the hang is placed in front of that lip.
 - a **top** no steeper than `maxLedgeSlope` (35°) that reaches back at least `minLedgeDepth` (0.15 m) from the lip. Decorative bands and mouldings fail this; they used to make the player hang mid-pillar.
 - **free space** of `minLedgeClearance` (0.35 m) above the top for the hands. A moulding with a block sitting on it fails this.
+- **nothing sticking out** further than the lip just above it. Casts from inside a mesh see nothing, so this is checked from in front: a surface under a pillar's capital used to pass, with the hands inside the stone.
+- **not a seam just under the real top** of a flat face.
 - room for the hanging capsule in front of the lip.
 
 While falling, only tops at least `minGrabHeight` (1.0 m) above the feet are grabbed. Walking slowly off an edge only becomes a hang if the drop is at least `minHangDrop` (1.4 m). The F2 HUD shows **Last ledge refused** with the reason.
@@ -52,14 +56,19 @@ Other parts:
 
 ## Jump and run numbers
 
-- Jump: `jumpHeight` 3.5 m when held (a tap gives about a third), gravity −30, falling ×1.25, max fall speed 20 m/s. About 0.9 s of air time, roughly 4.7 m across at run speed.
-- Run: `runSpeed` 5.2 m/s. The run clip covers 2.85 m/s on the elves, so the foot-sync would play it 1.8× fast (frantic legs). `maxClipSpeedup` caps it at 1.3×; the feet slide a little at top speed instead.
-- Run legs: the Mixamo `run_loop` is lopsided (right knee folds to −140° vs −125° left; left foot flexes 65° vs 49° right). The run plays 50/50 with its own mirror half a cycle later (`RunSymmetric` blend tree, built by **Tools > Reliquary > Animation > Use Symmetric Run**), so both legs move the same.
+- Jump: `jumpHeight` 2.35 m when held, gravity −16, falling ×1.4, released ×2.2, max fall speed 20 m/s. Measured: held 2.26 m, 0.95 s of air, takeoff 8.4 m/s, about 4.7 m across at run speed. A 0.08 s tap: 1.33 m, 0.58 s.
+- Bounce pads: `jumpBoostForce` is scaled in `SetBounceVelocity` by the square root of (gravity / −30), so a pad reaches the height it was tuned for whatever the gravity (force²/60 metres).
+- Wall jump: `wallJumpHeight` 2 m, always full height, plus a push of `wallJumpPushSpeed` 4.9 m/s away from the wall for `wallJumpSteerLock` 0.6 s (input can't steer back, sideways still works). About +1.87 m per jump across a 3.8 m gap.
+- Run: `runSpeed` 4.9 m/s, clip `run_main`: the standard run from `Source/run_standard.fbx`, with hips and legs tightened by `RunClipBaker`. It covers about 2.85 m/s on the elves, so `maxClipSpeedup` 1.3× caps the foot-sync; the feet slide at top speed (2.2 m/s).
+- Run legs: the run plays 50/50 with its own mirror half a cycle later (`RunSymmetric` blend tree), so both legs move the same.
+- Super sprint: key 1 toggles it, Shift then runs at `superSprintSpeed` 9.8 m/s with `run_super_sprint` on `SprintSymmetric` (`maxSprintClipSpeedup` 2×, foot slide 4.3 m/s). The Locomotion tree is walk at 1.5, run at 4.2 and again at 4.9, sprint at 7; the second run entry keeps the normal run free of the sprint.
+- To change a run clip: rerun `RunClipBaker.Bake` from its source FBX (the values are in `Docs/ANIMATION_HANDOFF.md`). It closes the loop itself, so don't rely on the FBX's Loop Pose.
 - Camera: one smoothed follow height drives both the camera position and where it looks. While airborne it holds still until the player rises `airDeadZone` (1 m) above the take-off height, so small hops don't bob the view.
 - Air poses come from the two-foot standing jump (`air_rise_2foot`, `air_apex_2foot`, `air_fall_2foot`, built by **Tools > Reliquary > Animation > Use Two-Foot Jump Poses**). The old ones (`air_rise`, `air_apex`, `fall_loop_b`) were a running jump: one knee up, legs kicking.
 
 ## Measure, don't guess
 
+- **Movement tests** (`Tools/MovementTests/README.md`): scripted runs on the test course, recorded as per-frame data and side-by-side video. Run them after any movement or animation change.
 - **F2** in play mode: the HUD shows the clips playing and their weights, traversal state, jump setting vs measured apex, feet lift, and ledge fit offset. **F3** resets the maxima.
   - **Feet lifted** should stay near 0. If it jumps up for a clip, that clip's import settings are wrong (see above). The guard hides it, but fix the clip.
   - When something looks off, send the HUD lines rather than a description.

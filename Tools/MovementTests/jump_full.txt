@@ -1,0 +1,14 @@
+# Standing jump, space held the whole way. Repeated 3x.
+spawn 0 0.1 0 0
+jump 1.5
+until air 1
+until grounded 4
+wait 0.8
+jump 1.5
+until air 1
+until grounded 4
+wait 0.8
+jump 1.5
+until air 1
+until grounded 4
+wait 0.8

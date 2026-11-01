@@ -1,0 +1,20 @@
+# Hang on hop box A, hop right to box B across a 0.8 m gap, hop back, drop off.
+spawn 1.3 0.1 1.8 0
+move 0 1
+wait 0.15
+jump 1.2
+until state:LedgeHang 3
+stop
+wait 0.8
+move 1 0
+jump 0.1
+until state:Hop 1.5
+stop
+until state:LedgeHang 3
+wait 0.8
+move -1 0
+jump 0.1
+until state:Hop 1.5
+stop
+until state:LedgeHang 3
+wait 0.8

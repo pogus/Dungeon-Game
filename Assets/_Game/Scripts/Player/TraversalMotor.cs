@@ -61,12 +61,12 @@ public class TraversalMotor : MonoBehaviour
     [SerializeField] private float hopDuration = 0.6f;
     [SerializeField] private float hopMaxVerticalDelta = 1.5f;
 
-    [Header("Drop — Left Ctrl (arcs to lower ledge; releases if none found)")]
-    [SerializeField] private float dropMaxDistance = 3.0f;
+    [Header("Drop — S + Space (arcs to lower ledge; releases if none found)")]
+    [SerializeField] private float dropMaxDistance = 4.6f;
     [SerializeField] private float dropDuration = 0.55f;
 
     [Header("Hang Up — W + Space (arcs to higher ledge; climbs current if none found)")]
-    [SerializeField] private float hangUpMaxDistance = 3.0f;
+    [SerializeField] private float hangUpMaxDistance = 4.6f;
     [SerializeField] private float hangUpDuration = 0.55f;
 
     [Header("Climb Curves")]
@@ -153,7 +153,11 @@ public class TraversalMotor : MonoBehaviour
 
     // Arc cooldown — prevents drop/hangup re-triggering immediately after arc arrival.
     private float arcCooldownTimer;
-    [SerializeField] private float arcCooldown = 0.35f;
+    [SerializeField] private float arcCooldown = 0.15f;
+
+    // A press during a hop, a snap or the cooldown waits this long instead of being lost.
+    private const float JumpBufferTime = 0.3f;
+    private float jumpBufferTimer;
 
     // Corner snap cooldown — after a snap, wait this many FixedUpdate frames before
     // allowing TryCornerSnap again. Prevents the immediate re-snap on the same edge.
@@ -322,11 +326,16 @@ public class TraversalMotor : MonoBehaviour
     /// </summary>
     public void TickCooldowns()
     {
+        // Here, not in Tick: a press left over from a climb must not fire on the next grab.
+        if (jumpBufferTimer > 0f) jumpBufferTimer -= Time.fixedDeltaTime;
         if (releaseCooldownTimer > 0f) releaseCooldownTimer -= Time.fixedDeltaTime;
     }
 
     public void Tick(Vector2 moveInput, bool jumpPressed, bool dropPressed)
     {
+        if (jumpPressed) jumpBufferTimer = JumpBufferTime;
+        jumpPressed = jumpBufferTimer > 0f;
+
         switch (State)
         {
             case TraversalState.LedgeHang: TickHang(moveInput, jumpPressed, dropPressed); break;
@@ -368,6 +377,11 @@ public class TraversalMotor : MonoBehaviour
 
         if (jumpPressed)
         {
+            jumpBufferTimer = 0f;
+
+            // ── S + Space: down to a lower ledge, or let go if there is none ──
+            if (input.y < -0.4f) { TryDrop(); return; }
+
             // ── A/D + Space: targeted side hop ───────────────────────────────
             // Only arcs to a ledge if one is found in that direction.
             // Does NOT hop into empty space — if TryHop returns false the player
@@ -387,8 +401,8 @@ public class TraversalMotor : MonoBehaviour
                 return;
             }
 
-            // ── Space alone: climb current ledge ─────────────────────────────
-            StartClimb();
+            // ── Space alone: climb current ledge, or up if there is no room ──
+            if (!StartClimb()) TryHangUp();
             return;
         }
 
@@ -424,8 +438,11 @@ public class TraversalMotor : MonoBehaviour
 
         if (jumpPressed)
         {
+            jumpBufferTimer = 0f;
+            if (input.y < -0.4f) { TryDrop(); return; }
             if (Mathf.Abs(input.x) > 0.4f) { TryHop(Mathf.Sign(input.x)); return; }
-            StartClimb(); return;
+            if (!StartClimb()) TryHangUp();
+            return;
         }
 
         float sign = Mathf.Sign(input.x);
@@ -543,7 +560,7 @@ public class TraversalMotor : MonoBehaviour
     // CLIMB
     // ─────────────────────────────────────────────────────────────────────────
 
-    private void StartClimb()
+    private bool StartClimb()
     {
         // Sync hangPosition XZ to the player's actual position before moving.
         // During shimmy, hangPosition is updated every step by TryRefreshContact,
@@ -564,8 +581,9 @@ public class TraversalMotor : MonoBehaviour
         {
             // Nothing to stand on (top too narrow or blocked): stay hanging instead of being
             // pushed into a wall or off the far side of a thin pillar.
+            LastLedgeRejection = "no room to stand on top";
             Debug.Log("[Climb] No room on top of this ledge — staying on the ledge.");
-            return;
+            return false;
         }
         climbTimer = 0f;
 
@@ -579,6 +597,7 @@ public class TraversalMotor : MonoBehaviour
         SetAnimatorHang(false);
         SetState(TraversalState.Climb);
         Debug.Log($"[Climb] start={climbStartPos}  target={climbTargetPos}  hangPos={hangPosition}  surfPt={surfacePoint}");
+        return true;
     }
 
     private void TickClimb()
@@ -727,7 +746,7 @@ public class TraversalMotor : MonoBehaviour
     }
 
     // =========================================================================
-    // DROP — targeted downward move  (Left Ctrl)
+    // DROP — targeted downward move  (S + Space)
     //
     // Casts straight down from just below the current surface to find the next
     // lower ledge. Arcs to it if found; releases freely if not.
@@ -741,41 +760,18 @@ public class TraversalMotor : MonoBehaviour
     {
         Debug.Log($"[Drop] TryDrop called  hangPos={hangPosition}  surfY={surfacePoint.y:F2}  maxDist={dropMaxDistance}");
 
-        // Cast origin must be at/behind the wall face, NOT in front.
-        // hangPosition is controller.radius in front of the face — the sphere from
-        // there misses flush-stacked ledges whose top surface ends at the wall plane.
-        // Using wallHit.point (on the face) with a small inward offset ensures the
-        // sphere intersects the lower ledge's top surface. The origin is inside the
-        // current ledge's collider volume, which Physics.SphereCast ignores (starts inside).
-        Vector3 castOrigin = new Vector3(
-            wallHit.point.x - wallNormal.x * 0.1f,
-            surfacePoint.y - 0.15f,          // just below current surface
-            wallHit.point.z - wallNormal.z * 0.1f
-        );
-
-        if (!Physics.SphereCast(castOrigin, 0.12f, Vector3.down,
-                out RaycastHit lowerHit, dropMaxDistance, ledgeLayers, QueryTriggerInteraction.Ignore)
-            || !IsClimbable(lowerHit.collider))
-        { Release(); Debug.Log("[Drop] No lower ledge — releasing."); return; }
-
-        // Require at least 0.25 m gap to avoid re-grabbing the same surface
-        if (surfacePoint.y - lowerHit.point.y < 0.25f)
-        { Release(); Debug.Log($"[Drop] Too close (gap={surfacePoint.y - lowerHit.point.y:F2}) — releasing."); return; }
-
-        // A band or moulding below is not something to hang from: fall instead.
-        if (!TryResolveLedge(wallHit.point, wallNormal, lowerHit.point.y, out RaycastHit dropLip, out float dropTopY, out string dropWhy))
-        { Release(); Debug.Log($"[Drop] Lower surface is not a ledge ({dropWhy}) — releasing."); return; }
-
-        Vector3 targetPos = ComputeHangPos(dropLip.point, dropLip.normal, dropTopY);
-        lowerHit.point = TopPointBehind(dropLip, dropTopY);
-
-        Debug.Log($"[Drop] Found ledge at y={lowerHit.point.y:F2}  targetPos={targetPos}");
+        if (!TryFindNextLedge(-1f, dropMaxDistance, out RaycastHit dropLip, out float dropTopY, out Vector3 targetPos))
+        {
+            Release();
+            Debug.Log("[Drop] No ledge below — releasing.");
+            return;
+        }
 
         // Fire trigger BEFORE StartArc clears IsLedgeHanging so the animator
         // is still in the hang state when it receives the trigger.
         animator.SetTrigger(HashDropLedge);
-        StartArc(TraversalState.Drop, targetPos, dropLip, dropTopY, dropDuration, 0f, "braced drop");
-        if (showDebugLogs) Debug.Log($"[Drop] → {targetPos} (surfY={lowerHit.point.y:F2})");
+        StartArc(TraversalState.Drop, targetPos, dropLip, dropTopY, ArcTime(dropDuration, dropTopY), 0f, "braced drop");
+        if (showDebugLogs) Debug.Log($"[Drop] → {targetPos} (surfY={dropTopY:F2})");
     }
 
     // =========================================================================
@@ -793,59 +789,15 @@ public class TraversalMotor : MonoBehaviour
 
     private bool TryHangUp()
     {
-        // The upward ray MUST start at the wall face XZ (wallHit.point), not the player XZ.
-        // If the player has shimmied sideways, transform.position.x/z drifts away from the
-        // ledge. A straight-up ray from the player position misses the upper ledge entirely.
-        // wallHit.point is refreshed every shimmy step by TryRefreshContact, so it always
-        // reflects the current face contact point, not the original grab point.
-        float castStartY = surfacePoint.y + 0.35f;
-
-        // Three cast origins, all at wall face XZ with varying z-depth:
-        // 0: right at wallHit.point (on the face)
-        // 1: slightly inside the wall (catches bottom face of ledges flush with the wall)
-        // 2: slightly in front of the wall (catches ledges with an overhang)
-        float inset = controller.radius * 0.5f;
-        Vector3[] origins = new Vector3[]
+        if (!TryFindNextLedge(1f, hangUpMaxDistance, out RaycastHit upLip, out float topSurfaceY, out Vector3 targetPos))
         {
-            new Vector3(wallHit.point.x,                       castStartY, wallHit.point.z),
-            new Vector3(wallHit.point.x - wallNormal.x * inset, castStartY, wallHit.point.z - wallNormal.z * inset),
-            new Vector3(wallHit.point.x + wallNormal.x * 0.05f, castStartY, wallHit.point.z + wallNormal.z * 0.05f),
-        };
-
-        Debug.Log($"[HangUp] surfY={surfacePoint.y:F2}  wallHit={wallHit.point}  wallNormal={wallNormal}");
-
-        RaycastHit ceilHit = default;
-        bool found = false;
-
-        foreach (Vector3 orig in origins)
-        {
-            Debug.Log($"[HangUp] Casting up from {orig}");
-            if (!Physics.Raycast(orig, Vector3.up, out RaycastHit h, hangUpMaxDistance, ledgeLayers, QueryTriggerInteraction.Ignore))
-            { Debug.Log("[HangUp]   miss"); continue; }
-            if (!IsClimbable(h.collider))
-            { Debug.Log($"[HangUp]   not climbable: {h.collider.name}"); continue; }
-            float gap = h.point.y - surfacePoint.y;
-            Debug.Log($"[HangUp]   hit {h.collider.name} y={h.point.y:F2} gap={gap:F2}");
-            if (gap < 0.15f) { Debug.Log("[HangUp]   gap too small"); continue; }
-            ceilHit = h; found = true;
-            break;
+            LastLedgeRejection = "no ledge within reach above";
+            Debug.Log("[HangUp] No ledge found above.");
+            return false;
         }
 
-        if (!found) { Debug.Log("[HangUp] No climbable ledge found above."); return false; }
-
-        // Walk up the upper ledge's face until it ends. Collider bounds were wrong for any
-        // MeshCollider: a temple mesh's bounds top is its roof, not this ledge.
-        Vector3 upperFace = new Vector3(wallHit.point.x, ceilHit.point.y + 0.02f, wallHit.point.z);
-        if (!TryFindLedgeTop(upperFace, wallNormal, hangUpMaxDistance, out float topSurfaceY))
-        { Debug.Log("[HangUp] Found a ledge above but not its top surface."); return false; }
-        Debug.Log($"[HangUp] Top surface at y={topSurfaceY:F2} ({ceilHit.collider.name})");
-
-        if (!TryResolveLedge(upperFace, wallNormal, topSurfaceY, out RaycastHit upLip, out topSurfaceY, out string upWhy))
-        { Debug.Log($"[HangUp] Surface above is not a ledge — {upWhy}"); return false; }
-        Vector3 targetPos = ComputeHangPos(upLip.point, upLip.normal, topSurfaceY);
-
         animator.SetTrigger(HashHangUp);
-        StartArc(TraversalState.HangUp, targetPos, upLip, topSurfaceY, hangUpDuration, 0.5f, "braced_hang_up");
+        StartArc(TraversalState.HangUp, targetPos, upLip, topSurfaceY, ArcTime(hangUpDuration, topSurfaceY), 0.5f, "braced_hang_up");
         Debug.Log($"[HangUp] Arc → {targetPos}  surfY={topSurfaceY:F2}");
         return true;
     }
@@ -996,7 +948,14 @@ public class TraversalMotor : MonoBehaviour
         if (!Physics.Raycast(origin, toWall, out RaycastHit newWH,
                 controller.radius + 0.3f, ledgeLayers, QueryTriggerInteraction.Ignore)
             || !IsClimbable(newWH.collider))
+        {
+            LastLedgeRejection = "shimmy: wall ray missed";
+            if (showDebugLogs) Debug.Log($"[ShimmyDbg] wall ray missed from {origin} dir {toWall}");
             return false;
+        }
+
+        Vector3 facet = newWH.normal; facet.y = 0f;
+        newWH.normal = SmoothWallNormal(newWH.point, -toWall, facet.sqrMagnitude > 0.01f ? facet.normalized : -toWall, newWH.collider);
 
         // Surface scan — generous window, never blocks a valid shimmy
         Vector3 surfOrigin = new Vector3(
@@ -1027,8 +986,12 @@ public class TraversalMotor : MonoBehaviour
         // the CC and causes climbStartPos to be captured from a desynced position,
         // making the climb lerp start from the wrong place.
         // Still a real ledge here? (A block on top, or a shallow moulding, ends the shimmy.)
-        if (!TryResolveLedge(newWH.point, newWH.normal, surfHit.point.y, out RaycastHit stepLip, out float stepTopY, out _))
+        if (!TryResolveLedge(newWH.point, newWH.normal, surfHit.point.y, out RaycastHit stepLip, out float stepTopY, out string stepWhy))
+        {
+            if (showDebugLogs) Debug.Log($"[ShimmyDbg] refused at {newWH.point:F3} surf {surfHit.point.y:F2} ({surfHit.collider.name}): {stepWhy}");
             return false;
+        }
+        if (showDebugLogs) Debug.Log($"[ShimmyDbg] pos {transform.position:F3} wallHit {newWH.point:F3} n {newWH.normal:F2} lip {stepLip.point:F3} ln {stepLip.normal:F2} top {stepTopY:F2}");
         newWH = stepLip;
         surfHit.point = TopPointBehind(stepLip, stepTopY);
 
@@ -1106,13 +1069,95 @@ public class TraversalMotor : MonoBehaviour
             wallPoint.z + wallNormal.z * controller.radius
         );
 
+    // Longer moves take longer, so a big reach doesn't look like a teleport.
+    private float ArcTime(float baseTime, float targetTopY)
+        => baseTime * Mathf.Max(1f, Mathf.Abs(targetTopY - surfacePoint.y) / 2f);
+
+    // The nearest real ledge above (sign 1) or below (sign -1) on this wall, checked height by height
+    // from in front. A single ray along the wall missed anything set back or sticking out, and
+    // found nothing on a pillar whose width changes on the way up.
+    private bool TryFindNextLedge(float sign, float maxDistance, out RaycastHit lip, out float topY, out Vector3 hangPos)
+    {
+        lip = default; topY = 0f; hangPos = default;
+        Vector3 outward = wallNormal; outward.y = 0f; outward.Normalize();
+        const float step = 0.05f;
+
+        // Also search toward the middle of the object: on a rough block the wall direction can point
+        // well off centre, and a ray along it misses a thin shaft further down.
+        Vector3 fromCentre = outward;
+        if (wallHit.collider != null)
+        {
+            Vector3 c = wallHit.point - wallHit.collider.bounds.center; c.y = 0f;
+            if (c.sqrMagnitude > 0.01f) fromCentre = c.normalized;
+        }
+
+        for (float d = 0.4f; d <= maxDistance; d += step)
+        {
+            float hint = surfacePoint.y + sign * d;
+            // Both directions at every height: a ray along the wall direction can hit a thin shaft at a
+            // grazing angle and fail, on the same side where the ray through the centre succeeds.
+            if (TryLedgeAlong(outward, hint, out lip, out topY, out hangPos)) return true;
+            if (fromCentre != outward && TryLedgeAlong(fromCentre, hint, out lip, out topY, out hangPos)) return true;
+        }
+        return false;
+    }
+
+    private bool TryLedgeAlong(Vector3 n, float hint, out RaycastHit lip, out float topY, out Vector3 hangPos)
+    {
+        lip = default; topY = 0f; hangPos = default;
+        Vector3 from = new Vector3(wallHit.point.x, hint - 0.06f, wallHit.point.z) + n * 1.2f;
+        if (!RaycastIgnoringSelf(from, -n, 3f, out RaycastHit face)) return false;
+
+        string why = null;
+        RaycastHit candidate = default;
+        float candidateTop = hint;
+        if (!ResolveLedge(face.point, n, hint, ref candidate, ref candidateTop, ref why)) return false;
+        if (Mathf.Abs(candidateTop - surfacePoint.y) < 0.25f) return false;
+
+        Vector3 pos = ComputeHangPos(candidate.point, candidate.normal, candidateTop);
+        if (!HasRoomToHang(pos)) return false;
+
+        lip = candidate; topY = candidateTop; hangPos = pos;
+        return true;
+    }
+
+    /// <summary>
+    /// Sliding down a wall that carries on above: grab a ledge on it when the hands reach it. The
+    /// normal grab only looks for the end of the wall, so it never sees a ledge on a pillar shaft.
+    /// </summary>
+    public bool TryGrabAtHands(RaycastHit wall)
+    {
+        if (IsActive || releaseCooldownTimer > 0f) return false;
+        Vector3 n = wall.normal; n.y = 0f;
+        if (n.sqrMagnitude < 0.01f) return false;
+        n.Normalize();
+
+        float handY = transform.position.y + hangHandHeight;
+        for (float hint = handY + 0.25f; hint >= handY - 0.25f; hint -= 0.05f)
+        {
+            Vector3 from = new Vector3(wall.point.x, hint - 0.06f, wall.point.z) + n * 1.2f;
+            if (!RaycastIgnoringSelf(from, -n, 1.8f, out RaycastHit face)) continue;
+            string why = null;
+            RaycastHit candidate = default;
+            float top = hint;
+            if (!ResolveLedge(face.point, n, hint, ref candidate, ref top, ref why)) continue;
+
+            RaycastHit surface = candidate;
+            surface.point = TopPointBehind(candidate, top);
+            GrabLedge(candidate, surface);
+            return IsActive;
+        }
+        return false;
+    }
+
     /// <summary>
     /// The one definition of a ledge, used by every grab, shimmy step, hop, drop, hang-up and
     /// corner. Given a point on a wall and roughly where its top is, a ledge is:
     ///   - a lip: the outermost face just below the top (found from in front, so an overhanging
     ///     capital gives its outer edge, not the shaft underneath),
     ///   - a top that is flat enough (maxLedgeSlope) and reaches back minLedgeDepth from the lip,
-    ///   - free space minLedgeClearance above the top for the hands.
+    ///   - free space minLedgeClearance above the top for the hands,
+    ///   - nothing sticking out further than the lip just above it (the hands would be inside it).
     /// Returns the lip hit (point + flat normal) and the exact top height.
     /// </summary>
     private bool TryResolveLedge(Vector3 wallPoint, Vector3 wallNormalIn, float topYHint,
@@ -1138,7 +1183,7 @@ public class TraversalMotor : MonoBehaviour
         if (!IsClimbable(lip.collider)) { reason = $"{lip.collider.name} is not Climbable"; return false; }
         Vector3 ln = lip.normal; ln.y = 0f;
         if (ln.sqrMagnitude < 0.3f) { reason = "lip face is not vertical"; return false; }
-        ln.Normalize();
+        ln = SmoothWallNormal(lip.point, n, ln.normalized, lip.collider);
         lip.normal = ln;
 
         // Top just behind the edge: flat enough, and at the expected height.
@@ -1149,6 +1194,20 @@ public class TraversalMotor : MonoBehaviour
         if (Vector3.Angle(top.normal, Vector3.up) > maxLedgeSlope) { reason = "top is too steep"; return false; }
         if (Mathf.Abs(top.point.y - topYHint) > 0.15f) { reason = "a different surface sits just above this top"; return false; }
         topY = top.point.y;
+
+        // Not covered: casts from inside a mesh see nothing, so a surface hidden under a wider part
+        // of the same mesh (a pillar's capital) passed the checks here, with the hands inside the stone.
+        const float overhangProbeFrom = 1.2f, overhangTolerance = 0.05f;
+        Vector3 aboveLip = new Vector3(lip.point.x, topY + 0.1f, lip.point.z) + ln * overhangProbeFrom;
+        if (RaycastIgnoringSelf(aboveLip, -ln, overhangProbeFrom, out RaycastHit over)
+            && over.distance < overhangProbeFrom - overhangTolerance)
+        { reason = "something overhangs this ledge"; return false; }
+
+        // A seam in a flat face, right under the real top: the hands could reach the top itself.
+        const float seamFlush = 0.05f, realTopWithin = 1f;
+        if (RaycastIgnoringSelf(aboveLip, -ln, overhangProbeFrom + seamFlush, out RaycastHit flush) && flush.collider == lip.collider
+            && !RaycastIgnoringSelf(aboveLip + Vector3.up * realTopWithin, -ln, overhangProbeFrom + seamFlush, out _))
+        { reason = "the real top is just above this"; return false; }
 
         // Deep enough for a hand: the same top continues minLedgeDepth back from the lip.
         Vector3 deep = lip.point - ln * minLedgeDepth;
@@ -1165,6 +1224,25 @@ public class TraversalMotor : MonoBehaviour
         { reason = "no room above the top for the hands"; return false; }
 
         return true;
+    }
+
+    // The wall's direction across a span instead of one facet, cast along the direction we already
+    // trust. A fluted pillar has facets up to 70 degrees off radial: following one threw the player
+    // 0.4 m sideways, and the next wall ray then ran along the shaft and missed it.
+    // Same answer as the facet on a flat wall. Falls back to the facet at a corner, where a side ray misses.
+    private Vector3 SmoothWallNormal(Vector3 point, Vector3 trusted, Vector3 facetNormal, Collider wall)
+    {
+        const float halfSpan = 0.2f, castFrom = 0.5f, castLength = 1.2f, maxTurn = 45f;
+        Vector3 side = Vector3.Cross(Vector3.up, trusted);
+        Vector3 origin = point + trusted * castFrom;
+        if (!RaycastIgnoringSelf(origin + side * halfSpan, -trusted, castLength, out RaycastHit a) || a.collider != wall) return facetNormal;
+        if (!RaycastIgnoringSelf(origin - side * halfSpan, -trusted, castLength, out RaycastHit b) || b.collider != wall) return facetNormal;
+
+        Vector3 along = a.point - b.point; along.y = 0f;
+        if (along.sqrMagnitude < 0.01f) return facetNormal;
+        Vector3 smooth = Vector3.Cross(along.normalized, Vector3.up);
+        if (Vector3.Dot(smooth, trusted) < 0f) smooth = -smooth;
+        return Vector3.Angle(smooth, trusted) <= maxTurn ? smooth : facetNormal;
     }
 
     private readonly RaycastHit[] castBuffer = new RaycastHit[16];

@@ -1,0 +1,20 @@
+# Ledge wall: grab the low ledge (top 3.0), W+Space up to the high one (top 4.8), S+Space back down.
+spawn -3.1 0.1 1.7 0
+move 0 1
+wait 0.15
+jump 1.2
+until state:LedgeHang 3
+stop
+wait 0.8
+move 0 1
+jump 0.1
+until state:HangUp 1.5
+stop
+until state:LedgeHang 3
+wait 0.8
+move 0 -1
+jump 0.1
+until state:Drop 1.5
+stop
+until state:LedgeHang 3
+wait 0.8

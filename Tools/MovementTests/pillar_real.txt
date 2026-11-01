@@ -1,0 +1,15 @@
+# The pillar the way a player reaches it: no "grab" shortcut. Stand at the pillar's foot, jump straight up with W held.
+spawn -6.92 0.6 -3.2 0
+move 0 1 run
+wait 0.25
+jump 0.3
+wait 1.5
+mark after first jump
+jump 0.3
+wait 1.5
+mark after second jump
+jump 0.3
+wait 1.5
+mark after third jump
+stop
+wait 0.5

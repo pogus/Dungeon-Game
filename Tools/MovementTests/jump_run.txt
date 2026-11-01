@@ -1,0 +1,14 @@
+# Running jump down the long causeway south of the hub: held, then tapped.
+spawn 0.2 0.1 -5 180
+move 0 1 run
+wait 1.2
+jump 1.5
+until air 1
+until grounded 4
+wait 0.4
+jump 0.08
+until air 1
+until grounded 4
+wait 0.4
+stop
+wait 0.8

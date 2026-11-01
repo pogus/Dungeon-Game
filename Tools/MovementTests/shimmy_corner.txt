@@ -1,0 +1,20 @@
+# Hang on the 3 m box, shimmy right round the corner, keep going, then back.
+spawn 3.2 0.1 -0.2 180
+move 0 1
+wait 0.15
+jump 1.2
+until state:LedgeHang 3
+stop
+wait 0.6
+move 1 0
+until state:CornerWrap 4
+until state:Shimmy 2
+wait 0.5
+stop
+wait 0.5
+move -1 0
+until state:CornerWrap 4
+until state:Shimmy 2
+wait 0.3
+stop
+wait 0.8

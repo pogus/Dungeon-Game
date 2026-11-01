@@ -1,0 +1,10 @@
+# Same, flipping W and S toward the wall being jumped at (the other likely real input).
+spawn -15.7 0.1 -7.8 180
+look 180 25
+move 0 1
+wait 0.1
+jump 0.3
+until wall 2
+walljumps 9 alt
+stop
+wait 0.5

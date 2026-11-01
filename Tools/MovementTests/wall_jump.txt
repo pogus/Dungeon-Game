@@ -1,0 +1,13 @@
+# Corridor between the two tall walls: jump at a wall, slide, wall jump across, twice.
+spawn -15.7 0.1 -7.8 180
+move 0 1
+wait 0.1
+jump 0.6
+wait 0.6
+jump 0.3
+wait 0.6
+jump 0.3
+wait 0.5
+stop
+until grounded 9
+wait 0.8

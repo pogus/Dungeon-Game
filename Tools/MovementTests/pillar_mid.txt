@@ -1,0 +1,20 @@
+# Grab the pillar's mid ledge from the ground, shimmy all the way round, then try every way up.
+spawn -6.92 0.6 -3.6 0
+move 0 1
+wait 0.2
+jump 1.2
+wait 0.5
+until state:LedgeHang 2
+stop
+wait 0.6
+move 1 0
+wait 6
+stop
+wait 0.3
+jump 0.1
+wait 1.0
+move 0 1
+jump 0.1
+wait 1.0
+stop
+wait 0.3

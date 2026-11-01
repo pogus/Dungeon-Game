@@ -1,0 +1,12 @@
+# From the step, jump to the overhanging capital of pillar1 (1), hang, climb on top.
+spawn -6.92 6.7 1.35 180
+move 0 1
+wait 0.12
+jump 1.2
+until state:LedgeHang 3
+stop
+wait 1.0
+jump 0.1
+until state:Climb 2
+until state:None 4
+wait 1.0

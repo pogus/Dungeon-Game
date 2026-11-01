@@ -1,0 +1,12 @@
+# Jump at a plain 3 m box (top 3.0), grab, hang, climb up. Face z=-1.7, player comes from +z.
+spawn 3.2 0.1 -0.2 180
+move 0 1
+wait 0.15
+jump 1.2
+until state:LedgeHang 3
+stop
+wait 1.0
+jump 0.1
+until state:Climb 2
+until state:None 4
+wait 1.0

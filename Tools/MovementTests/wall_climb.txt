@@ -1,0 +1,11 @@
+# Wall jump up between Cube (12) and Cube (13): only Space pressed after the first jump.
+spawn -15.7 0.1 -7.8 180
+look 180 25
+move 0 1
+wait 0.1
+jump 0.3
+until wall 2
+stop
+walljumps 9
+wait 0.5
+wait 1.5

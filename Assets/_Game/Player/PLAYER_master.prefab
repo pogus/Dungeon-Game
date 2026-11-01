@@ -2446,16 +2446,16 @@ MonoBehaviour:
   _invertedPathToNearestParent: 
   _directChildren: []
   walkSpeed: 1.5
-  runSpeed: 5.2
+  runSpeed: 4.9
   rotationSpeed: 10
   useCameraRelativeMovement: 1
   groundAcceleration: 14
   groundDeceleration: 20
   airAcceleration: 7
-  jumpHeight: 3.5
-  gravity: -30
-  fallGravityMultiplier: 1.25
-  jumpReleaseGravityMultiplier: 3
+  jumpHeight: 2.35
+  gravity: -16
+  fallGravityMultiplier: 1.4
+  jumpReleaseGravityMultiplier: 2.2
   maxFallSpeed: 20
   coyoteTime: 0.12
   jumpBufferTime: 0.12
@@ -2463,6 +2463,7 @@ MonoBehaviour:
   landingClipMinAirTime: 0.8
   fitModelToLedge: 1
   ledgeHandGrip: 0.06
+  keepFeetAboveFloor: 1
   headSteadyWeight: 0.6
   enableWallJump: 1
   wallJumpHeight: 2
@@ -2476,11 +2477,14 @@ MonoBehaviour:
   enableLedgeClimb: 1
   ledgeDetectionHeight: 0.5
   ledgeGrabDistance: 0.6
+  minGrabHeight: 1
+  minHangDrop: 1.4
   groundCheckDistance: 0.3
   groundMask:
     serializedVersion: 2
     m_Bits: 1
   showDebugLogs: 1
+  showAnimationHud: 0
   moveInput:
     _value: {x: 0, y: 0}
     _initialValue: {x: 0, y: 0}
@@ -2738,9 +2742,9 @@ MonoBehaviour:
   hopArcHeight: 1.2
   hopDuration: 0.6
   hopMaxVerticalDelta: 1.5
-  dropMaxDistance: 3
+  dropMaxDistance: 4.6
   dropDuration: 0.55
-  hangUpMaxDistance: 3
+  hangUpMaxDistance: 4.6
   hangUpDuration: 0.55
   climbCurveY:
     serializedVersion: 2
@@ -2891,8 +2895,13 @@ MonoBehaviour:
     m_RotationOrder: 4
   hangHandHeight: 1.43
   ikHandYOffset: -0.06
+  minLedgeDepth: 0.15
+  minLedgeClearance: 0.35
+  maxLedgeSlope: 35
+  handWallGap: 0.05
+  shimmyTurnSpeed: 540
   showDebugLogs: 0
-  arcCooldown: 0.35
+  arcCooldown: 0.15
   cornerWrapDuration: 0.25
   releaseCooldown: 0.4
 --- !u!114 &4251340661814514753

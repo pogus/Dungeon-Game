@@ -52,6 +52,10 @@ public class CameraFollow : MonoBehaviour
     private float followYVelocity;
     private bool followInit;
 
+    // Editor play-test hook: scripted runs must not be steered by the mouse.
+    public static bool TestLockLook;
+    public void TestSetLook(float yaw, float pitch) { rotationY = yaw; rotationX = pitch; }
+
     private void Start()
     {
         currentDistance = defaultDistance;
@@ -72,8 +76,11 @@ public class CameraFollow : MonoBehaviour
             return;
         }
 
-        HandleMouseInput();
-        HandleZoomInput();
+        if (!TestLockLook)
+        {
+            HandleMouseInput();
+            HandleZoomInput();
+        }
         UpdateCameraPosition();
     }
 

@@ -1,0 +1,14 @@
+# S+Space with no ledge below: let go, fall to the ground, no re-grab of the same ledge.
+spawn 3.2 0.1 -0.2 180
+move 0 1
+wait 0.15
+jump 1.2
+until state:LedgeHang 3
+stop
+wait 0.8
+move 0 -1
+jump 0.1
+wait 0.2
+stop
+until grounded 3
+wait 0.5

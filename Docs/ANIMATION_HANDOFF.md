@@ -1,5 +1,32 @@
 # Player movement & animation — handoff (2026-10-28)
 
+## Update 2026-11-01: now driven directly in Unity
+
+Claude Code on the Unity PC can run and record the game itself: see `Tools/MovementTests/README.md`. Sections 1 and 3 below are the older plan; these results replace parts of them.
+
+- **Don't apply the `climbCurveY` values in section 3A.** Tested: the visible body and the camera didn't change at all, and the ledge fit offset grew from 0.87 m to 1.38 m. The clip lifts the body itself, so the low capsule is consistent with it, and a large fit near the end of the climb is expected. "Fit under 0.3 m" is the wrong goal. Judge a climb by steps in the drawn body and whether the hands stay on the ledge.
+- **Jump:** the "fast spring" had two causes. Takeoff speed was 13.9 m/s, and the air poses were drawn about 0.75 m low, so the feet guard popped the body up 0.6 m at every takeoff. Fixed; see the jump numbers in `ANIMATION_SYSTEM.md`.
+- **Ledge pops:** a drop went 0.55 m UP before going down, the end of a hang-up came 0.25 m down in a frame, and a climb started with a 0.13 m dip. Fixed by measuring the fit after the Animator and holding the hands relative to the capsule during arcs.
+
+- **Wall climb** (Cube 12 and 13): air steering at 7 m/s² was too slow to cross the gap, so a wall jump arrived with no height gained. It now pushes away at `wallJumpPushSpeed` with `wallJumpSteerLock`: +1.87 m per jump, the top in 5 jumps, with Space only, W held or W/S alternating.
+- **Pillar:** the shaft is fluted, with facets up to about 70° off radial. `SmoothWallNormal` reads the wall across a span, so a shimmy goes all the way round (465° in 6 s, was 31°). Ledges covered by the capital are rejected (they put the hands inside the stone). `TryFindNextLedge` searches height by height, so W+Space and S+Space reach ledges a single ray missed; reach is 4.6 m. Sliding down a wall grabs a ledge at the hands (`TryGrabAtHands`).
+- **Input:** S+Space replaces Left Ctrl. A jump press during a ledge move is buffered 0.3 s. `ledgeMoveInput` stops A+Space or S+Space being read as Space alone when SyncInput resets before the physics step.
+- **Shimmy height:** the fit holds the hands during shimmy and corner wrap too (they were 0.35 m above the ledge).
+- **Run clips tried and rejected:** Mixamo "unarmed run forward" has the shortest stride (1.05 m) and looked dwarfish; "Running" and "Running (1)" have no clean loop; "jog forward" slides more. The current run is listed under "Still open".
+
+Still open:
+- The pillar's shaft ledge (top 4.78) is a seam inside the mesh. `pillar1 (1)` now has `ShaftRing` (mesh `Art/Environment/PillarRing.asset`) to show it. The ring has no collider on purpose: one sticking out from the shaft stops the head when jumping from the base, so the ledge can't be reached. Other pillars don't have it yet.
+- **Run (chosen by the user):** `Animations/run_main.anim` on `RunSymmetric`, baked by `Scripts/Editor/RunClipBaker.cs` from `Source/run_standard.fbx` (hip and spine swing 0.4, Upper Leg In-Out -0.12, raised 2.5 cm, 1 smoothing pass). `runClipSpeed` 2.85, `maxClipSpeedup` 1.3. Hip twist ±14° to ±6°, knees 22-26 cm apart to 14-19 cm, lean unchanged, feet guard no longer moves the body.
+- **Super sprint:** key 1 toggles it (test only; a power-up should replace that), and Shift then runs at `superSprintSpeed` 9.8 m/s. `Animations/run_super_sprint.anim` from `Source/run_athletic.fbx` (no tightening, raised 5 cm, 1 smoothing pass), on `SprintSymmetric`. Playback cap 2.0 gives 6.8 steps/s and 4.3 m/s foot slide; cap 2.6 made the foot kink much worse. Remote players are untested.
+- **Traps from this:** the Locomotion tree has the run twice (4.2 and 4.9), or the sprint at 7 leaks 26% into the normal run. The test side and front cameras must follow the drawn model, not the capsule, or they stutter at 10 Hz. A baked clip must close its own loop, because the FBX's Loop Pose was hiding a gap at the seam.
+- The capital's rim is bevelled ("top is too steep" at its corners), so a shimmy along its top edge stops at the first corner (18°).
+- A 0.27 m step in the hips in the first frames of a hang-up (the arms change pose while the hands hold). Not yet judged in motion.
+- Foot slide at full run speed went up slightly with the new clip (about 2.8 m/s, was 2.44).
+- Free hang under overhangs (3A step 2) and the pose at the top of the climb, where the feet hover just outside the edge.
+- Hop is a big leap: the capsule rises 1.2 m to cross a 0.8 m gap (`hopArcHeight`). Not a glitch; a tuning choice.
+- Foot slide at full run speed.
+- Remote players (section 3D) are untested. The hop/drop/hang-up fit runs on owner and server only, so remote players still see the clip heights.
+
 Where we left off after three rounds of cloud sessions that worked from gameplay videos only. The next session runs Claude Code on the Unity PC, so it can see and drive the game directly. Use that.
 
 ## 1. Set up the PC first (10 minutes, saves hours)

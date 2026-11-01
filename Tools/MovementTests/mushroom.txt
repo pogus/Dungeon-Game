@@ -1,0 +1,13 @@
+# Run onto the red and the brown mushroom; bounce heights should match the old gravity's.
+spawn -1.8 0.1 -4.1 270
+move 0 1 run
+until air 3
+stop
+until grounded 5
+wait 0.8
+spawn 1.8 0.1 -4.1 90
+move 0 1 run
+until air 3
+stop
+until grounded 5
+wait 0.8

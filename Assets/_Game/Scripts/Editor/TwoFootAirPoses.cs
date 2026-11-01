@@ -13,7 +13,9 @@ using UnityEngine;
 /// The held poses are as long as the fall loop. A blend tree plays its clips time-synced at the
 /// weighted average of their lengths, so a 0.03 s pose next to the 0.7 s loop made the whole tree -
 /// and the fall loop's legs - run many times too fast near the top of every jump.
-/// The new clips follow the import rules in Docs/ANIMATION_SYSTEM.md: Root Y baked, based on Feet.
+/// Root Y is baked on Original with a set root height, close to the idle pose (RootT.y 0.96). "Based Upon
+/// Feet" computes nothing useful on these hand-built clips: it drew the hips at the capsule base, about
+/// 0.75 m low, and the feet guard then popped the whole body up 0.6 m at every takeoff.
 ///
 /// Runs once automatically (when the clips don't exist yet) and from
 /// Tools > Reliquary > Animation > Use Two-Foot Jump Poses. To go back, put air_rise, air_apex and
@@ -30,6 +32,8 @@ public static class TwoFootAirPoses
     private const string ApexPath = AnimDir + "/air_apex_2foot.anim";
     private const string FallPath = AnimDir + "/air_fall_2foot.anim";
     private const string AirTreeName = "Air";
+    private const float RiseRootY = 1.0f;
+    private const float ApexRootY = 1.0f;
 
     static TwoFootAirPoses()
     {
@@ -40,7 +44,8 @@ public static class TwoFootAirPoses
     private static bool NeedsBuild()
     {
         var rise = AssetDatabase.LoadAssetAtPath<AnimationClip>(RisePath);
-        return rise == null || rise.length < 0.5f;
+        return rise == null || rise.length < 0.5f
+            || AnimationUtility.GetAnimationClipSettings(rise).heightFromFeet;
     }
 
     [MenuItem("Tools/Reliquary/Animation/Use Two-Foot Jump Poses")]
@@ -51,8 +56,8 @@ public static class TwoFootAirPoses
         if (jump == null || fall == null) { Debug.LogError("[TwoFootAirPoses] Source clips missing."); return; }
 
         var fallLoop = Trim(fall, 0f, fall.length, FallPath, loop: true);
-        var rise = Hold(jump, 0.72f, fall.length, RisePath);
-        var apex = Hold(jump, jump.length - 0.001f, fall.length, ApexPath);
+        var rise = Hold(jump, 0.72f, fall.length, RisePath, RiseRootY);
+        var apex = Hold(jump, jump.length - 0.001f, fall.length, ApexPath, ApexRootY);
 
         var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(ControllerPath);
         var tree = AssetDatabase.LoadAllAssetsAtPath(ControllerPath).OfType<BlendTree>()
@@ -73,12 +78,12 @@ public static class TwoFootAirPoses
     }
 
     // One pose of a clip held for `length` seconds (a looping still).
-    private static AnimationClip Hold(AnimationClip src, float time, float length, string path)
+    private static AnimationClip Hold(AnimationClip src, float time, float length, string path, float rootY)
     {
         var clip = new AnimationClip { frameRate = 30f };
         foreach (var binding in AnimationUtility.GetCurveBindings(src))
         {
-            float v = AnimationUtility.GetEditorCurve(src, binding).Evaluate(time);
+            float v = binding.propertyName == "RootT.y" ? rootY : AnimationUtility.GetEditorCurve(src, binding).Evaluate(time);
             AnimationUtility.SetEditorCurve(clip, binding, AnimationCurve.Constant(0f, length, v));
         }
         return Save(clip, path, loop: true);
@@ -113,7 +118,7 @@ public static class TwoFootAirPoses
         set.loopTime = loop;
         set.loopBlend = false;
         set.loopBlendOrientation = true;  set.keepOriginalOrientation = true;
-        set.loopBlendPositionY = true;    set.keepOriginalPositionY = false; set.heightFromFeet = true;
+        set.loopBlendPositionY = true;    set.keepOriginalPositionY = true; set.heightFromFeet = false;
         set.loopBlendPositionXZ = true;   set.keepOriginalPositionXZ = false;
         AnimationUtility.SetAnimationClipSettings(clip, set);
 

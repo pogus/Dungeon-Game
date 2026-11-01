@@ -8,7 +8,7 @@ public class PlayerController : NetworkBehaviour
 {
     [Header("Movement")]
     [SerializeField] private float walkSpeed = 1.5f;
-    [SerializeField] private float runSpeed = 5.2f;
+    [SerializeField] private float runSpeed = 4.9f;
     [SerializeField] private float rotationSpeed = 10f;
     [SerializeField] private bool useCameraRelativeMovement = true;
     [Tooltip("m/s² towards the input speed on the ground; lower = more weight when starting.")]
@@ -19,14 +19,14 @@ public class PlayerController : NetworkBehaviour
     [SerializeField] private float airAcceleration = 7f;
 
     [Header("Jump")]
-    [Tooltip("Height of a full jump (jump held). A tap gives about a third of it.")]
-    [SerializeField] private float jumpHeight = 3.5f;
+    [Tooltip("Height of a full jump (jump held). A quick tap gives about 60% of it.")]
+    [SerializeField] private float jumpHeight = 2.35f;
     [Tooltip("Gravity while rising with jump held.")]
-    [SerializeField] private float gravity = -30f;
+    [SerializeField] private float gravity = -16f;
     [Tooltip("Gravity multiplier while falling: a quick drop reads less floaty than a symmetric arc.")]
-    [SerializeField] private float fallGravityMultiplier = 1.25f;
+    [SerializeField] private float fallGravityMultiplier = 1.4f;
     [Tooltip("Gravity multiplier while rising after jump is released: tap = small hop, hold = full jump.")]
-    [SerializeField] private float jumpReleaseGravityMultiplier = 3f;
+    [SerializeField] private float jumpReleaseGravityMultiplier = 2.2f;
     [SerializeField] private float maxFallSpeed = 20f;
     [SerializeField] private float coyoteTime = 0.12f;
     [Tooltip("Seconds a jump press is remembered before landing.")]
@@ -60,6 +60,11 @@ public class PlayerController : NetworkBehaviour
     [SerializeField] private LayerMask wallJumpLayers = ~0;
     [SerializeField] private string wallJumpTag = "Climbable";
     [SerializeField] private bool requireWallAlternation = true;
+    [Tooltip("Speed a wall jump pushes away from the wall. Steering is too slow in the air to cross a gap " +
+             "in time, so without this you reach the next wall having gained no height.")]
+    [SerializeField] private float wallJumpPushSpeed = 4.9f;
+    [Tooltip("Seconds after a wall jump when input can't steer back into the wall just left (sideways still works).")]
+    [SerializeField] private float wallJumpSteerLock = 0.6f;
 
     [Header("Ledge Detection")]
     [SerializeField] private bool enableLedgeClimb = true;
@@ -85,11 +90,13 @@ public class PlayerController : NetworkBehaviour
     [Header("Network Input")]
     [SerializeField] private SyncInput<Vector2> moveInput = new SyncInput<Vector2>();
     [SerializeField] private SyncInput<bool> runInput = new SyncInput<bool>();
+    [SerializeField] private SyncInput<bool> superSprintInput = new SyncInput<bool>();
     [SerializeField] private SyncInput<bool> jumpInput = new SyncInput<bool>();
     [SerializeField] private SyncInput<bool> jumpHeldInput = new SyncInput<bool>();
     // SyncInput resets every network tick, so physics steps after a reset would read "released";
     // the owner keeps its own copy from Update.
     private bool jumpHeld;
+    private bool superSprintOn;
     // Only a jump the player makes is cut short by letting go; a bounce pad launch is not.
     private bool jumpCanCut;
     [SerializeField] private SyncInput<Vector3> cameraForward = new SyncInput<Vector3>(Vector3.forward);
@@ -111,14 +118,38 @@ public class PlayerController : NetworkBehaviour
              "faster or slower to match the real speed so the planted foot doesn't slide.")]
     [SerializeField] private float walkClipSpeed = 1.2f;
     [Tooltip("Ground speed (m/s) the run clip covers at playback speed 1 on the elves.")]
-    [SerializeField] private float runClipSpeed = 2.85f;
+    [SerializeField] private float runClipSpeed = 1.91f;
     [Tooltip("Upper limit on the walk/run playback speed; past this the legs look frantic and the feet slide instead.")]
-    [SerializeField] private float maxClipSpeedup = 1.3f;
+    [SerializeField] private float maxClipSpeedup = 1.8f;
+
+    [Header("Super Sprint")]
+    [Tooltip("Replaces the run speed while super sprint is on. For testing, key 1 toggles it; a power-up can call SetSuperSprint.")]
+    [SerializeField] private float superSprintSpeed = 9.8f;
+    [Tooltip("Ground speed (m/s) the sprint clip covers at playback speed 1 on the elves.")]
+    [SerializeField] private float sprintClipSpeed = 2.98f;
+    [Tooltip("Upper limit on the sprint's playback speed. The real speed is far beyond what the legs can cover, so the feet slide past this.")]
+    [SerializeField] private float maxSprintClipSpeedup = 2f;
 
     // Editor play-test hook: when set, replaces keyboard move/run input (scripts can't focus the Game view).
     public static Vector2? TestMoveOverride;
     public static bool TestRunOverride;
+    public static bool TestSuperSprintPressed; // one-shot, consumed in Update; same path as pressing the key
     public static bool TestJumpHeld;
+    public static bool TestJumpPressed;   // one-shot, consumed in Update
+    public static bool TestDropPressed;   // one-shot, consumed in Update
+
+    /// <summary>Editor play-test hook: puts the player somewhere at rest, without interpolating there.</summary>
+    public void TestTeleport(Vector3 position, float yaw)
+    {
+        if (traversalMotor.IsActive) traversalMotor.Release();
+        controller.enabled = false;
+        transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
+        controller.enabled = true;
+        velocity = Vector3.zero;
+        moveVelocity = Vector3.zero;
+        prevFixedPos = currFixedPos = position;
+        prevFixedRot = currFixedRot = transform.rotation;
+    }
 
     /// <summary>On the ground this physics step (read by CameraFollow).</summary>
     public bool IsGrounded => isGrounded;
@@ -157,6 +188,9 @@ public class PlayerController : NetworkBehaviour
 
     // ─── Wall ─────────────────────────────────────────────────────────────────
     private bool isWallSliding;
+    private float wallJumpLockTimer;
+    private Vector2 ledgeMoveInput;
+    private Vector3 wallJumpPushDir;
     private Vector3 wallNormal;
     private RaycastHit wallHit;
     private Transform lastWallTransform;
@@ -177,6 +211,9 @@ public class PlayerController : NetworkBehaviour
     private Vector3 lastDrawPos;
     private float groundSpeed;
     private float ledgeOffset;
+    private float visualBaseY;          // height the model is drawn at, before ledge fit and feet guard
+    private float ledgeMoveHoldTimer;
+    private float hangHandRel = 1.44f;  // hands above the model origin while hanging still (measured)
     private float ledgeFitWeight;
     private float footLift;
 
@@ -257,15 +294,24 @@ public class PlayerController : NetworkBehaviour
         }
         if (TestMoveOverride.HasValue) inp = TestMoveOverride.Value;
         moveInput.value = inp;
+        ledgeMoveInput = inp; // SyncInput can reset before the physics step, turning A+Space into Space alone
         runInput.value = TestMoveOverride.HasValue ? TestRunOverride
                        : Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
+
+        if (TestSuperSprintPressed || (Keyboard.current != null && Keyboard.current.digit1Key.wasPressedThisFrame))
+        {
+            TestSuperSprintPressed = false;
+            superSprintOn = !superSprintOn;
+        }
+        superSprintInput.value = superSprintOn; // set every frame: SyncInput resets each tick
 
         if (Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame) showAnimationHud = !showAnimationHud;
         if (Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame) { maxFootLift = 0f; maxLedgeOffset = 0f; }
 
         jumpHeld = TestJumpHeld || (Keyboard.current != null && Keyboard.current.spaceKey.isPressed);
         jumpHeldInput.value = jumpHeld;
-        if (Keyboard.current != null && Keyboard.current.leftCtrlKey.wasPressedThisFrame) dropFlag = true;
+        if (TestDropPressed) { TestDropPressed = false; dropFlag = true; }
+        if (TestJumpPressed && !jumpFlag) { TestJumpPressed = false; jumpFlag = true; jumpInput.value = true; }
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame && !jumpFlag)
         {
             jumpFlag = true;
@@ -294,7 +340,7 @@ public class PlayerController : NetworkBehaviour
             // Prevent wall-slide state bleeding into traversal frames
             if (isWallSliding) isWallSliding = false;
 
-            traversalMotor.Tick(moveInput.value, jumpFlag, dropFlag);
+            traversalMotor.Tick(isOwner ? ledgeMoveInput : moveInput.value, jumpFlag, dropFlag);
             jumpFlag = false;
             dropFlag = false;
             velocity = Vector3.zero;
@@ -369,7 +415,7 @@ public class PlayerController : NetworkBehaviour
         if (model != null)
         {
             float sink = compensateSkinWidth ? controller.skinWidth : 0f;
-            UpdateLedgeFit(model, drawPos.y - sink);
+            visualBaseY = drawPos.y - sink;
             UpdateFootFloor(model);
             model.localPosition = offset + Vector3.down * sink + toLocal * Vector3.up * (ledgeOffset + footLift);
             model.localRotation = localRot;
@@ -380,6 +426,20 @@ public class PlayerController : NetworkBehaviour
             cameraTarget.localPosition = offset + localRot * cameraTargetLocalPos + toLocal * Vector3.up * ledgeOffset;
 
         SyncLocomotionPlayback(drawPos);
+    }
+
+    // Runs after the Animator, so the correction uses this frame's pose. Measured in Update it was a
+    // frame late, and the fast start of a ledge clip showed as a pop.
+    private void ApplyLedgeFitAfterAnimation()
+    {
+        Transform model = transform.Find(CharacterModel.ModelChildName);
+        if (model == null) return;
+
+        float before = ledgeOffset;
+        UpdateLedgeFit(model, visualBaseY);
+        Vector3 change = Vector3.up * (ledgeOffset - before);
+        model.position += change;
+        if (cameraTarget != null) cameraTarget.position += change;
     }
 
     // Climbing up: hands on the ledge first, then the feet onto the top, also through the blend out
@@ -397,10 +457,39 @@ public class PlayerController : NetworkBehaviour
             // The blend in from the hang drops the body (and the hand IK lets go), so start holding
             // the hands as soon as the climb begins, not when the climb state becomes current.
             bool entering = !climbing && traversalMotor.State == TraversalMotor.TraversalState.Climb;
-            if (climbing || entering)
+            var motorState = traversalMotor.State;
+            bool arc = motorState == TraversalMotor.TraversalState.Shimmy
+                    || motorState == TraversalMotor.TraversalState.CornerWrap
+                    || motorState == TraversalMotor.TraversalState.Hop
+                    || motorState == TraversalMotor.TraversalState.Drop
+                    || motorState == TraversalMotor.TraversalState.HangUp;
+            Transform lh = animator.GetBoneTransform(HumanBodyBones.LeftHand);
+            Transform rh = animator.GetBoneTransform(HumanBodyBones.RightHand);
+
+            // Remember where the hands sit while hanging still.
+            if (motorState == TraversalMotor.TraversalState.LedgeHang && lh != null && rh != null
+                && ledgeMoveHoldTimer <= 0f && !animator.IsInTransition(0) && Mathf.Abs(ledgeOffset) < 0.01f)
+                hangHandRel = (lh.position.y + rh.position.y) * 0.5f - model.position.y;
+
+            // Keep holding through the blend back to the hang. Not after a grab from the air: the air
+            // pose's raised hands would pop the body. A timer, because the blend only starts a frame
+            // or two after the move ends.
+            const float holdAfterMove = 0.3f;
+            if (arc) ledgeMoveHoldTimer = holdAfterMove;
+            else if (motorState != TraversalMotor.TraversalState.LedgeHang) ledgeMoveHoldTimer = 0f;
+            else ledgeMoveHoldTimer -= Time.deltaTime;
+
+            if (ledgeMoveHoldTimer > 0f && lh != null && rh != null)
             {
-                Transform lh = animator.GetBoneTransform(HumanBodyBones.LeftHand);
-                Transform rh = animator.GetBoneTransform(HumanBodyBones.RightHand);
+                // The capsule already follows the arc from ledge to ledge. Each clip also has its own
+                // body height, which popped the body (a drop first went 0.55 m UP, a shimmy lifted the
+                // hands 0.35 m off the ledge). Holding the hands
+                // at their hanging height above the capsule removes that, and is 0 at both ends.
+                target = hangHandRel - ((lh.position.y + rh.position.y) * 0.5f - model.position.y);
+                active = true;
+            }
+            else if (climbing || entering)
+            {
                 Transform lf = animator.GetBoneTransform(HumanBodyBones.LeftToes) ?? animator.GetBoneTransform(HumanBodyBones.LeftFoot);
                 Transform rf = animator.GetBoneTransform(HumanBodyBones.RightToes) ?? animator.GetBoneTransform(HumanBodyBones.RightFoot);
                 if (lh != null && rh != null && lf != null && rf != null)
@@ -470,7 +559,14 @@ public class PlayerController : NetworkBehaviour
         if (state.shortNameHash != HashLocomotionState) { animator.speed = 1f; return; }
         float blend = Mathf.InverseLerp(walkSpeed, runSpeed, groundSpeed);
         float clipSpeed = Mathf.Lerp(walkClipSpeed, runClipSpeed, blend);
-        animator.speed = Mathf.Clamp(groundSpeed / clipSpeed, 0.5f, maxClipSpeedup);
+        float cap = maxClipSpeedup;
+        if (groundSpeed > runSpeed)
+        {
+            float sprint = Mathf.InverseLerp(runSpeed, superSprintSpeed, groundSpeed);
+            clipSpeed = Mathf.Lerp(runClipSpeed, sprintClipSpeed, sprint);
+            cap = Mathf.Lerp(maxClipSpeedup, maxSprintClipSpeedup, sprint);
+        }
+        animator.speed = Mathf.Clamp(groundSpeed / clipSpeed, 0.5f, cap);
     }
 
     // =========================================================================
@@ -497,7 +593,11 @@ public class PlayerController : NetworkBehaviour
         return true;
     }
 
-    private void LateUpdate() { UpdateAnimator(); }
+    private void LateUpdate()
+    {
+        UpdateAnimator();
+        ApplyLedgeFitAfterAnimation();
+    }
     private void OnJumpServer(bool v) { }
     // Do NOT clear jumpFlag here. onSentData fires synchronously inside Update()
     // the moment jumpInput.value is assigned — before FixedUpdate ever runs.
@@ -566,6 +666,7 @@ public class PlayerController : NetworkBehaviour
 
         bool wasSl = isWallSliding;
         isWallSliding = hit;
+        if (hit) wallJumpLockTimer = 0f;
 
         if (isWallSliding && !wasSl)
         {
@@ -585,7 +686,17 @@ public class PlayerController : NetworkBehaviour
         isWallSliding = false;
         isJumping = true;
         jumpAnimHoldTimer = JumpAnimHoldDuration;
-        jumpCanCut = true;
+        jumpCanCut = false; // always the full height, a tap must climb as well as a hold
+
+        Vector3 away = wallNormal; away.y = 0f;
+        if (wallJumpPushSpeed > 0f && away.sqrMagnitude > 0.01f)
+        {
+            wallJumpPushDir = away.normalized;
+            moveVelocity = wallJumpPushDir * wallJumpPushSpeed;
+            wallJumpLockTimer = wallJumpSteerLock;
+            transform.rotation = Quaternion.LookRotation(wallJumpPushDir); // the wall check looks forward
+        }
+
         animator.CrossFadeInFixedTime(HashJumpStart, 0.08f, 0);
         StartJumpMeasure();
     }
@@ -604,7 +715,11 @@ public class PlayerController : NetworkBehaviour
 
         bool wallContinuesAbove = Physics.Raycast(topCheckOrigin, transform.forward,
                                       wallCheckDistance * 0.55f, wallJumpLayers, QueryTriggerInteraction.Ignore);
-        if (wallContinuesAbove) return;
+        if (wallContinuesAbove)
+        {
+            if (traversalMotor.TryGrabAtHands(wallHit)) { isWallSliding = false; isGrounded = false; }
+            return;
+        }
 
         Vector3 ledgeCheckOrigin = topCheckOrigin + transform.forward * ledgeGrabDistance;
         float castDown = controller.height + ledgeDetectionHeight + 0.5f;
@@ -703,7 +818,17 @@ public class PlayerController : NetworkBehaviour
         Vector3 dir = Vector3.zero;
         if (input.sqrMagnitude >= 0.01f) dir = InputDirection(input);
 
-        float speed = runInput.value ? runSpeed : walkSpeed;
+        float speed = !runInput.value ? walkSpeed : superSprintInput.value ? superSprintSpeed : runSpeed;
+
+        if (wallJumpLockTimer > 0f)
+        {
+            wallJumpLockTimer = isGrounded ? 0f : wallJumpLockTimer - Time.fixedDeltaTime;
+            Vector3 side = Vector3.ProjectOnPlane(dir, wallJumpPushDir);
+            Vector3 pushed = wallJumpPushDir * wallJumpPushSpeed + side * speed;
+            moveVelocity = Vector3.MoveTowards(moveVelocity, pushed, airAcceleration * Time.fixedDeltaTime);
+            return;
+        }
+
         if (isWallSliding) { speed *= 0.25f; dir = Vector3.ProjectOnPlane(dir, wallNormal); }
 
         Vector3 targetVelocity = dir * speed;
@@ -847,7 +972,8 @@ public class PlayerController : NetworkBehaviour
     public void SetBounceVelocity(float force)
     {
         isMushroomBouncing = false;
-        velocity.y = force;
+        // Pad forces were set for gravity -30; this keeps every pad at the height it was tuned for.
+        velocity.y = force * Mathf.Sqrt(gravity / -30f);
         isJumping = true;
         jumpAnimHoldTimer = JumpAnimHoldDuration;
         lastGroundedTime = -coyoteTime;
