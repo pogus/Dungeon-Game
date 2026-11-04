@@ -1,0 +1,21 @@
+using UnityEngine; using UnityEditor; using System; using System.IO; using System.Collections; using System.Collections.Generic; using System.Linq;
+internal class CommandScript:IRunCommand {
+public void Execute(ExecutionResult result) {
+string dir="Assets/_Game/Art/Hub/Valley/";var paths=new[]{"Hub_RiverSurface_V3.asset","WaterSpline_V3.asset","GroundPaint_River_V3.asset"};
+var previous=new Dictionary<string,byte[]>();foreach(var p in paths)previous[p]=File.ReadAllBytes(dir+p);
+var ar=GameObject.Find("RIVER_Astra").transform.Find("_Archive_PackageA");int oldCount=ar.childCount;
+var lm=GameObject.Find("VALLEY_Reclaimed/Landmarks").transform;var veg=GameObject.Find("VALLEY_Reclaimed/Vegetation/Understory").transform;
+var objects=new List<Transform>();foreach(Transform t in ar)objects.Add(t);
+foreach(var t in objects){t.SetParent(t.name.Contains("Bush")?veg:lm,true);t.gameObject.SetActive(true);}
+var live=GameObject.Find("Grass System - Holder").GetComponent("GrassComputeScript");var backup=GameObject.Find("RIVER_Astra").transform.Find("_Undo/Grass_before_PackageA").GetComponent(live.GetType());
+var prop=live.GetType().GetProperty("SetGrassPaintedDataList");var original=(IList)prop.GetValue(backup);var copy=(IList)Activator.CreateInstance(prop.PropertyType);foreach(var p in original)copy.Add(p);prop.SetValue(live,copy);live.GetType().GetMethod("Reset").Invoke(live,null);
+result.Log("Rebuild regression setup restored "+objects.Count+" archived objects and "+copy.Count+" original grass points.");
+string log=(string)Type.GetType("ValleyRiverFix, Assembly-CSharp-Editor").GetMethod("Apply").Invoke(null,null);
+result.Log(log);
+bool stable=true;foreach(var p in paths){bool same=previous[p].SequenceEqual(File.ReadAllBytes(dir+p));stable &= same;result.Log("Mesh deterministic "+p+" = "+same);}
+result.Log("Archive stable="+(ar.childCount==oldCount)+" count="+ar.childCount);
+result.Log("Grass backup remains "+((IList)prop.GetValue(backup)).Count+"; live "+((IList)prop.GetValue(live)).Count);
+string checks=(string)Type.GetType("ValleyRiverReview, Assembly-CSharp-Editor").GetMethod("Validate").Invoke(null,null);result.Log(checks);
+File.WriteAllText("Docs/Hub/Overnight/diagnostics/A_reapply.txt",log+"\nMeshes byte-identical="+stable+"\nArchive count="+ar.childCount+"\n"+checks);
+}
+}

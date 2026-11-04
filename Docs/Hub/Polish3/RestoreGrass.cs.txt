@@ -1,0 +1,19 @@
+using UnityEngine;
+using UnityEditor;
+using System.Collections;
+internal class CommandScript : IRunCommand {
+ public void Execute(ExecutionResult result) {
+  var root=GameObject.Find("TEMPLE_Expedition").transform;
+  var live=GameObject.Find("Grass System - Holder").GetComponent("GrassComputeScript");
+  var backup=root.Find("_Undo/Grass_original_active_True_full_data_38881").GetComponent(live.GetType());
+  var property=live.GetType().GetProperty("SetGrassPaintedDataList");
+  var original=(IList)property.GetValue(backup);
+  var copy=(IList)System.Activator.CreateInstance(property.PropertyType);
+  foreach(var item in original) copy.Add(item);
+  result.RegisterObjectModification(live);
+  property.SetValue(live,copy);
+  live.GetType().GetMethod("Reset").Invoke(live,null);
+  EditorUtility.SetDirty(live);
+  result.Log("Restored "+copy.Count+" grass points. Scene not saved.");
+ }
+}

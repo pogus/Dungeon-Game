@@ -1,0 +1,23 @@
+# Package D — unfinished props
+- DONE: replaced four capsule statues, three shrines and two primitive ruins with existing Synty temple models; retained good market, village and temple assets.
+- Visibility priority from inspected approach views: 1 statue_55 (portal forecourt), 2 shrine_54 (market-to-temple route), 3 statue_47 (sacred-tree path), 4 statue_40 (western village approach), 5 statue_41 (secondary western route). This is visual judgement, not a recorded player walk.
+- Next priorities addressed: shrine_45, shrine_52, ruin_44 and ruin_56. More distant generated ruins/shrines remain for later passes.
+- Pavilion_Quest was buried behind the expanded temple foundation. Preserved its noticeboard/bench layout in Quest_Pavilion at (176, ~60, 341), fitted an imported curved Asian Dynasty roof, mossy floor and eight terrain-supported approach treads; cleared the neighbouring house roof.
+- Gateway was already inactive; archived it without adding a competing gate. Archived the intact old TestCourse away from the valley.
+- New objects: scene-root PROPS_Astra (10 groups). Originals: inactive scene-root _Archive_Props (including the old pavilion and roof).
+- Palette: mossy temple stone, natural wood, muted roof tiles; no additional emissive cyan. Shared instancing-enabled material copies leave original shared assets unchanged.
+- Persistence: coordinate-based ValleyBuilder skips for replaced statue/shrine/ruin entries, Quest/Gateway creation guards, protected ValleyOrigin restoration/removal, ValleyKeep excludes protected archived entries.
+- Changed: Lobby_scene.unity; Editor/Hub/ValleyBuilder.cs, ValleyKeep.cs; added PropsAstra.cs and PropsAstraReview.cs.
+- Added assets: Art/Hub/Kit/PropsD (one selected roof prefab and dependencies plus material copies). Library source untouched.
+- VERIFIED: Unity compiled and executed both tools; save/reopen validation passes, with zero missing meshes/materials/unsupported shaders and zero console errors.
+- VERIFIED: actual BuildBuildings invocation in a disposable probe generated 1,858 unrelated renderers and zero replacement duplicates. Probe removed; saved scene reopened.
+- VERIFIED: actual ValleyBuilder.Remove preserved all 10 prop groups and the imported roof; original saved scene reopened immediately afterwards.
+- VERIFIED: player-sized CharacterController reached pavilion interior from south path at (176,60.18,340.25) after steps were added. Edit-mode collision check, not a gameplay test.
+- Corrections during verification: fixed roof save that initially remained in memory, corrected mismatched pavilion floor texture, separated neighbouring roofs, added steps after first access probe failed.
+- Screenshots: five matched 1280x720 before/after pairs, visually inspected. [Review gallery](D_review.html). Pavilion pair shows its new site before/after relocation; separate original-location shot documents the obstructed old location.
+- Screenshot renderer: HubShots with outline disabled; final gameplay outline appearance not verified.
+- Diagnostics: ../diagnostics/D_validation.txt, D_generator_probe.txt, D_access.txt.
+- Not tested: complete Step1+Step2 valley rebuild, Play mode or multiplayer. Distant primitive props and other pavilions remain; this is a priority replacement pass.
+- Global git diff whitespace check reports Unity-generated YAML trailing whitespace; not normalized across the user's existing scene work.
+- Undo scene changes: restore Docs/Hub/backups/D_props_before.unity over Lobby_scene.unity; remove D-specific guards from ValleyBuilder/ValleyKeep before removing PropsAstra scripts. No commit/push.
+- Handoff stays in this repository: external C:/Users/pontu/.claude/handoffs is outside the writable sandbox.

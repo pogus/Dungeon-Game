@@ -1,0 +1,18 @@
+using UnityEngine; using UnityEditor; using System; using System.IO; using System.Collections;
+internal class CommandScript:IRunCommand {
+public void Execute(ExecutionResult result) {
+string dir="Docs/Hub/Overnight/shots";Directory.CreateDirectory(dir);
+var shots=new[]{"oblique","player","above","reverse","downstream","waterfall"};
+var positions=new[]{new Vector3(190,69,312),new Vector3(171,57.9f,316),new Vector3(165,120,310),new Vector3(139,64,295),new Vector3(215,110,270),new Vector3(35,90,333)};
+var targets=new[]{new Vector3(162,54,305),new Vector3(166,54,302),new Vector3(165,50,310),new Vector3(169,54,308),new Vector3(180,54,280),new Vector3(-22,99,395)};
+var helper=Type.GetType("HubShots, Assembly-CSharp-Editor");var changed=(IEnumerable)helper.GetMethod("SetOutline",(System.Reflection.BindingFlags)40).Invoke(null,new object[]{true});
+bool async=ShaderUtil.allowAsyncCompilation;ShaderUtil.allowAsyncCompilation=false;
+var go=new GameObject("PackageA_ReviewCamera");result.RegisterObjectCreation(go);var cam=go.AddComponent<Camera>();
+if(Camera.main){cam.CopyFrom(Camera.main);var src=Camera.main.GetComponent("UniversalAdditionalCameraData");if(src)EditorUtility.CopySerialized(src,go.AddComponent(src.GetType()));}
+var rt=new RenderTexture(1280,720,24);var texture=new Texture2D(1280,720,TextureFormat.RGB24,false);var previous=RenderTexture.active;
+try {
+cam.targetTexture=rt;cam.nearClipPlane=.1f;cam.farClipPlane=1500;cam.fieldOfView=65;
+for(int i=0;i<shots.Length;i++){cam.orthographic=i==2;cam.orthographicSize=28;cam.transform.position=positions[i];cam.transform.LookAt(targets[i],i==2?Vector3.forward:Vector3.up);cam.Render();cam.Render();RenderTexture.active=rt;texture.ReadPixels(new Rect(0,0,1280,720),0,0);texture.Apply();string path=dir+"/A_"+shots[i]+"_final.png";File.WriteAllBytes(path,texture.EncodeToPNG());result.Log(path);}
+}finally{cam.targetTexture=null;RenderTexture.active=previous;rt.Release();UnityEngine.Object.DestroyImmediate(rt);UnityEngine.Object.DestroyImmediate(texture);result.DestroyObject(go);ShaderUtil.allowAsyncCompilation=async;foreach(object feature in changed)feature.GetType().GetMethod("SetActive").Invoke(feature,new object[]{false});}
+}
+}

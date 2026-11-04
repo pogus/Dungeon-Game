@@ -1,0 +1,1 @@
+Captured and visually reviewed all 11 real Unity PNGs at 1600x900 in shots/round0_before with views.txt; ground cameras at mesh +1.7m; temporary camera destroyed, scene not saved (SHA256 unchanged); no console errors; baseline retains grey spiky grass, dark outlines, river artifacts and partial foliage occlusion.

@@ -1,0 +1,19 @@
+using UnityEngine; using UnityEditor; using System.IO;
+internal class CommandScript : IRunCommand {
+public void Execute(ExecutionResult result) {
+var root=GameObject.Find("TEMPLE_Expedition").transform;
+var go=new GameObject("_SurveyCamera"); go.transform.SetParent(root,false); result.RegisterObjectCreation(go);
+var cam=go.AddComponent<Camera>(); cam.enabled=false; cam.nearClipPlane=.2f; cam.farClipPlane=1200; cam.fieldOfView=55;
+var rt=new RenderTexture(1200,900,24); var tex=new Texture2D(1200,900,TextureFormat.RGB24,false);
+var ht=System.Type.GetType("HubShots, Assembly-CSharp-Editor"); var method=ht.GetMethod("SetOutline",(System.Reflection.BindingFlags)40); var changed=(System.Collections.IEnumerable)method.Invoke(null,new object[]{false}); var old=RenderTexture.active; bool async=ShaderUtil.allowAsyncCompilation; ShaderUtil.allowAsyncCompilation=false;
+string[] names={"front","left","rear","right","elev_front_left","elev_front_right","elev_rear_left","elev_rear_right","top","entrance"};
+Vector3[] offsets={new Vector3(0,15,-120),new Vector3(-75,25,0),new Vector3(0,25,120),new Vector3(75,25,0),new Vector3(-60,85,-60),new Vector3(60,85,-60),new Vector3(-60,85,60),new Vector3(60,85,60),new Vector3(0,170,0),new Vector3(0,-1,-60)};
+try {for(int i=0;i<names.Length;i++) {
+var target=root.TransformPoint(new Vector3(0,78,26)); if(i==9)target=root.TransformPoint(new Vector3(0,73,5));
+cam.transform.position=target+root.rotation*offsets[i]; cam.transform.LookAt(target,i==8?root.forward:Vector3.up);
+cam.orthographic=i==8; cam.orthographicSize=65; cam.targetTexture=rt; cam.Render(); cam.Render();
+RenderTexture.active=rt; tex.ReadPixels(new Rect(0,0,1200,900),0,0); tex.Apply();
+File.WriteAllBytes("Docs/Hub/Polish3/after_"+names[i]+".png",tex.EncodeToPNG());
+} result.Log("Captured 10 survey views."); }
+finally {cam.targetTexture=null;RenderTexture.active=old;rt.Release(); Object.DestroyImmediate(rt);Object.DestroyImmediate(tex);ShaderUtil.allowAsyncCompilation=async; foreach(var feature in changed)feature.GetType().GetMethod("SetActive").Invoke(feature,new object[]{true});result.DestroyObject(go);}
+}}

@@ -1,0 +1,458 @@
+OpenAI Codex v0.166.0
+--------
+workdir: C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a19f3e-3258-7d60-a5d9-ce617f2178c9
+--------
+user
+# CAPTURE PASS (no scene changes except a temporary camera you destroy afterwards)
+Read briefs/00_CONTEXT.md first. Render real Unity screenshots, 1600x900, into Docs/Hub/Overnight/shots/<ROUND>/ (ROUND is given at the end of this brief) with these exact file names:
+01_southern_spawn, 02_village_street, 03_main_bridge, 04_temple_front, 05_temple_side_left, 06_temple_side_right, 07_temple_rear, 08_market_ring, 09_waterfront_river_fix, 10_valley_overhead, 11_temple_aerial (.png).
+Choose camera positions yourself (spawn: find the spawn point object; temple origin (141,368) yaw 30.7; bridge/dock about (169,304); market ring: find the ring object). Ground views at eye height 1.7 m. Write views.txt in the same folder listing each camera position and rotation. Do not save the scene.
+
+ROUND = round0_before
+Write a one-line report file reports\C0_baseline.md when finished.
+
+
+codex
+I’ll read the context and Unity capture instructions, then check the available Unity tools before taking the screenshots.
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content briefs/00_CONTEXT.md; git status --short; Get-Content C:\\Users\\pontu\\.claude\\projects\\C--Windows-System32\\memory\\MEMORY.md; Get-Content C:\\Users\\pontu\\.claude\\skills\\shifting-reliquary\\SKILL.md" in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+ succeeded in 240ms:
+Get-Content : Cannot find path 'C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game\briefs\00_CONTEXT.md' because it does 
+not exist.
+At line:2 char:1
++ Get-Content briefs/00_CONTEXT.md; git status --short; Get-Content C:\ ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : ObjectNotFound: (C:\Users\pontu\...s\00_CONTEXT.md:String) [Get-Content], ItemNotFoundEx 
+   ception
+    + FullyQualifiedErrorId : PathNotFound,Microsoft.PowerShell.Commands.GetContentCommand
+ 
+ M Assets/_Game/Art/Skybox/Space/spacecustom.mat
+ M Assets/_Game/Scenes/Lobby_scene.unity
+ M Tools/MovementTests/README.md
+?? Assets/_Game/Art/Hub.meta
+?? Assets/_Game/Art/Hub/
+?? Assets/_Game/Scenes/_Backups.meta
+?? Assets/_Game/Scenes/_Backups/
+?? Assets/_Game/Scripts/Core/ValleyOrigin.cs
+?? Assets/_Game/Scripts/Core/ValleyOrigin.cs.meta
+?? Assets/_Game/Scripts/Editor/Hub.meta
+?? Assets/_Game/Scripts/Editor/Hub/
+?? Docs/Hub/
+- [Always ship a published HTML page with a finished asset](feedback-asset-html-page-always.md) â€” the user reviews 3D work on their phone
+- [Pi Station screen drifts to the wrong resolution](project-pi-panel-mode-drift.md) â€” self-healing via kanshi
+- [Generalize every lesson after a generation](feedback-generalize-every-lesson.md) â€” a rule that names the subject fires once
+- [Pin heavy compute to the 3090, cap the CPU fallback](feedback-pin-compute-to-gpu.md) â€” a silent CPU default cooked the machine
+- [Thermal guard tooling in C:\Users\pontu\Tools](project-thermal-guard-tooling.md) â€” run Blender/Unity via Guard-Blender.ps1
+- [Pi ai_service repo: private GitHub + disabled pull timer](project-pi-ai-service-pull-noop.md) â€” pogus/pi-ai-service, nightly scanned push 23:40; timer stays off (reset trap)
+- [PIMP instant shutdowns: cause unproven, not shown thermal](project-pimp-power-loss-crashes.md) â€” 9 power-offs, no sensor log; PSU/GPU spike or cooling suspected
+- [Verify a guard is armed, never assume](feedback-verify-the-guard-is-armed.md) â€” silent degradation looks like success
+- [Cap the cheap step that follows expensive work](feedback-cap-the-cheap-step.md) â€” a hung file-push killed finished GPU work
+- [Never propose paid tooling â€” trials included](feedback-no-paid-tooling.md) â€” cost is the FIRST gate; say what free-only costs
+- [Probe the technique before building on it](feedback-probe-the-technique-first.md) â€” one cheap run on THIS project's real data
+- [Phone to PIMP sessions via Discord](project-phone-to-pimp-sessions.md) â€” `claude <task>` wakes PIMP + Remote Control + posts to
+- [Never let a detector measure its own side effect](feedback-detector-measuring-own-side-effect.md) â€” a blanked screen throttled Chrome and
+- [Mixamo library: 2753 clips, indexed](project-mixamo-library.md) â€” `(N)` files are alternate TAKES; has root motion
+- [Pi runs on the Claude subscription, not API credits](project-pi-claude-auth-and-limits.md) â€” cost figures NOTIONAL; API key must
+- [The Pi is on Wi-Fi, not Ethernet](project-pi-on-wifi-not-ethernet.md) â€” eth0 has never carried a packet; throughput swings 20x
+- [Check my own footprint before blaming the hardware](feedback-check-own-footprint-first.md) â€” three "outages" in one session
+- [The Pi push is incremental and staged](project-pi-push-incremental-and-staged.md) â€” only sends what's missing, never leaves a
+- [The night queue shares one PT1H cap](project-night-queue-shares-one-hour.md) â€” job timeouts are a shared budget; three lanes
+- [Deployment traps: Pi services and scheduled tasks](project-deploying-to-pi-and-tasks.md) â€” schtasks needs UTF-16 + admin; the unit
+- [Pi froze twice â€” but NOT the SD card](project-pi-mmc-freeze-not-the-card.md) â€” card healthy; suspect the MMC driver
+- [Mark done only after the work succeeds](feedback-mark-done-only-after-success.md) â€” a done-flag set before the call turns
+- [Wait for readiness, never sleep a guess](feedback-wait-for-readiness-not-a-sleep.md) â€” one Pi boot race broke three features
+- [A confirming measurement needs the most scrutiny](feedback-confirming-measurements-need-most-scrutiny.md) â€” a number measuring fragmentation got
+- [The video publish gate](project-video-quality-gate.md) â€” 3.0 floor + visuals>=3 guard
+- [The B-roll join bug](project-broll-join-bug.md) â€” months of "footage doesn't match" came from one `" ".join()` turning 3 good
+- [Fix the script that actually runs](feedback-fix-the-script-that-actually-runs.md) â€” a fix on a copy nothing invokes changes
+- [Why YouTube stopped uploading â€” fix DEPLOYED](project-youtube-upload-fix-20260913.md) â€” night_finish.py gates on readiness; bot
+- [PIMP night plan: off at bedtime, night run powers it on](project-pimp-wake-from-shutdown.md) â€” off at bedtime, night run wakes
+- [A handoff across a reboot lives in memory](feedback-handoff-lives-in-memory.md) â€” write pending state down before the machine
+- [Camera motion on stills: sparing and sub-pixel smooth](feedback-camera-motion-sparing-and-smooth.md) â€” zoompan shake gave the user a headache
+- [Long-form on the 3090: Flux + NVENC passed the gate](project-longform-on-3090.md) â€” 09-15 probe passed (visuals 2->4, assembly
+- [YuTH: only work on branch ponta-ideas](project-yuth-battleship-branch.md) â€” colleague's repo; battleship + bots 09-15
+- [A proven enabler is not a wired path](feedback-proven-enabler-is-not-a-wired-path.md) â€” read the code that would fire first
+- [An alert path must be observed delivering](feedback-notifier-never-observed-delivering.md) â€” gate a send on config and silence
+- [New check says everything failed? Suspect the check](feedback-new-check-reports-everything-failing.md) â€” uniform failure is a signature; PS 5.1
+- [The 03:30 stand-down: a stale agent claim cost a whole night](project-night-window-lock-standdown.md) â€” waits until 04:10; a late session
+- [Verify tool legitimacy, not stars](feedback-verify-tool-legitimacy-not-stars.md) â€” big star counts can be bought; check owner
+- [Graphify probed on always-on stack](project-graphify-probe-20260920.md) â€” free with `--no-label` (labeling burned 240k tokens)
+- [Whole automation lane now has git + a merged graphify graph](project-graphify-automation-lane-merged.md) â€” 6 folders in git, secrets
+- [Caveman skill adopted globally for chat terseness](project-caveman-skill-adopted.md) â€” cuts chat tokens ~61%, proxy half NOT
+- [How graphify stays current across projects](project-graphify-continuous-sync.md) â€” git hooks rebuild per-repo graphs; global
+- [Video-gen research: renderer 2.0 search](project-renderer2-video-gen-research.md) â€” PAUSED; Wan2.2 TI2V-5B = 1.1; MAGI-1
+- [6 superpowers skills adopted into code-agent](project-superpowers-skills-adopted.md) â€” obra/superpowers (MIT) 09-20; ledger in
+- [Renderer 1.1 (Wan2.2 motion) built 09-20, GATED OFF](project-renderer-1-1-deployed.md) â€” Pi clobbers video.py nightly; opt-in
+- [User is in Sweden/EU](user-location-sweden-eu.md) â€” check any license's territorial exclusions against this first, before
+- [Check guard memory before improvising](feedback-check-guard-memory-before-improvising.md) â€” no-sleep.flag stands the night down
+- [What drains the weekly limit](project-token-drain-20260922.md) â€” 10-27: one Unity session past 250k ctx = 33%, Opus lanes
+- [TikTok automation path](project-tiktok-automation-path.md) â€” stats LIVE (sandbox); Production review submitted 10-07
+- [Never pipe a filter into crontab -](feedback-never-pipe-into-crontab.md) â€” a failed sed wiped the Pi crontab 09-23; edit via
+- [YouTube refs were never proven; outlier sourcing deployed](project-youtube-outlier-sourcing.md) â€” scraper ranks by outlier; long-form
+- [Conditioning tests need an adapter-OFF control](feedback-conditioning-needs-a-control.md) â€” PhotoMaker looked right but the
+- [Pi boots from the 2 TB SSD; content in /srv/vault = V: on PIMP](project-pi-ssd-vault.md) â€” since 09-27; vault has NO backup yet
+- [pgrep -f over ssh matches itself](feedback-pgrep-matches-itself.md) â€” use `[r]sync` or pgrep -x
+- [OmniRoute for AI video: no](project-omniroute-video-verdict.md) â€” router to PAID APIs; free Flow Veo 3.1 Fast probe passed
+- [Night lane changes 09-28: stock long OFF, no repeat themes, captions](project-night-lane-changes-20260928.md) â€” ai-service restarts WITHOUT sudo via
+- [Remote edits via scp'd patch file, not ssh heredoc](feedback-remote-edits-via-patch-file.md) â€” quoting broke 2 patches 09-28;
+- [Channel analytics 09-28: the opening is the lever](project-channel-analytics-20260928.md) â€” 80% of views = Shorts feed; longs lose
+- [Fox Files: free Google Flow animated Shorts lane](project-fox-files-flow-lane.md) â€” skill /fox-files, Pi cron 10:13+13:13
+- [Etsy sale 2026-09-27 (Dec-2025 orders were owner purchases; independence of this one unconfirmed)](project-etsy-first-sale.md) â€” digital prints; n=1, user chose
+- [Instagram + Facebook Reels lane](project-meta-reels-lane.md) â€” LIVE on the Pi (~/meta): 09:40 publish, 20:40 comments
+- [Secrets never pass through the agent](feedback-secrets-never-through-agent.md) â€” user pastes keys into a visible prompt on the
+- [Meta token = system user, never expires](project-meta-token-renewal.md) â€” re-mint steps inside; 07:35 check alerts
+- [OpenAI key: 5 EUR credit, but Sora is SHUT DOWN](project-openai-key-stored.md) â€” Sora API died 2026-09-24; only image/TTS
+- [Kinetic Shorts lane LIVE](project-kinetic-text-renderer-probe.md) â€” Remotion+Kokoro+music+Flux on PIMP, self-reviews via
+- [No military topics, any lane](feedback-no-military-topics.md) â€” user said it twice; enforced 09-29 in scout seeds + night
+- [Lane scoreboard + mix weights](project-lane-scoreboard.md) â€” per-lane views daily 12:20; weights NOT built yet
+- [Kling + Seedance tested 10-04: Omni wins](project-kling-seedance-free-tiers.md) â€” Kling free = 1 watermarked clip/day; Seedance
+- [Qwen-Image-2.1 is non-commercial](project-qwen-image-21-noncommercial.md) â€” licence kills it everywhere; Apache 20B Qwen-Image
+- [Night theme audit 10-04](project-night-theme-audit-20261004.md) â€” one theme repeated nightly; military leaked
+- [Improvement plan 10-04](project-improvement-plan-20261004.md) â€” START HERE for "keep working on the plan"/"check last night"
+- [Ads lane (FB Reels + direct Etsy link)](project-ads-lane.md) â€” LIVE 10-05: nightly T-shirt ad, Pi posts 1/day; skill
+- [eimazings.com + Website 3.0](project-website-3.md) â€” START HERE for "website"/"the site"/"dashboard": LIVE 10-05
+- [Stopping a task leaves node running](feedback-stopping-a-task-leaves-node-running.md) â€” TaskStop kills the shell, not npx/node
+- [Immich is public via Tailscale Funnel](project-immich-public-via-funnel.md) â€” photos.tail5b130b.ts.net behind nginx; the
+- [Pinterest app 1620355: Pinterest LIVE 10-10](project-pinterest-app.md) â€” public pins; pinterest-daily night job
+- [Colourful is not childish](feedback-colourful-is-not-childish.md) â€” change ONE axis; a full cartoon swap got all 10 rejected
+- [No flashing or flicker, ever](feedback-no-flashing-motion.md) â€” 41 Neon Alley got an epilepsy warning; slow fades only, one
+- [Design standard: The Wall](project-website-design-the-wall.md) â€” LIVE on every page; brick wall at night + real Stockholm
+- [Admin dashboard: LOCKED DOWN + visual panels](project-admin-dashboard-lockdown.md) â€” START HERE for admin/Immich/Samuel
+- [AI video platform survey 10-07](project-video-platform-survey-20261007.md) â€” free: Flow best; no Meta video in EU; bot-ToS ban
+- [AI Studio lane (ElevenLabs Creator)](project-ai-studio-elevenlabs-lane.md) â€” START HERE for ElevenLabs/viral AI shorts: Chrome
+- [Publishing text rules (all lanes)](feedback-publishing-text-rules.md) â€” many hashtags (TT 20/YT 15/FB 10/IG 5), none in titles
+- [Night shift 10-07: production 01-06](project-night-shift-20261007.md) â€” cron times inside; nothing starts 01:45-04:30
+- [Content strategy 10-07: tokens to AI-video Shorts](project-content-strategy-20261007.md) â€” flow/kinetic ~1k median views
+- [Night 10-11: kinetic slot 2 at 02:55 blocked the runner](project-night-20261011-kinetic2-blocked-runner.md) â€” every PIMP Claude session holds
+- [User role: I'm their social media manager](user-role-social-media-manager.md) â€” goal views->followers->cash; I decide rulesets
+- [Game projects live in Desktop\GameDev_repo](project-gamedev-repo-location.md) â€” Snong private on GitHub; old reliquary copy
+- [Shared asset library D:\GameAssets](project-gameassets-library.md) â€” 48 packs + catalogs; apply_deletes.py moves to _trash;
+- [Asset guide built 10-12](project-asset-guide-handoff-20261012.md) â€” catalog/ASSET_GUIDE.md + skill unity-scene-assets DONE
+- [Night 10-12 check: Meta posted 0, longs thermal-killed](project-night-20261012-check.md) â€” IG error aborted meta (fixed); Flux
+- [PIMP desk apps start on first input](project-pimp-dayapps-on-input.md) â€” 9 apps via Tools\DayApps (incl. Wallpaper Engine
+- [Stale cache after deploy](feedback-stale-cache-after-deploy.md) â€” new HTML + old unhashed script = Snong at 0x0; version
+- [Snong web build LIVE at snong.pages.dev](project-snong-web-build.md) â€” START HERE for Snong/games on the site: skill web-games
+- [Asset Library app (Unity previews, 3D, export, scenes)](project-asset-library-app.md) â€” START HERE for ANY assets/render/gallery
+- [The Shifting Reliquary: skill + agent](project-shifting-reliquary.md) â€” START HERE for the game/Dungeon-Game: load skill
+- [Reliquary movement pass: test rig, run B tightened + super sprint, pushed to main 11-01](project-reliquary-movement-pass-20261027.md) â€” on main, pushed; run Tools/MovementTests after any change; test OK = no timeout only; remote untested
+- [Dungeon-Game = working copy of the Reliquary](project-dungeon-game-fork.md) â€” made 10-20; CLEANED 10-26 (Assets/_Game
+- [First rigged character: forest elf](project-first-rigged-character.md) â€” turnaround -> rigged FBX; v3 REJECTED 10-15; skill
+- [Review at the user's viewing size](feedback-review-at-the-users-viewing-size.md) â€” thumbnails hid a smeared face; judge
+- [Research means report, not build](feedback-research-means-report-not-build.md) â€” asked to research tools, I built elf
+- [Elf: full MODULAR character built 10-17](project-elf-hull-rework-next.md) â€” body/elf_modular.blend, 21 parts; superseded
+- [Characters = parent -> body parts -> accessories](feedback-character-part-hierarchy.md) â€” ELF_PLAYER -> Head/Body/Legs/Arms ->
+- [Tripo character workflow â€” WORKING RECIPE](project-tripo-character-workflow.md) â€” START HERE for Tripo/3D characters: all
+- [Elf game character library](project-elf-game-characters.md) â€” Creativity\3D\elf_game\characters\character_NN_name (4 views)
+- [First viral post: Fox Files ep16 on FB](project-fb-viral-fox-ep16.md) â€” 10-15 monarch ep: 20.8k likes/+6000 followers; comment
+- [Viral playbook](feedback-viral-playbook.md) â€” engage selectively in 48h, same-theme sequel, audience-matched link; prove quiet
+- [API gap = use the browser](feedback-api-gap-use-the-browser.md) â€” pin/like/settings the API cannot do: do it myself in Claude
+- [Viral watch: hourly spike alarm, all platforms](project-viral-watch.md) â€” Pi :47 hourly, Discord "Viral watch" on >=10x normal
+- [One hit is not a rebrand](feedback-dont-rebrand-on-one-hit.md) â€” keep page name/bio broad; a viral topic earns sequels, not
+- [Anything World REJECTED 10-20](project-anything-world-animals.md) â€” user: bad output; do not propose again
+- [Creatures rigged locally in Blender](project-creature-rigging-blender.md) â€” START HERE: skill creature-animation
+- [Verify motion + the user's real viewer](feedback-verify-motion-and-real-viewer.md) â€” stills hid holes + hand twitch; drive
+- [4 platforms panel: same video on YT/TT/IG/FB](project-cross-platform-panel.md) â€” LIVE 10-19, admin.eimazings.com/p/compare
+- [TikTok stuck at ~270 views: diagnosed 10-19](project-tiktok-flat-views-diagnosis.md) â€” not a shadowban; viewers leave
+- [Delete study downloads when done](feedback-delete-downloads-after-study.md) â€” reference videos are for looking only; skill
+- [Campervan Shortlist page + daily update](project-campervan-shortlist-page.md) â€” START HERE for campervan: db-driven artifact
+- [Tool/link research 10-25](project-tool-research-20261025.md) â€” 15 links judged; humanizer/Pinokio/skills.sh candidates; site
+- [Self-check with my own screenshots, then delete them](feedback-self-screenshot-then-delete.md) â€” user: half-blinks/spiky lip/paw smears
+- [CapCut credits -> 2-shot Fox Files stream, WIRED 10-25](project-capcut-dreamina-daily-credits.md) â€” side task in fox-files
+- [Business audit + 4-week plan 10-25: START HERE for strategy](project-business-audit-20261025.md) â€” plan AWAITING approval; 4 Etsy sales
+- [Week 0 monitoring repair 10-25: START HERE for night checks](project-week0-monitoring-20261025.md) â€” ads + new listings PAUSED
+- [ComfyUI runs on demand since 10-25](project-comfyui-on-demand.md) â€” auto-start task disabled; Start-ComfyUI.ps1 starts it
+- [Jarvis Hub (local control hub)](project-jarvis-hub.md) â€” START HERE for 'the hub'/'Jarvis': 127.0.0.1:8820, Desktop shortcut
+- [Judge AI video in motion, not stills](feedback-judge-ai-video-in-motion.md) â€” 4-frame sheets ranked Ember top; user watched
+- [Unity MCP on PIMP: pinned to Dungeon-Game](project-unity-mcp-on-pimp.md) â€” fixed 10-26, works; only 7 tools on by default
+- [Find every root before deleting "unused"](feedback-find-every-root-before-deleting.md) â€” Unity Build Profiles hold the real
+- [30-day business plan 10-26](project-30-day-plan-20261026.md) â€” START HERE for business
+- [Verify on disk, not in the live session](feedback-verify-on-disk-not-in-session.md) â€” scripted Unity asset edits passed play
+- [Paper trading engine + Jarvis Trading page](project-paper-trading-engine.md) â€” START HERE for trading/Alpaca/ISK: 5 strategies
+- [YouTube releases spaced: 1 per 2 h, 07-21](project-yt-release-gate.md) â€” release_gate.py + release_morning.py */15 7-20 is the
+- [ChatGPT + Claude link](project-codex-plugin.md) â€” START HERE for GPT/Codex/Astra: Plus trial from 11-01, lanes call Tools/ask_gpt.py, Jarvis AI usage tab; no real lane call verified yet
+- [ACE-Step 1.5 local music on the 3090](project-ace-step-music.md) â€” WIRED 10-27: Pi cron 00:10 refreshes the shared music library; SONG episode queued for kinetic 10-28 (SONG_NEXT flag)
+- [Fox frozen 10-29..11-02 by a dead blocked session](project-fox-frozen-by-blocked-session-20261102.md) â€” L4 ported to Fox launcher 11-02; AI Studio also dead (login)
+- [Keeper's Court hub built 11-01](project-keepers-court-hub.md) â€” START HERE for the hub/portal/spawn: branch claude/jungle-hub, uncommitted; HubBuilder.cs rebuilds it
+- [Unity trust dialog blocks asset imports](feedback-unitypackage-trust-dialog-and-gotchas.md) â€” use Tools/extract_library_assets.py; cylinder colliders, cyan renders, outline black ground
+- [Ground-wide hub redesign, PENDING](project-ground-redesign-pending.md) â€” user wants whole valley as elf/Mayan/jungle settlement; plan first, wait for approval; not started
+- [Improvement plan 11-02 (online tools research)](project-improvement-plan-20261102-online-tools.md) â€” START HERE for 'the plan': steps 1-6 + Obsidian probe done; opening A/B 11-05..11-11 judge 11-14; Fox-on-Sonnet decide 11-06
+- [Reliquary overnight runner (task ReliquaryOvernight)](project-reliquary-overnight-runner.md) â€” started 11-02 23:50, Astra at 03:28; logs/stop/restore inside
+---
+name: shifting-reliquary
+description: Working knowledge of The Shifting Reliquary, the user's own multiplayer Unity game (3rd-person co-op traversal through a procedurally generated "reliquary" of rooms that shift), now developed as the Dungeon-Game project. Holds the repo locations, Unity version, how the systems fit together (PurrNet networking + PurrLobby/Steam, the playable elf characters and lobby character select, PlayerController + TraversalMotor ledge climbing, the room-graph world generator, art style / grass / water tools), how to verify through Unity MCP or headless, how to test multiplayer with the ParrelSync clone, and every trap already hit. Use for ANY work on this game - "the dungeon game", "the reliquary", "my game", characters, elves, lobby, rooms, floors, ledges, climbing, doors, multiplayer, upgrading Unity - before reading code.
+model: opus
+---
+
+# The Shifting Reliquary (Dungeon-Game)
+
+The user's own game. 3rd-person **online co-op**: players meet in a Steam lobby, pick an elf, then
+enter the **Reliquary**, a dungeon of hand-built rooms stitched together procedurally per floor.
+Design hook: rooms **shift** (rotate, phase, invert gravity) and can sever connections - the data
+model carries this (`RoomDefinition.canRotate/canPhase/canInvertGravity`, `GraphEdge` active flag)
+but **shifting itself is not implemented yet**.
+
+## Design ideas: ask GPT too
+For a design question (a mechanic, room, enemy, story beat, how shifting should feel), get a second mind before
+choosing: `py C:/Users/pontu/Tools/ask_gpt.py --lane game --tag <topic> --prompt-file brief.txt`. Ask for 3 truly different
+options and include what the game is and what already exists, because GPT knows nothing about this project.
+It never writes the Unity code, and you still decide. Say what it contributed. Rules: `~/.claude/GPT_ROUTING.md`.
+
+## Session budget (checkpoint, then compact)
+
+On 2026-10-26 one 2-hour session with 6 user messages ran to 561k context and spent 33% of the
+weekly limit. 82% of that came AFTER the context passed 250k, because every tool call re-reads the
+whole context. So when a task reaches a natural stopping point (it works, or it's committed) and
+the context is past ~250k: write what you learned to the Learning log / memory first, then tell
+the user in one line: "good point to `/compact` (or `/clear` for a new task)". Saving the state
+first is what keeps quality the same after the compact. Look at screenshots at the size you need,
+and read code by symbol or line range, not whole files.
+
+## Which repo
+
+| Repo | Role |
+|---|---|
+| `C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game` | **ACTIVE.** All work goes here. Remote `https://github.com/pogus/Dungeon-Game.git`, `main` (commit straight to main is OK; push only when asked). |
+| `C:\Users\pontu\Desktop\GameDev_repo\The-shifting-reliquary` | Frozen backup of the pre-2026-10-20 game. Never edit unless the user asks. Old layout (Assets/Scripts, From_earlier...). |
+| `C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game_clone_0` | ParrelSync clone for 2-instance multiplayer tests (Assets/ProjectSettings are junctions to the main repo; own Library and Packages copy). Not in git. |
+
+Unity **6000.6.5f1**, URP 17.6, New Input System only. Unity MCP (`mcp__unity-mcp__*`, mainly
+`Unity_RunCommand`) is pinned to Dungeon-Game and drives the user's open editor.
+
+## Where things are (Dungeon-Game)
+
+Full map: `Docs/PROJECT_STRUCTURE.md` in the repo. Everything we made is under `Assets/_Game/`.
+
+| What | Where |
+|---|---|
+| Scenes (build order) | `_Game/Scenes/MainMenu.unity` (Steam lobby + character select) -> `_Game/Scenes/Lobby_scene.unity` (hub + generated dungeon, NetworkManager, FloorManager) |
+| Build scene list | **`Assets/Settings/Build Profiles/Windows.asset`** (`m_OverrideGlobalSceneList: 1`) AND EditorBuildSettings - keep both in sync |
+| Characters | `_Game/Characters/<Name>/` (FBX, `_Color.png`, `_Mat`, `_Icon.png`, `_Character.asset`, `character.json`); `Characters/Resources/CharacterRoster.asset`; `Characters/_Shared/CharacterPreview.controller` |
+| Game code | `_Game/Scripts/{Characters,Player,UI,WorldGen,ArtStyle,Gameplay,Core,Editor}` (no asmdefs, global namespace) |
+| Player | `_Game/Player/PLAYER_master.prefab` (no model of its own), `PlayerAnimatorController.controller`, `Animations/` (15 Humanoid clips) |
+| Rooms | `_Game/Rooms/*.prefab`, `Rooms/Definitions/*_Room_Def.asset`, `Rooms/DefaultFloorConfig.asset` (the pool) |
+| Network prefabs | `_Game/Prefabs/Network/` (PurrNet NetworkPrefabs autoGenerate over all of Assets) |
+| Art | `_Game/Art/{Props,Environment,Materials,Shaders,Skybox,UI}` - put library imports here by kind |
+| Tools | `_Game/Tools/Grass`, `_Game/Tools/Water`; editor windows under menu `Tools/` |
+| Third-party (leave in place, code uses fixed paths) | `PurrLobby/` (own asmdef `PurrNetLobbySetup`, edited by us), `IL3DN/` (wind + grass shader only), `ParrelSync/` + `Plugins/ParrelSync`, `TextMesh Pro/`, `Settings/` (URP), `Editor/AssetLibrary/` (machine-only bridge, gitignored) |
+| Editor log | `<repo>\Logs\Editor.log` |
+| Elf sources | `C:\Users\pontu\Creativity\3D\elf_game\characters\character_NN_*\model_*` (Blender/Tripo pipeline) |
+
+## How it works
+
+**Networking** - PurrNet (git package `dev.purrnet.purrnet#release`) + PurrLobby + Steamworks.NET
+(test app id 480). `SteamTransport` normally; `ConnectionStarter` starts host/client from the lobby
+carried over in `LobbyDataHolder` (DontDestroyOnLoad). `PlayerSpawner` spawns PLAYER_master.
+`PlayerController : NetworkBehaviour`: input is owner-only via `SyncInput<T>` (resets every tick -
+set it each frame when scripting tests); simulation runs where `isOwner || isServer`;
+`NetworkAnimator` syncs animator params.
+
+**Characters** - `CharacterDefinition` (id, displayName, modelPrefab, avatar, modelScale, icon) in
+`CharacterRoster` (Resources). Every player clip is **Humanoid**, so any Humanoid model plays the
+whole set. `PlayerCharacter : NetworkBehaviour` holds an owner-auth `SyncVar<string>`: the owner
+writes `CharacterSelection.LocalCharacterId` on spawn, and every machine runs
+`CharacterModel.Apply` - it puts the model under the root Animator as child `Model`, sets avatar,
+Rebind. Roster order: Rebel (the user's own avatar), Forest, Deer, Guardian, Red, Dark, Purple.
+- **Add a character**: folder under `_Game/Characters/` with a Mixamo-rigged FBX (`mixamorig:*`, no
+  embedded texture) + colour texture (+ optional `character.json` `{id, displayName, order,
+  armSpreadDegrees}`), then **Tools/Reliquary/Characters/Rebuild Characters** (`CharacterTools.cs`):
+  Humanoid import, material remap, 1.75 m shared height, `armSpreadDegrees` widens the avatar's
+  Arm Down-Up min so hands don't sink into chibi hips, icon render (black/white two-pass for
+  alpha), roster. Never change an `id` once used.
+- Elf FBX export for Unity: Blender script (scratch copy was `export_elves_unity.py`): open the
+  model's .blend, export armature+mesh with `embed_textures=False, path_mode="STRIP", bake_anim=False`,
+  save the colour image scaled to 2048. The pipeline's own FBX embeds a 4K texture (~21 MB).
+
+**Lobby** (MainMenu, LobbyScreen/CharacterSelect) - `CharacterSelectPanel` builds icon buttons from
+the roster, saves the pick (PlayerPrefs `Reliquary.Character`), publishes it as Steam **lobby member
+data `Character`** (`LobbyManager.SetLocalMemberData` -> `ILobbyProvider.SetLocalMemberDataAsync`;
+`LobbyUser.CharacterId`), locks while Ready. `MemberEntry` shows each member's icon through the
+static hook `MemberEntry.ResolveCharacterIcon` (PurrLobby can't see game types).
+`CharacterPreviewStage` = off-screen stage at y=-200 on layer `CharacterPreview` (8), own camera ->
+RenderTexture -> RawImage, idle controller; `CharacterPreviewDrag` spins it with inertia.
+All ready -> `SceneSwitcher` loads Lobby_scene.
+
+**Player movement** - `PlayerController` (walk/run, coyote-time jump, wall jump/slide on
+`Climbable` walls) hands off to **`TraversalMotor`** (~1100 lines): ledge grab, shimmy, corner wrap,
+hop (A/D+Space), drop (Left Ctrl), hang-up (W+Space), climb arcs. It looks clips up **by name**
+(`clipLengths`) - keep clip names. Hand IK in `PlayerController.OnAnimatorIK` only works with a
+Humanoid avatar, so it became active for the first time with the elves.
+
+**World generation** (`_Game/Scripts/WorldGen/`): `FloorConfig` (pool, path length, branches, seed),
+`RoomDefinition`, `ConnectionSocket`, `GraphGenerator` (main path + branches, Y-only rotation,
+inset-bounds overlap), `RoomPlacer`, `FloorManager`, `ReliquaryEntrance`. Everything generates
+inside Lobby_scene for now (plan: one floor per scene).
+
+**Editor tools** (menu `Tools/`): Reliquary/Create Room, RoomShell inspector, Reliquary/Visual
+Style Manager + Art Style Manager, Grass Tool, Water Painter, Setup Pause Menu Prefab,
+Reliquary/Characters/Rebuild Characters.
+
+## Verify a change
+
+**Editor open (normal case)** - use Unity MCP `Unity_RunCommand`: refresh, check
+`EditorApplication.isCompiling`, read console with `Unity_GetConsoleLogs`. After writing .cs files,
+MCP drops ("Unity not detected") for ~30-60 s during the domain reload - wait, don't retry fast.
+Play tests: `EditorApplication.isPlaying = true`, inspect via `FindObjectsByType`, render
+`Camera.main` to a RenderTexture -> PNG and look at it. Overlay UI: switch the canvas to
+ScreenSpaceCamera with a temp camera for one render. Drive movement with an
+`EditorApplication.update` hook that sets `moveInput.value` every frame (Game view isn't focused,
+so real input is off).
+
+**Editor closed** - batchmode compile:
+```powershell
+$r="C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game"; $log="$env:TEMP\claude\dg-batch.log"
+$p=Start-Process "C:\Program Files\Unity\Hub\Editor\6000.6.5f1\Editor\Unity.exe" -ArgumentList "-batchmode","-quit","-projectPath","`"$r`"","-logFile","`"$log`"" -PassThru
+$null=$p.Handle; $p.WaitForExit(540000) | Out-Null; "exit=$($p.ExitCode)"
+Select-String $log -Pattern ": error CS" | % Line | Sort -Unique
+```
+
+**Multiplayer on one PC** (Steam can't run 2 accounts here): main editor plays `Lobby_scene` ->
+`DevNetworkStarter` sees no lobby, switches to UDP (port **7777**) and hosts. Clone: launch
+`Unity.exe -projectPath <clone> -logFile <scratch>\clone.log -executeMethod DevCloneAutoPlay.PlayGameScene -character guardian`
+(waits for compile, reimports unresolved scripts, presses Play; a clone is always a client).
+Evidence = `[PlayerCharacter] local/remote player N is <Name>` lines in both logs + host-side
+inspection. A real 2-person Steam test needs another PC/account.
+
+A compile is not a play-test; say which one you did.
+
+## Traps already hit
+
+- **Build scenes live in the Build Profile** (`m_OverrideGlobalSceneList`), not only
+  EditorBuildSettings. Any "unused asset" scan must root from every entry point (build profile,
+  Resources, by-name loads like `Shader.Find`/`LoadScene("name")`/`LoadAssetAtPath`, ProjectSettings
+  GUIDs) - a scan from EditorBuildSettings alone deleted the main menu once. After deleting, run the
+  reverse check (references to GUIDs that no longer exist) and compare with a baseline.
+- **Scripted asset edits can stay in memory only.** Setting `AnimatorState.motion` doesn't dirty the
+  state; play tests pass while the file is unchanged. SetDirty each sub-object, save, then grep
+  the FILE. AnimatorControllers collect orphaned states/transitions - prune unreachable sub-assets.
+- **Swapping a model under an Animator**: detach the old child (`SetParent(null)`) before
+  `Destroy` + `Rebind`, or the bones bind to the dying copy (GetBoneTransform -> null).
+- **Recompiling during Play** (editing scripts while playing) leaks PurrNet's UDP socket: the port
+  stays bound to the editor process (5000 was lost that way). Stop Play before editing scripts.
+- **Unity upgrade / removing collab-proxy flips `ProjectSettings/VersionControlSettings.asset`** to
+  "Unity Version Control". Keep `m_Mode: Visible Meta Files`; check before every commit.
+- **Play mode drifts serialized values** (skybox `_Rotation` in `_Game/Art/Skybox/Space/spacecustom.mat`).
+  Revert that noise before committing.
+- **Git packages are pinned by hash in `packages-lock.json`.** An error inside
+  `Library/PackageCache/dev.purrnet...` is fixed by dropping that lock entry (Unity refetches
+  `#release`), never by editing PackageCache. Safe Mode won't re-resolve - close it and run batchmode.
+- Unity 6000.6: `Object.GetInstanceID()` is an **error** (use `GetEntityId()`); `FindObjectsSortMode`
+  overloads, `FindFirstObjectByType`, `FindObjectsOfType` are deprecated.
+- **PurrLobby is its own assembly** - it can't reference game classes; use hooks/events.
+- **ParrelSync**: assembly name is `ParrelSync` (not the asmdef file name `projectCloner`). A clone
+  whose Library was copied while the editor ran sees moved scripts as "missing" (DevCloneAutoPlay
+  reimports them). Killing a clone mid-Play leaves a "Scene Backup Detected" modal on its next
+  start - delete its `Temp/` first. Clone shares PlayerPrefs with the main editor; use `-character`.
+- **Unity MCP RunCommand**: `using System.Reflection` is rejected (inline
+  `(System.Reflection.BindingFlags)36`); NetworkBehaviour types don't compile in RunCommand
+  (PurrNet not referenced) - use `GetComponent("TypeName")` + reflection. `ScreenCapture` writes
+  nothing while the editor is unfocused. Never screenshot the desktop (the user is using the PC).
+- `.gitignore` excludes `.vscode/`, `*.slnx`, `Assets/Editor/AssetLibrary/`. Never commit the bridge.
+- Known harmless warnings: `PlayerController.showDebugLogs/useNetworkAnimator`,
+  `TraversalMotor.climbTriggerSent`, AssetLibraryBridge obsolete-API warnings. `PC_Renderer` has a
+  few dangling renderer-feature references that predate us (15 old broken GUIDs = baseline).
+
+## Open threads
+- **Keeper's Court hub (2026-11-01, UNCOMMITTED on branch `claude/jungle-hub`)**: the start hub in `Lobby_scene` at the north-west pyramid
+  (portal at 54, 62.6, 358.3), built by `Tools/Reliquary/Hub/Build Keepers Court` (`Assets/_Game/Scripts/Editor/Hub/HubBuilder.cs`), all under
+  scene object `HUB_KeepersCourt`. Layout, folders, rebuild/revert and open items: `Assets/_Game/Art/Hub/README.md`. Awaiting the user's walk-through
+  in Play (outline-feature black ground, pavilion props, 2-player view). Spawn points now on the plaza. Backup scene in `Scenes/_Backups/`.
+
+- **Movement/animation pass (2026-11-01, UNCOMMITTED on branch `claude/kind-ride-zr6rgs`)**: current
+  state and open items at the top of `Docs/ANIMATION_HANDOFF.md`. Waiting on the user's feel-test
+  of the new jump, ledge moves, wall climb, pillar and run. All 22 scripted tests pass. Not tested: remote players (ledge fit
+  owner/server only). Revert skybox `spacecustom.mat` noise before committing. Spawn points are
+  moved to the hub for testing; originals in `Tools/MovementTests/README.md`.
+- **Ledge climbing on the elves**: hang height = `TraversalMotor.hangHandHeight` (1.43); hand IK
+  target `ikHandYOffset` -0.06 = -`PlayerController.ledgeHandGrip`.
+- Real 2-person Steam lobby test; remote walking animation not yet observed.
+- Next planned: bring art in from the asset library (`D:\GameAssets`, skill `unity-scene-assets` /
+  `scene-agent`; pick and choose, not bulk) into `_Game/Art/...`.
+- Shift mechanics (rotate / phase / gravity) - data fields exist, no behaviour.
+- Floor-per-scene flow and floor completion -> next floor.
+- Test rooms kept (not in the pool): `Samuel_Room`, `test_doors_Room`, `new_doors_Test_Room` (the
+  last has one missing script). Tag `pre-cleanup-20261026` exists locally only (not pushed).
+
+## Learning log
+
+- 2026-11-01 (hub) - Built the Keeper's Court hub (GPT astra gave 3 layouts, user picked "Keeper's Court"). Traps: (1) a Unity cylinder primitive has a
+  CAPSULE collider, so a flattened 16 m plaza disc becomes a huge invisible blob that put every spawn "inside a collider": swap to MeshCollider;
+  (2) the temple pyramids (`temple_scene`) had no collider at all; (3) the project's ScreenSpaceOutlineFeature filled grazing-angle ground black in
+  scripted renders (outline off in HubShots by default, verify in Play); (4) Unity prints cyan for shaders still compiling, set
+  `ShaderUtil.allowAsyncCompilation=false` before a scripted render; (5) "Reimport All" by the user drops the editor to a dark skybox ambient,
+  scene lights looked black until ambient was set explicitly; (6) cascaded shadows need `TransformWorldToShadowCoord(positionWS)` per pixel in custom
+  URP shaders, and a custom DepthNormals pass must pack octahedral normals when `_GBUFFER_NORMALS_OCT` is on; (7) `ask_gpt.py --image` did not work:
+  Astra said it could not load the image, so describe the scene in words; (8) unitypackage trust dialog: use `Tools/extract_library_assets.py`.
+  The existing WaterSpline river renders almost invisible; `RiverSurface` (Hub) covers the same corridor. Review shots: `HubShots.Shoot` via reflection from RunCommand.
+
+Newest first. One line per session that taught something. Move a line up into the sections
+above once it describes how things work.
+
+- 2026-11-01 - Movement pass driven in Unity (`Tools/MovementTests`, `Docs/ANIMATION_HANDOFF.md`).
+  Run clips are tuned by `RunClipBaker` (muscle curves to a looping .anim); super sprint on key 1.
+  Traps: a test camera on the capsule stutters at 10 Hz (50 Hz physics, 60 fps video), so follow the
+  drawn model. A one-shot test press queued as a script's last line fires after the test ends.
+  A new top entry on a 1D blend tree starts blending at the previous entry's threshold, not at the
+  speed you meant, so a sprint leaked 26% into the run and looked like a baking fault; test one
+  variable at a time and read the `clips` column. S+Space replaced Left Ctrl for drop.
+
+- 2026-11-01 (2) - Wall climb, pillar, S+Space, new run: results at the top of `Docs/ANIMATION_HANDOFF.md`. Traps: pressing Play while a recompile is pending reloads during Play, and the player never spawns (players=0, NRE in NetworkManager); after patching scripts, wait until a RunCommand reflection check sees the new member, then Play. Unity often only recompiles once MCP pokes it, so a sleep alone doesn't prove it. RunCommand rejects AssetDatabase.DeleteAsset/MoveAsset ("User interactions are not supported"); move files from the shell, then Refresh. Bash heredocs in one big command can fail to parse (twice): write a patch .py with Write and run it. AnimatorOverrideController in Play compares clips without touching assets. A test that ends mid-climb leaves the climb clip playing into the next test: end with a wait. A buffered press must tick down in TickCooldowns or it fires on the next grab. ModelImporterClipAnimation uses lockRootHeightY.
+- 2026-11-01 - Built the movement test rig (`Tools/MovementTests/README.md`, `MovementTestRunner`, `TestCourse` in Lobby_scene): scripted runs, per-frame CSV, side-by-side MP4, 60 fps via captureFramerate. USE IT for any movement or animation change. Results: air poses "Based Upon Feet" on hand-built .anim drew hips 0.75 m low -> feet guard popped the body 0.6 m at each takeoff (now Original + set RootT.y). Jump 2.35 m, gravity -16, fall x1.4, release x2.2, run 4.9. Ledge fit moved to LateUpdate (it measured last frame's pose) and now also holds hands during hop/drop/hang-up (a drop went 0.55 m UP first). Handoff's climbCurveY values tested and REJECTED: visible body and camera unchanged, fit 0.87 -> 1.38 m; the clip lifts the body itself. Traps: a MonoBehaviour in an Editor folder can't be AddComponent'ed (AddComponent returns null), so the runner sits in Scripts/Player inside `#if UNITY_EDITOR`; spawn points were solid 1 m boxes (collider + mesh now off); the CC's stepOffset lets a jump that nearly reaches a top step onto it instead of grabbing, so test ledges need to be out of step range; entering/leaving Play or a recompile drops MCP for 20-50 s, wait in a background `sleep` then retry. RunCommand reaches the runner by reflection (`Type.GetType("MovementTestRunner, Assembly-CSharp")`). Recording uses 60 fps fixed time, so it doesn't show real frame-rate stutter.
+
+- 2026-10-27 (3) - Second video pass. Front/back run hitch = old `running.anim` had NO clean loop
+  (0.7 s keys, Upper Leg muscle jumps 1.1 at the wrap; check clips with a period search over the
+  muscle curves). Replaced by `Source/run_standard.fbx` (Male Locomotion Pack "standard run", loop
+  err 0, 15 deg hip yaw, ~3.1 m/s stride; XZ unbaked). Run 4.2 m/s, runClipSpeed 2.85. Air = one
+  1D blend tree "Air" on VelocityY (fall_loop_b / air_apex / air_rise single-frame poses from
+  jump.fbx) shared by Jump Start + Jump Falling; Takeoff tree removed (running takeoff = the
+  "kick"). Traps: `Animator.CrossFade(x, 0.05f)` is NORMALIZED to the source state -> 0.45 s from
+  the long idle clip; use CrossFadeInFixedTime. Prefab overrode landingClipMinAirTime (0.35) - grep
+  the prefab after changing code defaults. SyncInput resets per tick -> owner keeps a local copy
+  (`jumpHeld`) for FixedUpdate. Climb: hang height now from `TraversalMotor.hangHandHeight` 1.43
+  (was capsule 1.8 -> visual model shift popped on hops); ledge fit only during the climb (incl.
+  the blend in); climb moves the root with the CC disabled + climbCurveXZ from the clip's RootT.z
+  (Braced to Crouch XZ unbaked) -> no end lurch. Measured on Cube (9) in the hub (top 3.14, face
+  z 3.82; hub floor tile only spans z -5..5). MCP: `File.Delete` and `CreatePrimitive` in
+  RunCommand trip "User interactions are not supported" - clear folders from bash, use existing
+  geometry. Edited a script during Play AGAIN -> recompile; stop Play before every edit.
+
+- 2026-10-27 (2) - Movement feel pass from a user video. Walk 1.5 / run 3.4 m/s with accel/decel,
+  Walk state = walk->run blend tree on real speed (Run state removed), gravity -30 x1.5 falling,
+  variable jump (jumpHeldInput SyncInput), jump buffer, ground snap, slopeLimit 55 (hills were
+  45-55 deg), head-steady look-at IK. Air clips from Mixamo in `Player/Animations/Source/*.fbx`
+  (sub-clips: takeoff stand/run, Fall A Loop, landings) - air clips Y unbaked, landings baked
+  from feet; landing clip only after >=0.7 s air (HardLanding param). Climbing: chibi hands are
+  1.38-1.48 m above feet when hanging (code assumed 1.8) -> PlayerController.UpdateLedgeFit
+  shifts the Model so hands sit on the ledge / feet land on top, ikHandYOffset -0.06.
+  Play-tested: run/jump/land, hang + climb (hands -0.06 from top). NOT play-tested: the final
+  instant-offset tweak + camera target offset (port 7777 leaked). Spawn is ~5 m from the
+  island's south edge (z~172) - running there falls off the world, not a bug.
+  Traps: Unity AI Assistant RunCommand statically flags any `isPlaying =` assignment and exits
+  Play - start Play in its own command, never put it in a recorder. AnimationMode sampling
+  ignores clip bake flags (measure baked/unbaked only in Play).
+- 2026-10-27 - Camera/walk stutter: movement runs in FixedUpdate (50 Hz) vs ~100 fps render ->
+  root froze in 158/275 frames. Fix in PlayerController: render interpolation of `Model` +
+  `CameraTarget` (owner only), model sunk by CC skinWidth (feet floated 0.08 m), Walk/Run
+  playback = real speed / clip ground speed (walk 1.2, run 2.3 m/s measured on elves, cap 2.2)
+  via animator.speed (local, not NetworkAnimator; skipped while TraversalMotor active). Animator
+  had 0 s self-transitions at exit 0.95 on every looping state (pose snap each cycle) - removed.
+  Scripted input: `PlayerController.TestMoveOverride/TestRunOverride` (InputSystem events don't
+  reach an unfocused Game view). RunCommand `result.Log` ignores `{0:F2}` - use ToString("F2").
+  Uncommitted; user to feel-test. Jump/landing and climb polish are next.
+- 2026-10-26 - Dungeon-Game: cleanup + `_Game` restructure (07cbade), 7 playable elves + lobby
+  character select + Humanoid clips + dev multiplayer path (c468b71), Bezi plugin removed (user
+  uses Claude now; 8510464). All pushed. Skill rewritten around Dungeon-Game.
+- 2026-10-20 - Dungeon-Game copied from the Reliquary at a73397c; the Reliquary became the backup.
+- 2026-10-14 - Upgraded to 6000.6.5f1, fixed Safe Mode (PurrNet + GetInstanceID), cleared
+  deprecated-API warnings, pushed `a73397c`. Skill and agent created.
+
+ERROR: Selected model is at capacity. Please try a different model.
+ERROR: Selected model is at capacity. Please try a different model.
+tokens used
+15 590

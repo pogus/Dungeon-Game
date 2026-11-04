@@ -1,0 +1,52 @@
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using System.Collections.Generic;
+using System.IO;
+internal class CommandScript : IRunCommand {
+ const string Folder="Assets/_Game/Art/Hub/ExpeditionB";
+ List<Vector3> v=new List<Vector3>(); List<Vector2> uv=new List<Vector2>(); List<int> tri=new List<int>();
+ Transform root; ExecutionResult result;
+ Material Mat(string n){return AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Hub/Materials/"+n+".mat");}
+ void Quad(Vector3 a,Vector3 b,Vector3 c,Vector3 d){int n=v.Count;v.AddRange(new[]{a,b,c,d});float w=Vector3.Distance(a,b)/4,h=Vector3.Distance(b,c)/4;uv.AddRange(new[]{new Vector2(0,0),new Vector2(w,0),new Vector2(w,h),new Vector2(0,h)});tri.AddRange(new[]{n,n+1,n+2,n,n+2,n+3});}
+ void Box(float x0,float x1,float y0,float y1,float z0,float z1){
+ Quad(new Vector3(x0,y1,z0),new Vector3(x0,y1,z1),new Vector3(x1,y1,z1),new Vector3(x1,y1,z0));
+ Quad(new Vector3(x0,y0,z1),new Vector3(x0,y0,z0),new Vector3(x1,y0,z0),new Vector3(x1,y0,z1));
+ Quad(new Vector3(x0,y0,z0),new Vector3(x0,y0,z1),new Vector3(x0,y1,z1),new Vector3(x0,y1,z0));
+ Quad(new Vector3(x1,y0,z1),new Vector3(x1,y0,z0),new Vector3(x1,y1,z0),new Vector3(x1,y1,z1));
+ Quad(new Vector3(x1,y0,z0),new Vector3(x0,y0,z0),new Vector3(x0,y1,z0),new Vector3(x1,y1,z0));
+ Quad(new Vector3(x0,y0,z1),new Vector3(x1,y0,z1),new Vector3(x1,y1,z1),new Vector3(x0,y1,z1));}
+ GameObject Finish(string name,Material mat,bool collide){var mesh=new UnityEngine.Mesh();mesh.name=name;mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;mesh.SetVertices(v);mesh.SetUVs(0,uv);mesh.SetTriangles(tri,0);mesh.RecalculateNormals();mesh.RecalculateBounds();mesh.RecalculateTangents();AssetDatabase.CreateAsset(mesh,Folder+"/"+name+".asset");var g=new GameObject(name);g.transform.SetParent(root,false);g.AddComponent<MeshFilter>().sharedMesh=mesh;g.AddComponent<MeshRenderer>().sharedMaterial=mat;if(collide)g.AddComponent<MeshCollider>().sharedMesh=mesh;result.RegisterObjectCreation(g);result.Log(name+" triangles="+tri.Count/3);v.Clear();uv.Clear();tri.Clear();return g;}
+ float Height(float x,float z){float ax=Mathf.Abs(x);if(z<-4){if(ax>7)return 57;return 62.65f+Mathf.Floor((z+14)/.8f)*.2f;}if(z>65&&ax>5)return 57;float h=65.15f;
+ if(ax<30&&z>=0&&z<62)h=74;
+ if(ax<25&&z>=4&&z<56)h=82;
+ if(ax<20&&z>=10&&z<50)h=89;
+ if(ax<14&&z>=22&&z<44)h=94;
+ if(ax<10&&z<14)h=65.15f;
+ if(ax<5&&z>=44){if(z<54)h=94-Mathf.Floor((z-44)/.4f)*.32f;else if(z<57)h=86;else if(z<67)h=86-Mathf.Floor((z-57)/.4f)*.32f;else if(z<70)h=78;else h=78-Mathf.Floor((z-70)/.4f)*.32f;}
+ return h;}
+ public void Execute(ExecutionResult r){result=r;root=GameObject.Find("TEMPLE_Expedition").transform;if(root.Find("Unified_Body"))throw new System.Exception("Already built; archive a reviewed revision before rerunning");Directory.CreateDirectory(Folder);AssetDatabase.Refresh();
+ var archive=new GameObject("_Archive_Temple");archive.transform.SetParent(root,false);result.RegisterObjectCreation(archive);var children=new List<Transform>();foreach(Transform t in root)if(t!=archive.transform&&t.name!="Forecourt_Polish2"&&t.name!="_Undo"&&t.name!="GrassMask")children.Add(t);foreach(var t in children){result.RegisterObjectModification(t);t.SetParent(archive.transform,true);}var pyramid=GameObject.Find("temple_scene (1)");result.RegisterObjectModification(pyramid);pyramid.transform.SetParent(archive.transform,true);pyramid.SetActive(false);archive.SetActive(false);
+ float[] xs={-34,-30,-25,-20,-14,-10,-7,-5,5,7,10,14,20,25,30,34};var zs=new List<float>{-14,-4,0,4,10,14,22,44,50,54,56,57,62,65,67,70,86};for(int i=1;i<13;i++)zs.Add(-14+i*.8f);for(int i=1;i<25;i++){zs.Add(44+i*.4f);zs.Add(57+i*.4f);}for(int i=1;i<40;i++)zs.Add(70+i*.4f);zs.Sort();for(int q=zs.Count-1;q>0;q--)if(Mathf.Abs(zs[q]-zs[q-1])<.001f)zs.RemoveAt(q);float[] zz=zs.ToArray();var heights=new float[xs.Length-1,zz.Length-1];for(int i=0;i<xs.Length-1;i++)for(int j=0;j<zz.Length-1;j++)heights[i,j]=Height((xs[i]+xs[i+1])/2,(zz[j]+zz[j+1])/2);
+ for(int i=0;i<xs.Length-1;i++)for(int j=0;j<zz.Length-1;j++){float h=heights[i,j];if(h<=57)continue;float a=xs[i],b=xs[i+1],c=zz[j],d=zz[j+1];Quad(new Vector3(a,h,c),new Vector3(a,h,d),new Vector3(b,h,d),new Vector3(b,h,c));float n=i==0?57:heights[i-1,j];if(n<h)Quad(new Vector3(a,n,c),new Vector3(a,n,d),new Vector3(a,h,d),new Vector3(a,h,c));n=i==xs.Length-2?57:heights[i+1,j];if(n<h)Quad(new Vector3(b,n,d),new Vector3(b,n,c),new Vector3(b,h,c),new Vector3(b,h,d));n=j==0?57:heights[i,j-1];if(n<h)Quad(new Vector3(b,n,c),new Vector3(a,n,c),new Vector3(a,h,c),new Vector3(b,h,c));n=j==zz.Length-2?57:heights[i,j+1];if(n<h)Quad(new Vector3(a,n,d),new Vector3(b,n,d),new Vector3(b,h,d),new Vector3(a,h,d));}
+ Finish("Unified_Body",Mat("Hub_StoneRuin"),true);
+ // Open sanctuary: four corner piers and a corbelled crown, aligned to the entire stepped body.
+ foreach(float x in new[]{-9f,7f})foreach(float z in new[]{27f,37f})Box(x,x+2,94,101,z,z+2);
+ Box(-10,10,101,102,26,40);Box(-8.5f,8.5f,102,103,27.5f,38.5f);Box(-6,6,103,104,30,36);
+ Finish("Sanctuary_Stone",Mat("Hub_StoneCarved"),true);
+ // Continuous shallow cornices sit on exposed faces, with a deliberate opening for the rear stair.
+ float[] widths={30,25,20,14};float[] fronts={0,4,10,22};float[] backs={62,56,50,44};float[] tops={74,82,89,94};
+ for(int k=0;k<4;k++){float w=widths[k],f=fronts[k],b=backs[k],h=tops[k];Box(-w-.18f,-w,h-.6f,h,f,b);Box(w,w+.18f,h-.6f,h,f,b);if(k<3){Box(-w,-10,h-.6f,h,f-.18f,f);Box(10,w,h-.6f,h,f-.18f,f);}else Box(-w,w,h-.6f,h,f-.18f,f);Box(-w,-5,h-.6f,h,b,b+.18f);Box(5,w,h-.6f,h,b,b+.18f);}
+ Finish("Terrace_Cornices",Mat("Hub_StoneLimestone"),false);
+ // Carved lintel bands on all elevations and repeated vertical glyph recess frames.
+ for(int side=-1;side<=1;side+=2){for(int i=0;i<7;i++){float z=7+i*7;float x=side*30;Box(Mathf.Min(x,x+side*.12f),Mathf.Max(x,x+side*.12f),68,72,z,z+2.4f);}for(int i=0;i<3;i++){float x=side*(13+i*5);Box(x-1,x+1,67,72,-.13f,0);}for(int i=0;i<4;i++){float x=side*(9+i*5);Box(x-1,x+1,67,72,62,62.13f);}}
+ Finish("Carved_Recess_Panels",Mat("Hub_StoneCarved"),false);
+ // Restrained teal glyph strokes, one coherent motif repeated around the building.
+ for(int side=-1;side<=1;side+=2){for(int i=0;i<7;i++){float z=7+i*7,x=side*30.14f;Box(x-.025f,x+.025f,69,71,z+.55f,z+.7f);Box(x-.025f,x+.025f,69,69.15f,z+.55f,z+1.8f);Box(x-.025f,x+.025f,70,71,z+1.65f,z+1.8f);}for(int i=0;i<3;i++){float x=side*(13+i*5);Box(x-.6f,x-.45f,68,71,-.16f,-.14f);Box(x-.6f,x+.6f,68,68.15f,-.16f,-.14f);Box(x+.45f,x+.6f,69.5f,71,-.16f,-.14f);}}
+ Finish("Ancient_Glyph_Inlays",Mat("Temple_Polish3_Rune"),false);
+ // Low central altar leaves a continuous walkable route through the open sanctuary.
+ Box(-2,2,94,95,31,35);Finish("Sanctuary_Altar",Mat("Hub_StoneCarved"),true);
+ AssetDatabase.SaveAssets();result.Log(ValleyKeep.Snapshot());EditorSceneManager.MarkSceneDirty(root.gameObject.scene);EditorSceneManager.SaveOpenScenes();
+ }
+}
+

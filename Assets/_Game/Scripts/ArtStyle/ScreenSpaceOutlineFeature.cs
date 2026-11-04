@@ -49,6 +49,9 @@ public class ScreenSpaceOutlineFeature : ScriptableRendererFeature
     [Tooltip("Settings used when no ArtStyleManager is overriding at runtime.")]
     public OutlineSettings settings = new OutlineSettings();
 
+    [Tooltip("Optional versioned shader; unset keeps the original outline implementation.")]
+    public Shader shaderOverride;
+
     /// <summary>
     /// Static override set by ArtStyleManager at runtime.
     /// When non-null, these settings are used instead of the feature's own settings.
@@ -70,13 +73,14 @@ public class ScreenSpaceOutlineFeature : ScriptableRendererFeature
     /// </summary>
     public override void Create()
     {
-        Shader shader = Shader.Find(SHADER_NAME);
+        Shader shader = shaderOverride != null ? shaderOverride : Shader.Find(SHADER_NAME);
         if (shader == null || !shader.isSupported)
         {
             Debug.LogWarning($"[ScreenSpaceOutline] Shader '{SHADER_NAME}' not found or not supported.");
             return;
         }
 
+        CoreUtils.Destroy(outlineMaterial);
         outlineMaterial = CoreUtils.CreateEngineMaterial(shader);
         outlinePass = new ScreenSpaceOutlinePass(outlineMaterial);
     }

@@ -55,7 +55,7 @@ Commands are documented at the top of `Assets/_Game/Scripts/Player/MovementTestR
 
 - `TestCourse` (scene root): `Box_2m`, `Box_3m`, `Hop_A`/`Hop_B`, `LedgeWall_*`, `PillarStep`. All tagged `Climbable`.
 - `pillar1 (1)`: tagged `Climbable` for these tests.
-- `spawnpoints`: moved to the hub at z 1.5, with their collider and mesh switched off. They used to be solid 1 m boxes.
+- `spawnpoints`: since 2026-11-01 they sit on the Keeper's Court spawn plaza (x 49-59, y 60.05, z ~331, facing +Z; see `Assets/_Game/Art/Hub/README.md`), collider and mesh off. The movement test course (`TestCourse`, `Cube (9)` etc.) stays at the old test hub near the origin; teleport there for movement tests. Spawn positions used for the test hub: z 1.5.
 
 Original spawn positions, for when the game should start at the temple island again (x, y, z):
 spawn1 153.32, 59.86, 187.90 / spawn2 151.53, 59.86, 187.90 / spawn3 149.78, 59.86, 187.90 / spawn4 148.01, 59.86, 187.90 / spawn5 146.45, 59.86, 187.90. Re-enable the BoxCollider and MeshRenderer on them too.

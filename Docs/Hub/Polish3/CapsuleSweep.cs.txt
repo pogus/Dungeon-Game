@@ -1,0 +1,22 @@
+using UnityEngine;using UnityEditor;using System.Collections.Generic;using System.Text;using System.IO;
+internal class CommandScript:IRunCommand{
+Transform root;StringBuilder sb=new StringBuilder();int gaps,blocks,jumps,samples;HashSet<string> issues=new HashSet<string>();
+void Route(string name,Vector3[] nodes){Vector3 prev=Vector3.zero;bool has=false;int g0=gaps,b0=blocks,j0=jumps;
+for(int k=1;k<nodes.Length;k++){int n=Mathf.CeilToInt(Vector3.Distance(nodes[k-1],nodes[k])/.15f);for(int i=0;i<=n;i++){var q=Vector3.Lerp(nodes[k-1],nodes[k],(float)i/n);var w=root.TransformPoint(q);RaycastHit h; samples++;
+if(!Physics.Raycast(w+Vector3.up*1.1f,Vector3.down,out h,2.5f,~0,QueryTriggerInteraction.Ignore)){gaps++;if(issues.Count<35)issues.Add(name+" no floor "+q);has=false;continue;}w.y=h.point.y;
+if(has&&Mathf.Abs(w.y-prev.y)>.36f){jumps++;if(issues.Count<35)issues.Add(name+" step "+(w.y-prev.y).ToString("F2")+" at "+q);}
+var a=w+Vector3.up*.65f;var b=w+Vector3.up*1.5f;
+foreach(var col in Physics.OverlapCapsule(a,b,.3f,~0,QueryTriggerInteraction.Ignore)){blocks++;if(issues.Count<35)issues.Add(name+" blocked by "+col.name+" parent="+(col.transform.parent?col.transform.parent.name:"")+" q="+q);}
+if(has){var delta=w-prev;RaycastHit hit;var start=prev;start.y=Mathf.Max(w.y,prev.y);var end=w;end.y=start.y;var dir=end-start;if(dir.magnitude>.001f&&Physics.CapsuleCast(start+Vector3.up*.65f,start+Vector3.up*1.5f,.3f,dir.normalized,out hit,dir.magnitude,~0,QueryTriggerInteraction.Ignore)){blocks++;if(issues.Count<35)issues.Add(name+" sweep "+hit.collider.name+" at "+q);}}
+prev=w;has=true;}}
+sb.AppendLine(name+" gaps="+(gaps-g0)+" blockers="+(blocks-b0)+" steps>0.35="+(jumps-j0));}
+public void Execute(ExecutionResult result){root=GameObject.Find("TEMPLE_Expedition").transform;Physics.SyncTransforms();
+Route("Plaza_to_portal",new[]{new Vector3(0,61,-32),new Vector3(0,62.7f,-14),new Vector3(0,65.16f,-6),new Vector3(0,65.16f,4)});
+Route("Original_stair_to_court",new[]{new Vector3(-.6f,82.80772f,29.9f),new Vector3(-.6f,84.7f,34.8f),new Vector3(0,84.7f,36)});foreach(int s in new[]{-1,1}){
+var pts=new[]{new Vector3(0,65.16f,-5.3f),new Vector3(s*26.5f,65.16f,-5.3f),new Vector3(s*26.5f,65.16f,-4),new Vector3(s*26.5f,78.2f,27),new Vector3(s*26.5f,78.2f,28),new Vector3(s*21,78.2f,28),new Vector3(s*21,78.2f,29),new Vector3(s*21,84.7f,35.9f),new Vector3(0,84.7f,36),new Vector3(0,84.7f,37.2f),new Vector3(0,83.85f,39.8f)};
+Route("Ascent_"+s,pts);System.Array.Reverse(pts);Route("Descent_"+s,pts);
+var roof=new[]{new Vector3(s*9.5f,84.7f,36),new Vector3(s*9.5f,84.7f,35),new Vector3(s*9.5f,94.1f,21.5f),new Vector3(s*9.5f,94.1f,18)};Route("Roof_"+s,roof);System.Array.Reverse(roof);Route("Roof_down_"+s,roof);
+}
+foreach(var issue in issues)sb.AppendLine(issue);sb.AppendLine("Samples="+samples+" gaps="+gaps+" blockers="+blocks+" highSteps="+jumps+" capsule r=.30 h=1.8 step clearance=.35; geometric test, not Play.");
+File.WriteAllText("Docs/Hub/Polish3/capsule_sweep.txt",sb.ToString());result.Log(sb.ToString());
+}}

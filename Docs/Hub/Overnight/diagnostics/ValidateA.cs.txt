@@ -1,0 +1,24 @@
+using UnityEngine; using UnityEditor; using System; using System.IO; using System.Linq; using System.Globalization; using System.Text;
+internal class CommandScript:IRunCommand {public void Execute(ExecutionResult result){
+var report=new StringBuilder();
+foreach(var pair in new[]{new[]{"HUB_KeepersCourt/Water/RiverSurface","Hub_RiverSurface_V2.asset","RiverSurface"},new[]{"WaterSpline","WaterSpline_Source_V2.asset","WaterSpline"}}){
+var tr=GameObject.Find(pair[0]).transform;var m=AssetDatabase.LoadAssetAtPath<UnityEngine.Mesh>("Assets/_Game/Art/Hub/Valley/"+pair[1]);var lines=File.ReadAllLines("Docs/Hub/Overnight/diagnostics/A_"+pair[2]+"_verts.csv");var v=m.vertices;bool equal=v.Length==lines.Length;
+for(int i=0;i<v.Length&&equal;i++){var a=lines[i].Split(',');var expected=new Vector3(float.Parse(a[0],CultureInfo.InvariantCulture),float.Parse(a[1],CultureInfo.InvariantCulture),float.Parse(a[2],CultureInfo.InvariantCulture));equal=Vector3.Distance(tr.TransformPoint(v[i]),expected)<.00001f;}
+var originalTris=File.ReadAllText("Docs/Hub/Overnight/diagnostics/A_"+pair[2]+"_tris.csv");equal&=originalTris==string.Join(",",m.triangles);report.AppendLine("Original geometry unchanged "+pair[2]+" = "+equal);
+}
+var ws=GameObject.Find("WaterSpline").GetComponent<MeshFilter>();var src=AssetDatabase.LoadAssetAtPath<UnityEngine.Mesh>("Assets/_Game/Art/Hub/Valley/WaterSpline_Source_V2.asset");var verts=src.vertices;var indices=src.triangles;var current=ws.sharedMesh.triangles;int upper=0;bool keep=true;
+var present=new System.Collections.Generic.HashSet<string>();for(int i=0;i<current.Length;i+=3)present.Add(current[i]+","+current[i+1]+","+current[i+2]);
+for(int i=0;i<indices.Length;i+=3){if(Mathf.Max(verts[indices[i]].y,verts[indices[i+1]].y,verts[indices[i+2]].y)>=70){upper++;keep&=present.Contains(indices[i]+","+indices[i+1]+","+indices[i+2]);}}
+report.AppendLine("Waterfall/upstream triangles preserved = "+keep+" ("+upper+")");
+var method=Type.GetType("ValleyRiverReview, Assembly-CSharp-Editor").GetMethod("Surface");var rs=GameObject.Find("HUB_KeepersCourt/Water/RiverSurface").GetComponent<MeshFilter>();int overlaps=0;
+foreach(float x in new[]{151f,160f,169f,180f,190f})foreach(float z in new[]{280f,291f,300f,304f,308f}){float a=(float)method.Invoke(null,new object[]{ws.sharedMesh,ws.transform,x,z});float b=(float)method.Invoke(null,new object[]{rs.sharedMesh,rs.transform,x,z});if(!float.IsNaN(a)&&!float.IsNaN(b))overlaps++;}
+report.AppendLine("Overlapping active water layers in target = "+overlaps);
+var ground=GameObject.Find("ground").GetComponent<MeshCollider>();int plants=0;
+foreach(var t in UnityEngine.Object.FindObjectsByType<Transform>(FindObjectsInactive.Exclude)){if(!t.parent||t.parent.name!="Understory")continue;var p=t.position;
+foreach(var d in new[]{Vector2.zero,new Vector2(-.5f,0),new Vector2(.5f,0),new Vector2(0,-.5f),new Vector2(0,.5f)}){float y=(float)method.Invoke(null,new object[]{rs.sharedMesh,rs.transform,p.x+d.x,p.z+d.y});if(!float.IsNaN(y)&&p.y<y-.05f&&ground.Raycast(new Ray(new Vector3(p.x+d.x,400,p.z+d.y),Vector3.down),out var h,700)&&h.point.y<y-.05f){plants++;break;}}}
+report.AppendLine("Understory footprints intersecting water = "+plants);
+report.AppendLine((string)Type.GetType("ValleyRiverReview, Assembly-CSharp-Editor").GetMethod("Validate").Invoke(null,null));
+File.WriteAllText("Docs/Hub/Overnight/diagnostics/A_final_validation.txt",report.ToString());result.Log(report.ToString());
+var asset=UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline;var prop=asset.GetType().GetProperty("gpuResidentDrawerMode");prop.SetValue(asset,Enum.Parse(prop.PropertyType,"InstancedDrawing"));EditorApplication.QueuePlayerLoopUpdate();SceneView.RepaintAll();
+result.Log("Restored original GPU Resident Drawer setting: "+prop.GetValue(asset));
+}}

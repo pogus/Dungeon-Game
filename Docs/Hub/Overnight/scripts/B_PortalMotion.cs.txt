@@ -1,0 +1,8 @@
+using UnityEngine;using UnityEditor;using System.IO;
+internal class CommandScript:IRunCommand{public void Execute(ExecutionResult result){
+if(!EditorApplication.isPlaying)throw new System.Exception("Must run in play mode");
+var root=GameObject.Find("TEMPLE_Expedition").transform;var portal=GameObject.Find("HUB_KeepersCourt/Layout/Portal");
+var go=new GameObject("B_MotionReviewCamera");var cam=go.AddComponent<Camera>();cam.transform.position=root.TransformPoint(new Vector3(0,73,-5));cam.transform.LookAt(root.TransformPoint(new Vector3(0,73,9)));cam.fieldOfView=48;cam.farClipPlane=500;var rt=new RenderTexture(640,640,24);var tex=new Texture2D(640,640,TextureFormat.RGB24,false);var prev=RenderTexture.active;
+try{cam.targetTexture=rt;cam.Render();RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,640,640),0,0);tex.Apply();string name=File.Exists("Docs/Hub/Overnight/shots/B_portal_motion_1.png")?"2":"1";File.WriteAllBytes("Docs/Hub/Overnight/shots/B_portal_motion_"+name+".png",tex.EncodeToPNG());result.Log("Portal frame "+name+" play time="+Time.time+" active="+portal.activeInHierarchy);}
+finally{cam.targetTexture=null;RenderTexture.active=prev;Object.DestroyImmediate(rt);Object.DestroyImmediate(tex);Object.DestroyImmediate(go);}
+}}

@@ -1,0 +1,17 @@
+using UnityEngine;
+using UnityEditor;
+using System.IO;
+internal class CommandScript : IRunCommand {
+ public void Execute(ExecutionResult result) {
+  var root=GameObject.Find("TEMPLE_Expedition").transform;
+  string phase=GameObject.Find("TEMPLE_Expedition/Unified_Body")?"after":"before";
+  string[] names={"village","bridge","front","left","right","rear","aerial"};
+  Vector3[] eyes={new Vector3(0,66,-48),new Vector3(151,65,310),new Vector3(0,77,-85),new Vector3(-75,101,27),new Vector3(65,101,27),new Vector3(0,102,139),new Vector3(92,174,-60)};
+  var go=new GameObject("B_TemporaryReviewCamera");var cam=go.AddComponent<Camera>();cam.fieldOfView=58;cam.farClipPlane=1800;
+  var rt=new RenderTexture(1280,720,24);var tex=new Texture2D(1280,720,TextureFormat.RGB24,false);var old=RenderTexture.active;
+  try { for(int i=0;i<names.Length;i++) {cam.transform.position=i==1?eyes[i]:root.TransformPoint(eyes[i]);cam.transform.LookAt(root.TransformPoint(new Vector3(0,79,27)));cam.targetTexture=rt;cam.Render();RenderTexture.active=rt;tex.ReadPixels(new Rect(0,0,1280,720),0,0);tex.Apply();File.WriteAllBytes("Docs/Hub/Overnight/shots/B_"+names[i]+"_"+phase+".png",tex.EncodeToPNG());} }
+  finally {RenderTexture.active=old;cam.targetTexture=null;Object.DestroyImmediate(rt);Object.DestroyImmediate(tex);Object.DestroyImmediate(go);}
+  result.Log("Captured seven "+phase+" views at 1280x720");
+ }
+}
+

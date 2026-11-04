@@ -1,0 +1,42 @@
+using UnityEngine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using System.Collections.Generic;
+using System.IO;
+internal class CommandScript : IRunCommand {
+ const string Folder="Assets/_Game/Art/Hub/ExpeditionB";
+ List<Vector3> v=new List<Vector3>(); List<Vector2> uv=new List<Vector2>(); List<int> tri=new List<int>();
+ Transform root; ExecutionResult result;
+ Material Mat(string n){return AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Hub/Materials/"+n+".mat");}
+ void Quad(Vector3 a,Vector3 b,Vector3 c,Vector3 d){int n=v.Count;v.AddRange(new[]{a,b,c,d});float w=Vector3.Distance(a,b)/4,h=Vector3.Distance(b,c)/4;uv.AddRange(new[]{new Vector2(0,0),new Vector2(w,0),new Vector2(w,h),new Vector2(0,h)});tri.AddRange(new[]{n,n+1,n+2,n,n+2,n+3});}
+ void Box(float x0,float x1,float y0,float y1,float z0,float z1){
+ Quad(new Vector3(x0,y1,z0),new Vector3(x0,y1,z1),new Vector3(x1,y1,z1),new Vector3(x1,y1,z0));
+ Quad(new Vector3(x0,y0,z1),new Vector3(x0,y0,z0),new Vector3(x1,y0,z0),new Vector3(x1,y0,z1));
+ Quad(new Vector3(x0,y0,z0),new Vector3(x0,y0,z1),new Vector3(x0,y1,z1),new Vector3(x0,y1,z0));
+ Quad(new Vector3(x1,y0,z1),new Vector3(x1,y0,z0),new Vector3(x1,y1,z0),new Vector3(x1,y1,z1));
+ Quad(new Vector3(x1,y0,z0),new Vector3(x0,y0,z0),new Vector3(x0,y1,z0),new Vector3(x1,y1,z0));
+ Quad(new Vector3(x0,y0,z1),new Vector3(x1,y0,z1),new Vector3(x1,y1,z1),new Vector3(x0,y1,z1));}
+ GameObject Finish(string name,Material mat,bool collide){var mesh=new UnityEngine.Mesh();mesh.name=name;mesh.indexFormat=UnityEngine.Rendering.IndexFormat.UInt32;mesh.SetVertices(v);mesh.SetUVs(0,uv);mesh.SetTriangles(tri,0);mesh.RecalculateNormals();mesh.RecalculateBounds();mesh.RecalculateTangents();AssetDatabase.CreateAsset(mesh,Folder+"/"+name+".asset");var g=new GameObject(name);g.transform.SetParent(root,false);g.AddComponent<MeshFilter>().sharedMesh=mesh;g.AddComponent<MeshRenderer>().sharedMaterial=mat;if(collide)g.AddComponent<MeshCollider>().sharedMesh=mesh;result.RegisterObjectCreation(g);result.Log(name+" triangles="+tri.Count/3);v.Clear();uv.Clear();tri.Clear();return g;}
+ float Height(float x,float z){float ax=Mathf.Abs(x);if(z<-4){if(ax>7)return 57;return 62.65f+Mathf.Floor((z+14)/.8f)*.2f;}if(z>65&&ax>5)return 57;float h=65.15f;
+ if(ax<30&&z>=0&&z<62)h=74;
+ if(ax<25&&z>=4&&z<56)h=82;
+ if(ax<20&&z>=10&&z<50)h=89;
+ if(ax<14&&z>=22&&z<44)h=94;
+ if(ax<10&&z<14)h=65.15f;
+ if(ax<5&&z>=44){if(z<54)h=94-Mathf.Floor((z-44)/.4f)*.32f;else if(z<57)h=86;else if(z<67)h=86-Mathf.Floor((z-57)/.4f)*.32f;else if(z<70)h=78;else h=78-Mathf.Floor((z-70)/.4f)*.32f;}
+ return h;}
+ public void Execute(ExecutionResult r){result=r;root=GameObject.Find("TEMPLE_Expedition").transform;
+for(int k=0;k<3;k++){float w=k==0?25:k==1?20:14;float f=k==0?4:k==1?10:22;float y=k==0?74:k==1?82:89;float h=k==0?8:k==1?7:5;float back=k==0?56:k==1?50:44;
+for(int s=-1;s<=1;s+=2){for(float x=12;x<w-1;x+=5){float a=s*x;Box(a-.45f,a+.45f,y+.6f,y+h-.8f,f-.25f,f);Box(a-.8f,a+.8f,y+h-1.2f,y+h-.8f,f-.3f,f);}
+for(float z=f+4;z<back-3;z+=8){float x=s*w;Box(Mathf.Min(x,x+s*.24f),Mathf.Max(x,x+s*.24f),y+.8f,y+h-.8f,z,z+.8f);Box(Mathf.Min(x,x+s*.28f),Mathf.Max(x,x+s*.28f),y+h-1.2f,y+h-.8f,z-.5f,z+1.3f);}
+for(float x=8;x<w-2;x+=6){float a=s*x;Box(a-.4f,a+.4f,y+.8f,y+h-.8f,back,back+.2f);}
+}}
+Finish("Carved_Upper_Frieze",Mat("Hub_StoneCarved"),false);
+var portal=GameObject.Find("HUB_KeepersCourt/Layout/Portal").transform;var buried=new GameObject("Portal_Buried_Masonry");buried.transform.SetParent(root.Find("_Archive_Temple"),false);result.RegisterObjectCreation(buried);
+var old=new List<Transform>();foreach(var t in portal.GetComponentsInChildren<Transform>())if(t.name.StartsWith("Step")||t.name=="Terrace"||t.name=="CheekL"||t.name=="CheekR")old.Add(t);foreach(var t in old){result.RegisterObjectModification(t);t.SetParent(buried.transform,true);}result.Log("Archived hidden original portal masonry: "+old.Count);
+// Smooth collision-only stair surfaces, three flights and two landings.
+float[] za={44,54,57,67,70,86};float[] ya={94.32f,86.32f,86.32f,78.32f,78.32f,65.52f};
+for(int i=0;i<5;i++)Quad(new Vector3(-5,ya[i],za[i]),new Vector3(-5,ya[i+1],za[i+1]),new Vector3(5,ya[i+1],za[i+1]),new Vector3(5,ya[i],za[i]));
+var ramp=Finish("Rear_Stair_Smooth_Collision",Mat("Hub_StoneRuin"),true);ramp.GetComponent<MeshRenderer>().enabled=false;
+AssetDatabase.SaveAssets();result.Log(ValleyKeep.Snapshot());EditorSceneManager.MarkSceneDirty(root.gameObject.scene);EditorSceneManager.SaveOpenScenes();
+}}

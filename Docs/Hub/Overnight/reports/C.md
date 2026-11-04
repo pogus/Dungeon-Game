@@ -1,0 +1,21 @@
+# Package C ? grounded market
+- DONE: circle_brick lowered 0.65 m; three curved ashlar courses meet terrain, four six-metre stairways and terrain-fitted approaches replace floating slabs.
+- DONE: four imported timber stalls, counters, fruit/medicine/pottery displays, baskets, produce sacks, hanging lanterns, garden spade, four benches and a restrained static cyan relic pedestal.
+- Original Hub_RingStone material and 132,912-triangle floor retained: close ground views show individually modelled stone relief; lossless visual simplification was not established.
+- New scene root: MARKET_Astra, including original floor and inactive _Archive_C_Primitives / _Archive_C_FirstReview.
+- Rebuild protection: ValleyBuilder.Remove skips market-owned ValleyOrigin objects; Step1 skips ring placement; RingRamps and ApplyRingStone return early; BuildBuildings skips primitive market stalls.
+- Changed: Lobby_scene.unity; Editor/Hub/ValleyBuilder.cs and RingStone.cs; added MarketAstra.cs and MarketAstraReview.cs.
+- Assets: Art/Hub/Market (new meshes/materials); Kit/MarketWoodC and MarketGoodsC (selected library imports, URP materials). Existing bench/spade meshes use their already-correct MI materials.
+- Old binary goods prefabs/materials lacked dependencies after the common extractor: repaired with diagnostics/import_market_goods.py after Unity reserialization. Source library untouched.
+- Unused modern storefront trial archived outside Assets at diagnostics/RejectedModernShopImport.
+- VERIFIED: compiled and executed in Unity; saved and reopened scene; original floor/material references survived.
+- VERIFIED: 96/96 radial foundation support samples; player-sized CharacterController reached centre aisle through all four entrances in edit mode; zero missing meshes/materials/unsupported shaders.
+- VERIFIED: direct ApplyRingStone and RingRamps guard calls preserve ring and produce no replacement ramps. Final Unity console: zero errors.
+- VERIFIED: inspected four matched oblique before/after views plus ground level, and two detail views. Review: [C_review.html](C_review.html).
+- Screenshots: ../shots/C_0..4_before.jpg and C_0..4_after.jpg, C_detail_after.jpg, C_tools_after.jpg (1280x720; HubShots outline disabled).
+- No full valley rebuild or gameplay Play test performed; controller sweeps are collision checks, not a player/networking test.
+- No terrain, river, temple, paths, spawn or gameplay edits. Scene-block comparison found market reparenting/lowering plus Unity grass material-instance serialization churn; grass point data unchanged.
+- Undo scene work: restore Docs/Hub/backups/C_market_before.unity over Lobby_scene, or inspect inactive market archives. Revert the listed generator guards if abandoning the market.
+- Full pre-package scene backup is authoritative for restoring original parents/transforms. New generated mesh assets never overwrite the original ring asset.
+- Remaining limits: original floor triangle count; full rebuild and player feel untested. No visible unsupported rim remained in reviewed views.
+- Handoff is this repository report; external C:/Users/pontu/.claude/handoffs is outside the writable sandbox.

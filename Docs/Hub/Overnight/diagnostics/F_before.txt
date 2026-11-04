@@ -1,0 +1,78 @@
+Validate
+E1 main: 16 samples, 0 problems, max step 0,0
+E2 main: 15 samples, 0 problems, max step 0,0
+E3 main: 8 samples, 0 problems, max step 0,0
+E4 main: 15 samples, 0 problems, max step 0,3
+E5 road: 12 samples, 6 problems, max step 0,4 [blocked by TEMPLE_Expedition/Unified_Body at 141/354; blocked by TEMPLE_Expedition/Unified_Body at 140/356; blocked by TEMPLE_Expedition/Unified_Body at 139/357; blocked by TEMPLE_Expedition/Unified_Body at 138/359]
+E6 lane: 10 samples, 0 problems, max step 0,3
+E7 lane: 29 samples, 0 problems, max step 0,5
+E8 lane: 26 samples, 0 problems, max step 0,3
+E9 lane: 13 samples, 0 problems, max step 0,0
+E10 lane: 6 samples, 0 problems, max step 0,1
+E11 lane: 15 samples, 0 problems, max step 0,0
+E13 lane: 22 samples, 0 problems, max step 0,0
+E14 lane: 77 samples, 0 problems, max step 0,9
+E15 lane: 23 samples, 0 problems, max step 0,0
+E16 trail: 56 samples, 1 problems, max step 0,4 [blocked by TEMPLE_Expedition/Unified_Body at 110/383]
+E17 trail: 10 samples, 0 problems, max step 0,0
+E18 lane: 76 samples, 0 problems, max step 0,3
+E20 lane: 14 samples, 0 problems, max step 0,0
+E21 lane: 18 samples, 0 problems, max step 0,0
+E22 lane: 12 samples, 0 problems, max step 0,7
+E23 lane: 23 samples, 0 problems, max step 0,8
+E24 lane: 20 samples, 3 problems, max step 0,4 [blocked by PROPS_Astra/Plinth_Quest at 172/339; blocked by PROPS_Astra/Floor at 174/339; blocked by PROPS_Astra/Floor at 175/338]
+E25 trail: 9 samples, 0 problems, max step 0,2
+E26 trail: 5 samples, 3 problems, max step 1,4 [blocked by RIVER_Astra/Jetty_V3 at 169/313; blocked by RIVER_Astra/Jetty_V3 at 169/310; blocked by RIVER_Astra/Jetty_V3 at 169/309]
+E27 trail: 16 samples, 0 problems, max step 1,0
+spawn1 (144.0, 60.1, 194.0) ok
+spawn2 (150.0, 60.1, 194.0) ok
+spawn3 (156.0, 60.1, 194.0) ok
+spawn4 (147.0, 60.1, 200.0) ok
+spawn5 (153.0, 60.1, 200.0) ok
+portal visible from 151/318: yes
+portal visible from 140/342: yes
+portal visible from 111/335: yes
+TOTAL path problems: 13
+
+ValidatePlacement
+OVERLAP shrine_49/Plinth with TEMPLE_Expedition/TEMPLE_Expedition/Unified_Body at (120, 62, 397)
+OVERLAP shrine_49/Lintel with TEMPLE_Expedition/TEMPLE_Expedition/Unified_Body at (120, 65, 397)
+placement check: 47 structures, 2 overlaps
+
+ValidateWater
+WATER VALIDATION: 4 problem groups (1 mesh groups, 3 trunks, 0 plants, 0 buried)
+PATH E26_trail: 23 samples in water, 23 below surface, 0 within 0.8 m; closest 0,00 m at (169.9, 54.4, 312.5)
+VEG trunks too close to water: 3, understory too close: 0, rooted below the surface: 0  e.g. PA_TreeSet2_Pile1@(-34, 69, 390) d=0,0; PA_TreeSet1_Pile3@(36, 60, 295) d=2,0; PA_TreeSet1_Pile2@(11, 59, 330) d=2,0
+LANDMARK SacredTree: nearest base to water 98,6 m
+LANDMARK EastTerrace: nearest base to water 44,7 m
+LANDMARK Overlook: nearest base to water 46,0 m
+LANDMARK Tread_Dock_0: nearest base to water 10,0 m
+LANDMARK Tread_Dock_1: nearest base to water 10,0 m
+LANDMARK Tread_Dock_2: nearest base to water 9,0 m
+LANDMARK Tread_Dock_3: nearest base to water 9,0 m
+LANDMARK Tread_Dock_4: nearest base to water 8,0 m
+LANDMARK Tread_Dock_5: nearest base to water 8,0 m
+LANDMARK Tread_Dock_6: nearest base to water 7,0 m
+LANDMARK Tread_Dock_7: nearest base to water 7,0 m
+LANDMARK Tread_Dock_8: nearest base to water 6,0 m
+LANDMARK Tread_Dock_9: nearest base to water 6,0 m
+LANDMARK Tread_Dock_10: nearest base to water 5,0 m
+LANDMARK Tread_Dock_11: nearest base to water 5,0 m
+LANDMARK Tread_Dock_12: nearest base to water 4,0 m
+LANDMARK Tread_Dock_13: nearest base to water 4,0 m
+LANDMARK Tread_Dock_14: nearest base to water 3,0 m
+LANDMARK Tread_Dock_15: nearest base to water 3,0 m
+LANDMARK Tread_Dock_16: nearest base to water 3,0 m
+LANDMARK Tread_Dock_17: nearest base to water 2,0 m
+LANDMARK Tread_Dock_18: nearest base to water 2,0 m
+LANDMARK Tread_Dock_19: nearest base to water 1,0 m
+LANDMARK Tread_Dock_20: nearest base to water 1,0 m
+LANDMARK DockStairPost_0: nearest base to water 10,0 m
+LANDMARK DockStairPost_5: nearest base to water 8,0 m
+LANDMARK DockStairPost_10: nearest base to water 5,0 m
+LANDMARK DockStairPost_15: nearest base to water 3,0 m
+LANDMARK DockStairPost_0: nearest base to water 10,0 m
+LANDMARK DockStairPost_5: nearest base to water 8,0 m
+LANDMARK DockStairPost_10: nearest base to water 5,0 m
+LANDMARK DockStairPost_15: nearest base to water 3,0 m
+
