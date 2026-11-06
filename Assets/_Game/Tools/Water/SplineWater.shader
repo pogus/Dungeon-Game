@@ -7,7 +7,8 @@ Shader "Custom/URP/SplineWater"
         _DeepColor ("Deep Color", Color) = (0.04, 0.12, 0.38, 0.92)
 
         [Header(Flow)]
-        _FlowSpeed ("Flow Speed", Float) = 0.4
+        _FlowSpeed ("Flow Speed", Float) = 0.45
+        [Toggle] _ReverseFlow ("Reverse Flow Direction", Float) = 0
         _NormalMap ("Normal Map", 2D) = "bump" {}
         _NormalStrength ("Normal Strength", Range(0, 2)) = 0.35
         _NormalScale ("Normal Tiling", Float) = 0.6
@@ -23,6 +24,12 @@ Shader "Custom/URP/SplineWater"
         _FoamScale ("Foam Scale", Float) = 4.0
         _FoamSharpness ("Foam Sharpness", Range(0.01, 1)) = 0.4
         _FoamSpeed ("Foam Speed", Float) = 0.6
+
+        [Header(Waterfall vs Calm)]
+        _WaterfallThreshold ("Waterfall Start (Slope)", Range(0.1, 0.9)) = 0.38
+        _WaterfallSoftness ("Waterfall Softness", Range(0.05, 0.4)) = 0.18
+        _CalmFlowMultiplier ("Calm Areas Flow Speed", Range(0.05, 1)) = 0.35
+        _CalmFoamMultiplier ("Calm Areas Foam", Range(0, 1)) = 0.25
 
         [Header(Edge)]
         _EdgeFadeStart ("Edge Fade Start", Range(0, 0.5)) = 0.02
@@ -64,6 +71,7 @@ Shader "Custom/URP/SplineWater"
                 float4 _NormalMap_ST;
                 float4 _FoamColor;
                 float _FlowSpeed;
+                float _ReverseFlow;
                 float _NormalStrength;
                 float _NormalScale;
                 float _Smoothness;
@@ -73,6 +81,10 @@ Shader "Custom/URP/SplineWater"
                 float _FoamScale;
                 float _FoamSharpness;
                 float _FoamSpeed;
+                float _WaterfallThreshold;
+                float _WaterfallSoftness;
+                float _CalmFlowMultiplier;
+                float _CalmFoamMultiplier;
                 float _EdgeFadeStart;
                 float _EdgeFadeEnd;
             CBUFFER_END
@@ -121,7 +133,6 @@ Shader "Custom/URP/SplineWater"
                 return value;
             }
 
-            // ── Structs ──
             struct Attributes
             {
                 float4 positionOS : POSITION;
@@ -147,7 +158,6 @@ Shader "Custom/URP/SplineWater"
             {
                 Varyings output;
 
-                // Subtle wave vertex displacement on top surface verts (alpha > 0.5)
                 float3 posOS = input.positionOS.xyz;
                 if (input.color.a > 0.5)
                 {
@@ -175,25 +185,30 @@ Shader "Custom/URP/SplineWater"
             half4 frag(Varyings input) : SV_Target
             {
                 float2 uv = input.uv;
-                float flowTime = _Time.y * _FlowSpeed;
+                float slopeFactor = saturate(input.vertexColor.g);   // 0 = flat, 1 = vertical
 
-                // ── 3-layer scrolling normals for smooth flowing look ──
+                // How much this pixel should behave like a waterfall
+                float waterfallMask = smoothstep(
+                    _WaterfallThreshold - _WaterfallSoftness,
+                    _WaterfallThreshold + _WaterfallSoftness,
+                    slopeFactor);
+
+                // Flow direction + speed that slows down on flat areas
+                float direction = _ReverseFlow > 0.5 ? -1.0 : 1.0;
+                float localSpeed = lerp(_CalmFlowMultiplier, 1.0, waterfallMask);
+                float flowTime = _Time.y * _FlowSpeed * localSpeed * direction;
+
+                // ── 3-layer scrolling normals ──
                 float2 flowUV1 = uv * _NormalScale + float2(0, flowTime);
-                float2 flowUV2 = uv * _NormalScale * 0.79
-                    + float2(0.41, flowTime * 0.67 + 0.5);
-                float2 flowUV3 = uv * _NormalScale * 1.37
-                    + float2(-0.23, flowTime * 1.2 - 0.3);
+                float2 flowUV2 = uv * _NormalScale * 0.79 + float2(0.41, flowTime * 0.67 + 0.5);
+                float2 flowUV3 = uv * _NormalScale * 1.37 + float2(-0.23, flowTime * 1.2 - 0.3);
 
-                half3 n1 = UnpackNormalScale(
-                    SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, flowUV1), _NormalStrength);
-                half3 n2 = UnpackNormalScale(
-                    SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, flowUV2), _NormalStrength * 0.5);
-                half3 n3 = UnpackNormalScale(
-                    SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, flowUV3), _NormalStrength * 0.3);
+                half3 n1 = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, flowUV1), _NormalStrength);
+                half3 n2 = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, flowUV2), _NormalStrength * 0.5);
+                half3 n3 = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, flowUV3), _NormalStrength * 0.3);
                 half3 normalTS = normalize(half3(n1.xy + n2.xy + n3.xy, n1.z));
 
-                float3x3 tangentToWorld = float3x3(
-                    input.tangentWS, input.bitangentWS, input.normalWS);
+                float3x3 tangentToWorld = float3x3(input.tangentWS, input.bitangentWS, input.normalWS);
                 float3 normalWS = normalize(mul(normalTS, tangentToWorld));
 
                 // ── Fresnel ──
@@ -201,29 +216,27 @@ Shader "Custom/URP/SplineWater"
                 float NdotV = saturate(dot(input.normalWS, viewDir));
                 float fresnel = pow(1.0 - NdotV, _FresnelPower);
 
-                // ── Water color (shallow/deep blend via slope in G channel) ──
-                float slopeFactor = input.vertexColor.g;
-                half4 waterColor = lerp(_ShallowColor, _DeepColor, slopeFactor * 0.6);
+                // ── Water color ──
+                half4 waterColor = lerp(_ShallowColor, _DeepColor, slopeFactor * 0.55);
 
-                // ── Foam via FBM (smooth cloud-like foam) ──
+                // ── Foam ──
                 float foamZone = input.vertexColor.r;
-                float2 foamUV = uv * _FoamScale + float2(0, _Time.y * _FoamSpeed);
+                float2 foamUV = uv * _FoamScale + float2(0, _Time.y * _FoamSpeed * direction);
                 float foamCloud1 = _fbm(foamUV, 4);
-                float foamCloud2 = _fbm(foamUV * 0.5 + float2(7.3, 3.1)
-                    + float2(0, _Time.y * _FoamSpeed * 0.5), 3);
+                float foamCloud2 = _fbm(foamUV * 0.5 + float2(7.3, 3.1) + float2(0, _Time.y * _FoamSpeed * 0.5 * direction), 3);
                 float foamCloud = foamCloud1 * 0.6 + foamCloud2 * 0.4;
-                float foamMask = smoothstep(1.0 - _FoamSharpness, 1.0, foamCloud + foamZone * 0.7);
 
-                // Waterfall spray: extra foam on steep slopes
-                float waterfallFoam = smoothstep(0.35, 0.7, slopeFactor);
-                float sprayNoise = _fbm(foamUV * 1.5
-                    + float2(0, _Time.y * _FoamSpeed * 2.0), 3);
-                waterfallFoam *= smoothstep(0.3, 0.7, sprayNoise);
-                foamMask = saturate(foamMask + waterfallFoam);
+                float baseFoam = smoothstep(1.0 - _FoamSharpness, 1.0, foamCloud + foamZone * 0.7);
+
+                // Extra spray only on steep parts
+                float sprayNoise = _fbm(foamUV * 1.5 + float2(0, _Time.y * _FoamSpeed * 2.0 * direction), 3);
+                float waterfallFoam = waterfallMask * smoothstep(0.3, 0.7, sprayNoise);
+
+                float foamMask = saturate(baseFoam * lerp(_CalmFoamMultiplier, 1.0, waterfallMask) + waterfallFoam);
 
                 waterColor = lerp(waterColor, _FoamColor, foamMask);
 
-                // ── Edge transparency (B channel = edge distance) ──
+                // ── Edge transparency ──
                 float edgeDist = input.vertexColor.b;
                 float edgeSoft = smoothstep(_EdgeFadeStart, _EdgeFadeEnd, edgeDist);
 

@@ -1,0 +1,360 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1 &7013171918923349579
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2128161966922167992}
+  - component: {fileID: 8150727550632002059}
+  - component: {fileID: 520747461607093991}
+  - component: {fileID: 3665781807132073003}
+  m_Layer: 0
+  m_Name: WaterSpline
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2128161966922167992
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7013171918923349579}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!33 &8150727550632002059
+MeshFilter:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7013171918923349579}
+  m_Mesh: {fileID: 0}
+--- !u!23 &520747461607093991
+MeshRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7013171918923349579}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 1
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 2
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 99de496642a72894cba0fdec518ab635, type: 2}
+  - {fileID: 2100000, guid: cf128b0e3f437264da290c4b90bbeced, type: 2}
+  - {fileID: 2100000, guid: 149cfb40e5d745b41b71d070ee6cea1f, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 3
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 0
+  m_MaskInteraction: 0
+  m_AdditionalVertexStreams: {fileID: 0}
+--- !u!114 &3665781807132073003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7013171918923349579}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: eec8a960db4f1b248bead39815bbca67, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::WaterSplineData
+  splinePoints:
+  - position: {x: -70.99547, y: 202.36697, z: 565.0491}
+    normal: {x: -0.016411098, y: 0.99363196, z: -0.11147282}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 5
+  - position: {x: -71.26486, y: 202.50269, z: 548.15967}
+    normal: {x: -0.16611613, y: 0.92665756, z: 0.33721095}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 5
+  - position: {x: -71.524796, y: 200.3263, z: 537.3019}
+    normal: {x: -0.5486095, y: 0.66424245, z: -0.50774956}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 5
+  - position: {x: -72.41148, y: 197.00345, z: 534.374}
+    normal: {x: 0.4652859, y: 0.4864111, z: -0.7395358}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -72.64566, y: 187.21735, z: 528.28723}
+    normal: {x: 0.49653044, y: 0.43276447, z: -0.7524444}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -72.478226, y: 178.11812, z: 522.6196}
+    normal: {x: 0.39683193, y: 0.51931345, z: -0.7568606}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -72.47575, y: 166.49133, z: 516.90674}
+    normal: {x: 0.66935575, y: 0.23922884, z: -0.7033723}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -72.38612, y: 159.11232, z: 514.4398}
+    normal: {x: 0.6583307, y: 0.30126458, z: -0.6898119}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -72.41826, y: 145.14435, z: 509.01825}
+    normal: {x: 0.71372575, y: 0.25045824, z: -0.65411484}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -72.66481, y: 134.03156, z: 502.94992}
+    normal: {x: 0.47472644, y: 0.47780985, z: -0.73914313}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -70.91211, y: 123.00374, z: 496.79636}
+    normal: {x: 0.3837217, y: 0.39229274, z: -0.8359809}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -70.20772, y: 116.4429, z: 490.58722}
+    normal: {x: 0.50731033, y: 0.6333279, z: -0.58440745}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -69.68605, y: 113.53227, z: 487.89655}
+    normal: {x: 0.5088452, y: 0.63177097, z: -0.5847581}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -67.53166, y: 110.95223, z: 481.60413}
+    normal: {x: 0.7736446, y: 0.6202881, z: -0.129293}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -63.976883, y: 108.98293, z: 466.78107}
+    normal: {x: 0.6091215, y: 0.7895116, z: -0.07511527}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -63.447037, y: 106.239136, z: 460.0542}
+    normal: {x: 0.67968017, y: 0.6700698, z: -0.2983978}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -64.27312, y: 96.88136, z: 448.06058}
+    normal: {x: 0.6524511, y: 0.49943432, z: -0.5699764}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -61.83574, y: 88.11947, z: 432.86484}
+    normal: {x: -0.3519877, y: 0.92763126, z: -0.124919824}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -61.108887, y: 83.92983, z: 420.43307}
+    normal: {x: -0.17093705, y: 0.9786334, z: -0.114267536}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -57.197403, y: 82.58072, z: 410.02542}
+    normal: {x: -0.33132726, y: 0.7991634, z: -0.50155777}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -56.296494, y: 76.794815, z: 404.12552}
+    normal: {x: -0.030680839, y: 0.5887861, z: -0.8077065}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -54.64102, y: 69.7361, z: 393.79877}
+    normal: {x: 0.7071392, y: 0.65945834, z: -0.25508612}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -42.89106, y: 59.402996, z: 381.23175}
+    normal: {x: 0.55465716, y: 0.8191256, z: -0.14624883}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 10
+  - position: {x: -32.299644, y: 56.919426, z: 371.38898}
+    normal: {x: 0.20533781, y: 0.9279078, z: 0.31116477}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 3.8158417
+  - position: {x: -19.023285, y: 56.155434, z: 361.3308}
+    normal: {x: 0.21870528, y: 0.9745098, z: 0.0499864}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 3.2110214
+  - position: {x: -9.912216, y: 55.331158, z: 352.8191}
+    normal: {x: 0.19405937, y: 0.9809504, z: 0.008788622}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 2.5116425
+  - position: {x: 3.0670776, y: 55.630035, z: 344.37384}
+    normal: {x: -0.19508111, y: 0.9652482, z: 0.17389451}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 15.827953, y: 55.22045, z: 341.21744}
+    normal: {x: 0, y: 0.9999996, z: 0.0009302463}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 27.690266, y: 55.595146, z: 334.52985}
+    normal: {x: 0, y: 1, z: -0.0000001192093}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 38.266766, y: 56.113518, z: 326.01294}
+    normal: {x: -0.46217665, y: 0.8133667, z: -0.3533091}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 41.350597, y: 55.637867, z: 319.82242}
+    normal: {x: 0, y: 0.82956475, z: -0.5584106}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 49.79785, y: 57.34002, z: 307.06543}
+    normal: {x: -0.5584111, y: 0.8295644, z: -0.00000009889179}
+    widthLeft: 16.520718
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 53.970493, y: 57.04123, z: 299.45917}
+    normal: {x: 0, y: 1, z: -0.0000001192093}
+    widthLeft: 15.494253
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 63.853, y: 56.9568, z: 291.9072}
+    normal: {x: 0, y: 1, z: -0.0000034685906}
+    widthLeft: 33.489544
+    widthRight: 11.061396
+    waterHeight: 2
+  - position: {x: 84.48705, y: 55.99425, z: 280.82443}
+    normal: {x: -0.3535274, y: 0.9354242, z: -0.00000011151127}
+    widthLeft: 49.03772
+    widthRight: 11.599745
+    waterHeight: 2
+  - position: {x: 99.41189, y: 57.029514, z: 273.72626}
+    normal: {x: -0.23562618, y: 0.9718438, z: -0.000000115852814}
+    widthLeft: 47.987858
+    widthRight: 10.693225
+    waterHeight: 2
+  - position: {x: 111.439316, y: 56.285473, z: 271.49396}
+    normal: {x: 0, y: 1, z: -0.0000001192093}
+    widthLeft: 23.303423
+    widthRight: 12.102178
+    waterHeight: 2
+  - position: {x: 125.60805, y: 56.69505, z: 276.6594}
+    normal: {x: 0, y: 0.9996174, z: -0.027660692}
+    widthLeft: 16.282343
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 138.87718, y: 57.297188, z: 285.33493}
+    normal: {x: 0.00090087997, y: 0.9999992, z: -0.00090099935}
+    widthLeft: 15.965077
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 153.48903, y: 57.558403, z: 291.99493}
+    normal: {x: 0, y: 1, z: -0.0000001192093}
+    widthLeft: 15.980757
+    widthRight: 10.611754
+    waterHeight: 2
+  - position: {x: 162.40178, y: 57.697952, z: 295.18536}
+    normal: {x: 0, y: 1, z: -0.0000001192093}
+    widthLeft: 20.010254
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 176.50209, y: 57.98345, z: 295.3506}
+    normal: {x: 0, y: 1, z: -0.0000001192093}
+    widthLeft: 21.75355
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 190.34035, y: 55.771797, z: 288.62762}
+    normal: {x: 0, y: 1, z: -0.0000001192093}
+    widthLeft: 19.219181
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 197.23, y: 55.21334, z: 283.74808}
+    normal: {x: -0.56022704, y: 0.82833916, z: -0.00000009874574}
+    widthLeft: 20.240469
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 207.69962, y: 55.386276, z: 272.59357}
+    normal: {x: -0.5704333, y: 0.8213439, z: -0.00000009791184}
+    widthLeft: 26.933321
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 216.4032, y: 54.190254, z: 261.01303}
+    normal: {x: 0.11932973, y: 0.98947275, z: -0.08187873}
+    widthLeft: 13.607125
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 229.93637, y: 52.444, z: 248.715}
+    normal: {x: 0.7019119, y: 0.6932733, z: -0.16337621}
+    widthLeft: 11.597323
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 244.22398, y: 48.795837, z: 240.07666}
+    normal: {x: -0.90822065, y: 0.3954343, z: -0.13699274}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 256.7069, y: 45.893044, z: 233.647}
+    normal: {x: -0.8381022, y: 0.39365324, z: 0.37765306}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 2
+  - position: {x: 274.5117, y: 39.356384, z: 228.2284}
+    normal: {x: 0.112669066, y: 0.82803094, z: -0.5492454}
+    widthLeft: 10
+    widthRight: 10
+    waterHeight: 2
+  upstream: {fileID: 0}
+  downstream: {fileID: 0}

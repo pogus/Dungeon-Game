@@ -8,14 +8,14 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: SplineWater
-  m_Shader: {fileID: 4800000, guid: 86b307b59aece584cb43fc7010eaf3a4, type: 3}
+  m_Shader: {fileID: 4800000, guid: 918814ecab875dd408bf314539e3ba6f, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
   m_InvalidKeywords: []
   m_LightmapFlags: 4
-  m_EnableInstancingVariants: 1
-  m_DoubleSidedGI: 1
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
   m_CustomRenderQueue: -1
   stringTagMap: {}
   disabledShaderPasses: []
@@ -24,28 +24,37 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _NormalMap:
-        m_Texture: {fileID: 2800000, guid: bc79e16e0b1cf67499cc8c1753cd2354, type: 3}
-        m_Scale: {x: 2, y: 2}
+        m_Texture: {fileID: 2800000, guid: 401967593b0c2914cadb04d3d0bbd892, type: 3}
+        m_Scale: {x: 10, y: 10}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
+    - _CalmFlowMultiplier: 0.35
+    - _CalmFoamMultiplier: 0.25
     - _EdgeFadeEnd: 0.15
     - _EdgeFadeStart: 0.02
-    - _FlowSpeed: 0.4
-    - _FoamAmount: 0.25
+    - _FlowSpeed: 1.5
+    - _FoamAmount: 1.5
     - _FoamScale: 4
     - _FoamSharpness: 0.4
     - _FoamSpeed: 0.6
     - _FresnelPower: 3
     - _NormalScale: 0.6
-    - _NormalStrength: 0.35
+    - _NormalStrength: 0.763
+    - _Opacity: 1
+    - _ReverseFlow: 1
     - _Smoothness: 0.92
+    - _Tiling: 0.6
+    - _TilingX: 2
+    - _TilingY: 0.35
+    - _WaterfallSoftness: 0.18
+    - _WaterfallThreshold: 0.38
     - _WaveFreq: 3
     - _WaveHeight: 0.02
-    - _WaveScale: -2
     m_Colors:
-    - _DeepColor: {r: 0.04, g: 0.12, b: 0.38, a: 0.92}
+    - _BaseColor: {r: 0.19999996, g: 0.5, b: 0.8, a: 0.85}
+    - _DeepColor: {r: 0.04, g: 0.11999995, b: 0.37999994, a: 0.92}
     - _FoamColor: {r: 0.85, g: 0.92, b: 1, a: 0.9}
-    - _ShallowColor: {r: 0.25, g: 0.65, b: 0.82, a: 0.72}
+    - _ShallowColor: {r: 0.24999997, g: 0.65, b: 0.82, a: 0.72}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
