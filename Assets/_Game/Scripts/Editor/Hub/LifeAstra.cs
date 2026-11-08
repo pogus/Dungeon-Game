@@ -23,7 +23,8 @@ public static class LifeAstra
     static Vector2 XZ(Vector3 v) => new Vector2(v.x,v.z);
     public static Bounds BoundsOf(GameObject g)
     {
-        var rs=g.GetComponentsInChildren<Renderer>();
+        // Particle bounds can remain at world origin before simulation and must not resize a prop.
+        var rs=g.GetComponentsInChildren<Renderer>().Where(r=>!(r is ParticleSystemRenderer)).ToArray();
         if(rs.Length==0)throw new Exception("No renderers: "+g.name);
         var b=rs[0].bounds;foreach(var r in rs)b.Encapsulate(r.bounds);return b;
     }

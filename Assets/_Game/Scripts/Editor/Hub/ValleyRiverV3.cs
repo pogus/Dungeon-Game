@@ -25,6 +25,82 @@ public static class ValleyRiverV3
     static float Ground(MeshCollider g,float x,float z) => g.Raycast(new Ray(new Vector3(x,400,z),Vector3.down),out var h,700)?h.point.y:float.NaN;
     static float Height(float x,float old) => Mathf.Lerp(old,Mathf.Min(old,Level),Mathf.SmoothStep(0,1,Mathf.InverseLerp(110,145,x)));
 
+    // ---- water2 (2026-11-08): the user hand-built a new waterfall (WaterSpline_new) whose river ribbon ends in a flat
+    // plunge pool at y~60.7, closed by a diagonal end cap running (-39.3,364.3) -> (-23.9,379.9). Everything of V3 upstream of
+    // that cap (old waterfall strip + the 61->69 ramp) duplicates the new water, so it is cut here, in the generator, so a rebuild keeps it.
+    // The remaining V3 is flattened under the pool level near the cap and fades out (vertex alpha) over the last few metres so the
+    // two water materials cross-blend instead of meeting in a hard diagonal seam. Constants come from the user's mesh; if they move the
+    // waterfall again, update CapA / CapB / PoolY.
+    static readonly Vector2 CapA = new Vector2(-39.3f, 364.3f), CapB = new Vector2(-23.9f, 379.9f);
+    const float PoolY = 60.7f, CutOverlap = 3f, FadeIn = 10f, CutMaxX = -15f;
+    static float CapSide(Vector3 p)   // metres from the cap line, positive = upstream (towards the waterfall)
+    {
+        var d = CapB - CapA;
+        return ((p.z - CapA.y) * d.x - (p.x - CapA.x) * d.y) / d.magnitude;
+    }
+    // Returns per-vertex colours (alpha = fade) after cutting tris / flattening / lowering hovering edge verts. Compacts unused verts.
+    static List<Color> CutAndShore(Transform rs, MeshCollider ground, List<Vector3> verts, List<Vector2> uv, List<int> tris, out string log)
+    {
+        int n = verts.Count; var w = new Vector3[n];
+        for (int i = 0; i < n; i++) w[i] = rs.TransformPoint(verts[i]);
+        // 1) cut everything upstream of the cap
+        var keep = new List<int>(); int cut = 0;
+        for (int i = 0; i < tris.Count; i += 3)
+        {
+            var a = w[tris[i]]; var b = w[tris[i + 1]]; var c = w[tris[i + 2]];
+            bool upstream = Mathf.Min(a.x, b.x, c.x) < CutMaxX && Mathf.Max(CapSide(a), CapSide(b), CapSide(c)) > CutOverlap;
+            if (upstream) { cut++; continue; }
+            keep.Add(tris[i]); keep.Add(tris[i + 1]); keep.Add(tris[i + 2]);
+        }
+        tris.Clear(); tris.AddRange(keep);
+        // 2) flatten near the cap, fade alpha
+        var col = new Color[n]; for (int i = 0; i < n; i++) col[i] = Color.white;
+        for (int i = 0; i < n; i++)
+        {
+            if (w[i].x >= CutMaxX) continue;
+            float s = CapSide(w[i]);
+            if (s > -12f && w[i].y > PoolY - .15f) w[i].y = PoolY - .15f;
+            if (s > -FadeIn + CutOverlap) col[i].a = Mathf.SmoothStep(0, 1, Mathf.Clamp01((CutOverlap - s) / FadeIn));
+        }
+        // 3) hovering shore verts: boundary-edge verts whose water sits above the bank get lowered 0.3-0.5 m into it so the depth foam finds ground
+        var edgeCount = new Dictionary<long, int>();
+        void Edge(int p, int q) { long k = p < q ? ((long)p << 32) | (uint)q : ((long)q << 32) | (uint)p; edgeCount.TryGetValue(k, out int c); edgeCount[k] = c + 1; }
+        for (int i = 0; i < tris.Count; i += 3) { Edge(tris[i], tris[i + 1]); Edge(tris[i + 1], tris[i + 2]); Edge(tris[i + 2], tris[i]); }
+        var edgeVerts = new HashSet<int>();
+        foreach (var kv in edgeCount) if (kv.Value == 1) { edgeVerts.Add((int)(kv.Key >> 32)); edgeVerts.Add((int)(kv.Key & 0xffffffff)); }
+        int lowered = 0;
+        foreach (int i in edgeVerts)
+        {
+            if (w[i].y >= 70 || (w[i].x < CutMaxX && CapSide(w[i]) > -10f)) continue;
+            float g = Ground(ground, w[i].x, w[i].z);
+            if (float.IsNaN(g)) continue;
+            float h = w[i].y - g;
+            if (h > .05f) { w[i].y -= Mathf.Clamp(h + .1f, .3f, .5f); lowered++; }
+        }
+        // 3b) shore proximity (colour.g): 1 within ~1 m of the mesh edge, 0 beyond ~3.5 m. The foam shader weakens foam away from the shore
+        // so a wide shallow reach (under the bridges) can never go solid white. Skips the cut edge at the waterfall pool.
+        var shore = new List<Vector2>();
+        foreach (int i in edgeVerts) if (w[i].y < 70 && !(w[i].x < CutMaxX && CapSide(w[i]) > -10f)) shore.Add(new Vector2(w[i].x, w[i].z));
+        float Prox(Vector3 p) { float m = float.MaxValue; var q = new Vector2(p.x, p.z); foreach (var s in shore) { float d = (s - q).sqrMagnitude; if (d < m) m = d; } return 1f - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(1f, 3.5f, Mathf.Sqrt(m))); }
+        // 4) compact
+        var map = new int[n]; for (int i = 0; i < n; i++) map[i] = -1;
+        var nv = new List<Vector3>(); var nu = new List<Vector2>(); var nc = new List<Color>();
+        for (int i = 0; i < tris.Count; i++)
+        {
+            int o = tris[i]; if (map[o] < 0) { map[o] = nv.Count; nv.Add(rs.InverseTransformPoint(w[o])); nu.Add(uv[o]); var cc = col[o]; cc.g = w[o].y >= 70 ? 1f : Prox(w[o]); nc.Add(cc); }
+            tris[i] = map[o];
+        }
+        verts.Clear(); verts.AddRange(nv); uv.Clear(); uv.AddRange(nu);
+        log = cut + " old-waterfall/ramp tris cut, " + edgeVerts.Count + " edge verts (" + lowered + " hovering lowered)";
+        return nc;
+    }
+
+    // water2: river-surface mesh only (no grass / jetty / plants / outline / spline steps). Same result for the surface as Apply().
+    const int ShoreRounds = 8;
+    public static bool NoShoreGrow;   // review only: skip the water3 shoreline growth (for before-screenshots)
+    static bool SurfaceOnly;
+    public static bool Legacy;   // review only: rebuild without the water2 cut / shore changes (for before-screenshots)
+    public static string ApplySurfaceOnly(){SurfaceOnly=true;try{return Apply();}finally{SurfaceOnly=false;}}
     public static string Apply()
     {
         if(EditorApplication.isPlaying) throw new System.InvalidOperationException("Stop Play before applying the river repair.");
@@ -64,6 +140,29 @@ public static class ValleyRiverV3
             if(next.Count==0)break;
             foreach(var pair in next){cells[pair.Key]=pair.Value;added.Add(pair.Key);}
         }
+        // water3: the 1 m cell mask left the water ending in a straight-edged staircase wherever the bank is a shallow shelf
+        // BELOW the water level (ground outside the last cell is lower than the water, so the shelf shows as dry land with no
+        // foam). Keep growing the water over such cells until the terrain rises above it, then add one buried cell as a
+        // terminator. The visible shoreline is then the real water/terrain intersection (sub-metre, follows the terrain),
+        // not the cell grid. Bounded so a flat lowland cannot be flooded.
+        int shoreAdded=0;
+        {
+            float Lo(int x,int z){float m=float.MaxValue;for(int dz=0;dz<=2;dz++)for(int dx=0;dx<=2;dx++){float g=Ground(ground,x+dx*.5f,z+dz*.5f);if(!float.IsNaN(g))m=Mathf.Min(m,g);}return m;}
+            var open=new List<Vector2Int>(cells.Keys);
+            for(int round=0;round<(NoShoreGrow?0:ShoreRounds)&&open.Count>0;round++)
+            {
+                var next=new Dictionary<Vector2Int,float>();var nextOpen=new List<Vector2Int>();
+                foreach(var cell in open)foreach(var d in directions)
+                {
+                    var p=cell+d;if(cells.ContainsKey(p)||next.ContainsKey(p))continue;
+                    float val=cells[cell];float lo=Lo(p.x,p.y);if(lo==float.MaxValue)continue;
+                    if(lo<=val+.05f){next[p]=val;nextOpen.Add(p);}
+                    else{float hi=Ground(ground,p.x+.5f,p.y+.5f);if(!float.IsNaN(hi)&&hi<=val+.8f)next[p]=val;}
+                }
+                foreach(var pair in next){cells[pair.Key]=pair.Value;added.Add(pair.Key);shoreAdded++;}
+                open=nextOpen;
+            }
+        }
         int Corner(Vector2Int p)
         {
             if(corners.TryGetValue(p,out int id))return id;
@@ -72,15 +171,20 @@ public static class ValleyRiverV3
             id=verts.Count;corners[p]=id;verts.Add(rs.transform.InverseTransformPoint(new Vector3(p.x,sum/count,p.y)));uv.Add(new Vector2(p.x*.1f,p.y*.1f));return id;
         }
         foreach(var p in added){int a=Corner(p),b=Corner(p+Vector2Int.right),c=Corner(p+Vector2Int.one),d=Corner(p+Vector2Int.up);tris.AddRange(new[]{a,d,c,a,c,b});}
-        mesh.SetVertices(verts);mesh.SetUVs(0,uv);mesh.SetTriangles(tris,0);mesh.RecalculateNormals();mesh.RecalculateBounds();
+        string cutLog="legacy (cut disabled)";var shoreColors=Legacy?null:CutAndShore(rs.transform,ground,verts,uv,tris,out cutLog);
+        mesh.Clear();mesh.indexFormat=IndexFormat.UInt32;mesh.SetVertices(verts);mesh.SetUVs(0,uv);if(shoreColors!=null)mesh.SetColors(shoreColors);mesh.SetTriangles(tris,0);mesh.RecalculateNormals();mesh.RecalculateBounds();
         rs.GetComponent<MeshFilter>().sharedMesh=Save(mesh,Dir+"Hub_RiverSurface_V3.asset");EditorUtility.SetDirty(rs.GetComponent<MeshFilter>());
         rs.GetComponent<Renderer>().shadowCastingMode=ShadowCastingMode.Off;
+        if(SurfaceOnly){AssetDatabase.SaveAssets();UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(rs.scene);return "V3 surface only: "+cutLog+"; shore cells grown "+shoreAdded;}
 
         // Keep original spline data and all waterfall geometry. Only its raised downstream
         // render faces are removed; leaving these would draw a second surface over V3.
+        int removed=0;
+        // water2: the user emptied the old WaterSpline mesh (replaced by WaterSpline_new). Do not resurrect it on a rebuild.
+        if(ws.GetComponent<MeshFilter>().sharedMesh){
         var original=AssetDatabase.LoadAssetAtPath<Mesh>(Dir+"WaterSpline_Source_V2.asset");
         if(!original){original=Object.Instantiate(ws.GetComponent<MeshFilter>().sharedMesh);original.name="WaterSpline_Source_V2";AssetDatabase.CreateAsset(original,Dir+"WaterSpline_Source_V2.asset");}
-        var wm=Object.Instantiate(original);wm.name="WaterSpline_V3";var wv=wm.vertices;int removed=0;
+        var wm=Object.Instantiate(original);wm.name="WaterSpline_V3";var wv=wm.vertices;
         for(int sub=0;sub<wm.subMeshCount;sub++)
         {
             var indices=original.GetTriangles(sub);var keep=new List<int>();
@@ -94,12 +198,13 @@ public static class ValleyRiverV3
         }
         wm.RecalculateBounds();ws.GetComponent<MeshFilter>().sharedMesh=Save(wm,Dir+"WaterSpline_V3.asset");EditorUtility.SetDirty(ws.GetComponent<MeshFilter>());
         ws.GetComponent<Renderer>().shadowCastingMode=ShadowCastingMode.Off;
+        }
         FixBankPaint();
         int grass=ClearGrass(undo);string dock=FixDock(root,archive,ground);int plants=ClearPlants(archive,rs.GetComponent<MeshFilter>(),ground);
         ConfigureOutlines();
         AssetDatabase.SaveAssets();string mask=ValleyBuilder.BuildWaterMask();
         UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(rs.scene);
-        return "V3: "+added.Count+" bank cells added, "+removed+" raised spline faces removed; "+grass+" grass points removed; "+plants+" submerged plants archived; "+dock+"; "+mask;
+        return "V3: "+cutLog+"; shore cells grown "+shoreAdded+"; "+added.Count+" bank cells added, "+removed+" raised spline faces removed; "+grass+" grass points removed; "+plants+" submerged plants archived; "+dock+"; "+mask;
     }
     static void ConfigureOutlines()
     {

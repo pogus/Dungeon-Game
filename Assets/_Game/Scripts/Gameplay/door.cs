@@ -1,6 +1,8 @@
 using UnityEngine;
 
-public class Door : MonoBehaviour
+// Animator-based door (dungeon doors). Village houses use HouseDoor, which is networked; this one is
+// still local-only. Both work with the E key through IInteractable / DoorInteractor.
+public class Door : MonoBehaviour, IInteractable
 {
     private Animator animator;
     private bool isOpen = false;
@@ -9,6 +11,14 @@ public class Door : MonoBehaviour
     {
         animator = GetComponentInChildren<Animator>();
     }
+
+    void OnEnable() { DoorInteractor.Register(this); }
+    void OnDisable() { DoorInteractor.Unregister(this); }
+
+    public string Prompt => isOpen ? "E - Close door" : "E - Open door";
+    public Vector3 InteractPoint => transform.position;
+    public float InteractRange => 2.5f;
+    public void Interact() { RequestToggle(); }
 
     public void RequestToggle()
     {
@@ -19,7 +29,7 @@ public class Door : MonoBehaviour
 
     public void ToggleDoor()
     {
-        if (isAnimating) return;
+        if (isAnimating || animator == null) return;
 
         isOpen = !isOpen;
         isAnimating = true;

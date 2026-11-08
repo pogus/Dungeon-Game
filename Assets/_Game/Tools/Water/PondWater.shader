@@ -13,6 +13,11 @@ Shader "Custom/URP/PondWater"
 
         _FoamAmount ("Edge Foam Amount", Range(0, 2)) = 1.1
         _FoamWidth ("Foam Width", Range(0.1, 3)) = 0.8
+        _FoamNoise ("Foam Breakup", Range(0, 1)) = 0.5
+        _FoamNoiseScale ("Foam Breakup Scale", Float) = 0.7
+        _FoamMax ("Foam Max Opacity", Range(0, 1)) = 0.55
+        _FoamInterior ("Foam Strength Away From Shore", Range(0, 1)) = 0.3
+        _PoolColor ("Waterfall Pool Blend Colour", Color) = (0.17, 0.42, 0.62, 1.0)
         _Smoothness ("Smoothness", Range(0, 1)) = 0.92
         _Opacity ("Opacity", Range(0.4, 1)) = 0.9
     }
@@ -49,6 +54,11 @@ Shader "Custom/URP/PondWater"
                 float _WaveSpeed;
                 float _FoamAmount;
                 float _FoamWidth;
+                float _FoamNoise;
+                float _FoamNoiseScale;
+                float _FoamMax;
+                float _FoamInterior;
+                float4 _PoolColor;
                 float _Smoothness;
                 float _Opacity;
             CBUFFER_END
@@ -62,6 +72,7 @@ Shader "Custom/URP/PondWater"
                 float3 normalOS : NORMAL;
                 float4 tangentOS : TANGENT;
                 float2 uv : TEXCOORD0;
+                float4 color : COLOR;
             };
 
             struct Varyings
@@ -74,6 +85,8 @@ Shader "Custom/URP/PondWater"
                 float3 bitangentWS : TEXCOORD4;
                 float4 screenPos : TEXCOORD5;
                 float fogFactor : TEXCOORD6;
+                float vertexAlpha : TEXCOORD7;
+                float shoreProx : TEXCOORD8;
             };
 
             Varyings vert(Attributes input)
@@ -87,9 +100,24 @@ Shader "Custom/URP/PondWater"
                 o.tangentWS = n.tangentWS;
                 o.bitangentWS = n.bitangentWS;
                 o.uv = input.uv;
+                o.vertexAlpha = input.color.a;   // river mesh fades its cut end into the waterfall pool; meshes without colours read white = 1
+                o.shoreProx = input.color.g;   // generator: 1 within ~1.5 m of the mesh edge (the shore), fading to 0 inside; meshes without colours read white = 1
                 o.screenPos = ComputeScreenPos(v.positionCS);
                 o.fogFactor = ComputeFogFactor(v.positionCS.z);
                 return o;
+            }
+
+            float Hash21(float2 p)
+            {
+                p = frac(p * float2(123.34, 456.21));
+                p += dot(p, p + 45.32);
+                return frac(p.x * p.y);
+            }
+            float ValueNoise(float2 p)
+            {
+                float2 i = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(Hash21(i), Hash21(i + float2(1, 0)), f.x), lerp(Hash21(i + float2(0, 1)), Hash21(i + float2(1, 1)), f.x), f.y);
             }
 
             half4 frag(Varyings input) : SV_Target
@@ -111,12 +139,20 @@ Shader "Custom/URP/PondWater"
                 float surfaceDepth = LinearEyeDepth(input.positionCS.z, _ZBufferParams);
                 float depthDiff = sceneDepth - surfaceDepth;
 
-                float edgeFoam = 1.0 - saturate(depthDiff / _FoamWidth);
-                edgeFoam = saturate(edgeFoam * _FoamAmount);
-                edgeFoam = smoothstep(0.1, 0.7, edgeFoam);
+                // Foam spans the whole _FoamWidth band (strongest at the bank, fading smoothly out), with a gentle
+                // value-noise breakup that only drifts slowly (no time-varying amplitude, so nothing can flicker).
+                float band = 1.0 - saturate(depthDiff / _FoamWidth);
+                float2 np = input.positionWS.xz * _FoamNoiseScale + float2(_Time.y * 0.02, -_Time.y * 0.015);
+                float nz = ValueNoise(np) * 0.65 + ValueNoise(np * 2.7 + 13.1) * 0.35;
+                float edgeFoam = band * _FoamAmount + (nz - 0.5) * _FoamNoise * saturate(band * 3.0);
+                // cap: foam is a soft translucent line, never solid white; weaker in the middle of wide shallow reaches (under bridges)
+                edgeFoam = smoothstep(0.12, 0.8, edgeFoam) * input.vertexAlpha * _FoamMax * lerp(_FoamInterior, 1.0, saturate(input.shoreProx));
 
                 half4 col = lerp(_DeepColor, _ShallowColor, saturate(depthDiff * 0.5));
                 col = lerp(col, _FoamColor, edgeFoam);
+                // vertexAlpha < 1 only on the river mesh near the waterfall pool: blend towards the pool colour so the two water materials meet softly
+                float pool = 1.0 - input.vertexAlpha;
+                col = lerp(col, _PoolColor, pool);
                 col.a *= _Opacity;
 
                 InputData inputData = (InputData)0;
@@ -135,6 +171,8 @@ Shader "Custom/URP/PondWater"
                 surfaceData.normalTS = normalTS;
 
                 half4 finalColor = UniversalFragmentPBR(inputData, surfaceData);
+                // Sun-lit PBR turns the pale foam beige (reads as sand); pull it back towards the flat foam colour so it reads white.
+                finalColor.rgb = lerp(finalColor.rgb, _FoamColor.rgb, edgeFoam * 0.7);
                 finalColor.a = col.a;
                 finalColor.rgb = MixFog(finalColor.rgb, inputData.fogCoord);
                 return finalColor;

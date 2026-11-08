@@ -119,7 +119,11 @@ Material:
     - _DstBlendAlpha: 10
     - _EnvironmentReflections: 1
     - _FoamAmount: 2
-    - _FoamWidth: 0.8
+    - _FoamInterior: 0.3
+    - _FoamMax: 0.55
+    - _FoamNoise: 0.5
+    - _FoamNoiseScale: 0.7
+    - _FoamWidth: 0.7
     - _GlossMapScale: 0
     - _Glossiness: 0
     - _GlossyReflections: 0
@@ -149,6 +153,7 @@ Material:
     - _DeepColor: {r: 0.049999982, g: 0.14999998, b: 0.34999996, a: 0.95}
     - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
     - _FoamColor: {r: 0.9, g: 0.95, b: 1, a: 0.9}
+    - _PoolColor: {r: 0.17, g: 0.42, b: 0.62, a: 1}
     - _ShallowColor: {r: 0.2, g: 0.5019608, b: 0.8, a: 0.8}
     - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
   m_BuildTextureStacks: []
