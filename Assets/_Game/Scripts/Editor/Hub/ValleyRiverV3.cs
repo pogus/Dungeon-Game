@@ -31,9 +31,9 @@ public static class ValleyRiverV3
     // The remaining V3 is flattened under the pool level near the cap and fades out (vertex alpha) over the last few metres so the
     // two water materials cross-blend instead of meeting in a hard diagonal seam. Constants come from the user's mesh; if they move the
     // waterfall again, update CapA / CapB / PoolY.
-    static readonly Vector2 CapA = new Vector2(-39.3f, 364.3f), CapB = new Vector2(-23.9f, 379.9f);
-    const float PoolY = 60.7f, CutOverlap = 3f, FadeIn = 10f, CutMaxX = -15f;
-    static float CapSide(Vector3 p)   // metres from the cap line, positive = upstream (towards the waterfall)
+    internal static readonly Vector2 CapA = new Vector2(-39.3f, 364.3f), CapB = new Vector2(-23.9f, 379.9f);
+    internal const float PoolY = 60.7f, CutOverlap = 3f, FadeIn = 10f, CutMaxX = -15f;
+    internal static float CapSide(Vector3 p)   // metres from the cap line, positive = upstream (towards the waterfall)
     {
         var d = CapB - CapA;
         return ((p.z - CapA.y) * d.x - (p.x - CapA.x) * d.y) / d.magnitude;
@@ -99,6 +99,8 @@ public static class ValleyRiverV3
     const int ShoreRounds = 8;
     public static bool NoShoreGrow;   // review only: skip the water3 shoreline growth (for before-screenshots)
     static bool SurfaceOnly;
+    public static bool DryRun;   // B1 review: build the B1 mesh in memory (ValleyRiverB1.LastMesh) and write nothing (scene, mesh assets untouched)
+    public static bool UseB1 = true;   // B1 (2026-11-08): contour-cut river mesh from ValleyRiverB1; false = old V3 surface (review only)
     public static bool Legacy;   // review only: rebuild without the water2 cut / shore changes (for before-screenshots)
     public static string ApplySurfaceOnly(){SurfaceOnly=true;try{return Apply();}finally{SurfaceOnly=false;}}
     public static string Apply()
@@ -172,10 +174,23 @@ public static class ValleyRiverV3
         }
         foreach(var p in added){int a=Corner(p),b=Corner(p+Vector2Int.right),c=Corner(p+Vector2Int.one),d=Corner(p+Vector2Int.up);tris.AddRange(new[]{a,d,c,a,c,b});}
         string cutLog="legacy (cut disabled)";var shoreColors=Legacy?null:CutAndShore(rs.transform,ground,verts,uv,tris,out cutLog);
+        if(UseB1&&!Legacy)
+        {
+            // B1: the V3 result above is only an in-memory level source now; the Hub_RiverSurface_V3 asset stays untouched as the archive.
+            var b1=ValleyRiverB1.Build(rs.transform,ground,verts,tris,out string b1Log);Object.DestroyImmediate(mesh);
+            if(DryRun){ValleyRiverB1.LastMesh=b1;return "DRY RUN (nothing written) B1 "+b1Log;}
+            var mfB1=rs.GetComponent<MeshFilter>();Undo.RecordObject(mfB1,"River B1");
+            mfB1.sharedMesh=Save(b1,ValleyRiverB1.MeshPath);EditorUtility.SetDirty(mfB1);
+            rs.GetComponent<Renderer>().shadowCastingMode=ShadowCastingMode.Off;
+            cutLog="B1 "+b1Log+"; paint: "+ValleyRiverB1.FadePaintUnderWater()+"; (V3 source: "+cutLog+")";
+        }
+        else
+        {
         mesh.Clear();mesh.indexFormat=IndexFormat.UInt32;mesh.SetVertices(verts);mesh.SetUVs(0,uv);if(shoreColors!=null)mesh.SetColors(shoreColors);mesh.SetTriangles(tris,0);mesh.RecalculateNormals();mesh.RecalculateBounds();
         rs.GetComponent<MeshFilter>().sharedMesh=Save(mesh,Dir+"Hub_RiverSurface_V3.asset");EditorUtility.SetDirty(rs.GetComponent<MeshFilter>());
         rs.GetComponent<Renderer>().shadowCastingMode=ShadowCastingMode.Off;
-        if(SurfaceOnly){AssetDatabase.SaveAssets();UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(rs.scene);return "V3 surface only: "+cutLog+"; shore cells grown "+shoreAdded;}
+        }
+        if(SurfaceOnly){AssetDatabase.SaveAssets();UnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(rs.scene);return "surface only: "+cutLog+"; shore cells grown "+shoreAdded;}
 
         // Keep original spline data and all waterfall geometry. Only its raised downstream
         // render faces are removed; leaving these would draw a second surface over V3.
@@ -200,6 +215,8 @@ public static class ValleyRiverV3
         ws.GetComponent<Renderer>().shadowCastingMode=ShadowCastingMode.Off;
         }
         FixBankPaint();
+        // B1: FixBankPaint derives from the pre-PackageF GroundPaint.asset; re-derive from the PackageF colours with the under-water fade.
+        if(UseB1&&!Legacy)ValleyRiverB1.FadePaintUnderWater();
         int grass=ClearGrass(undo);string dock=FixDock(root,archive,ground);int plants=ClearPlants(archive,rs.GetComponent<MeshFilter>(),ground);
         ConfigureOutlines();
         AssetDatabase.SaveAssets();string mask=ValleyBuilder.BuildWaterMask();

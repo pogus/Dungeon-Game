@@ -14,6 +14,8 @@ public class HouseDoor : NetworkBehaviour, IInteractable
 {
     [Tooltip("The hinge pivot that rotates. Its child holds the door mesh and the blocking collider.")]
     [SerializeField] private Transform hinge;
+    [Tooltip("Optional second leaf (double door). Swings the mirror way of the first: -openYaw. One HouseDoor drives both leaves, so there is still one networked SyncVar per door.")]
+    [SerializeField] private Transform hingeB;
     [SerializeField] private float closedYaw = 0f;
     [Tooltip("Positive swings the leaf outward (away from the room) for these houses.")]
     [SerializeField] private float openYaw = 95f;
@@ -98,10 +100,15 @@ public class HouseDoor : NetworkBehaviour, IInteractable
 
     private void ApplyPose()
     {
-        if (hinge == null) return;
         float e = Mathf.SmoothStep(0f, 1f, openAmount);
-        hinge.localRotation = Quaternion.Euler(0f, Mathf.Lerp(closedYaw, openYaw, e), 0f);
+        if (hinge != null)
+            hinge.localRotation = Quaternion.Euler(0f, Mathf.Lerp(closedYaw, openYaw, e), 0f);
+        if (hingeB != null)
+            hingeB.localRotation = Quaternion.Euler(0f, Mathf.Lerp(-closedYaw, -openYaw, e), 0f);
     }
+
+    /// <summary>Used by the editor door builder: the second leaf of a double door (null for a single door).</summary>
+    public void SetSecondHinge(Transform hingeBTransform) { hingeB = hingeBTransform; }
 
     /// <summary>Used by the editor builder.</summary>
     public void Configure(Transform hingeTransform, Vector3 localInteractPoint)
