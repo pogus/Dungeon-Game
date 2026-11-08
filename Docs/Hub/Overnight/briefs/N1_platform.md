@@ -1,0 +1,24 @@
+# N1 - Centre platform rebuild: temple altar with 3 orb pillars, runes and light beams (Owner: Astra, night 11-08/09)
+
+READ FIRST: Docs/Hub/Overnight/N_PROGRESS.md (where the last window stopped; update it after every step) and Docs/Hub/Overnight/N_RULES.md.
+
+## What the user wants (his words, 11-08)
+The valley's centre "mid platform" (a big square plinth, brown stone-dust top, a dark rim, two nested dark diamond rings inlaid in the top and a small cyan dashed diamond at the very centre; stairs on its sides that he added by hand and that are NOT aligned; shape is not nice) should be RECREATED:
+- nicer shape, correctly aligned stairs, a more MAGICAL look, with RUNES that can light up.
+- 3 PILLARS on the platform where players will later put ORBS/diamonds they find. When all 3 pillars hold their diamond, a MAGIC BEAM runs through the floor towards the temple and lights up, which will later activate the portal.
+- Build it for that: 3 clearly modelled orb sockets, one diamond/orb prop per socket (initially hidden), a beam/line path from the platform towards the temple/portal, all driven by a tiny script API (no gameplay networking yet, but keep state in one component so a PurrNet SyncVar can replace it later).
+
+## Finding the object (Astra cannot see images)
+It is in Lobby_scene near the valley centre, around the market/temple axis (the market ring is x~140, z~334..350; temple/portal under HUB_KeepersCourt/Layout/Portal/ExpeditionPortal). Use Unity_ManageScene GetHierarchy / Unity_ManageGameObject find (searching names with Plinth, Platform, Plaza, Forecourt, Dais, Center) and Camera captures to identify the platform with the two nested dark diamond rings. If you are NOT sure which object it is after a real search, write 'NEEDS_USER_INPUT: platform name' in N_PROGRESS.md, list the 3 best candidates with paths and positions, and STOP this package (move to N3). Do not guess and rebuild a wrong object. The user hand-edited the stairs and the temple area: archive (disable + move under _Archive_N1, never delete) what you replace, and record its original name and position in N_PROGRESS.md.
+
+## Build requirements
+- Same footprint and height as now (measure it first, record numbers), so everything around it keeps fitting. Soft, rounded corners or a stepped shape are fine; stone from our library: look in Docs/Hub/Overnight/assets_context.md and the catalog (D:/GameAssets, catalog/ASSET_GUIDE.md) for temple/ruin stone pieces; mix with the existing temple material style (see Assets/_Game/Art/Hub/ExpeditionB and the unified temple), cartoon look with black outlines like the rest of the scene.
+- Stairs: aligned to the platform edges, centred on the sides facing the temple and the market, proper rise/run (max 0.22 m rise), grounded to the terrain with foundations, the player controller (capsule r0.3 h1.8, step 0.35, slope 55) must walk up them: test with a CharacterController in edit mode like earlier packages and report 'N of N pass'.
+- Runes: an emissive rune ring inlaid on the platform top (use the two diamond ring motifs as the idea, as carved glyph shapes), driven by a material property (_RuneGlow 0..1) so they can fade up SLOWLY. NO flashing, flicker or strobing: slow eased fades only (1.5-3 s), and a very slow gentle pulse at most (period over 6 s, amplitude under 20 percent).
+- 3 pillars: stone pillars with an orb socket on top (a carved cup), placed at 120 degree spacing around the centre or at a design you justify, each at a clear distance from the stairs, with a trigger collider for later interaction. Each socket gets a hidden diamond/orb prop (an emissive crystal) that a script can enable.
+- Beam: when all three are filled, a light path along the floor from each pillar to the platform centre and onwards through the floor line towards the temple entrance (a glowing groove inlaid in the ground/paving; you may add a flat emissive strip or a LineRenderer under the paving), ending at the portal base. Slow fade-in only. Default state: OFF.
+- Script: Assets/_Game/Scripts/Gameplay/OrbAltar.cs (MonoBehaviour for now): bool[3] filled, SetFilled(int,bool), AllFilled, events OnAllFilled; drives _RuneGlow, the diamonds and the beam. Add a debug context menu 'Fill all' to test in the editor. Keep it simple and commented; single place to add PurrNet sync later.
+- Props must sit on surfaces (raycast to check), nothing floating, nothing clipping stairs.
+
+## Verify (mandatory, the user judges by eye)
+Take player-height (1.7 m) and above views: platform from the market side, from the temple side, a stair view, the 3 pillars empty, then with 'Fill all' the glowing runes and the beam; save them in Docs/Hub/Overnight/reports/N1_*.png; check the console for errors; write reports/N1.md with before/after and numbers. You cannot save the scene reliably: leave it dirty; Claude saves and checks. Do not report anything as done that you have not looked at in a render.
