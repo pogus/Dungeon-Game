@@ -342,6 +342,7 @@ public static class DoorVariants
                 bc.center = (cmin + cmax) * 0.5f; bc.size = new Vector3(cmax.x - cmin.x, cmax.y - cmin.y, Mathf.Max(0.12f, cmax.z - cmin.z)); bc.isTrigger = colTrig; col.gameObject.layer = colLayer;
                 // door2's frame (fb.size.x thick) : no collider needed
                 hingeR = null;
+                FitSingleLeaf(hingeF);
             }
 
             // HouseDoor wiring (single HouseDoor per door; second leaf via hingeB)
@@ -359,6 +360,42 @@ public static class DoorVariants
         EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
         log.Insert(0, "doors applied: " + done + "\n");
         return log.ToString();
+    }
+
+    // S1 (11-09): the Door_SinglePlank leaf left see-through slivers beside the frame posts and a thin gap at the top.
+    // The leaf is widened/raised by scaling its HINGE node (leaf + DoorCollider scale with it; HouseDoor only writes the
+    // hinge's localRotation, so swing and networking are untouched). Hinge x moves out by LeftBias of the extra width so
+    // both sides gain; the bottom edge stays on the sill.
+    public const float SingleWidthScale = 1.3f, SingleHeightScale = 1.02f, SingleLeftBias = 0.5f;
+
+    /// <summary>Idempotent: does nothing when the hinge already carries a non-identity scale.</summary>
+    public static bool FitSingleLeaf(Transform hinge)
+    {
+        if (hinge == null || !Mathf.Approximately(hinge.localScale.x, 1f) || !Mathf.Approximately(hinge.localScale.y, 1f)) return false;
+        var leaf = FindChild(hinge, "Leaf"); var inst = hinge.parent;
+        var mf = leaf.GetComponent<MeshFilter>();
+        float x0 = float.MaxValue, x1 = float.MinValue, y0 = float.MaxValue;
+        var q = hinge.localRotation; hinge.localRotation = Quaternion.identity;   // measure closed
+        foreach (var v in mf.sharedMesh.vertices)
+        {
+            var p = inst.InverseTransformPoint(leaf.TransformPoint(v));
+            x0 = Mathf.Min(x0, p.x); x1 = Mathf.Max(x1, p.x); y0 = Mathf.Min(y0, p.y);
+        }
+        hinge.localRotation = q;
+        float w = x1 - x0; var hp = hinge.localPosition;
+        hinge.localScale = new Vector3(SingleWidthScale, SingleHeightScale, 1f);
+        hinge.localPosition = new Vector3(hp.x - SingleLeftBias * (SingleWidthScale - 1f) * w, y0 - SingleHeightScale * (y0 - hp.y), hp.z);
+        return true;
+    }
+
+    [MenuItem("Tools/Reliquary/Doors/Refit Single Doors (needs write lock)")]
+    public static void RefitSingles()
+    {
+        int n = 0;
+        foreach (var t in Object.FindObjectsByType<Transform>(FindObjectsInactive.Include))
+            if (t.name == "Door_SinglePlank") { var h = FindChild(t, "Hinge_F"); Undo.RecordObject(h, "S1 door fit"); if (FitSingleLeaf(h)) n++; }
+        EditorSceneManager.MarkSceneDirty(SceneManager.GetActiveScene());
+        Debug.Log("[DoorVariants] refit single doors: " + n);
     }
 
     static void SetNode(Transform t, Matrix4x4 m, Vector3 pos)
