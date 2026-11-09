@@ -1,0 +1,99 @@
+REPAIR_F/Jetty_V3_Crafted_F pos=(169.00, 55.18, 307.60) rot=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00)
+ R Jetty_V3_Planks_F Center: (169.00, 55.07, 307.60), Extents: (1.20, 0.23, 6.20) mat=Assets/_Game/Art/Hub/Materials/Hub_Timber.mat
+ R Jetty_V3_Joinery_F Center: (169.00, 55.00, 307.60), Extents: (1.20, 1.35, 6.32) mat=Assets/_Game/Art/Hub/Materials/Hub_Timber.mat
+ R Jetty_V3_Footings_F Center: (169.00, 54.58, 307.60), Extents: (1.37, 0.93, 6.49) mat=Assets/_Game/Art/Hub/Materials/Hub_StoneCarved.mat
+ C Deck BoxCollider bounds=Center: (169.00, 55.20, 307.60), Extents: (1.20, 0.10, 6.20)
+ local center=(0.00, 0.03, 0.00) size=(2.40, 0.20, 12.40)
+ C Jetty_V3_Joinery_F MeshCollider bounds=Center: (169.00, 55.00, 307.60), Extents: (1.20, 1.35, 6.32)
+ C Jetty_V3_Footings_F MeshCollider bounds=Center: (169.00, 54.58, 307.60), Extents: (1.37, 0.93, 6.49)
+LIFE_Astra/Fishing_spot_dock_extension pos=(171.91, 55.30, 303.50) rot=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00)
+ R SM_Floor_LOD0 Center: (171.91, 55.27, 303.22), Extents: (1.70, 0.03, 1.70) mat=Assets/_Game/Art/Hub/Materials/Hub_Timber.mat
+ R SM_Floor_LOD1 Center: (171.91, 55.27, 303.50), Extents: (1.70, 0.03, 1.70) mat=Assets/_Game/Art/Hub/Life/M_36055ea4b1422a74ca1a03a2f350fdf9.mat
+ R SM_Floor_LOD2 Center: (171.91, 55.27, 303.50), Extents: (1.70, 0.03, 1.70) mat=Assets/_Game/Art/Hub/Life/M_36055ea4b1422a74ca1a03a2f350fdf9.mat
+ R SM_Floor_LOD3 Center: (171.91, 55.27, 303.50), Extents: (1.70, 0.03, 1.70) mat=Assets/_Game/Art/Hub/Life/M_36055ea4b1422a74ca1a03a2f350fdf9.mat
+ R SM_ThickBeam Center: (170.39, 54.48, 301.70), Extents: (0.16, 0.76, 0.14) mat=Assets/_Game/Art/Hub/Life/M_7bbd32d053ec37d469750796ac7231c6.mat
+ R SM_ThickBeam Center: (170.39, 54.48, 304.74), Extents: (0.16, 0.76, 0.14) mat=Assets/_Game/Art/Hub/Life/M_7bbd32d053ec37d469750796ac7231c6.mat
+ R SM_ThickBeam Center: (173.43, 54.48, 301.70), Extents: (0.16, 0.76, 0.14) mat=Assets/_Game/Art/Hub/Life/M_7bbd32d053ec37d469750796ac7231c6.mat
+ R SM_ThickBeam Center: (173.43, 54.48, 304.74), Extents: (0.16, 0.76, 0.14) mat=Assets/_Game/Art/Hub/Life/M_7bbd32d053ec37d469750796ac7231c6.mat
+ C Timber_working_deck BoxCollider bounds=Center: (171.91, 55.27, 303.50), Extents: (1.70, 0.03, 1.70)
+ local center=(0.00, 0.00, 0.00) size=(14.18, 0.24, 14.18)
+ C Grounded_dock_pile BoxCollider bounds=Center: (170.39, 54.48, 301.98), Extents: (0.16, 0.76, 0.14)
+ local center=(-0.03, 0.09, -0.59) size=(2.54, 0.54, 0.47)
+ C Grounded_dock_pile BoxCollider bounds=Center: (170.39, 54.48, 305.02), Extents: (0.16, 0.76, 0.14)
+ local center=(-0.03, 0.09, -0.59) size=(2.54, 0.54, 0.47)
+ C Grounded_dock_pile BoxCollider bounds=Center: (173.43, 54.48, 301.98), Extents: (0.16, 0.76, 0.14)
+ local center=(-0.03, 0.09, -0.59) size=(2.54, 0.54, 0.47)
+ C Grounded_dock_pile BoxCollider bounds=Center: (173.43, 54.48, 305.02), Extents: (0.16, 0.76, 0.14)
+ local center=(-0.03, 0.09, -0.59) size=(2.54, 0.54, 0.47)
+LIFE_Astra/H2_Fishing_Dock pos=(171.90, 55.30, 303.50) rot=(0.00, 0.00, 0.00) scale=(1.00, 1.00, 1.00)
+ R SM_WoodenCrate_LOD0 Center: (172.65, 55.60, 304.17), Extents: (0.34, 0.28, 0.25) mat=Assets/_Game/Art/Hub/Life/M_bd9cf995b3b1c464ca2e4d3be193f7f6.mat
+ R SM_WoodenCrate_LOD1 Center: (172.65, 55.60, 304.45), Extents: (0.34, 0.29, 0.25) mat=Assets/_Game/Art/Hub/Life/M_bd9cf995b3b1c464ca2e4d3be193f7f6.mat
+ R SM_WoodenCrate_LOD2 Center: (172.65, 55.60, 304.45), Extents: (0.34, 0.28, 0.25) mat=Assets/_Game/Art/Hub/Life/M_bd9cf995b3b1c464ca2e4d3be193f7f6.mat
+ R SM_WoodenCrate_LOD3 Center: (172.65, 55.60, 304.45), Extents: (0.34, 0.30, 0.26) mat=Assets/_Game/Art/Hub/Life/M_bd9cf995b3b1c464ca2e4d3be193f7f6.mat
+ R Fresh_catch Center: (172.65, 55.92, 304.45), Extents: (0.11, 0.03, 0.22) mat=Assets/_Game/Art/Hub/Life/M_edc02d7bfefce4f4aa6ce43033820cb4.mat
+ R Fish_barrel Center: (173.05, 55.70, 302.47), Extents: (0.38, 0.40, 0.38) mat=Assets/_Game/Art/Hub/Life/M_c787df8872815a9409da38ff612f94b8.mat
+ R SM_Rope01_LOD0 Center: (171.25, 55.38, 304.23), Extents: (0.24, 0.07, 0.32) mat=Assets/_Game/Art/Hub/Life/M_cc868b0f9bfb3d24787da9fa7ac840ed.mat
+ R SM_Rope01_LOD1 Center: (171.25, 55.38, 304.50), Extents: (0.24, 0.08, 0.32) mat=Assets/_Game/Art/Hub/Life/M_cc868b0f9bfb3d24787da9fa7ac840ed.mat
+ R SM_Rope01_LOD2 Center: (171.25, 55.38, 304.50), Extents: (0.24, 0.07, 0.32) mat=Assets/_Game/Art/Hub/Life/M_cc868b0f9bfb3d24787da9fa7ac840ed.mat
+ R SM_Rope01_LOD3 Center: (171.25, 55.38, 304.50), Extents: (0.24, 0.07, 0.32) mat=Assets/_Game/Art/Hub/Life/M_cc868b0f9bfb3d24787da9fa7ac840ed.mat
+ R SM_Bucket_LOD0 Center: (172.20, 55.52, 302.65), Extents: (0.21, 0.21, 0.21) mat=Assets/_Game/Art/Hub/Life/M_00215e9c119f41d41853352ab7f06342.mat
+ R SM_Bucket_LOD1 Center: (172.20, 55.52, 302.38), Extents: (0.21, 0.22, 0.21) mat=Assets/_Game/Art/Hub/Life/M_00215e9c119f41d41853352ab7f06342.mat
+ R SM_Bucket_LOD2 Center: (172.20, 55.51, 302.65), Extents: (0.22, 0.21, 0.22) mat=Assets/_Game/Art/Hub/Life/M_00215e9c119f41d41853352ab7f06342.mat
+ R SM_Bucket_LOD3 Center: (172.22, 55.52, 302.65), Extents: (0.20, 0.22, 0.22) mat=Assets/_Game/Art/Hub/Life/M_00215e9c119f41d41853352ab7f06342.mat
+ R Dock_post_lamp Center: (171.05, 56.13, 302.37), Extents: (0.52, 0.83, 0.55) mat=Assets/_Game/Art/Hub/Life/M_e7c5a8802c5ceed44ad9dda20f0d9dde.mat
+ R SM_LogPillar01_LOD0 Center: (171.40, 56.20, 304.72), Extents: (0.16, 0.90, 0.16) mat=Assets/_Game/Art/Hub/Life/M_cb2376cd32fb81149b25b0268e50bbac.mat
+ R SM_LogPillar01_LOD1 Center: (171.40, 56.20, 305.00), Extents: (0.16, 0.90, 0.16) mat=Assets/_Game/Art/Hub/Life/M_cb2376cd32fb81149b25b0268e50bbac.mat
+ R SM_LogPillar01_LOD2 Center: (171.40, 56.20, 305.00), Extents: (0.16, 0.90, 0.16) mat=Assets/_Game/Art/Hub/Life/M_cb2376cd32fb81149b25b0268e50bbac.mat
+ R SM_LogPillar01_LOD3 Center: (171.40, 56.20, 305.00), Extents: (0.16, 0.89, 0.16) mat=Assets/_Game/Art/Hub/Life/M_cb2376cd32fb81149b25b0268e50bbac.mat
+ R SM_LogPillar01_LOD0 Center: (172.80, 56.20, 304.72), Extents: (0.16, 0.90, 0.16) mat=Assets/_Game/Art/Hub/Life/M_cb2376cd32fb81149b25b0268e50bbac.mat
+ R SM_LogPillar01_LOD1 Center: (172.80, 56.20, 305.00), Extents: (0.16, 0.90, 0.16) mat=Assets/_Game/Art/Hub/Life/M_cb2376cd32fb81149b25b0268e50bbac.mat
+ R SM_LogPillar01_LOD2 Center: (172.80, 56.20, 305.00), Extents: (0.16, 0.90, 0.16) mat=Assets/_Game/Art/Hub/Life/M_cb2376cd32fb81149b25b0268e50bbac.mat
+ R SM_LogPillar01_LOD3 Center: (172.80, 56.20, 305.00), Extents: (0.16, 0.89, 0.16) mat=Assets/_Game/Art/Hub/Life/M_cb2376cd32fb81149b25b0268e50bbac.mat
+ R Drying_rack_crossbar Center: (172.10, 56.95, 304.72), Extents: (0.83, 0.05, 0.05) mat=Assets/_Game/Art/Hub/Materials/Hub_Timber.mat
+ R SM_Rope02_LOD0 Center: (172.10, 56.60, 304.72), Extents: (0.10, 0.38, 0.47) mat=Assets/_Game/Art/Hub/Life/M_cc868b0f9bfb3d24787da9fa7ac840ed.mat
+ R SM_Rope02_LOD1 Center: (172.10, 56.60, 304.99), Extents: (0.10, 0.38, 0.47) mat=Assets/_Game/Art/Hub/Life/M_cc868b0f9bfb3d24787da9fa7ac840ed.mat
+ R SM_Rope02_LOD2 Center: (172.10, 56.60, 305.00), Extents: (0.10, 0.38, 0.47) mat=Assets/_Game/Art/Hub/Life/M_cc868b0f9bfb3d24787da9fa7ac840ed.mat
+ R SM_Rope02_LOD3 Center: (172.10, 56.60, 305.00), Extents: (0.10, 0.38, 0.47) mat=Assets/_Game/Art/Hub/Life/M_cc868b0f9bfb3d24787da9fa7ac840ed.mat
+ C Fish_crate BoxCollider bounds=Center: (172.65, 55.60, 304.45), Extents: (0.34, 0.30, 0.26)
+ local center=(0.00, 0.26, 0.06) size=(0.63, 0.55, 0.49)
+ C Fish_barrel BoxCollider bounds=Center: (173.05, 55.70, 302.47), Extents: (0.38, 0.40, 0.38)
+ local center=(0.00, 0.51, 0.00) size=(0.98, 1.02, 0.98)
+ C Coiled_mooring_rope BoxCollider bounds=Center: (171.25, 55.38, 304.50), Extents: (0.24, 0.08, 0.32)
+ local center=(0.00, 0.04, 0.08) size=(0.43, 0.13, 0.57)
+ C Dock_post_lamp BoxCollider bounds=Center: (171.05, 56.13, 302.37), Extents: (0.52, 0.83, 0.55)
+ local center=(0.00, 0.91, 0.00) size=(1.16, 1.85, 1.24)
+ C Drying_rack_post_0 BoxCollider bounds=Center: (171.40, 56.20, 305.00), Extents: (0.16, 0.90, 0.17)
+ local center=(-0.01, 1.10, 0.00) size=(0.39, 2.21, 0.41)
+ C Drying_rack_post_1 BoxCollider bounds=Center: (172.80, 56.20, 305.00), Extents: (0.16, 0.90, 0.17)
+ local center=(-0.01, 1.10, 0.00) size=(0.39, 2.21, 0.41)
+ C Drying_rack_crossbar BoxCollider bounds=Center: (172.10, 56.95, 304.72), Extents: (0.82, 0.04, 0.05)
+ local center=(0.00, 0.00, 0.00) size=(1.00, 1.00, 1.00)
+ C Rope_on_rack BoxCollider bounds=Center: (172.10, 56.60, 305.00), Extents: (0.10, 0.38, 0.48)
+ local center=(0.04, 0.06, -0.03) size=(0.57, 0.13, 0.46)
+RAY x169 z299: ground=53,83535; 
+RAY x169 z300: ground=53,835; 
+RAY x169 z301: ground=53,83466; 
+RAY x169 z302: ground=53,83431; Deck=55,3; 
+RAY x169 z303: ground=53,83397; Deck=55,3; 
+RAY x169 z304: ground=53,83362; Deck=55,3; 
+RAY x169 z305: ground=53,83328; Deck=55,3; 
+RAY x169 z306: ground=53,83293; Deck=55,3; 
+RAY x169 z307: ground=53,83259; Deck=55,3; 
+RAY x169 z308: ground=53,83224; Deck=55,3; 
+RAY x169 z309: ground=53,8319; Deck=55,3; 
+RAY x169 z310: ground=53,83155; Deck=55,3; 
+RAY x169 z311: ground=53,83121; Deck=55,3; 
+RAY x169 z312: ground=54,03742; Deck=55,3; 
+RAY x169 z313: ground=54,7073; Deck=55,3; 
+RAY x169 z314: ground=55,37718; Tread_Dock_19=55,56991; 
+RAY x169 z315: ground=56,04705; Tread_Dock_17=55,94728; 
+RAY x169 z316: ground=56,71693; Tread_Dock_14=56,51333; 
+RAY x169 z317: ground=57,3711; Tread_Dock_12=56,8907; 
+RAY x169 z318: ground=57,92899; Tread_Dock_10=57,26807; 
+RAY x169 z319: ground=58,20972; Tread_Dock_8=57,64544; 
+RAY x169 z320: ground=58,49044; Tread_Dock_6=58,0228; 
+RAY x169 z321: ground=58,77117; Tread_Dock_4=58,40017; 
+RAY x169 z322: ground=59,0519; Tread_Dock_2=58,77754; 
+RAY x169 z323: ground=59,3036; Tread_Dock_0=59,15491; 
+RAY x169 z324: ground=59,48509; 
+RAY x169 z325: ground=59,42001; 

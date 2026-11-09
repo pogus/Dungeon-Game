@@ -24,6 +24,9 @@ public static class ValleyRiverB1
     const string PaintSource = "Assets/_Game/Art/Hub/PackageF/GroundPaint_F_Colors.asset";
     const string PaintOut = "Assets/_Game/Art/Hub/PackageF/GroundPaint_F_River_B1.asset";
     const float Res = .5f, Bury = .15f, Reach = 8f, MaxWaterY = 66f, DepthRange = 4f;
+    // N8 2026-11-09: cap the pool at the waterfall foot so the flat meadow NE of it (ground 59.85-59.9) stays dry.
+    // The smoothed profile peaked at 60.50 there and reaches 59.5 by itself around s=15 m, so only the first reach is flattened.
+    const float FootMaxLevel = 59.55f;
     public static string LastStats = "";
 
     // last built field (for the paint fade and for measuring)
@@ -150,7 +153,7 @@ public static class ValleyRiverB1
         { int first = -1; for (int b = 0; b < bins; b++) if (!float.IsNaN(prof[b])) { if (first < 0) for (int q = 0; q < b; q++) prof[q] = prof[b]; else for (int q = first + 1; q < b; q++) prof[q] = Mathf.Lerp(prof[first], prof[b], (q - first) / (float)(b - first)); first = b; }
           for (int q = first + 1; q < bins; q++) prof[q] = prof[first]; }
         var L = new float[bins];
-        for (int b = 0; b < bins; b++) { float sum = 0, wsum = 0; for (int o = -9; o <= 9; o++) { int q = Mathf.Clamp(b + o, 0, bins - 1); float w = Mathf.Exp(-o * o / 18f); sum += prof[q] * w; wsum += w; } L[b] = sum / wsum; }
+        for (int b = 0; b < bins; b++) { float sum = 0, wsum = 0; for (int o = -9; o <= 9; o++) { int q = Mathf.Clamp(b + o, 0, bins - 1); float w = Mathf.Exp(-o * o / 18f); sum += prof[q] * w; wsum += w; } L[b] = Mathf.Min(sum / wsum, FootMaxLevel); }
         float Level(float sv) { if (float.IsNaN(sv)) return float.NaN; float f = Mathf.Clamp(sv, 0, bins - 1.001f); int b = (int)f; return Mathf.Lerp(L[b], L[b + 1], f - b); }
         float Slope(float sv) { float f = Mathf.Clamp(sv, 1, bins - 2.001f); int b = (int)f; return Mathf.Abs(L[b + 1] - L[b - 1]) * .5f; }
 

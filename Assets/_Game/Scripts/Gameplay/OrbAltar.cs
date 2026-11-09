@@ -11,6 +11,7 @@ public sealed class OrbAltar : MonoBehaviour
     public Renderer[] beams = new Renderer[0];
     [Range(1.5f, 3f)] public float fadeSeconds = 2.5f;
     public UnityEvent OnAllFilled = new UnityEvent();
+    public UnityEvent OnNoLongerFilled = new UnityEvent();
     public bool AllFilled => filled != null && filled.Length == 3 && filled[0] && filled[1] && filled[2];
     private float progress;
     private double lastTime;
@@ -25,6 +26,7 @@ public sealed class OrbAltar : MonoBehaviour
         filled[index] = value;
         ApplyDiamonds();
         if (!wasComplete && AllFilled) OnAllFilled.Invoke();
+        if (wasComplete && !AllFilled) OnNoLongerFilled.Invoke();
 #if UNITY_EDITOR
         if (!Application.isPlaying) { UnityEditor.EditorUtility.SetDirty(this); UnityEditor.EditorApplication.QueuePlayerLoopUpdate(); }
 #endif
