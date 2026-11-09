@@ -60,3 +60,7 @@ SAVED N4(removable)+N5+N6+N7+waterfall end 20:06 by Claude, backup Lobby_scene_2
 2026-11-10 00:21 P3a DONE+reviewed OK (R3 body 1146 tris, I-pillars, 28 RuneSquares, commit 8afe033). NEXT: P3b vines/reliefs/braziers (Opus).
 2026-11-10 00:22 P3b started (Opus): scene clean at start, backup Lobby_scene_20261110_pre_P3b.unity.
 2026-11-10 00:44 DONE P3b (Opus): 32 relief panels + 4 rune columns + 8 frieze strips + 6 silhouettes (2870 v), 2 braziers + moss (922 v), 86 vines (5864 v). Scene saved, backup Lobby_scene_20261110_P3b_saved.unity, console 0 errors. Report reports/P3b.md. Compile + renders only, not a play-test.
+2026-11-10 00:45 P3b DONE+reviewed OK (32 relief panels, vines 5864v, braziers, commit 3a7ff0d). NEXT: P4 portal remake (Opus).
+
+- 2026-11-10 P4 portal remake: TEMPLE_Expedition/P4_Portal (PortalFX, Activation 0..1), square frame 1176 v + rings 10/14/18 6220 v, shots reports/P4_v2_*, report reports/P4.md. N4 untouched. Scene saved + backups/Lobby_scene_20261110_P4_saved.unity.
+DONE P4
