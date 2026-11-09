@@ -1,0 +1,384 @@
+OpenAI Codex v0.166.0
+--------
+workdir: C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a1bd3c-0bf7-7380-9829-c9f0262de9b3
+--------
+user
+# N3 - A nicer water shader for the river (Owner: Astra, night 11-08/09). SHADER AND MATERIAL FILES ONLY: no scene edits.
+
+READ FIRST: Docs/Hub/Overnight/N_PROGRESS.md and N_RULES.md.
+
+## Goal
+The river (HUB_KeepersCourt/Water/RiverSurface, mesh Hub_RiverSurface_V3, material Assets/_Game/Art/Hub/Materials/Hub_PondWater.mat, shader Assets/_Game/Tools/Water/PondWater.shader) should look better than a flat blue sheet with a foam line: small waves/ripples and gentle movement, some CLEARNESS (see the river bed in shallow water near the shore, deeper and darker towards the middle), soft sky reflection (fresnel), a subtle sun glint. Keep the cartoon look (the scene has black outlines and soft colours), stay cheap enough for mid hardware (PC first; mobile is NOT a goal now).
+
+## Keep (do not break)
+- The depth-based shore foam, _FoamMax (cap 0.55), _FoamInterior and the vertex-colour.g 'shore proximity' input that ValleyRiverV3.cs writes. White foam all over the bridges was a bug: foam must stay a thin soft line at banks and posts.
+- The vertex alpha fade (soft join with the waterfall pool) and _PoolColor.
+- Do NOT edit SplineRiver.shader / SplineWaterfall.shader / SplineWaterfall.mat / WaterSpline_new: that is the user's own waterfall.
+- NO flashing or flicker (slow movement only; wave speed low; no strobing specular).
+- Work on a COPY first: create PondWater2.shader + Hub_PondWater2.mat, test them by assigning to RiverSurface, and keep the original shader and material untouched so the user can switch back (the user may also later remake the river mesh; the shader must only rely on the existing vertex data + depth + normals, nothing exotic).
+
+## Suggested ingredients (use judgement)
+- Two scrolling normal maps (Assets/_Game/Tools/Water/WaterNormal.png exists) at different scales/directions, low strength; flow direction can follow the river (+x to -z, check the mesh) or be generic.
+- Colour by depth: shallow tint (turquoise, bed visible through transparency) -> deep tint, using scene depth (URP depth texture is on for the PC quality level).
+- Fresnel edge brighten, tiny specular highlight from the main light, cartoon-quantised if it suits the scene.
+- Small vertex-free wave motion is not needed (the mesh is 1 m cells): do it in normals only.
+
+## Verify
+Screenshots (Camera capture) at 1.7 m and from above at 6 spots: at the waterfall pool, under both bridges, a wide bend, a shallow bank and a deep centre, saved to Docs/Hub/Overnight/reports/N3_*.png with a before set; console 0 errors; report reports/N3.md. Use Sol later for a critique if wanted (Claude will do that). Leave the choice (copy vs original) clear in the report. No scene saving needed unless you changed the material assignment: say so.
+
+codex
+I’ll read the overnight rules and water implementation, then create separate shader and material copies. I’ll check whether Unity camera capture is available before attempting the visual verification.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git status --short; Get-Content Docs/Hub/Overnight/N_PROGRESS.md; Get-Content Docs/Hub/Overnight/N_RULES.md; Get-Content C:/Users/pontu/.claude/projects/C--Windows-System32/memory/MEMORY.md; Get-Content C:/Users/pontu/.claude/skills/shifting-reliquary/SKILL.md' in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+ succeeded in 2129ms:
+ M Assets/_Game/Art/Skybox/Space/spacecustom.mat
+ M Docs/Hub/UNITY_WRITE_OWNER.txt
+?? Docs/Hub/Overnight/logs/N3_water_shader-night-1.log.err
+?? Docs/Hub/Overnight/logs/N3_water_shader-night-2.log.err
+?? Docs/Hub/backups/Lobby_scene_20261108_1951_user_h2_adjusted.unity
+?? Docs/Hub/backups/Lobby_scene_20261108_2020_doors_done.unity
+?? Docs/Hub/backups/Lobby_scene_20261108_2224_B1B2B3.unity
+?? Docs/Hub/backups/Lobby_scene_20261108_pre_water2.unity
+?? Docs/Hub/backups/Lobby_scene_20261108_pre_water3.unity
+?? Docs/Hub/backups/Lobby_scene_H2_20261108.unity
+?? Docs/Hub/backups/Lobby_scene_pre_N3_20261108_2205.unity
+# N progress (shared by all Astra windows; newest line at the bottom; keep NEXT current)
+
+2026-11-08 22:30 setup by Claude. Packages: N3 water shader (assets only, safe first), N1 centre platform (needs object identified), N2 temple bridge.
+NEXT: start N3 (briefs/N3_water_shader.md), then N1, then N2.
+SAVED B1+B2B3 22:24 (river mesh B1, door variants B2, window fit B3; backup Lobby_scene_20261108_2224_B1B2B3.unity; east reach staircase + checker squares + outline lines in water still open)
+# Rules for every Astra window (night 11-08/09 and later)
+
+1. You are in a fresh process each window: you do NOT remember the last one. Read N_PROGRESS.md first, continue from its 'NEXT' line, and after EVERY step append one line (what, object paths, numbers, files) and update NEXT. Work in small steps: a window is only about 15-20 minutes before the ChatGPT limit stops you.
+2. One writer: the script holds Docs/Hub/UNITY_WRITE_OWNER.txt for you. You may read freely.
+3. The user's hand work is sacred: do not touch the house interiors (LIFE_Astra/H2_*), doors (HouseDoor), roofs, the user's waterfall (WaterSpline_new, SplineRiver/SplineWaterfall shaders, waterfoam* particle systems and their _USER_ORIGINAL copies), the stairs he added unless a brief says so. Archive, never delete: disable and move replaced things under an _Archive_<package> object and note their old names/positions.
+4. Do NOT save or switch scenes (Claude saves after checking). Leave it dirty. Tools you have: Unity_RunCommand, ManageGameObject, ManageScene (read), ManageAsset, FindProjectAssets, Camera_Capture, console. You cannot see images: judge by measured numbers (raycasts, bounds, collider tests) and describe what the captures should show; Claude and Sol review the pictures.
+5. Look and measure before building; measure again after (floating props: raycast to the surface). Do not claim done what you have not verified. Never leave compile errors in the console.
+6. No flashing, flicker or strobing in any effect: slow eased fades only. No military themes anywhere.
+7. Reuse: Docs/Hub/Overnight/assets_context.md, prep/*.md, Assets/_Game/Scripts/Editor/Hub/*.cs helpers. New editor helpers go in Assets/_Game/Scripts/Editor/Hub/ (guarded with #if UNITY_EDITOR), runtime scripts in Assets/_Game/Scripts/Gameplay/.
+8. Each finished package: write reports/<N>.md (what changed, numbers, screenshot paths, what is unverified) and add the line 'DONE <N>' to N_PROGRESS.md.
+- (Index hubs below hold the full one-liners. Add a new memory's line to its hub-*.md; only START-HERE-critical or always-needed rules go in this file.)
+- [Always ship a published HTML page with a finished asset](feedback-asset-html-page-always.md) â€” the user reviews 3D work on their phone
+- [Never propose paid tooling â€” trials included](feedback-no-paid-tooling.md) â€” cost is the FIRST gate; say what free-only costs
+- [User is in Sweden/EU](user-location-sweden-eu.md) â€” check any license's territorial exclusions against this first, before
+- [What drains the weekly limit](project-token-drain-20260922.md) â€” 10-27: one Unity session past 250k ctx = 33%, Opus lanes
+- [Secrets never pass through the agent](feedback-secrets-never-through-agent.md) â€” user pastes keys into a visible prompt on the
+- [No military topics, any lane](feedback-no-military-topics.md) â€” user said it twice; enforced 09-29 in scout seeds + night
+- [No flashing or flicker, ever](feedback-no-flashing-motion.md) â€” 41 Neon Alley got an epilepsy warning; slow fades only, one
+- [User role: I'm their social media manager](user-role-social-media-manager.md) â€” goal views->followers->cash; I decide rulesets
+- [The Shifting Reliquary: skill + agent](project-shifting-reliquary.md) â€” START HERE for the game/Dungeon-Game: load skill
+- [Improvement plan 11-02 (online tools research)](project-improvement-plan-20261102-online-tools.md) â€” START HERE for 'the plan': steps 1-6 + Obsidian probe done; opening A/B 11-05..11-11 judge 11-14; Fox-on-Sonnet decide 11-06
+- [Reliquary overhaul state 11-04](project-reliquary-overhaul-state-20261104.md) â€” START HERE: A-F+H saved, H2 waits for Astra Sun 11-08 18:11; resume command inside
+- [Pi + PIMP hardware and infrastructure](hub-hw.md) â€” 17 memories: Pi Station (Raspberry Pi), PIMP (5900X/3090), SSD vault, Wi-Fi, thermal guard, power loss, ComfyUI, Jarvis hub, Immich, Pi deploy/push traps, schtasks
+- [Night window and automation schedule](hub-night.md) â€” 11 memories: night queue, 03:30 stand-down, no-sleep flag, PIMP wake, cron times, night lane changes/audits, night checks, why a night did nothing
+- [Video pipeline, YouTube, AI video tools](hub-video.md) â€” 15 memories: YouTube upload/quality gate/release gate, B-roll, long-form, renderer 1.1/2.0, Kling/Seedance/OmniRoute verdicts, channel analytics, camera motion, music
+- [Short-form lanes and viral playbook](hub-lanes.md) â€” 18 memories: Fox Files, kinetic shorts, ElevenLabs AI Studio, Meta/IG/FB reels, TikTok, Pinterest, ads lane, CapCut, publishing text rules, viral posts/watch, lane scoreboard
+- [Business, plans, trading, campervan](hub-biz.md) â€” 6 memories: Etsy, business audit, 30-day plan, improvement plan 10-04, paper trading/Alpaca/ISK, campervan shortlist
+- [Websites and web games](hub-web.md) â€” 6 memories: eimazings.com, Website 3.0, The Wall design, admin dashboard, cross-platform panel, Snong web build, stale-cache trap
+- [Unity games: Reliquary/Dungeon-Game, hub, repos](hub-game.md) â€” 10 memories: Dungeon-Game repo, movement pass, Keepers Court hub, ground redesign, overnight runner, Unity MCP, Unity import traps, placement, YuTH branch
+- [3D assets, characters, creatures, asset library](hub-assets.md) â€” 13 memories: D:/GameAssets, asset library app, Mixamo, Tripo workflow, elf characters, creature rigging, Anything World, image licences
+- [AI tools, skills, keys, graphify, caveman, Codex](hub-tools.md) â€” 8 memories: graphify, caveman, superpowers skills, Codex/GPT link, OpenAI key, tool research
+- [Working lessons: verification, measurement, process](hub-lessons.md) â€” 24 memories: verify guards/alerts/checks, probe before building, review at the user's viewing size, judge motion, handoff via memory, research means report
+- [Shell and remote-edit traps](hub-shell.md) â€” 4 memories: crontab pipe wipe, pgrep over ssh, patch-file remote edits, TaskStop leaves node running
+- [Never pipe a filter into crontab -](feedback-never-pipe-into-crontab.md) â€” a failed sed wiped the Pi crontab 09-23; edit via patch file (also in hub-shell)
+---
+name: shifting-reliquary
+description: "Knowledge of The Shifting Reliquary / Dungeon-Game, the user's multiplayer Unity co-op dungeon game (PurrNet + Steam lobbies, elf characters, ledge climbing, room-graph generator, Unity MCP checks, multiplayer test clone, known traps). Use for ANY work on this game: the dungeon game, the reliquary, my game, characters, lobby, rooms, floors, doors, ledges, multiplayer, Unity upgrades, compile errors."
+model: opus
+---
+
+# The Shifting Reliquary (Dungeon-Game)
+
+The user's own game. 3rd-person **online co-op**: players meet in a Steam lobby, pick an elf, then
+enter the **Reliquary**, a dungeon of hand-built rooms stitched together procedurally per floor.
+Design hook: rooms **shift** (rotate, phase, invert gravity) and can sever connections - the data
+model carries this (`RoomDefinition.canRotate/canPhase/canInvertGravity`, `GraphEdge` active flag)
+but **shifting itself is not implemented yet**.
+
+## Design ideas: ask GPT too
+For a design question (a mechanic, room, enemy, story beat, how shifting should feel), get a second mind before
+choosing: `py C:/Users/pontu/Tools/ask_gpt.py --lane game --tag <topic> --prompt-file brief.txt`. Ask for 3 truly different
+options and include what the game is and what already exists, because GPT knows nothing about this project.
+It never writes the Unity code, and you still decide. Say what it contributed. Rules: `~/.claude/GPT_ROUTING.md`.
+
+## Session budget (checkpoint, then compact)
+
+On 2026-10-26 one 2-hour session with 6 user messages ran to 561k context and spent 33% of the
+weekly limit. 82% of that came AFTER the context passed 250k, because every tool call re-reads the
+whole context. So when a task reaches a natural stopping point (it works, or it's committed) and
+the context is past ~250k: write what you learned to the Learning log / memory first, then tell
+the user in one line: "good point to `/compact` (or `/clear` for a new task)". Saving the state
+first is what keeps quality the same after the compact. Look at screenshots at the size you need,
+and read code by symbol or line range, not whole files.
+
+## Which repo
+
+| Repo | Role |
+|---|---|
+| `C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game` | **ACTIVE.** All work goes here. Remote `https://github.com/pogus/Dungeon-Game.git`, `main` (commit straight to main is OK; push only when asked). |
+| `C:\Users\pontu\Desktop\GameDev_repo\The-shifting-reliquary` | Frozen backup of the pre-2026-10-20 game. Never edit unless the user asks. Old layout (Assets/Scripts, From_earlier...). |
+| `C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game_clone_0` | ParrelSync clone for 2-instance multiplayer tests (Assets/ProjectSettings are junctions to the main repo; own Library and Packages copy). Not in git. |
+
+Unity **6000.6.5f1**, URP 17.6, New Input System only. Unity MCP (`mcp__unity-mcp__*`, mainly
+`Unity_RunCommand`) is pinned to Dungeon-Game and drives the user's open editor.
+
+## Where things are (Dungeon-Game)
+
+Full map: `Docs/PROJECT_STRUCTURE.md` in the repo. Everything we made is under `Assets/_Game/`.
+
+| What | Where |
+|---|---|
+| Scenes (build order) | `_Game/Scenes/MainMenu.unity` (Steam lobby + character select) -> `_Game/Scenes/Lobby_scene.unity` (hub + generated dungeon, NetworkManager, FloorManager) |
+| Build scene list | **`Assets/Settings/Build Profiles/Windows.asset`** (`m_OverrideGlobalSceneList: 1`) AND EditorBuildSettings - keep both in sync |
+| Characters | `_Game/Characters/<Name>/` (FBX, `_Color.png`, `_Mat`, `_Icon.png`, `_Character.asset`, `character.json`); `Characters/Resources/CharacterRoster.asset`; `Characters/_Shared/CharacterPreview.controller` |
+| Game code | `_Game/Scripts/{Characters,Player,UI,WorldGen,ArtStyle,Gameplay,Core,Editor}` (no asmdefs, global namespace) |
+| Player | `_Game/Player/PLAYER_master.prefab` (no model of its own), `PlayerAnimatorController.controller`, `Animations/` (15 Humanoid clips) |
+| Rooms | `_Game/Rooms/*.prefab`, `Rooms/Definitions/*_Room_Def.asset`, `Rooms/DefaultFloorConfig.asset` (the pool) |
+| Network prefabs | `_Game/Prefabs/Network/` (PurrNet NetworkPrefabs autoGenerate over all of Assets) |
+| Art | `_Game/Art/{Props,Environment,Materials,Shaders,Skybox,UI}` - put library imports here by kind |
+| Tools | `_Game/Tools/Grass`, `_Game/Tools/Water`; editor windows under menu `Tools/` |
+| Third-party (leave in place, code uses fixed paths) | `PurrLobby/` (own asmdef `PurrNetLobbySetup`, edited by us), `IL3DN/` (wind + grass shader only), `ParrelSync/` + `Plugins/ParrelSync`, `TextMesh Pro/`, `Settings/` (URP), `Editor/AssetLibrary/` (machine-only bridge, gitignored) |
+| Editor log | `<repo>\Logs\Editor.log` |
+| Elf sources | `C:\Users\pontu\Creativity\3D\elf_game\characters\character_NN_*\model_*` (Blender/Tripo pipeline) |
+
+## How it works
+
+**Networking** - PurrNet (git package `dev.purrnet.purrnet#release`) + PurrLobby + Steamworks.NET
+(test app id 480). `SteamTransport` normally; `ConnectionStarter` starts host/client from the lobby
+carried over in `LobbyDataHolder` (DontDestroyOnLoad). `PlayerSpawner` spawns PLAYER_master.
+`PlayerController : NetworkBehaviour`: input is owner-only via `SyncInput<T>` (resets every tick -
+set it each frame when scripting tests); simulation runs where `isOwner || isServer`;
+`NetworkAnimator` syncs animator params.
+
+**Characters** - `CharacterDefinition` (id, displayName, modelPrefab, avatar, modelScale, icon) in
+`CharacterRoster` (Resources). Every player clip is **Humanoid**, so any Humanoid model plays the
+whole set. `PlayerCharacter : NetworkBehaviour` holds an owner-auth `SyncVar<string>`: the owner
+writes `CharacterSelection.LocalCharacterId` on spawn, and every machine runs
+`CharacterModel.Apply` - it puts the model under the root Animator as child `Model`, sets avatar,
+Rebind. Roster order: Rebel (the user's own avatar), Forest, Deer, Guardian, Red, Dark, Purple.
+- **Add a character**: folder under `_Game/Characters/` with a Mixamo-rigged FBX (`mixamorig:*`, no
+  embedded texture) + colour texture (+ optional `character.json` `{id, displayName, order,
+  armSpreadDegrees}`), then **Tools/Reliquary/Characters/Rebuild Characters** (`CharacterTools.cs`):
+  Humanoid import, material remap, 1.75 m shared height, `armSpreadDegrees` widens the avatar's
+  Arm Down-Up min so hands don't sink into chibi hips, icon render (black/white two-pass for
+  alpha), roster. Never change an `id` once used.
+- Elf FBX export for Unity: Blender script (scratch copy was `export_elves_unity.py`): open the
+  model's .blend, export armature+mesh with `embed_textures=False, path_mode="STRIP", bake_anim=False`,
+  save the colour image scaled to 2048. The pipeline's own FBX embeds a 4K texture (~21 MB).
+
+**Lobby** (MainMenu, LobbyScreen/CharacterSelect) - `CharacterSelectPanel` builds icon buttons from
+the roster, saves the pick (PlayerPrefs `Reliquary.Character`), publishes it as Steam **lobby member
+data `Character`** (`LobbyManager.SetLocalMemberData` -> `ILobbyProvider.SetLocalMemberDataAsync`;
+`LobbyUser.CharacterId`), locks while Ready. `MemberEntry` shows each member's icon through the
+static hook `MemberEntry.ResolveCharacterIcon` (PurrLobby can't see game types).
+`CharacterPreviewStage` = off-screen stage at y=-200 on layer `CharacterPreview` (8), own camera ->
+RenderTexture -> RawImage, idle controller; `CharacterPreviewDrag` spins it with inertia.
+All ready -> `SceneSwitcher` loads Lobby_scene.
+
+**Player movement** - `PlayerController` (walk/run, coyote-time jump, wall jump/slide on
+`Climbable` walls) hands off to **`TraversalMotor`** (~1100 lines): ledge grab, shimmy, corner wrap,
+hop (A/D+Space), drop (Left Ctrl), hang-up (W+Space), climb arcs. It looks clips up **by name**
+(`clipLengths`) - keep clip names. Hand IK in `PlayerController.OnAnimatorIK` only works with a
+Humanoid avatar, so it became active for the first time with the elves.
+
+**World generation** (`_Game/Scripts/WorldGen/`): `FloorConfig` (pool, path length, branches, seed),
+`RoomDefinition`, `ConnectionSocket`, `GraphGenerator` (main path + branches, Y-only rotation,
+inset-bounds overlap), `RoomPlacer`, `FloorManager`, `ReliquaryEntrance`. Everything generates
+inside Lobby_scene for now (plan: one floor per scene).
+
+**Editor tools** (menu `Tools/`): Reliquary/Create Room, RoomShell inspector, Reliquary/Visual
+Style Manager + Art Style Manager, Grass Tool, Water Painter, Setup Pause Menu Prefab,
+Reliquary/Characters/Rebuild Characters.
+
+## Verify a change
+
+**Editor open (normal case)** - use Unity MCP `Unity_RunCommand`: refresh, check
+`EditorApplication.isCompiling`, read console with `Unity_GetConsoleLogs`. After writing .cs files,
+MCP drops ("Unity not detected") for ~30-60 s during the domain reload - wait, don't retry fast.
+Play tests: `EditorApplication.isPlaying = true`, inspect via `FindObjectsByType`, render
+`Camera.main` to a RenderTexture -> PNG and look at it. Overlay UI: switch the canvas to
+ScreenSpaceCamera with a temp camera for one render. Drive movement with an
+`EditorApplication.update` hook that sets `moveInput.value` every frame (Game view isn't focused,
+so real input is off).
+
+**Editor closed** - batchmode compile:
+```powershell
+$r="C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game"; $log="$env:TEMP\claude\dg-batch.log"
+$p=Start-Process "C:\Program Files\Unity\Hub\Editor\6000.6.5f1\Editor\Unity.exe" -ArgumentList "-batchmode","-quit","-projectPath","`"$r`"","-logFile","`"$log`"" -PassThru
+$null=$p.Handle; $p.WaitForExit(540000) | Out-Null; "exit=$($p.ExitCode)"
+Select-String $log -Pattern ": error CS" | % Line | Sort -Unique
+```
+
+**Multiplayer on one PC** (Steam can't run 2 accounts here): main editor plays `Lobby_scene` ->
+`DevNetworkStarter` sees no lobby, switches to UDP (port **7777**) and hosts. Clone: launch
+`Unity.exe -projectPath <clone> -logFile <scratch>\clone.log -executeMethod DevCloneAutoPlay.PlayGameScene -character guardian`
+(waits for compile, reimports unresolved scripts, presses Play; a clone is always a client).
+Evidence = `[PlayerCharacter] local/remote player N is <Name>` lines in both logs + host-side
+inspection. A real 2-person Steam test needs another PC/account.
+
+A compile is not a play-test; say which one you did.
+
+## Traps already hit
+
+- **Build scenes live in the Build Profile** (`m_OverrideGlobalSceneList`), not only
+  EditorBuildSettings. Any "unused asset" scan must root from every entry point (build profile,
+  Resources, by-name loads like `Shader.Find`/`LoadScene("name")`/`LoadAssetAtPath`, ProjectSettings
+  GUIDs) - a scan from EditorBuildSettings alone deleted the main menu once. After deleting, run the
+  reverse check (references to GUIDs that no longer exist) and compare with a baseline.
+- **Scripted asset edits can stay in memory only.** Setting `AnimatorState.motion` doesn't dirty the
+  state; play tests pass while the file is unchanged. SetDirty each sub-object, save, then grep
+  the FILE. AnimatorControllers collect orphaned states/transitions - prune unreachable sub-assets.
+- **Swapping a model under an Animator**: detach the old child (`SetParent(null)`) before
+  `Destroy` + `Rebind`, or the bones bind to the dying copy (GetBoneTransform -> null).
+- **Recompiling during Play** (editing scripts while playing) leaks PurrNet's UDP socket: the port
+  stays bound to the editor process (5000 was lost that way). Stop Play before editing scripts.
+- **Unity upgrade / removing collab-proxy flips `ProjectSettings/VersionControlSettings.asset`** to
+  "Unity Version Control". Keep `m_Mode: Visible Meta Files`; check before every commit.
+- **Play mode drifts serialized values** (skybox `_Rotation` in `_Game/Art/Skybox/Space/spacecustom.mat`).
+  Revert that noise before committing.
+- **Git packages are pinned by hash in `packages-lock.json`.** An error inside
+  `Library/PackageCache/dev.purrnet...` is fixed by dropping that lock entry (Unity refetches
+  `#release`), never by editing PackageCache. Safe Mode won't re-resolve - close it and run batchmode.
+- Unity 6000.6: `Object.GetInstanceID()` is an **error** (use `GetEntityId()`); `FindObjectsSortMode`
+  overloads, `FindFirstObjectByType`, `FindObjectsOfType` are deprecated.
+- **PurrLobby is its own assembly** - it can't reference game classes; use hooks/events.
+- **ParrelSync**: assembly name is `ParrelSync` (not the asmdef file name `projectCloner`). A clone
+  whose Library was copied while the editor ran sees moved scripts as "missing" (DevCloneAutoPlay
+  reimports them). Killing a clone mid-Play leaves a "Scene Backup Detected" modal on its next
+  start - delete its `Temp/` first. Clone shares PlayerPrefs with the main editor; use `-character`.
+- **Unity MCP RunCommand**: `using System.Reflection` is rejected (inline
+  `(System.Reflection.BindingFlags)36`); NetworkBehaviour types don't compile in RunCommand
+  (PurrNet not referenced) - use `GetComponent("TypeName")` + reflection. `ScreenCapture` writes
+  nothing while the editor is unfocused. Never screenshot the desktop (the user is using the PC).
+  Also not referenced there: `System.Text.RegularExpressions`, `HashSet` (System.dll) - use string ops / Dictionary;
+  `Mesh` clashes with a `Unity.AI.Mesh` namespace (write `UnityEngine.Mesh`); `GetInstanceID()` is a compile ERROR in 6000.6.
+  Read-only scene measuring works well as a CPU ray vs. mesh triangles (mesh.vertices is readable in edit mode) and
+  `File.WriteAllText` to Docs. Render checks: `HubShots.Shoot` with `OutlineOff=false` (outline already on -> renderer asset
+  untouched); temp-camera renders do NOT show the compute grass.
+- RunCommand on this machine prints decimal commas (Swedish locale): dump numbers as binary or with InvariantCulture.
+  `System.Diagnostics.Stopwatch` does not compile there; use `Time.realtimeSinceStartup`.
+- Water generators: seed the distance along the river from the cap SEGMENT, not the infinite cap line, or side lowlands flood.
+  Before blaming the water mesh for a visual (steps, squares), toggle renderers (paint, water, ground) one at a time and look.
+- `.gitignore` excludes `.vscode/`, `*.slnx`, `Assets/Editor/AssetLibrary/`. Never commit the bridge.
+- Known harmless warnings: `PlayerController.showDebugLogs/useNetworkAnimator`,
+  `TraversalMotor.climbTriggerSent`, AssetLibraryBridge obsolete-API warnings. `PC_Renderer` has a
+  few dangling renderer-feature references that predate us (15 old broken GUIDs = baseline).
+
+## Open threads
+- **Keeper's Court hub (2026-11-01, UNCOMMITTED on branch `claude/jungle-hub`)**: the start hub in `Lobby_scene` at the north-west pyramid
+  (portal at 54, 62.6, 358.3), built by `Tools/Reliquary/Hub/Build Keepers Court` (`Assets/_Game/Scripts/Editor/Hub/HubBuilder.cs`), all under
+  scene object `HUB_KeepersCourt`. Layout, folders, rebuild/revert and open items: `Assets/_Game/Art/Hub/README.md`. Awaiting the user's walk-through
+  in Play (outline-feature black ground, pavilion props, 2-player view). Spawn points now on the plaza. Backup scene in `Scenes/_Backups/`.
+
+- **Movement/animation pass (2026-11-01, UNCOMMITTED on branch `claude/kind-ride-zr6rgs`)**: current
+  state and open items at the top of `Docs/ANIMATION_HANDOFF.md`. Waiting on the user's feel-test
+  of the new jump, ledge moves, wall climb, pillar and run. All 22 scripted tests pass. Not tested: remote players (ledge fit
+  owner/server only). Revert skybox `spacecustom.mat` noise before committing. Spawn points are
+  moved to the hub for testing; originals in `Tools/MovementTests/README.md`.
+- **Ledge climbing on the elves**: hang height = `TraversalMotor.hangHandHeight` (1.43); hand IK
+  target `ikHandYOffset` -0.06 = -`PlayerController.ledgeHandGrip`.
+- River B1 (11-08): applied, scene unsaved at hand-off; the user judges the shots in `reports/B1_shots`. Still open: checker squares (needs depth
+  opacity in the water shader, N3), east terraced terrain (reshape the ground), a 6 m skirt in the crevice at the river end.
+- Real 2-person Steam lobby test; remote walking animation not yet observed.
+- Next planned: bring art in from the asset library (`D:\GameAssets`, skill `unity-scene-assets` /
+  `scene-agent`; pick and choose, not bulk) into `_Game/Art/...`.
+- Shift mechanics (rotate / phase / gravity) - data fields exist, no behaviour.
+- Floor-per-scene flow and floor completion -> next floor.
+- Test rooms kept (not in the pool): `Samuel_Room`, `test_doors_Room`, `new_doors_Test_Room` (the
+  last has one missing script). Tag `pre-cleanup-20261026` exists locally only (not pushed).
+
+## Learning log
+
+- 2026-11-08 (B1 river) - River mesh remade: `ValleyRiverB1.cs` (0.5 m marching squares on a level profile L(s) taken from the old V3 surface, Chaikin-relaxed shore, skirts for hovering edges, vertex data r=depth g=shore b=flow a=cap fade, uv1=flow) called from `ValleyRiverV3.ApplySurfaceOnly` (`UseB1`, `DryRun` statics). The new assets are `Hub_RiverSurface_B1.asset` and `GroundPaint_F_River_B1.asset`. The V3 asset and the source paint are kept as the archive. Hash C214CFB4 twice. Report `Docs/Hub/Overnight/reports/B1.md`. Learned: (1) the east staircase shore is the terrain (1 m terraced walls), so a water mesh cannot smooth it; (2) the checker squares in the water are the ground albedo `Hub_Ground`/`ground_mat` seen through 0.9-opacity water, not GroundPaint (found by toggling renderers one at a time); the fix belongs in the shader (depth opacity from color.r).
+
+- 2026-11-08 (B2/B3) - Doors: `DoorVariants.cs` (Tools/Reliquary/Doors) builds Door_DoubleCarved (frame + 2 leaves, HouseDoor `hingeB` mirrors -openYaw) and Door_SinglePlank, applied to all 21 houses, old assemblies archived in `_Archive_B2`; capsule 21/21. Windows: kept, SM_Window scaled to the stone reveal hole (B2B3_windows.csv). Scene left dirty, not saved. Traps: never `??` on Unity objects (fake null -> MissingComponentException); another agent's compile error in the Editor assembly blocks your editor scripts (RunCommand reflection then fails); a window removed from a solid wall shows a blank grey frame, so fit rather than delete. Open: user look and Play test of doors (E key, 2 clients).
+
+- 2026-11-03 (prep for Astra, read-only) - Measured the valley into `Docs/Hub/Overnight/prep/` (audit.md/csv, kits.md, shots.md + shots_check renders).
+  Facts: all 21 cottage/herbalist windows sit on solid SM_Wall (0.08 m); door leaves are open; 13 yard lanterns hover 0.14 m under the door canopy;
+  forecourt green grid = Forecourt_Polish2 Paving cubes, beige sheet = VALLEY_Reclaimed/Paths/Forecourt-4..4 (VB_Plaza). Medieval Nordic Village
+  (BEFOUR, same studio as Slavic Hut) is the best-matching prop source for interiors/yards.
+
+- 2026-11-01 (hub) - Built the Keeper's Court hub (GPT astra gave 3 layouts, user picked "Keeper's Court"). Traps: (1) a Unity cylinder primitive has a
+  CAPSULE collider, so a flattened 16 m plaza disc becomes a huge invisible blob that put every spawn "inside a collider": swap to MeshCollider;
+  (2) the temple pyramids (`temple_scene`) had no collider at all; (3) the project's ScreenSpaceOutlineFeature filled grazing-angle ground black in
+  scripted renders (outline off in HubShots by default, verify in Play); (4) Unity prints cyan for shaders still compiling, set
+  `ShaderUtil.allowAsyncCompilation=false` before a scripted render; (5) "Reimport All" by the user drops the editor to a dark skybox ambient,
+  scene lights looked black until ambient was set explicitly; (6) cascaded shadows need `TransformWorldToShadowCoord(positionWS)` per pixel in custom
+  URP shaders, and a custom DepthNormals pass must pack octahedral normals when `_GBUFFER_NORMALS_OCT` is on; (7) `ask_gpt.py --image` did not work:
+  Astra said it could not load the image, so describe the scene in words; (8) unitypackage trust dialog: use `Tools/extract_library_assets.py`.
+  The existing WaterSpline river renders almost invisible; `RiverSurface` (Hub) covers the same corridor. Review shots: `HubShots.Shoot` via reflection from RunCommand.
+
+- 2026-11-03 (H placement) - User review: the props were good but placed badly. Earlier packages passed the numeric checks without anyone looking at them. Tool: `Assets/_Game/Scripts/Editor/Hub/PlacementH.cs` (log in Overnight/H_changes.csv, archive root `_Archive_H`, new geometry in `PLACEMENT_H`). Traps: (1) "ground showing through a floor" can be z-fighting with a coplanar foundation block, not terrain. To find the cause, toggle candidate renderers one at a time and re-render (ground, paint, water, grass, then the house's own parts); raycasts and vertex checks all said nothing was above the floor. (2) Village house prefabs are base + variants, so fix the base and the variants inherit. (3) A Synty atlas material on a cube primitive renders as stripes; use a tiling stone material (D_Hub_StoneCarved). (4) A prop's mesh forward is not a known axis (benches long on Z, stall fronts were -Z, chairs face -Z), so render once before trusting a yaw rule. (5) An AABB overlap test on a diagonally rotated item reports false wall hits; confirm with a picture. (6) Rerunning LifeAstra Build puts the yards back outdoors; rerun PlacementH after it.
+- 2026-11-03 (overnight E) - Finished Astra's half-done Package E: scene-root `LIFE_Astra` (village vignettes, `LifeAstra.cs`, menu Tools/Reliquary/Life). Overnight packages live in `Docs/Hub/Overnight/` (briefs, reports, PROGRESS.md; write lock `Docs/Hub/UNITY_WRITE_OWNER.txt`). To resume a quota-killed Astra run: tail `logs/<pkg>-chain.log.err`, read `diagnostics/`, compare scene file mtime with the live scene. Traps: a rebuild tool that archives the previous root each run leaves one inactive root per draft (group them); plain SetParent in RunCommand doesn't dirty the scene (MarkSceneDirty before save); right after `OpenScene` the GPU Resident Drawer logs a burst of "BatchDrawCommand invalid Mesh ID" errors for scene-embedded meshes, transient: clear and recheck before reporting errors. RunCommand can't use System.Text.RegularExpressions.Regex.
+
+Newest first. One line per session that taught something. Move a line up into the sections
+above once it describes how things work.
+
+- 2026-11-01 - Movement pass driven in Unity (`Tools/MovementTests`, `Docs/ANIMATION_HANDOFF.md`).
+  Run clips are tuned by `RunClipBaker` (muscle curves to a looping .anim); super sprint on key 1.
+  Traps: a test camera on the capsule stutters at 10 Hz (50 Hz physics, 60 fps video), so follow the
+  drawn model. A one-shot test press queued as a script's last line fires after the test ends.
+  A new top entry on a 1D blend tree starts blending at the previous entry's threshold, not at the
+  speed you meant, so a sprint leaked 26% into the run and looked like a baking fault; test one
+  variable at a time and read the `clips` column. S+Space replaced Left Ctrl for drop.
+
+- 2026-11-01 (2) - Wall climb, pillar, S+Space, new run: results at the top of `Docs/ANIMATION_HANDOFF.md`. Traps: pressing Play while a recompile is pending reloads during Play, and the player never spawns (players=0, NRE in NetworkManager); after patching scripts, wait until a RunCommand reflection check sees the new member, then Play. Unity often only recompiles once MCP pokes it, so a sleep alone doesn't prove it. RunCommand rejects AssetDatabase.DeleteAsset/MoveAsset ("User interactions are not supported"); move files from the shell, then Refresh. Bash heredocs in one big command can fail to parse (twice): write a patch .py with Write and run it. AnimatorOverrideController in Play compares clips without touching assets. A test that ends mid-climb leaves the climb clip playing into the next test: end with a wait. A buffered press must tick down in TickCooldowns or it fires on the next grab. ModelImporterClipAnimation uses lockRootHeightY.
+- 2026-11-01 - Built the movement test rig (`Tools/MovementTests/README.md`, `MovementTestRunner`, `TestCourse` in Lobby_scene): scripted runs, per-frame CSV, side-by-side MP4, 60 fps via captureFramerate. USE IT for any movement or animation change. Results: air poses "Based Upon Feet" on hand-built .anim drew hips 0.75 m low -> feet guard popped the body 0.6 m at each takeoff (now Original + set RootT.y). Jump 2.35 m, gravity -16, fall x1.4, release x2.2, run 4.9. Ledge fit moved to LateUpdate (it measured last frame's pose) and now also holds hands during hop/drop/hang-up (a drop went 0.55 m UP first). Handoff's climbCurveY values tested and REJECTED: visible body and camera unchanged, fit 0.87 -> 1.38 m; the clip lifts the body itself. Traps: a MonoBehaviour in an Editor folder can't be AddComponent'ed (AddComponent returns null), so the runner sits in Scripts/Player inside `#if UNITY_EDITOR`; spawn points were solid 1 m boxes (collider + mesh now off); the CC's stepOffset lets a jump that nearly reaches a top step onto it instead of grabbing, so test ledges need to be out of step range; entering/leaving Play or a recompile drops MCP for 20-50 s, wait in a background `sleep` then retry. RunCommand reaches the runner by reflection (`Type.GetType("MovementTestRunner, Assembly-CSharp")`). Recording uses 60 fps fixed time, so it doesn't show real frame-rate stutter.
+
+- 2026-10-27 (3) - Second video pass. Front/back run hitch = old `running.anim` had NO clean loop
+  (0.7 s keys, Upper Leg muscle jumps 1.1 at the wrap; check clips with a period search over the
+  muscle curves). Replaced by `Source/run_standard.fbx` (Male Locomotion Pack "standard run", loop
+  err 0, 15 deg hip yaw, ~3.1 m/s stride; XZ unbaked). Run 4.2 m/s, runClipSpeed 2.85. Air = one
+  1D blend tree "Air" on VelocityY (fall_loop_b / air_apex / air_rise single-frame poses from
+  jump.fbx) shared by Jump Start + Jump Falling; Takeoff tree removed (running takeoff = the
+  "kick"). Traps: `Animator.CrossFade(x, 0.05f)` is NORMALIZED to the source state -> 0.45 s from
+  the long idle clip; use CrossFadeInFixedTime. Prefab overrode landingClipMinAirTime (0.35) - grep
+  the prefab after changing code defaults. SyncInput resets per tick -> owner keeps a local copy
+  (`jumpHeld`) for FixedUpdate. Climb: hang height now from `TraversalMotor.hangHandHeight` 1.43
+  (was capsule 1.8 -> visual model shift popped on hops); ledge fit only during the climb (incl.
+  the blend in); climb moves the root with the CC disabled + climbCurveXZ from the clip's RootT.z
+  (Braced to Crouch XZ unbaked) -> no end lurch. Measured on Cube (9) in the hub (top 3.14, face
+  z 3.82; hub floor tile only spans z -5..5). MCP: `File.Delete` and `CreatePrimitive` in
+  RunCommand trip "User interactions are not supported" - clear folders from bash, use existing
+  geometry. Edited a script during Play AGAIN -> recompile; stop Play before every edit.
+
+- 2026-10-27 (2) - Movement feel pass from a user video. Walk 1.5 / run 3.4 m/s with accel/decel,
+  Walk state = walk->run blend tree on real speed (Run state removed), gravity -30 x1.5 falling,
+  variable jump (jumpHeldInput SyncInput), jump buffer, ground snap, slopeLimit 55 (hills were
+  45-55 deg), head-steady look-at IK. Air clips from Mixamo in `Player/Animations/Source/*.fbx`
+  (sub-clips: takeoff stand/run, Fall A Loop, landings) - air clips Y unbaked, landings baked
+  from feet; landing clip only after >=0.7 s air (HardLanding param). Climbing: chibi hands are
+  1.38-1.48 m above feet when hanging (code assumed 1.8) -> PlayerController.UpdateLedgeFit
+  shifts the Model so hands sit on the ledge / feet land on top, ikHandYOffset -0.06.
+  Play-tested: run/jump/land, hang + climb (hands -0.06 from top). NOT play-tested: the final
+  instant-offset tweak + camera target offset (port 7777 leaked). Spawn is ~5 m from the
+  island's south edge (z~172) - running there falls off the world, not a bug.
+  Traps: Unity AI Assistant RunCommand statically flags any `isPlaying =` assignment and exits
+  Play - start Play in its own command, never put it in a recorder. AnimationMode sampling
+  ignores clip bake flags (measure baked/unbaked only in Play).
+- 2026-10-27 - Camera/walk stutter: movement runs in FixedUpdate (50 Hz) vs ~100 fps render ->
+  root froze in 158/275 frames. Fix in PlayerController: render interpolation of `Model` +
+  `CameraTarget` (owner only), model sunk by CC skinWidth (feet floated 0.08 m), Walk/Run
+  playback = real speed / clip ground speed (walk 1.2, run 2.3 m/s measured on elves, cap 2.2)
+  via animator.speed (local, not NetworkAnimator; skipped while TraversalMotor active). Animator
+  had 0 s self-transitions at exit 0.95 on every looping state (pose snap each cycle) - removed.
+  Scripted input: `PlayerController.TestMoveOverride/TestRunOverride` (InputSystem events don't
+  reach an unfocused Game view). RunCommand `result.Log` ignores `{0:F2}` - use ToString("F2").
+  Uncommitted; user to feel-test. Jump/landing and climb polish are next.
+- 2026-10-26 - Dungeon-Game: cleanup + `_Game` restructure (07cbade), 7 playable elves + lobby
+  character select + Humanoid clips + dev multiplayer path (c468b71), Bezi plugin removed (user
+  uses Claude now; 8510464). All pushed. Skill rewritten around Dungeon-Game.
+- 2026-10-20 - Dungeon-Game copied from the Reliquary at a73397c; the Reliquary became the backup.
+- 2026-10-14 - Upgraded to 6000.6.5f1, fixed Safe Mode (PurrNet + GetInstanceID), cleared
+  deprecated-API warnings, pushed `a73397c`. Skill and agent created.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content Assets/_Game/Tools/Water/PondWater.shader; Get-Content Assets/_Game/Art/Hub/Materials/Hub_PondWater.mat; Get-Content Assets/_Game/Tools/Water/WaterNormal.png.meta; Get-Content C:/Users/pontu/.claude/skills/verification-before-completion/SKILL.md; Get-Content C:/Users/pontu/.claude/skills/test-driven-development/SKILL.md; Get-Content C:/Users/pontu/.claude/skills/systematic-debugging/SKILL.md; Get-Content C:/Users/pontu/.claude/agents/shifting-reliquary.md; rg --files -g AGENTS.md -g '*N3*' -g '*ValleyRiverV3*' -g '*ValleyRiverB1*'; Get-Content Docs/Hub/UNITY_WRITE_OWNER.txt" in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game

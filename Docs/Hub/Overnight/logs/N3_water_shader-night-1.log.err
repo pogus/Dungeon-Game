@@ -1,0 +1,2359 @@
+OpenAI Codex v0.166.0
+--------
+workdir: C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+model: gpt-6-astra
+provider: openai
+approval: never
+sandbox: workspace-write [workdir, /tmp, $TMPDIR]
+reasoning effort: none
+reasoning summaries: none
+session id: 01a1bf17-99be-72a3-80ac-22d116a3dab5
+--------
+user
+# N3 - A nicer water shader for the river (Owner: Astra, night 11-08/09). SHADER AND MATERIAL FILES ONLY: no scene edits.
+
+READ FIRST: Docs/Hub/Overnight/N_PROGRESS.md and N_RULES.md.
+
+## Goal
+The river (HUB_KeepersCourt/Water/RiverSurface, mesh Hub_RiverSurface_V3, material Assets/_Game/Art/Hub/Materials/Hub_PondWater.mat, shader Assets/_Game/Tools/Water/PondWater.shader) should look better than a flat blue sheet with a foam line: small waves/ripples and gentle movement, some CLEARNESS (see the river bed in shallow water near the shore, deeper and darker towards the middle), soft sky reflection (fresnel), a subtle sun glint. Keep the cartoon look (the scene has black outlines and soft colours), stay cheap enough for mid hardware (PC first; mobile is NOT a goal now).
+
+## Keep (do not break)
+- The depth-based shore foam, _FoamMax (cap 0.55), _FoamInterior and the vertex-colour.g 'shore proximity' input that ValleyRiverV3.cs writes. White foam all over the bridges was a bug: foam must stay a thin soft line at banks and posts.
+- The vertex alpha fade (soft join with the waterfall pool) and _PoolColor.
+- Do NOT edit SplineRiver.shader / SplineWaterfall.shader / SplineWaterfall.mat / WaterSpline_new: that is the user's own waterfall.
+- NO flashing or flicker (slow movement only; wave speed low; no strobing specular).
+- Work on a COPY first: create PondWater2.shader + Hub_PondWater2.mat, test them by assigning to RiverSurface, and keep the original shader and material untouched so the user can switch back (the user may also later remake the river mesh; the shader must only rely on the existing vertex data + depth + normals, nothing exotic).
+
+## Suggested ingredients (use judgement)
+- Two scrolling normal maps (Assets/_Game/Tools/Water/WaterNormal.png exists) at different scales/directions, low strength; flow direction can follow the river (+x to -z, check the mesh) or be generic.
+- Colour by depth: shallow tint (turquoise, bed visible through transparency) -> deep tint, using scene depth (URP depth texture is on for the PC quality level).
+- Fresnel edge brighten, tiny specular highlight from the main light, cartoon-quantised if it suits the scene.
+- Small vertex-free wave motion is not needed (the mesh is 1 m cells): do it in normals only.
+
+## Verify
+Screenshots (Camera capture) at 1.7 m and from above at 6 spots: at the waterfall pool, under both bridges, a wide bend, a shallow bank and a deep centre, saved to Docs/Hub/Overnight/reports/N3_*.png with a before set; console 0 errors; report reports/N3.md. Use Sol later for a critique if wanted (Claude will do that). Leave the choice (copy vs original) clear in the report. No scene saving needed unless you changed the material assignment: say so.
+
+codex
+I’ll read the overnight rules and existing water setup first, then build the shader and material copies. I’ll also check whether Unity camera capture is available for the requested visual checks.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'git status --short' in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+ succeeded in 86ms:
+ M Assets/_Game/Art/Skybox/Space/spacecustom.mat
+ M Docs/Hub/Overnight/N_PROGRESS.md
+ M Docs/Hub/UNITY_WRITE_OWNER.txt
+?? Docs/Hub/Overnight/logs/N3_water_shader-night-1.log.err
+?? Docs/Hub/Overnight/logs/N3_water_shader-night-2.log.err
+?? Docs/Hub/backups/Lobby_scene_20261108_1951_user_h2_adjusted.unity
+?? Docs/Hub/backups/Lobby_scene_20261108_2020_doors_done.unity
+?? Docs/Hub/backups/Lobby_scene_20261108_2224_B1B2B3.unity
+?? Docs/Hub/backups/Lobby_scene_20261108_pre_water2.unity
+?? Docs/Hub/backups/Lobby_scene_20261108_pre_water3.unity
+?? Docs/Hub/backups/Lobby_scene_H2_20261108.unity
+?? Docs/Hub/backups/Lobby_scene_pre_N3_20261108_2205.unity
+?? Docs/Hub/backups/Lobby_scene_pre_N3_20261109_0755.unity
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content Docs/Hub/Overnight/N_PROGRESS.md, Docs/Hub/Overnight/N_RULES.md, C:/Users/pontu/.claude/projects/C--Windows-System32/memory/MEMORY.md, C:/Users/pontu/.claude/skills/shifting-reliquary/SKILL.md' in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+ succeeded in 122ms:
+# N progress (shared by all Astra windows; newest line at the bottom; keep NEXT current)
+
+2026-11-08 22:30 setup by Claude. Packages: N3 water shader (assets only, safe first), N1 centre platform (needs object identified), N2 temple bridge.
+NEXT: start N3 (briefs/N3_water_shader.md), then N1, then N2.
+SAVED B1+B2B3 22:24 (river mesh B1, door variants B2, window fit B3; backup Lobby_scene_20261108_2224_B1B2B3.unity; east reach staircase + checker squares + outline lines in water still open)
+2026-11-09 07:58 PC crashed (overtemp) at 23:16 during N3 try 2; no output, scene clean = 22:24 save. Lock reset, chain restarted by Claude, deadline 13:00.
+# Rules for every Astra window (night 11-08/09 and later)
+
+1. You are in a fresh process each window: you do NOT remember the last one. Read N_PROGRESS.md first, continue from its 'NEXT' line, and after EVERY step append one line (what, object paths, numbers, files) and update NEXT. Work in small steps: a window is only about 15-20 minutes before the ChatGPT limit stops you.
+2. One writer: the script holds Docs/Hub/UNITY_WRITE_OWNER.txt for you. You may read freely.
+3. The user's hand work is sacred: do not touch the house interiors (LIFE_Astra/H2_*), doors (HouseDoor), roofs, the user's waterfall (WaterSpline_new, SplineRiver/SplineWaterfall shaders, waterfoam* particle systems and their _USER_ORIGINAL copies), the stairs he added unless a brief says so. Archive, never delete: disable and move replaced things under an _Archive_<package> object and note their old names/positions.
+4. Do NOT save or switch scenes (Claude saves after checking). Leave it dirty. Tools you have: Unity_RunCommand, ManageGameObject, ManageScene (read), ManageAsset, FindProjectAssets, Camera_Capture, console. You cannot see images: judge by measured numbers (raycasts, bounds, collider tests) and describe what the captures should show; Claude and Sol review the pictures.
+5. Look and measure before building; measure again after (floating props: raycast to the surface). Do not claim done what you have not verified. Never leave compile errors in the console.
+6. No flashing, flicker or strobing in any effect: slow eased fades only. No military themes anywhere.
+7. Reuse: Docs/Hub/Overnight/assets_context.md, prep/*.md, Assets/_Game/Scripts/Editor/Hub/*.cs helpers. New editor helpers go in Assets/_Game/Scripts/Editor/Hub/ (guarded with #if UNITY_EDITOR), runtime scripts in Assets/_Game/Scripts/Gameplay/.
+8. Each finished package: write reports/<N>.md (what changed, numbers, screenshot paths, what is unverified) and add the line 'DONE <N>' to N_PROGRESS.md.
+- (Index hubs below hold the full one-liners. Add a new memory's line to its hub-*.md; only START-HERE-critical or always-needed rules go in this file.)
+- [Always ship a published HTML page with a finished asset](feedback-asset-html-page-always.md) â€” the user reviews 3D work on their phone
+- [Never propose paid tooling â€” trials included](feedback-no-paid-tooling.md) â€” cost is the FIRST gate; say what free-only costs
+- [User is in Sweden/EU](user-location-sweden-eu.md) â€” check any license's territorial exclusions against this first, before
+- [What drains the weekly limit](project-token-drain-20260922.md) â€” 10-27: one Unity session past 250k ctx = 33%, Opus lanes
+- [Secrets never pass through the agent](feedback-secrets-never-through-agent.md) â€” user pastes keys into a visible prompt on the
+- [No military topics, any lane](feedback-no-military-topics.md) â€” user said it twice; enforced 09-29 in scout seeds + night
+- [No flashing or flicker, ever](feedback-no-flashing-motion.md) â€” 41 Neon Alley got an epilepsy warning; slow fades only, one
+- [User role: I'm their social media manager](user-role-social-media-manager.md) â€” goal views->followers->cash; I decide rulesets
+- [The Shifting Reliquary: skill + agent](project-shifting-reliquary.md) â€” START HERE for the game/Dungeon-Game: load skill
+- [Improvement plan 11-02 (online tools research)](project-improvement-plan-20261102-online-tools.md) â€” START HERE for 'the plan': steps 1-6 + Obsidian probe done; opening A/B 11-05..11-11 judge 11-14; Fox-on-Sonnet decide 11-06
+- [Reliquary overhaul state 11-04](project-reliquary-overhaul-state-20261104.md) â€” START HERE: A-F+H saved, H2 waits for Astra Sun 11-08 18:11; resume command inside
+- [Pi + PIMP hardware and infrastructure](hub-hw.md) â€” 17 memories: Pi Station (Raspberry Pi), PIMP (5900X/3090), SSD vault, Wi-Fi, thermal guard, power loss, ComfyUI, Jarvis hub, Immich, Pi deploy/push traps, schtasks
+- [Night window and automation schedule](hub-night.md) â€” 11 memories: night queue, 03:30 stand-down, no-sleep flag, PIMP wake, cron times, night lane changes/audits, night checks, why a night did nothing
+- [Video pipeline, YouTube, AI video tools](hub-video.md) â€” 15 memories: YouTube upload/quality gate/release gate, B-roll, long-form, renderer 1.1/2.0, Kling/Seedance/OmniRoute verdicts, channel analytics, camera motion, music
+- [Short-form lanes and viral playbook](hub-lanes.md) â€” 18 memories: Fox Files, kinetic shorts, ElevenLabs AI Studio, Meta/IG/FB reels, TikTok, Pinterest, ads lane, CapCut, publishing text rules, viral posts/watch, lane scoreboard
+- [Business, plans, trading, campervan](hub-biz.md) â€” 6 memories: Etsy, business audit, 30-day plan, improvement plan 10-04, paper trading/Alpaca/ISK, campervan shortlist
+- [Websites and web games](hub-web.md) â€” 6 memories: eimazings.com, Website 3.0, The Wall design, admin dashboard, cross-platform panel, Snong web build, stale-cache trap
+- [Unity games: Reliquary/Dungeon-Game, hub, repos](hub-game.md) â€” 10 memories: Dungeon-Game repo, movement pass, Keepers Court hub, ground redesign, overnight runner, Unity MCP, Unity import traps, placement, YuTH branch
+- [3D assets, characters, creatures, asset library](hub-assets.md) â€” 13 memories: D:/GameAssets, asset library app, Mixamo, Tripo workflow, elf characters, creature rigging, Anything World, image licences
+- [AI tools, skills, keys, graphify, caveman, Codex](hub-tools.md) â€” 8 memories: graphify, caveman, superpowers skills, Codex/GPT link, OpenAI key, tool research
+- [Working lessons: verification, measurement, process](hub-lessons.md) â€” 24 memories: verify guards/alerts/checks, probe before building, review at the user's viewing size, judge motion, handoff via memory, research means report
+- [Shell and remote-edit traps](hub-shell.md) â€” 4 memories: crontab pipe wipe, pgrep over ssh, patch-file remote edits, TaskStop leaves node running
+- [Never pipe a filter into crontab -](feedback-never-pipe-into-crontab.md) â€” a failed sed wiped the Pi crontab 09-23; edit via patch file (also in hub-shell)
+---
+name: shifting-reliquary
+description: "Knowledge of The Shifting Reliquary / Dungeon-Game, the user's multiplayer Unity co-op dungeon game (PurrNet + Steam lobbies, elf characters, ledge climbing, room-graph generator, Unity MCP checks, multiplayer test clone, known traps). Use for ANY work on this game: the dungeon game, the reliquary, my game, characters, lobby, rooms, floors, doors, ledges, multiplayer, Unity upgrades, compile errors."
+model: opus
+---
+
+# The Shifting Reliquary (Dungeon-Game)
+
+The user's own game. 3rd-person **online co-op**: players meet in a Steam lobby, pick an elf, then
+enter the **Reliquary**, a dungeon of hand-built rooms stitched together procedurally per floor.
+Design hook: rooms **shift** (rotate, phase, invert gravity) and can sever connections - the data
+model carries this (`RoomDefinition.canRotate/canPhase/canInvertGravity`, `GraphEdge` active flag)
+but **shifting itself is not implemented yet**.
+
+## Design ideas: ask GPT too
+For a design question (a mechanic, room, enemy, story beat, how shifting should feel), get a second mind before
+choosing: `py C:/Users/pontu/Tools/ask_gpt.py --lane game --tag <topic> --prompt-file brief.txt`. Ask for 3 truly different
+options and include what the game is and what already exists, because GPT knows nothing about this project.
+It never writes the Unity code, and you still decide. Say what it contributed. Rules: `~/.claude/GPT_ROUTING.md`.
+
+## Session budget (checkpoint, then compact)
+
+On 2026-10-26 one 2-hour session with 6 user messages ran to 561k context and spent 33% of the
+weekly limit. 82% of that came AFTER the context passed 250k, because every tool call re-reads the
+whole context. So when a task reaches a natural stopping point (it works, or it's committed) and
+the context is past ~250k: write what you learned to the Learning log / memory first, then tell
+the user in one line: "good point to `/compact` (or `/clear` for a new task)". Saving the state
+first is what keeps quality the same after the compact. Look at screenshots at the size you need,
+and read code by symbol or line range, not whole files.
+
+## Which repo
+
+| Repo | Role |
+|---|---|
+| `C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game` | **ACTIVE.** All work goes here. Remote `https://github.com/pogus/Dungeon-Game.git`, `main` (commit straight to main is OK; push only when asked). |
+| `C:\Users\pontu\Desktop\GameDev_repo\The-shifting-reliquary` | Frozen backup of the pre-2026-10-20 game. Never edit unless the user asks. Old layout (Assets/Scripts, From_earlier...). |
+| `C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game_clone_0` | ParrelSync clone for 2-instance multiplayer tests (Assets/ProjectSettings are junctions to the main repo; own Library and Packages copy). Not in git. |
+
+Unity **6000.6.5f1**, URP 17.6, New Input System only. Unity MCP (`mcp__unity-mcp__*`, mainly
+`Unity_RunCommand`) is pinned to Dungeon-Game and drives the user's open editor.
+
+## Where things are (Dungeon-Game)
+
+Full map: `Docs/PROJECT_STRUCTURE.md` in the repo. Everything we made is under `Assets/_Game/`.
+
+| What | Where |
+|---|---|
+| Scenes (build order) | `_Game/Scenes/MainMenu.unity` (Steam lobby + character select) -> `_Game/Scenes/Lobby_scene.unity` (hub + generated dungeon, NetworkManager, FloorManager) |
+| Build scene list | **`Assets/Settings/Build Profiles/Windows.asset`** (`m_OverrideGlobalSceneList: 1`) AND EditorBuildSettings - keep both in sync |
+| Characters | `_Game/Characters/<Name>/` (FBX, `_Color.png`, `_Mat`, `_Icon.png`, `_Character.asset`, `character.json`); `Characters/Resources/CharacterRoster.asset`; `Characters/_Shared/CharacterPreview.controller` |
+| Game code | `_Game/Scripts/{Characters,Player,UI,WorldGen,ArtStyle,Gameplay,Core,Editor}` (no asmdefs, global namespace) |
+| Player | `_Game/Player/PLAYER_master.prefab` (no model of its own), `PlayerAnimatorController.controller`, `Animations/` (15 Humanoid clips) |
+| Rooms | `_Game/Rooms/*.prefab`, `Rooms/Definitions/*_Room_Def.asset`, `Rooms/DefaultFloorConfig.asset` (the pool) |
+| Network prefabs | `_Game/Prefabs/Network/` (PurrNet NetworkPrefabs autoGenerate over all of Assets) |
+| Art | `_Game/Art/{Props,Environment,Materials,Shaders,Skybox,UI}` - put library imports here by kind |
+| Tools | `_Game/Tools/Grass`, `_Game/Tools/Water`; editor windows under menu `Tools/` |
+| Third-party (leave in place, code uses fixed paths) | `PurrLobby/` (own asmdef `PurrNetLobbySetup`, edited by us), `IL3DN/` (wind + grass shader only), `ParrelSync/` + `Plugins/ParrelSync`, `TextMesh Pro/`, `Settings/` (URP), `Editor/AssetLibrary/` (machine-only bridge, gitignored) |
+| Editor log | `<repo>\Logs\Editor.log` |
+| Elf sources | `C:\Users\pontu\Creativity\3D\elf_game\characters\character_NN_*\model_*` (Blender/Tripo pipeline) |
+
+## How it works
+
+**Networking** - PurrNet (git package `dev.purrnet.purrnet#release`) + PurrLobby + Steamworks.NET
+(test app id 480). `SteamTransport` normally; `ConnectionStarter` starts host/client from the lobby
+carried over in `LobbyDataHolder` (DontDestroyOnLoad). `PlayerSpawner` spawns PLAYER_master.
+`PlayerController : NetworkBehaviour`: input is owner-only via `SyncInput<T>` (resets every tick -
+set it each frame when scripting tests); simulation runs where `isOwner || isServer`;
+`NetworkAnimator` syncs animator params.
+
+**Characters** - `CharacterDefinition` (id, displayName, modelPrefab, avatar, modelScale, icon) in
+`CharacterRoster` (Resources). Every player clip is **Humanoid**, so any Humanoid model plays the
+whole set. `PlayerCharacter : NetworkBehaviour` holds an owner-auth `SyncVar<string>`: the owner
+writes `CharacterSelection.LocalCharacterId` on spawn, and every machine runs
+`CharacterModel.Apply` - it puts the model under the root Animator as child `Model`, sets avatar,
+Rebind. Roster order: Rebel (the user's own avatar), Forest, Deer, Guardian, Red, Dark, Purple.
+- **Add a character**: folder under `_Game/Characters/` with a Mixamo-rigged FBX (`mixamorig:*`, no
+  embedded texture) + colour texture (+ optional `character.json` `{id, displayName, order,
+  armSpreadDegrees}`), then **Tools/Reliquary/Characters/Rebuild Characters** (`CharacterTools.cs`):
+  Humanoid import, material remap, 1.75 m shared height, `armSpreadDegrees` widens the avatar's
+  Arm Down-Up min so hands don't sink into chibi hips, icon render (black/white two-pass for
+  alpha), roster. Never change an `id` once used.
+- Elf FBX export for Unity: Blender script (scratch copy was `export_elves_unity.py`): open the
+  model's .blend, export armature+mesh with `embed_textures=False, path_mode="STRIP", bake_anim=False`,
+  save the colour image scaled to 2048. The pipeline's own FBX embeds a 4K texture (~21 MB).
+
+**Lobby** (MainMenu, LobbyScreen/CharacterSelect) - `CharacterSelectPanel` builds icon buttons from
+the roster, saves the pick (PlayerPrefs `Reliquary.Character`), publishes it as Steam **lobby member
+data `Character`** (`LobbyManager.SetLocalMemberData` -> `ILobbyProvider.SetLocalMemberDataAsync`;
+`LobbyUser.CharacterId`), locks while Ready. `MemberEntry` shows each member's icon through the
+static hook `MemberEntry.ResolveCharacterIcon` (PurrLobby can't see game types).
+`CharacterPreviewStage` = off-screen stage at y=-200 on layer `CharacterPreview` (8), own camera ->
+RenderTexture -> RawImage, idle controller; `CharacterPreviewDrag` spins it with inertia.
+All ready -> `SceneSwitcher` loads Lobby_scene.
+
+**Player movement** - `PlayerController` (walk/run, coyote-time jump, wall jump/slide on
+`Climbable` walls) hands off to **`TraversalMotor`** (~1100 lines): ledge grab, shimmy, corner wrap,
+hop (A/D+Space), drop (Left Ctrl), hang-up (W+Space), climb arcs. It looks clips up **by name**
+(`clipLengths`) - keep clip names. Hand IK in `PlayerController.OnAnimatorIK` only works with a
+Humanoid avatar, so it became active for the first time with the elves.
+
+**World generation** (`_Game/Scripts/WorldGen/`): `FloorConfig` (pool, path length, branches, seed),
+`RoomDefinition`, `ConnectionSocket`, `GraphGenerator` (main path + branches, Y-only rotation,
+inset-bounds overlap), `RoomPlacer`, `FloorManager`, `ReliquaryEntrance`. Everything generates
+inside Lobby_scene for now (plan: one floor per scene).
+
+**Editor tools** (menu `Tools/`): Reliquary/Create Room, RoomShell inspector, Reliquary/Visual
+Style Manager + Art Style Manager, Grass Tool, Water Painter, Setup Pause Menu Prefab,
+Reliquary/Characters/Rebuild Characters.
+
+## Verify a change
+
+**Editor open (normal case)** - use Unity MCP `Unity_RunCommand`: refresh, check
+`EditorApplication.isCompiling`, read console with `Unity_GetConsoleLogs`. After writing .cs files,
+MCP drops ("Unity not detected") for ~30-60 s during the domain reload - wait, don't retry fast.
+Play tests: `EditorApplication.isPlaying = true`, inspect via `FindObjectsByType`, render
+`Camera.main` to a RenderTexture -> PNG and look at it. Overlay UI: switch the canvas to
+ScreenSpaceCamera with a temp camera for one render. Drive movement with an
+`EditorApplication.update` hook that sets `moveInput.value` every frame (Game view isn't focused,
+so real input is off).
+
+**Editor closed** - batchmode compile:
+```powershell
+$r="C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game"; $log="$env:TEMP\claude\dg-batch.log"
+$p=Start-Process "C:\Program Files\Unity\Hub\Editor\6000.6.5f1\Editor\Unity.exe" -ArgumentList "-batchmode","-quit","-projectPath","`"$r`"","-logFile","`"$log`"" -PassThru
+$null=$p.Handle; $p.WaitForExit(540000) | Out-Null; "exit=$($p.ExitCode)"
+Select-String $log -Pattern ": error CS" | % Line | Sort -Unique
+```
+
+**Multiplayer on one PC** (Steam can't run 2 accounts here): main editor plays `Lobby_scene` ->
+`DevNetworkStarter` sees no lobby, switches to UDP (port **7777**) and hosts. Clone: launch
+`Unity.exe -projectPath <clone> -logFile <scratch>\clone.log -executeMethod DevCloneAutoPlay.PlayGameScene -character guardian`
+(waits for compile, reimports unresolved scripts, presses Play; a clone is always a client).
+Evidence = `[PlayerCharacter] local/remote player N is <Name>` lines in both logs + host-side
+inspection. A real 2-person Steam test needs another PC/account.
+
+A compile is not a play-test; say which one you did.
+
+## Traps already hit
+
+- **Build scenes live in the Build Profile** (`m_OverrideGlobalSceneList`), not only
+  EditorBuildSettings. Any "unused asset" scan must root from every entry point (build profile,
+  Resources, by-name loads like `Shader.Find`/`LoadScene("name")`/`LoadAssetAtPath`, ProjectSettings
+  GUIDs) - a scan from EditorBuildSettings alone deleted the main menu once. After deleting, run the
+  reverse check (references to GUIDs that no longer exist) and compare with a baseline.
+- **Scripted asset edits can stay in memory only.** Setting `AnimatorState.motion` doesn't dirty the
+  state; play tests pass while the file is unchanged. SetDirty each sub-object, save, then grep
+  the FILE. AnimatorControllers collect orphaned states/transitions - prune unreachable sub-assets.
+- **Swapping a model under an Animator**: detach the old child (`SetParent(null)`) before
+  `Destroy` + `Rebind`, or the bones bind to the dying copy (GetBoneTransform -> null).
+- **Recompiling during Play** (editing scripts while playing) leaks PurrNet's UDP socket: the port
+  stays bound to the editor process (5000 was lost that way). Stop Play before editing scripts.
+- **Unity upgrade / removing collab-proxy flips `ProjectSettings/VersionControlSettings.asset`** to
+  "Unity Version Control". Keep `m_Mode: Visible Meta Files`; check before every commit.
+- **Play mode drifts serialized values** (skybox `_Rotation` in `_Game/Art/Skybox/Space/spacecustom.mat`).
+  Revert that noise before committing.
+- **Git packages are pinned by hash in `packages-lock.json`.** An error inside
+  `Library/PackageCache/dev.purrnet...` is fixed by dropping that lock entry (Unity refetches
+  `#release`), never by editing PackageCache. Safe Mode won't re-resolve - close it and run batchmode.
+- Unity 6000.6: `Object.GetInstanceID()` is an **error** (use `GetEntityId()`); `FindObjectsSortMode`
+  overloads, `FindFirstObjectByType`, `FindObjectsOfType` are deprecated.
+- **PurrLobby is its own assembly** - it can't reference game classes; use hooks/events.
+- **ParrelSync**: assembly name is `ParrelSync` (not the asmdef file name `projectCloner`). A clone
+  whose Library was copied while the editor ran sees moved scripts as "missing" (DevCloneAutoPlay
+  reimports them). Killing a clone mid-Play leaves a "Scene Backup Detected" modal on its next
+  start - delete its `Temp/` first. Clone shares PlayerPrefs with the main editor; use `-character`.
+- **Unity MCP RunCommand**: `using System.Reflection` is rejected (inline
+  `(System.Reflection.BindingFlags)36`); NetworkBehaviour types don't compile in RunCommand
+  (PurrNet not referenced) - use `GetComponent("TypeName")` + reflection. `ScreenCapture` writes
+  nothing while the editor is unfocused. Never screenshot the desktop (the user is using the PC).
+  Also not referenced there: `System.Text.RegularExpressions`, `HashSet` (System.dll) - use string ops / Dictionary;
+  `Mesh` clashes with a `Unity.AI.Mesh` namespace (write `UnityEngine.Mesh`); `GetInstanceID()` is a compile ERROR in 6000.6.
+  Read-only scene measuring works well as a CPU ray vs. mesh triangles (mesh.vertices is readable in edit mode) and
+  `File.WriteAllText` to Docs. Render checks: `HubShots.Shoot` with `OutlineOff=false` (outline already on -> renderer asset
+  untouched); temp-camera renders do NOT show the compute grass.
+- RunCommand on this machine prints decimal commas (Swedish locale): dump numbers as binary or with InvariantCulture.
+  `System.Diagnostics.Stopwatch` does not compile there; use `Time.realtimeSinceStartup`.
+- Water generators: seed the distance along the river from the cap SEGMENT, not the infinite cap line, or side lowlands flood.
+  Before blaming the water mesh for a visual (steps, squares), toggle renderers (paint, water, ground) one at a time and look.
+- `.gitignore` excludes `.vscode/`, `*.slnx`, `Assets/Editor/AssetLibrary/`. Never commit the bridge.
+- Known harmless warnings: `PlayerController.showDebugLogs/useNetworkAnimator`,
+  `TraversalMotor.climbTriggerSent`, AssetLibraryBridge obsolete-API warnings. `PC_Renderer` has a
+  few dangling renderer-feature references that predate us (15 old broken GUIDs = baseline).
+
+## Open threads
+- **Keeper's Court hub (2026-11-01, UNCOMMITTED on branch `claude/jungle-hub`)**: the start hub in `Lobby_scene` at the north-west pyramid
+  (portal at 54, 62.6, 358.3), built by `Tools/Reliquary/Hub/Build Keepers Court` (`Assets/_Game/Scripts/Editor/Hub/HubBuilder.cs`), all under
+  scene object `HUB_KeepersCourt`. Layout, folders, rebuild/revert and open items: `Assets/_Game/Art/Hub/README.md`. Awaiting the user's walk-through
+  in Play (outline-feature black ground, pavilion props, 2-player view). Spawn points now on the plaza. Backup scene in `Scenes/_Backups/`.
+
+- **Movement/animation pass (2026-11-01, UNCOMMITTED on branch `claude/kind-ride-zr6rgs`)**: current
+  state and open items at the top of `Docs/ANIMATION_HANDOFF.md`. Waiting on the user's feel-test
+  of the new jump, ledge moves, wall climb, pillar and run. All 22 scripted tests pass. Not tested: remote players (ledge fit
+  owner/server only). Revert skybox `spacecustom.mat` noise before committing. Spawn points are
+  moved to the hub for testing; originals in `Tools/MovementTests/README.md`.
+- **Ledge climbing on the elves**: hang height = `TraversalMotor.hangHandHeight` (1.43); hand IK
+  target `ikHandYOffset` -0.06 = -`PlayerController.ledgeHandGrip`.
+- River B1 (11-08): applied, scene unsaved at hand-off; the user judges the shots in `reports/B1_shots`. Still open: checker squares (needs depth
+  opacity in the water shader, N3), east terraced terrain (reshape the ground), a 6 m skirt in the crevice at the river end.
+- Real 2-person Steam lobby test; remote walking animation not yet observed.
+- Next planned: bring art in from the asset library (`D:\GameAssets`, skill `unity-scene-assets` /
+  `scene-agent`; pick and choose, not bulk) into `_Game/Art/...`.
+- Shift mechanics (rotate / phase / gravity) - data fields exist, no behaviour.
+- Floor-per-scene flow and floor completion -> next floor.
+- Test rooms kept (not in the pool): `Samuel_Room`, `test_doors_Room`, `new_doors_Test_Room` (the
+  last has one missing script). Tag `pre-cleanup-20261026` exists locally only (not pushed).
+
+## Learning log
+
+- 2026-11-08 (B1 river) - River mesh remade: `ValleyRiverB1.cs` (0.5 m marching squares on a level profile L(s) taken from the old V3 surface, Chaikin-relaxed shore, skirts for hovering edges, vertex data r=depth g=shore b=flow a=cap fade, uv1=flow) called from `ValleyRiverV3.ApplySurfaceOnly` (`UseB1`, `DryRun` statics). The new assets are `Hub_RiverSurface_B1.asset` and `GroundPaint_F_River_B1.asset`. The V3 asset and the source paint are kept as the archive. Hash C214CFB4 twice. Report `Docs/Hub/Overnight/reports/B1.md`. Learned: (1) the east staircase shore is the terrain (1 m terraced walls), so a water mesh cannot smooth it; (2) the checker squares in the water are the ground albedo `Hub_Ground`/`ground_mat` seen through 0.9-opacity water, not GroundPaint (found by toggling renderers one at a time); the fix belongs in the shader (depth opacity from color.r).
+
+- 2026-11-08 (B2/B3) - Doors: `DoorVariants.cs` (Tools/Reliquary/Doors) builds Door_DoubleCarved (frame + 2 leaves, HouseDoor `hingeB` mirrors -openYaw) and Door_SinglePlank, applied to all 21 houses, old assemblies archived in `_Archive_B2`; capsule 21/21. Windows: kept, SM_Window scaled to the stone reveal hole (B2B3_windows.csv). Scene left dirty, not saved. Traps: never `??` on Unity objects (fake null -> MissingComponentException); another agent's compile error in the Editor assembly blocks your editor scripts (RunCommand reflection then fails); a window removed from a solid wall shows a blank grey frame, so fit rather than delete. Open: user look and Play test of doors (E key, 2 clients).
+
+- 2026-11-03 (prep for Astra, read-only) - Measured the valley into `Docs/Hub/Overnight/prep/` (audit.md/csv, kits.md, shots.md + shots_check renders).
+  Facts: all 21 cottage/herbalist windows sit on solid SM_Wall (0.08 m); door leaves are open; 13 yard lanterns hover 0.14 m under the door canopy;
+  forecourt green grid = Forecourt_Polish2 Paving cubes, beige sheet = VALLEY_Reclaimed/Paths/Forecourt-4..4 (VB_Plaza). Medieval Nordic Village
+  (BEFOUR, same studio as Slavic Hut) is the best-matching prop source for interiors/yards.
+
+- 2026-11-01 (hub) - Built the Keeper's Court hub (GPT astra gave 3 layouts, user picked "Keeper's Court"). Traps: (1) a Unity cylinder primitive has a
+  CAPSULE collider, so a flattened 16 m plaza disc becomes a huge invisible blob that put every spawn "inside a collider": swap to MeshCollider;
+  (2) the temple pyramids (`temple_scene`) had no collider at all; (3) the project's ScreenSpaceOutlineFeature filled grazing-angle ground black in
+  scripted renders (outline off in HubShots by default, verify in Play); (4) Unity prints cyan for shaders still compiling, set
+  `ShaderUtil.allowAsyncCompilation=false` before a scripted render; (5) "Reimport All" by the user drops the editor to a dark skybox ambient,
+  scene lights looked black until ambient was set explicitly; (6) cascaded shadows need `TransformWorldToShadowCoord(positionWS)` per pixel in custom
+  URP shaders, and a custom DepthNormals pass must pack octahedral normals when `_GBUFFER_NORMALS_OCT` is on; (7) `ask_gpt.py --image` did not work:
+  Astra said it could not load the image, so describe the scene in words; (8) unitypackage trust dialog: use `Tools/extract_library_assets.py`.
+  The existing WaterSpline river renders almost invisible; `RiverSurface` (Hub) covers the same corridor. Review shots: `HubShots.Shoot` via reflection from RunCommand.
+
+- 2026-11-03 (H placement) - User review: the props were good but placed badly. Earlier packages passed the numeric checks without anyone looking at them. Tool: `Assets/_Game/Scripts/Editor/Hub/PlacementH.cs` (log in Overnight/H_changes.csv, archive root `_Archive_H`, new geometry in `PLACEMENT_H`). Traps: (1) "ground showing through a floor" can be z-fighting with a coplanar foundation block, not terrain. To find the cause, toggle candidate renderers one at a time and re-render (ground, paint, water, grass, then the house's own parts); raycasts and vertex checks all said nothing was above the floor. (2) Village house prefabs are base + variants, so fix the base and the variants inherit. (3) A Synty atlas material on a cube primitive renders as stripes; use a tiling stone material (D_Hub_StoneCarved). (4) A prop's mesh forward is not a known axis (benches long on Z, stall fronts were -Z, chairs face -Z), so render once before trusting a yaw rule. (5) An AABB overlap test on a diagonally rotated item reports false wall hits; confirm with a picture. (6) Rerunning LifeAstra Build puts the yards back outdoors; rerun PlacementH after it.
+- 2026-11-03 (overnight E) - Finished Astra's half-done Package E: scene-root `LIFE_Astra` (village vignettes, `LifeAstra.cs`, menu Tools/Reliquary/Life). Overnight packages live in `Docs/Hub/Overnight/` (briefs, reports, PROGRESS.md; write lock `Docs/Hub/UNITY_WRITE_OWNER.txt`). To resume a quota-killed Astra run: tail `logs/<pkg>-chain.log.err`, read `diagnostics/`, compare scene file mtime with the live scene. Traps: a rebuild tool that archives the previous root each run leaves one inactive root per draft (group them); plain SetParent in RunCommand doesn't dirty the scene (MarkSceneDirty before save); right after `OpenScene` the GPU Resident Drawer logs a burst of "BatchDrawCommand invalid Mesh ID" errors for scene-embedded meshes, transient: clear and recheck before reporting errors. RunCommand can't use System.Text.RegularExpressions.Regex.
+
+Newest first. One line per session that taught something. Move a line up into the sections
+above once it describes how things work.
+
+- 2026-11-01 - Movement pass driven in Unity (`Tools/MovementTests`, `Docs/ANIMATION_HANDOFF.md`).
+  Run clips are tuned by `RunClipBaker` (muscle curves to a looping .anim); super sprint on key 1.
+  Traps: a test camera on the capsule stutters at 10 Hz (50 Hz physics, 60 fps video), so follow the
+  drawn model. A one-shot test press queued as a script's last line fires after the test ends.
+  A new top entry on a 1D blend tree starts blending at the previous entry's threshold, not at the
+  speed you meant, so a sprint leaked 26% into the run and looked like a baking fault; test one
+  variable at a time and read the `clips` column. S+Space replaced Left Ctrl for drop.
+
+- 2026-11-01 (2) - Wall climb, pillar, S+Space, new run: results at the top of `Docs/ANIMATION_HANDOFF.md`. Traps: pressing Play while a recompile is pending reloads during Play, and the player never spawns (players=0, NRE in NetworkManager); after patching scripts, wait until a RunCommand reflection check sees the new member, then Play. Unity often only recompiles once MCP pokes it, so a sleep alone doesn't prove it. RunCommand rejects AssetDatabase.DeleteAsset/MoveAsset ("User interactions are not supported"); move files from the shell, then Refresh. Bash heredocs in one big command can fail to parse (twice): write a patch .py with Write and run it. AnimatorOverrideController in Play compares clips without touching assets. A test that ends mid-climb leaves the climb clip playing into the next test: end with a wait. A buffered press must tick down in TickCooldowns or it fires on the next grab. ModelImporterClipAnimation uses lockRootHeightY.
+- 2026-11-01 - Built the movement test rig (`Tools/MovementTests/README.md`, `MovementTestRunner`, `TestCourse` in Lobby_scene): scripted runs, per-frame CSV, side-by-side MP4, 60 fps via captureFramerate. USE IT for any movement or animation change. Results: air poses "Based Upon Feet" on hand-built .anim drew hips 0.75 m low -> feet guard popped the body 0.6 m at each takeoff (now Original + set RootT.y). Jump 2.35 m, gravity -16, fall x1.4, release x2.2, run 4.9. Ledge fit moved to LateUpdate (it measured last frame's pose) and now also holds hands during hop/drop/hang-up (a drop went 0.55 m UP first). Handoff's climbCurveY values tested and REJECTED: visible body and camera unchanged, fit 0.87 -> 1.38 m; the clip lifts the body itself. Traps: a MonoBehaviour in an Editor folder can't be AddComponent'ed (AddComponent returns null), so the runner sits in Scripts/Player inside `#if UNITY_EDITOR`; spawn points were solid 1 m boxes (collider + mesh now off); the CC's stepOffset lets a jump that nearly reaches a top step onto it instead of grabbing, so test ledges need to be out of step range; entering/leaving Play or a recompile drops MCP for 20-50 s, wait in a background `sleep` then retry. RunCommand reaches the runner by reflection (`Type.GetType("MovementTestRunner, Assembly-CSharp")`). Recording uses 60 fps fixed time, so it doesn't show real frame-rate stutter.
+
+- 2026-10-27 (3) - Second video pass. Front/back run hitch = old `running.anim` had NO clean loop
+  (0.7 s keys, Upper Leg muscle jumps 1.1 at the wrap; check clips with a period search over the
+  muscle curves). Replaced by `Source/run_standard.fbx` (Male Locomotion Pack "standard run", loop
+  err 0, 15 deg hip yaw, ~3.1 m/s stride; XZ unbaked). Run 4.2 m/s, runClipSpeed 2.85. Air = one
+  1D blend tree "Air" on VelocityY (fall_loop_b / air_apex / air_rise single-frame poses from
+  jump.fbx) shared by Jump Start + Jump Falling; Takeoff tree removed (running takeoff = the
+  "kick"). Traps: `Animator.CrossFade(x, 0.05f)` is NORMALIZED to the source state -> 0.45 s from
+  the long idle clip; use CrossFadeInFixedTime. Prefab overrode landingClipMinAirTime (0.35) - grep
+  the prefab after changing code defaults. SyncInput resets per tick -> owner keeps a local copy
+  (`jumpHeld`) for FixedUpdate. Climb: hang height now from `TraversalMotor.hangHandHeight` 1.43
+  (was capsule 1.8 -> visual model shift popped on hops); ledge fit only during the climb (incl.
+  the blend in); climb moves the root with the CC disabled + climbCurveXZ from the clip's RootT.z
+  (Braced to Crouch XZ unbaked) -> no end lurch. Measured on Cube (9) in the hub (top 3.14, face
+  z 3.82; hub floor tile only spans z -5..5). MCP: `File.Delete` and `CreatePrimitive` in
+  RunCommand trip "User interactions are not supported" - clear folders from bash, use existing
+  geometry. Edited a script during Play AGAIN -> recompile; stop Play before every edit.
+
+- 2026-10-27 (2) - Movement feel pass from a user video. Walk 1.5 / run 3.4 m/s with accel/decel,
+  Walk state = walk->run blend tree on real speed (Run state removed), gravity -30 x1.5 falling,
+  variable jump (jumpHeldInput SyncInput), jump buffer, ground snap, slopeLimit 55 (hills were
+  45-55 deg), head-steady look-at IK. Air clips from Mixamo in `Player/Animations/Source/*.fbx`
+  (sub-clips: takeoff stand/run, Fall A Loop, landings) - air clips Y unbaked, landings baked
+  from feet; landing clip only after >=0.7 s air (HardLanding param). Climbing: chibi hands are
+  1.38-1.48 m above feet when hanging (code assumed 1.8) -> PlayerController.UpdateLedgeFit
+  shifts the Model so hands sit on the ledge / feet land on top, ikHandYOffset -0.06.
+  Play-tested: run/jump/land, hang + climb (hands -0.06 from top). NOT play-tested: the final
+  instant-offset tweak + camera target offset (port 7777 leaked). Spawn is ~5 m from the
+  island's south edge (z~172) - running there falls off the world, not a bug.
+  Traps: Unity AI Assistant RunCommand statically flags any `isPlaying =` assignment and exits
+  Play - start Play in its own command, never put it in a recorder. AnimationMode sampling
+  ignores clip bake flags (measure baked/unbaked only in Play).
+- 2026-10-27 - Camera/walk stutter: movement runs in FixedUpdate (50 Hz) vs ~100 fps render ->
+  root froze in 158/275 frames. Fix in PlayerController: render interpolation of `Model` +
+  `CameraTarget` (owner only), model sunk by CC skinWidth (feet floated 0.08 m), Walk/Run
+  playback = real speed / clip ground speed (walk 1.2, run 2.3 m/s measured on elves, cap 2.2)
+  via animator.speed (local, not NetworkAnimator; skipped while TraversalMotor active). Animator
+  had 0 s self-transitions at exit 0.95 on every looping state (pose snap each cycle) - removed.
+  Scripted input: `PlayerController.TestMoveOverride/TestRunOverride` (InputSystem events don't
+  reach an unfocused Game view). RunCommand `result.Log` ignores `{0:F2}` - use ToString("F2").
+  Uncommitted; user to feel-test. Jump/landing and climb polish are next.
+- 2026-10-26 - Dungeon-Game: cleanup + `_Game` restructure (07cbade), 7 playable elves + lobby
+  character select + Humanoid clips + dev multiplayer path (c468b71), Bezi plugin removed (user
+  uses Claude now; 8510464). All pushed. Skill rewritten around Dungeon-Game.
+- 2026-10-20 - Dungeon-Game copied from the Reliquary at a73397c; the Reliquary became the backup.
+- 2026-10-14 - Upgraded to 6000.6.5f1, fixed Safe Mode (PurrNet + GetInstanceID), cleared
+  deprecated-API warnings, pushed `a73397c`. Skill and agent created.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content C:/Users/pontu/.claude/skills/verification-before-completion/SKILL.md, C:/Users/pontu/.claude/skills/test-driven-development/SKILL.md, C:/Users/pontu/.claude/skills/systematic-debugging/SKILL.md; Get-ChildItem C:/Users/pontu/.claude/agents -Name; Get-Content Assets/_Game/Tools/Water/PondWater.shader, Assets/_Game/Art/Hub/Materials/Hub_PondWater.mat, Docs/Hub/UNITY_WRITE_OWNER.txt' in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+ succeeded in 185ms:
+---
+name: verification-before-completion
+description: Use when about to claim work is complete, fixed, or passing, before committing or creating PRs - requires running verification commands and confirming output before making any success claims; evidence before assertions always
+---
+
+# Verification Before Completion
+
+## Overview
+
+**Core principle:** Evidence before claims, always.
+
+**Violating the letter of this rule is violating the spirit of this rule.**
+
+## The Iron Law
+
+```
+NO COMPLETION CLAIMS WITHOUT FRESH VERIFICATION EVIDENCE
+```
+
+If you haven't run the verification command in this message, you cannot claim it passes.
+
+## The Gate Function
+
+```
+BEFORE claiming any status or expressing satisfaction:
+
+1. IDENTIFY: What command proves this claim?
+2. RUN: Execute the FULL command (fresh, complete)
+3. READ: Full output, check exit code, count failures
+4. VERIFY: Does output confirm the claim?
+   - If NO: State actual status with evidence
+   - If YES: State claim WITH evidence
+5. ONLY THEN: Make the claim
+
+Skip any step = lying, not verifying
+```
+
+## Common Failures
+
+| Claim | Requires | Not Sufficient |
+|-------|----------|----------------|
+| Tests pass | Test command output: 0 failures | Previous run, "should pass" |
+| Linter clean | Linter output: 0 errors | Partial check, extrapolation |
+| Build succeeds | Build command: exit 0 | Linter passing, logs look good |
+| Bug fixed | Test original symptom: passes | Code changed, assumed fixed |
+| Regression test works | Red-green cycle verified | Test passes once |
+| Agent completed | VCS diff shows changes | Agent reports "success" |
+| Requirements met | Line-by-line checklist | Tests passing |
+
+## Red Flags - STOP
+
+- Using "should", "probably", "seems to"
+- Expressing satisfaction before verification ("Great!", "Perfect!", "Done!", etc.)
+- About to commit/push/PR without verification
+- Trusting agent success reports
+- Relying on partial verification
+- Thinking "just this once"
+- Tired and wanting work over
+- **ANY wording implying success without having run verification**
+
+## Rationalization Prevention
+
+| Excuse | Reality |
+|--------|---------|
+| "Should work now" | RUN the verification |
+| "I'm confident" | Confidence â‰  evidence |
+| "Just this once" | No exceptions |
+| "Linter passed" | Linter â‰  compiler |
+| "Agent said success" | Verify independently |
+| "I'm tired" | Exhaustion â‰  excuse |
+| "Partial check is enough" | Partial proves nothing |
+| "Different words so rule doesn't apply" | Spirit over letter |
+
+## Key Patterns
+
+**Tests:**
+```
+âœ… [Run test command] [See: 34/34 pass] "All tests pass"
+âŒ "Should pass now" / "Looks correct"
+```
+
+**Regression tests (TDD Red-Green):**
+```
+âœ… Write â†’ Run (pass) â†’ Revert fix â†’ Run (MUST FAIL) â†’ Restore â†’ Run (pass)
+âŒ "I've written a regression test" (without red-green verification)
+```
+
+**Build:**
+```
+âœ… [Run build] [See: exit 0] "Build passes"
+âŒ "Linter passed" (linter doesn't check compilation)
+```
+
+**Requirements:**
+```
+âœ… Re-read plan â†’ Create checklist â†’ Verify each â†’ Report gaps or completion
+âŒ "Tests pass, phase complete"
+```
+
+**Agent delegation:**
+```
+âœ… Agent reports success â†’ Check VCS diff â†’ Verify changes â†’ Report actual state
+âŒ Trust agent report
+```
+
+## When To Apply
+
+**ALWAYS before:**
+- ANY variation of success/completion claims
+- ANY expression of satisfaction
+- ANY positive statement about work state
+- Committing, PR creation, task completion
+- Moving to next task
+- Delegating to agents
+
+**Rule applies to:**
+- Exact phrases
+- Paraphrases and synonyms
+- Implications of success
+- ANY communication suggesting completion/correctness
+
+---
+name: test-driven-development
+description: Use when implementing any feature or bugfix, before writing implementation code
+---
+
+# Test-Driven Development (TDD)
+
+## Overview
+
+Write the test first. Watch it fail. Write minimal code to pass.
+
+**Core principle:** If you didn't watch the test fail, you don't know if it tests the right thing.
+
+**Violating the letter of the rules is violating the spirit of the rules.**
+
+## When to Use
+
+**Always:**
+- New features
+- Bug fixes
+- Refactoring
+- Behavior changes
+
+**Exceptions (ask your human partner):**
+- Throwaway prototypes
+- Generated code
+- Configuration files
+
+Thinking "skip TDD just this once"? Stop. That's rationalization.
+
+## The Iron Law
+
+```
+NO PRODUCTION CODE WITHOUT A FAILING TEST FIRST
+```
+
+Write code before the test? Delete it. Start over.
+
+**No exceptions:**
+- Don't keep it as "reference"
+- Don't "adapt" it while writing tests
+- Don't look at it
+- Delete means delete
+
+Implement fresh from tests. Period.
+
+## Red-Green-Refactor
+
+```dot
+digraph tdd_cycle {
+    rankdir=LR;
+    red [label="RED\nWrite failing test", shape=box, style=filled, fillcolor="#ffcccc"];
+    verify_red [label="Verify fails\ncorrectly", shape=diamond];
+    green [label="GREEN\nMinimal code", shape=box, style=filled, fillcolor="#ccffcc"];
+    verify_green [label="Verify passes\nAll green", shape=diamond];
+    refactor [label="REFACTOR\nClean up", shape=box, style=filled, fillcolor="#ccccff"];
+    next [label="Next", shape=ellipse];
+
+    red -> verify_red;
+    verify_red -> green [label="yes"];
+    verify_red -> red [label="wrong\nfailure"];
+    green -> verify_green;
+    verify_green -> refactor [label="yes"];
+    verify_green -> green [label="no"];
+    refactor -> verify_green [label="stay\ngreen"];
+    verify_green -> next;
+    next -> red;
+}
+```
+
+### RED - Write Failing Test
+
+Write one minimal test showing what should happen.
+
+<Good>
+```typescript
+test('retries failed operations 3 times', async () => {
+  let attempts = 0;
+  const operation = () => {
+    attempts++;
+    if (attempts < 3) throw new Error('fail');
+    return 'success';
+  };
+
+  const result = await retryOperation(operation);
+
+  expect(result).toBe('success');
+  expect(attempts).toBe(3);
+});
+```
+Clear name, tests real behavior, one thing
+</Good>
+
+<Bad>
+```typescript
+test('retry works', async () => {
+  const mock = jest.fn()
+    .mockRejectedValueOnce(new Error())
+    .mockRejectedValueOnce(new Error())
+    .mockResolvedValueOnce('success');
+  await retryOperation(mock);
+  expect(mock).toHaveBeenCalledTimes(3);
+});
+```
+Vague name, tests mock not code
+</Bad>
+
+**Requirements:**
+- One behavior
+- Clear name
+- Real code (no mocks unless unavoidable)
+
+### Verify RED - Watch It Fail
+
+**MANDATORY. Never skip.**
+
+```bash
+npm test path/to/test.test.ts
+```
+
+Confirm:
+- Test fails (not errors)
+- Failure message is expected
+- Fails because feature missing (not typos)
+
+**Test passes?** You're testing existing behavior. Fix test.
+
+**Test errors?** Fix error, re-run until it fails correctly.
+
+### GREEN - Minimal Code
+
+Write simplest code to pass the test.
+
+<Good>
+```typescript
+async function retryOperation<T>(fn: () => Promise<T>): Promise<T> {
+  for (let i = 0; i < 3; i++) {
+    try {
+      return await fn();
+    } catch (e) {
+      if (i === 2) throw e;
+    }
+  }
+  throw new Error('unreachable');
+}
+```
+Just enough to pass
+</Good>
+
+<Bad>
+```typescript
+async function retryOperation<T>(
+  fn: () => Promise<T>,
+  options?: {
+    maxRetries?: number;
+    backoff?: 'linear' | 'exponential';
+    onRetry?: (attempt: number) => void;
+  }
+): Promise<T> {
+  // YAGNI
+}
+```
+Over-engineered
+</Bad>
+
+Don't add features, refactor other code, or "improve" beyond the test.
+
+### Verify GREEN - Watch It Pass
+
+**MANDATORY.**
+
+```bash
+npm test path/to/test.test.ts
+```
+
+Confirm:
+- Test passes
+- Other tests still pass
+- Output pristine (no errors, warnings)
+
+**Test fails?** Fix code, not test.
+
+**Other tests fail?** Fix now.
+
+**"Other tests" means the project's suite, not just your file.** A
+green run of the test you wrote is not a green suite. Before you call
+the change done, run the project's test command (bare `pytest`,
+`npm test`, `cargo test` â€” whatever the repo uses) even when your task
+named only one test file. A scope statement in your task bounds the
+deliverable, not your verification. Any failure that run shows â€”
+including one you didn't cause â€” goes in your report by name; a red
+test you watched scroll past and didn't mention is a report falsified
+by omission.
+
+### REFACTOR - Clean Up
+
+After green only:
+- Remove duplication
+- Improve names
+- Extract helpers
+
+Keep tests green. Don't add behavior.
+
+### Repeat
+
+Next failing test for next feature.
+
+## Good Tests
+
+| Quality | Good | Bad |
+|---------|------|-----|
+| **Minimal** | One thing. "and" in name? Split it. | `test('validates email and domain and whitespace')` |
+| **Clear** | Name describes behavior | `test('test1')` |
+| **Shows intent** | Demonstrates desired API | Obscures what code should do |
+
+When writing or changing any test, read [writing-good-tests.md](writing-good-tests.md) for the rules that keep tests honest:
+- Name the production change that would make the test fail â€” before writing it
+- Assert on real behavior, never on mock behavior
+- Keep test-only code in test utilities, out of production classes
+- Understand a dependency's side effects before mocking it
+
+## Common Rationalizations
+
+| Excuse | Reality |
+|--------|---------|
+| "Too simple to test" | Simple code breaks. Test takes 30 seconds. |
+| "I'll test after" | Tests written after pass immediately â€” which proves nothing. They may test the wrong thing, test the implementation instead of the behavior, or miss the edge case you forgot. You never watched it fail, so you never proved it can catch the bug. Test-first forces that failure. |
+| "Tests after achieve same goals (spirit not ritual)" | Tests-after answer "what does this do?"; tests-first answer "what should this do?" Tests written after are biased by the code you already wrote â€” you verify the cases you remembered, not the ones you'd have discovered. Coverage without proof the tests work. |
+| "Already manually tested" | Manual testing is ad-hoc: no record of what you covered, no way to re-run it when the code changes, easy to forget cases under pressure. "Worked when I tried it" â‰  comprehensive. Automated tests run the same way every time. |
+| "Deleting X hours is wasteful" | Sunk cost fallacy â€” that time is already spent either way. The real choice: rewrite with TDD (high confidence) vs. keep it and bolt tests on after (low confidence, likely bugs). Keeping code you can't trust is the waste. |
+| "Keep as reference, write tests first" | You'll adapt it. That's testing after. Delete means delete. |
+| "Need to explore first" | Fine. Throw away exploration, start with TDD. |
+| "Test hard = design unclear" | Listen to test. Hard to test = hard to use. |
+| "TDD will slow me down" | TDD IS the pragmatic path: catches bugs before commit, prevents regressions, lets you refactor without fear. "Pragmatic" shortcuts mean debugging in production â€” slower, not faster. |
+| "Manual test faster" | Manual doesn't prove edge cases. You'll re-test every change. |
+| "Existing code has no tests" | You're improving it. Add tests for existing code. |
+
+## Red Flags - STOP and Start Over
+
+- Code before test
+- Test after implementation
+- Test passes immediately
+- Can't explain why test failed
+- Tests added "later"
+- Rationalizing "just this once"
+- "I already manually tested it"
+- "Tests after achieve the same purpose"
+- "It's about spirit not ritual"
+- "Keep as reference" or "adapt existing code"
+- "Already spent X hours, deleting is wasteful"
+- "TDD is dogmatic, I'm being pragmatic"
+- "This is different because..."
+
+**All of these mean: Delete code. Start over with TDD.**
+
+## Example: Bug Fix
+
+**Bug:** Empty email accepted
+
+**RED**
+```typescript
+test('rejects empty email', async () => {
+  const result = await submitForm({ email: '' });
+  expect(result.error).toBe('Email required');
+});
+```
+
+**Verify RED**
+```bash
+$ npm test
+FAIL: expected 'Email required', got undefined
+```
+
+**GREEN**
+```typescript
+function submitForm(data: FormData) {
+  if (!data.email?.trim()) {
+    return { error: 'Email required' };
+  }
+  // ...
+}
+```
+
+**Verify GREEN**
+```bash
+$ npm test
+PASS
+```
+
+**REFACTOR**
+Extract validation for multiple fields if needed.
+
+## Verification Checklist
+
+Before marking work complete:
+
+- [ ] Every new function/method has a test
+- [ ] Watched each test fail before implementing
+- [ ] Each test failed for expected reason (feature missing, not typo)
+- [ ] Wrote minimal code to pass each test
+- [ ] All tests pass
+- [ ] Output pristine (no errors, warnings)
+- [ ] Tests use real code (mocks only if unavoidable)
+- [ ] Edge cases and errors covered
+
+Can't check all boxes? You skipped TDD. Start over.
+
+## When Stuck
+
+| Problem | Solution |
+|---------|----------|
+| Don't know how to test | Write wished-for API. Write assertion first. Ask your human partner. |
+| Test too complicated | Design too complicated. Simplify interface. |
+| Must mock everything | Code too coupled. Use dependency injection. |
+| Test setup huge | Extract helpers. Still complex? Simplify design. |
+
+## Debugging Integration
+
+Bug found? Write failing test reproducing it. Follow TDD cycle. Test proves fix and prevents regression.
+
+Never fix bugs without a test.
+
+## Final Rule
+
+```
+Production code â†’ test exists and failed first
+Otherwise â†’ not TDD
+```
+
+No exceptions without your human partner's permission.
+
+---
+name: systematic-debugging
+description: Use when encountering any bug, test failure, or unexpected behavior, before proposing fixes
+---
+
+# Systematic Debugging
+
+## Overview
+
+**Core principle:** ALWAYS find root cause before attempting fixes. Symptom fixes are failure.
+
+**Violating the letter of this process is violating the spirit of debugging.**
+
+## The Iron Law
+
+```
+NO FIXES WITHOUT ROOT CAUSE INVESTIGATION FIRST
+```
+
+If you haven't completed Phase 1, you cannot propose fixes.
+
+## When to Use
+
+Use for ANY technical issue:
+- Test failures
+- Bugs in production
+- Unexpected behavior
+- Performance problems
+- Build failures
+- Integration issues
+
+**Use this ESPECIALLY when:**
+- Under time pressure (emergencies make guessing tempting)
+- "Just one quick fix" seems obvious
+- You've already tried multiple fixes
+- Previous fix didn't work
+- You don't fully understand the issue
+
+**Don't skip when:**
+- Issue seems simple (simple bugs have root causes too)
+- You're in a hurry (rushing guarantees rework)
+- Manager wants it fixed NOW (systematic is faster than thrashing)
+
+## The Four Phases
+
+You MUST complete each phase before proceeding to the next.
+
+### Phase 1: Root Cause Investigation
+
+**BEFORE attempting ANY fix:**
+
+1. **Read Error Messages Carefully**
+   - Don't skip past errors or warnings
+   - They often contain the exact solution
+   - Read stack traces completely
+   - Note line numbers, file paths, error codes
+
+2. **Reproduce Consistently**
+   - Can you trigger it reliably?
+   - What are the exact steps?
+   - Does it happen every time?
+   - If not reproducible â†’ gather more data, don't guess
+
+3. **Check Recent Changes**
+   - What changed that could cause this?
+   - Git diff, recent commits
+   - New dependencies, config changes
+   - Environmental differences
+
+4. **Gather Evidence in Multi-Component Systems**
+
+   **WHEN system has multiple components (CI â†’ build â†’ signing, API â†’ service â†’ database):**
+
+   **BEFORE proposing fixes, add diagnostic instrumentation:**
+   ```
+   For EACH component boundary:
+     - Log what data enters component
+     - Log what data exits component
+     - Verify environment/config propagation
+     - Check state at each layer
+
+   Run once to gather evidence showing WHERE it breaks
+   THEN analyze evidence to identify failing component
+   THEN investigate that specific component
+   ```
+
+   **Example (multi-layer system):**
+   ```bash
+   # Layer 1: Workflow
+   echo "=== Secrets available in workflow: ==="
+   echo "IDENTITY: ${IDENTITY:+SET}${IDENTITY:-UNSET}"
+
+   # Layer 2: Build script
+   echo "=== Env vars in build script: ==="
+   env | grep IDENTITY || echo "IDENTITY not in environment"
+
+   # Layer 3: Signing script
+   echo "=== Keychain state: ==="
+   security list-keychains
+   security find-identity -v
+
+   # Layer 4: Actual signing
+   codesign --sign "$IDENTITY" --verbose=4 "$APP"
+   ```
+
+   **This reveals:** Which layer fails (secrets â†’ workflow âœ“, workflow â†’ build âœ—)
+
+5. **Trace Data Flow**
+
+   **WHEN error is deep in call stack:**
+
+   See `root-cause-tracing.md` in this directory for the complete backward tracing technique.
+
+   **Quick version:**
+   - Where does bad value originate?
+   - What called this with bad value?
+   - Keep tracing up until you find the source
+   - Fix at source, not at symptom
+
+### Phase 2: Pattern Analysis
+
+**Find the pattern before fixing:**
+
+1. **Find Working Examples**
+   - Locate similar working code in same codebase
+   - What works that's similar to what's broken?
+
+2. **Compare Against References**
+   - If implementing pattern, read reference implementation COMPLETELY
+   - Don't skim - read every line
+   - Understand the pattern fully before applying
+
+3. **Identify Differences**
+   - What's different between working and broken?
+   - List every difference, however small
+   - Don't assume "that can't matter"
+
+4. **Understand Dependencies**
+   - What other components does this need?
+   - What settings, config, environment?
+   - What assumptions does it make?
+
+### Phase 3: Hypothesis and Testing
+
+**Scientific method:**
+
+1. **Form Single Hypothesis**
+   - State clearly: "I think X is the root cause because Y"
+   - Write it down
+   - Be specific, not vague
+
+2. **Test Minimally**
+   - Make the SMALLEST possible change to test hypothesis
+   - One variable at a time
+   - Don't fix multiple things at once
+
+3. **Verify Before Continuing**
+   - Did it work? Yes â†’ Phase 4
+   - Didn't work? Form NEW hypothesis
+   - DON'T add more fixes on top
+
+4. **When You Don't Know**
+   - Say "I don't understand X"
+   - Don't pretend to know
+   - Ask for help
+   - Research more
+
+### Phase 4: Implementation
+
+**Fix the root cause, not the symptom:**
+
+1. **Create Failing Test Case**
+   - Simplest possible reproduction
+   - Automated test if possible
+   - One-off test script if no framework
+   - MUST have before fixing
+   - Use the `test-driven-development` skill for writing proper failing tests
+
+2. **Implement Single Fix**
+   - Address the root cause identified
+   - ONE change at a time
+   - No "while I'm here" improvements
+   - No bundled refactoring
+
+3. **Verify Fix**
+   - Test passes now?
+   - No other tests broken?
+   - Issue actually resolved?
+   - Use the `verification-before-completion` skill before claiming success
+
+4. **If Fix Doesn't Work**
+   - STOP
+   - Count: How many fixes have you tried?
+   - If < 3: Return to Phase 1, re-analyze with new information
+   - **If â‰¥ 3: STOP and question the architecture (step 5 below)**
+   - DON'T attempt Fix #4 without architectural discussion
+
+5. **If 3+ Fixes Failed: Question Architecture**
+
+   **Pattern indicating architectural problem:**
+   - Each fix reveals new shared state/coupling/problem in different place
+   - Fixes require "massive refactoring" to implement
+   - Each fix creates new symptoms elsewhere
+
+   **STOP and question fundamentals:**
+   - Is this pattern fundamentally sound?
+   - Are we "sticking with it through sheer inertia"?
+   - Should we refactor architecture vs. continue fixing symptoms?
+
+   **Discuss with your human partner before attempting more fixes**
+
+   This is NOT a failed hypothesis - this is a wrong architecture.
+
+## Red Flags - STOP and Follow Process
+
+If you catch yourself thinking:
+- "Quick fix for now, investigate later"
+- "Just try changing X and see if it works"
+- "Add multiple changes, run tests"
+- "Skip the test, I'll manually verify"
+- "It's probably X, let me fix that"
+- "I don't fully understand but this might work"
+- "Pattern says X but I'll adapt it differently"
+- "Here are the main problems: [lists fixes without investigation]"
+- Proposing solutions before tracing data flow
+- **"One more fix attempt" (when already tried 2+)**
+- **Each fix reveals new problem in different place**
+
+**ALL of these mean: STOP. Return to Phase 1.**
+
+**If 3+ fixes failed:** Question the architecture (see Phase 4.5)
+
+## your human partner's Signals You're Doing It Wrong
+
+**Watch for these redirections:**
+- "Is that not happening?" - You assumed without verifying
+- "Will it show us...?" - You should have added evidence gathering
+- "Stop guessing" - You're proposing fixes without understanding
+- "Ultra-think this" - Question fundamentals, not just symptoms
+- "We're stuck?" (frustrated) - Your approach isn't working
+
+**When you see these:** STOP. Return to Phase 1.
+
+## Common Rationalizations
+
+| Excuse | Reality |
+|--------|---------|
+| "Issue is simple, don't need process" | Simple issues have root causes too. Process is fast for simple bugs. |
+| "Emergency, no time for process" | Systematic debugging is FASTER than guess-and-check thrashing. |
+| "Just try this first, then investigate" | First fix sets the pattern. Do it right from the start. |
+| "I'll write test after confirming fix works" | Untested fixes don't stick. Test first proves it. |
+| "Multiple fixes at once saves time" | Can't isolate what worked. Causes new bugs. |
+| "Reference too long, I'll adapt the pattern" | Partial understanding guarantees bugs. Read it completely. |
+| "I see the problem, let me fix it" | Seeing symptoms â‰  understanding root cause. |
+| "One more fix attempt" (after 2+ failures) | 3+ failures = architectural problem. Question pattern, don't fix again. |
+
+## Quick Reference
+
+| Phase | Key Activities | Success Criteria |
+|-------|---------------|------------------|
+| **1. Root Cause** | Read errors, reproduce, check changes, gather evidence | Understand WHAT and WHY |
+| **2. Pattern** | Find working examples, compare | Identify differences |
+| **3. Hypothesis** | Form theory, test minimally | Confirmed or new hypothesis |
+| **4. Implementation** | Create test, fix, verify | Bug resolved, tests pass |
+
+## When Process Reveals "No Root Cause"
+
+If systematic investigation reveals issue is truly environmental, timing-dependent, or external:
+
+1. You've completed the process
+2. Document what you investigated
+3. Implement appropriate handling (retry, timeout, error message)
+4. Add monitoring/logging for future investigation
+
+**But:** 95% of "no root cause" cases are incomplete investigation.
+
+## Supporting Techniques
+
+These techniques are part of systematic debugging and available in this directory:
+
+- **`root-cause-tracing.md`** - Trace bugs backward through call stack to find original trigger
+- **`defense-in-depth.md`** - Add validation at multiple layers after finding root cause
+- **`condition-based-waiting.md`** - Replace arbitrary timeouts with condition polling
+
+animation-agent.md
+asset-reviewer-agent.md
+asset3d-agent.md
+automation-agent.md
+character-agent.md
+clip-study-agent.md
+code-agent.md
+elevenlabs-agent.md
+elevenlabs-agent.md.bak-20261025-guard
+etsy-agent.md
+orchestrator-agent.md
+research-agent.md
+reviewer-agent.md
+scene-agent.md
+shifting-reliquary-agent.md
+tiktok-agent.md
+web-agent.md
+web-games-agent.md
+youtube-agent.md
+youtube-ops-agent.md
+Shader "Custom/URP/PondWater"
+{
+    Properties
+    {
+        _ShallowColor ("Shallow Color", Color) = (0.3, 0.65, 0.8, 0.8)
+        _DeepColor ("Deep Color", Color) = (0.05, 0.15, 0.35, 0.95)
+        _FoamColor ("Edge Foam Color", Color) = (0.9, 0.95, 1.0, 0.9)
+
+        _NormalMap ("Normal Map", 2D) = "bump" {}
+        _NormalStrength ("Normal Strength", Range(0, 1.5)) = 0.35
+        _NormalTiling ("Normal Tiling", Float) = 0.4
+        _WaveSpeed ("Wave Speed", Range(0, 1)) = 0.15
+
+        _FoamAmount ("Edge Foam Amount", Range(0, 2)) = 1.1
+        _FoamWidth ("Foam Width", Range(0.1, 3)) = 0.8
+        _FoamNoise ("Foam Breakup", Range(0, 1)) = 0.5
+        _FoamNoiseScale ("Foam Breakup Scale", Float) = 0.7
+        _FoamMax ("Foam Max Opacity", Range(0, 1)) = 0.55
+        _FoamInterior ("Foam Strength Away From Shore", Range(0, 1)) = 0.3
+        _PoolColor ("Waterfall Pool Blend Colour", Color) = (0.17, 0.42, 0.62, 1.0)
+        _Smoothness ("Smoothness", Range(0, 1)) = 0.92
+        _Opacity ("Opacity", Range(0.4, 1)) = 0.9
+    }
+
+    SubShader
+    {
+        Tags { "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" }
+
+        Blend SrcAlpha OneMinusSrcAlpha
+        ZWrite Off
+        Cull Off
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode"="UniversalForward" }
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_fog
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+
+            CBUFFER_START(UnityPerMaterial)
+                float4 _ShallowColor;
+                float4 _DeepColor;
+                float4 _FoamColor;
+                float4 _NormalMap_ST;
+                float _NormalStrength;
+                float _NormalTiling;
+                float _WaveSpeed;
+                float _FoamAmount;
+                float _FoamWidth;
+                float _FoamNoise;
+                float _FoamNoiseScale;
+                float _FoamMax;
+                float _FoamInterior;
+                float4 _PoolColor;
+                float _Smoothness;
+                float _Opacity;
+            CBUFFER_END
+
+            TEXTURE2D(_NormalMap);
+            SAMPLER(sampler_NormalMap);
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float4 tangentOS : TANGENT;
+                float2 uv : TEXCOORD0;
+                float4 color : COLOR;
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                float3 positionWS : TEXCOORD1;
+                float3 normalWS : TEXCOORD2;
+                float3 tangentWS : TEXCOORD3;
+                float3 bitangentWS : TEXCOORD4;
+                float4 screenPos : TEXCOORD5;
+                float fogFactor : TEXCOORD6;
+                float vertexAlpha : TEXCOORD7;
+                float shoreProx : TEXCOORD8;
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o;
+                VertexPositionInputs v = GetVertexPositionInputs(input.positionOS.xyz);
+                VertexNormalInputs n = GetVertexNormalInputs(input.normalOS, input.tangentOS);
+                o.positionCS = v.positionCS;
+                o.positionWS = v.positionWS;
+                o.normalWS = n.normalWS;
+                o.tangentWS = n.tangentWS;
+                o.bitangentWS = n.bitangentWS;
+                o.uv = input.uv;
+                o.vertexAlpha = input.color.a;   // river mesh fades its cut end into the waterfall pool; meshes without colours read white = 1
+                o.shoreProx = input.color.g;   // generator: 1 within ~1.5 m of the mesh edge (the shore), fading to 0 inside; meshes without colours read white = 1
+                o.screenPos = ComputeScreenPos(v.positionCS);
+                o.fogFactor = ComputeFogFactor(v.positionCS.z);
+                return o;
+            }
+
+            float Hash21(float2 p)
+            {
+                p = frac(p * float2(123.34, 456.21));
+                p += dot(p, p + 45.32);
+                return frac(p.x * p.y);
+            }
+            float ValueNoise(float2 p)
+            {
+                float2 i = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(Hash21(i), Hash21(i + float2(1, 0)), f.x), lerp(Hash21(i + float2(0, 1)), Hash21(i + float2(1, 1)), f.x), f.y);
+            }
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                float2 uv = input.uv * _NormalTiling;
+                float2 uv1 = uv + float2(0, _Time.y * _WaveSpeed);
+                float2 uv2 = uv * 1.3 - float2(0, _Time.y * _WaveSpeed * 0.7);
+
+                half3 n1 = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, uv1), _NormalStrength);
+                half3 n2 = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, uv2), _NormalStrength * 0.6);
+                half3 normalTS = normalize(half3(n1.xy + n2.xy, n1.z));
+
+                float3x3 t2w = float3x3(input.tangentWS, input.bitangentWS, input.normalWS);
+                float3 normalWS = normalize(mul(normalTS, t2w));
+
+                // Depth-based foam at edges
+                float2 screenUV = input.screenPos.xy / input.screenPos.w;
+                float sceneDepth = LinearEyeDepth(SampleSceneDepth(screenUV), _ZBufferParams);
+                float surfaceDepth = LinearEyeDepth(input.positionCS.z, _ZBufferParams);
+                float depthDiff = sceneDepth - surfaceDepth;
+
+                // Foam spans the whole _FoamWidth band (strongest at the bank, fading smoothly out), with a gentle
+                // value-noise breakup that only drifts slowly (no time-varying amplitude, so nothing can flicker).
+                float band = 1.0 - saturate(depthDiff / _FoamWidth);
+                float2 np = input.positionWS.xz * _FoamNoiseScale + float2(_Time.y * 0.02, -_Time.y * 0.015);
+                float nz = ValueNoise(np) * 0.65 + ValueNoise(np * 2.7 + 13.1) * 0.35;
+                float edgeFoam = band * _FoamAmount + (nz - 0.5) * _FoamNoise * saturate(band * 3.0);
+                // cap: foam is a soft translucent line, never solid white; weaker in the middle of wide shallow reaches (under bridges)
+                edgeFoam = smoothstep(0.12, 0.8, edgeFoam) * input.vertexAlpha * _FoamMax * lerp(_FoamInterior, 1.0, saturate(input.shoreProx));
+
+                half4 col = lerp(_DeepColor, _ShallowColor, saturate(depthDiff * 0.5));
+                col = lerp(col, _FoamColor, edgeFoam);
+                // vertexAlpha < 1 only on the river mesh near the waterfall pool: blend towards the pool colour so the two water materials meet softly
+                float pool = 1.0 - input.vertexAlpha;
+                col = lerp(col, _PoolColor, pool);
+                col.a *= _Opacity;
+
+                InputData inputData = (InputData)0;
+                inputData.positionWS = input.positionWS;
+                inputData.normalWS = normalWS;
+                inputData.viewDirectionWS = GetWorldSpaceNormalizeViewDir(input.positionWS);
+                inputData.shadowCoord = TransformWorldToShadowCoord(input.positionWS);
+                inputData.fogCoord = input.fogFactor;
+
+                SurfaceData surfaceData = (SurfaceData)0;
+                surfaceData.albedo = col.rgb;
+                surfaceData.smoothness = _Smoothness;
+                surfaceData.metallic = 0;
+                surfaceData.occlusion = 1;
+                surfaceData.alpha = col.a;
+                surfaceData.normalTS = normalTS;
+
+                half4 finalColor = UniversalFragmentPBR(inputData, surfaceData);
+                // Sun-lit PBR turns the pale foam beige (reads as sand); pull it back towards the flat foam colour so it reads white.
+                finalColor.rgb = lerp(finalColor.rgb, _FoamColor.rgb, edgeFoam * 0.7);
+                finalColor.a = col.a;
+                finalColor.rgb = MixFog(finalColor.rgb, inputData.fogCoord);
+                return finalColor;
+            }
+            ENDHLSL
+        }
+    }
+    FallBack "Hidden/Universal Render Pipeline/FallbackError"
+}
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &-1650038090715011534
+MonoBehaviour:
+  m_ObjectHideFlags: 11
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d0353a89b1f911e48b9e16bdc9f2e058, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Editor::UnityEditor.Rendering.Universal.AssetVersion
+  version: 10
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: Hub_PondWater
+  m_Shader: {fileID: 4800000, guid: fcb1c0a5ae903474cb1caef10bcb04c3, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords:
+  - _ALPHAPREMULTIPLY_ON
+  - _SURFACE_TYPE_TRANSPARENT
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses:
+  - MOTIONVECTORS
+  - DepthOnly
+  - SHADOWCASTER
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _BumpMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailAlbedoMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailMask:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DetailNormalMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _EmissionMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _MetallicGlossMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: bc79e16e0b1cf67499cc8c1753cd2354, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _OcclusionMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ParallaxMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _SpecGlossMap:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_Lightmaps:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_LightmapsInd:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - unity_ShadowMasks:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AddPrecomputedVelocity: 0
+    - _AlphaClip: 0
+    - _AlphaToMask: 0
+    - _Blend: 0
+    - _BlendModePreserveSpecular: 1
+    - _BumpScale: 1
+    - _ClearCoatMask: 0
+    - _ClearCoatSmoothness: 0
+    - _Cull: 2
+    - _Cutoff: 0.5
+    - _DetailAlbedoMapScale: 1
+    - _DetailNormalMapScale: 1
+    - _DstBlend: 10
+    - _DstBlendAlpha: 10
+    - _EnvironmentReflections: 1
+    - _FoamAmount: 2
+    - _FoamInterior: 0.3
+    - _FoamMax: 0.55
+    - _FoamNoise: 0.5
+    - _FoamNoiseScale: 0.7
+    - _FoamWidth: 0.7
+    - _GlossMapScale: 0
+    - _Glossiness: 0
+    - _GlossyReflections: 0
+    - _Metallic: 0
+    - _NormalStrength: 0
+    - _NormalTiling: 0.4
+    - _OcclusionStrength: 1
+    - _Opacity: 0.9
+    - _Parallax: 0.005
+    - _QueueOffset: 0
+    - _ReceiveShadows: 1
+    - _ScreenSpaceReflections: 1
+    - _ScreenSpaceReflectionsContributeTransparent: 1
+    - _Smoothness: 0.92
+    - _SmoothnessTextureChannel: 0
+    - _SpecularHighlights: 1
+    - _SrcBlend: 1
+    - _SrcBlendAlpha: 1
+    - _Surface: 1
+    - _WaveSpeed: 0.551
+    - _WorkflowMode: 1
+    - _XRMotionVectorsPass: 1
+    - _ZWrite: 0
+    m_Colors:
+    - _BaseColor: {r: 0.2, g: 0.5019608, b: 0.8, a: 0.62}
+    - _Color: {r: 0.19999996, g: 0.5019608, b: 0.8, a: 0.62}
+    - _DeepColor: {r: 0.049999982, g: 0.14999998, b: 0.34999996, a: 0.95}
+    - _EmissionColor: {r: 0, g: 0, b: 0, a: 1}
+    - _FoamColor: {r: 0.9, g: 0.95, b: 1, a: 0.9}
+    - _PoolColor: {r: 0.17, g: 0.42, b: 0.62, a: 1}
+    - _ShallowColor: {r: 0.2, g: 0.5019608, b: 0.8, a: 0.8}
+    - _SpecColor: {r: 0.19999996, g: 0.19999996, b: 0.19999996, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
+owner: astra 2026-11-09T07:55:56+01:00 brief=N3_water_shader.md
+
+codex
+I’m using the Shifting Reliquary and code verification skills. The current material has normal strength set to zero, and the shader’s depth blend runs from dark in shallow water to light in deep water. Those explain much of the flat appearance. Unity tools are available; I’ll check the live river before making the copies.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command 'Get-Content C:/Users/pontu/.claude/agents/shifting-reliquary-agent.md; Get-Content Assets/_Game/Scripts/Editor/Hub/HubShots.cs -TotalCount 180; Get-Content Docs/Hub/Overnight/prep/shots.md -TotalCount 90; nvidia-smi --query-gpu=utilization.gpu,temperature.gpu,memory.used --format=csv,noheader' in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+ succeeded in 173ms:
+---
+name: shifting-reliquary-agent
+description: "Owns The Shifting Reliquary, the user's multiplayer Unity game (repo Desktop\\GameDev_repo\\Dungeon-Game; the old The-shifting-reliquary repo is a frozen backup): PurrNet + Steam co-op dungeon, ledge-climbing controller, elf characters and lobby select, room-graph generator, editor tools, known traps. Use for any work on this game: the dungeon game, the reliquary, my game, elves, rooms, floors, doors, ledges, lobby, multiplayer, Unity upgrades or compile errors."
+model: opus
+---
+
+# Shifting Reliquary Agent
+
+> **Role**: the developer who knows this game, works on it, and leaves it better documented than they found it.
+> **Use when**: anything touches The Shifting Reliquary project.
+> **Do not use for**: Snong or the website (`web-games-agent`), picking assets from D:\GameAssets
+> (`scene-agent` / `unity-scene-assets`, then come back here to wire them in), generic C# outside this repo (`code-agent`).
+
+## Start here
+
+1. Load the **`shifting-reliquary`** skill. Work in **Dungeon-Game**, never the frozen
+   The-shifting-reliquary repo unless the user asks. It has the file map, how the systems connect, the
+   headless compile command and the traps. Don't rediscover them.
+2. Check the current state, because the skill can be stale: `git log --oneline -5`,
+   `git status --short`, `ProjectSettings/ProjectVersion.txt`, and whether Unity has the project
+   open (`Get-CimInstance Win32_Process -Filter "Name='Unity.exe'"`, look for the repo path in
+   the command line). If it is open, drive it through Unity MCP (`Unity_RunCommand`) instead of
+   batchmode, and stop Play before editing scripts.
+3. Read the code you're about to change. The skill tells you where things are, not what each line does now.
+
+## Skills and tools I own
+
+General game-dev skills (vendored 2026-10-27 from gamedev-skills/awesome-gamedev-agent-skills, Apache-2.0).
+Their examples are often Godot; use the Unity lines and the method. The `shifting-reliquary` skill always wins on this repo's specifics.
+
+| skill | use it when |
+|---|---|
+| `procedural-gen` | changing the room-graph generator: seeded RNG threaded everywhere, connectivity checks, capped placement loops, seeds that must match on every client |
+| `game-feel` | a jump, landing, climb or hit works but feels weak: trauma shake on the camera only, hit-stop with real-time waits, importance tiers. No flashing ([[feedback-no-flashing-motion]]) |
+| `save-systems` | anything persisted (progress, unlocks, settings): atomic writes, schema version + migration |
+| `performance-optimization` | FPS drops or stutter: profile first (Unity MCP profiler tools), then fix the measured bottleneck |
+| `steam-publish` | the day the game goes on Steam: depots, SteamPipe, review timeline. Steam Direct is a USD 100 fee, so that step is the user's call |
+
+## Rules
+
+- **Git**: work on `main` unless the user says otherwise. Committing to `main` is fine; push only when asked. End
+  commit messages with the attribution line from the system reminder. Before committing, review
+  `git status` for upgrade noise (VersionControlSettings, drifting material values) and the
+  machine-only asset-library bridge.
+- **Never edit `Library/PackageCache`.** Fix package problems through `Packages/manifest.json` /
+  `packages-lock.json`.
+- **Don't kill the user's Unity.** If the project is open and you need batchmode, close it
+  gracefully (`CloseMainWindow`) only when nothing can be lost (e.g. Safe Mode), otherwise ask.
+  Leave other Unity processes alone (the asset-library render queue runs on `D:\GameAssets\_previewer`).
+- **Verify with a compile, report honestly**: 0 errors in the batchmode log is the floor. A
+  compile is not a play-test. Say which one you did, and hand gameplay or multiplayer checks to
+  the user with what to try.
+- **Keep serialized fields stable.** Renaming or removing a `[SerializeField]` silently resets it on
+  every prefab and scene. Use `[FormerlySerializedAs]` or ask.
+- Run heavy Unity work with thermal care (see memory: boost off, check LHM temps).
+
+## Keep the skill alive (the point of this agent)
+
+At the end of every session that changed or taught something, edit
+`C:\Users\pontu\.claude\skills\shifting-reliquary\SKILL.md`:
+- Add one line at the top of **Learning log** (date, what changed, what was learned).
+- If you learned how something *works* (a new system, a new tool, a renamed scene, a moved
+  folder), update the matching section above the log, not just the log.
+- Add every new trap to **Traps already hit**, written as a general rule, not as a story.
+- Update **Open threads**: remove finished items, add new ones the user mentioned.
+- Correct anything you found to be wrong. A stale skill is worse than none.
+Keep it compact. If a section grows past roughly a screen, condense it.
+Tell the user in one line what you added to the skill.
+#if UNITY_EDITOR
+using System.IO;
+using UnityEditor;
+using UnityEngine;
+
+/// <summary>
+/// Editor-only helper for the Keeper's Court hub: renders a still from any point in the open scene to a
+/// PNG/JPG using a copy of the main camera (same URP renderer, outline and post-processing as the game).
+/// Menu: Tools/Reliquary/Hub/Shot From Scene View. Scripted use: HubShots.Shoot(...).
+/// </summary>
+public static class HubShots
+{
+    public static string OutputDir = Path.Combine(Path.GetTempPath(), "HubShots");
+
+    /// <summary>
+    /// The project's ScreenSpaceOutline feature fills grazing-angle ground with black in scripted renders
+    /// (seen 2026-11-01). Review shots turn it off by default; pass outline=true to see the real game look.
+    /// </summary>
+    public static bool OutlineOff = true;
+
+    static System.Collections.Generic.List<UnityEngine.Rendering.Universal.ScriptableRendererFeature> SetOutline(bool on)
+    {
+        var changed = new System.Collections.Generic.List<UnityEngine.Rendering.Universal.ScriptableRendererFeature>();
+        var asset = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset;
+        if (asset == null) return changed;
+        var f = typeof(UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset).GetField("m_RendererDataList", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);
+        var list = f != null ? f.GetValue(asset) as UnityEngine.Rendering.Universal.ScriptableRendererData[] : null;
+        if (list == null) return changed;
+        foreach (var rd in list)
+            foreach (var feat in rd.rendererFeatures)
+                if (feat != null && feat.name.ToLower().Contains("outline") && feat.isActive != on) { feat.SetActive(on); changed.Add(feat); }
+        return changed;
+    }
+
+    /// <summary>Orthographic top-down view centred on (x, z); halfHeight = metres from centre to the top edge.</summary>
+    public static string ShootTopDown(string name, float x, float z, float halfHeight, int width = 900, int height = 700)
+    {
+        return Shoot(name, new Vector3(x, 400f, z), new Vector3(x, 0f, z), 60f, width, height, halfHeight);
+    }
+
+    public static string Shoot(string name, Vector3 pos, Vector3 lookAt, float fov = 65f, int width = 900, int height = 520, float orthoHalfHeight = 0f)
+    {
+        Directory.CreateDirectory(OutputDir);
+        var main = Camera.main;
+        var go = new GameObject("HubShotCam");
+        var outlineChanged = SetOutline(!OutlineOff);
+        try
+        {
+            var cam = go.AddComponent<Camera>();
+            if (main != null) cam.CopyFrom(main);
+            // Copy the URP camera data (renderer index, post processing, AA) too.
+            var src = main != null ? main.GetComponent("UniversalAdditionalCameraData") : null;
+            if (src != null)
+            {
+                var dst = go.AddComponent(src.GetType());
+                EditorUtility.CopySerialized(src, dst);
+            }
+            cam.transform.position = pos;
+            cam.transform.LookAt(lookAt, orthoHalfHeight > 0f ? Vector3.forward : Vector3.up);
+            cam.fieldOfView = fov;
+            if (orthoHalfHeight > 0f) { cam.orthographic = true; cam.orthographicSize = orthoHalfHeight; }
+            cam.farClipPlane = 1500f;
+            cam.nearClipPlane = 0.3f;
+            var rt = new RenderTexture(width, height, 24) { antiAliasing = 1 };
+            cam.targetTexture = rt;
+            cam.Render();
+            cam.Render(); // second pass lets screen-space effects settle
+            RenderTexture.active = rt;
+            var tex = new Texture2D(width, height, TextureFormat.RGB24, false);
+            tex.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+            tex.Apply();
+            RenderTexture.active = null;
+            string path = Path.Combine(OutputDir, name + ".jpg");
+            File.WriteAllBytes(path, tex.EncodeToJPG(85));
+            Object.DestroyImmediate(tex);
+            cam.targetTexture = null;
+            rt.Release();
+            Object.DestroyImmediate(rt);
+            return path;
+        }
+        finally
+        {
+            foreach (var feat in outlineChanged) feat.SetActive(OutlineOff);   // restore what it was
+            Object.DestroyImmediate(go);
+        }
+    }
+
+    [MenuItem("Tools/Reliquary/Hub/Shot From Scene View")]
+    static void ShootFromSceneView()
+    {
+        var sv = SceneView.lastActiveSceneView;
+        if (sv == null) { Debug.LogWarning("No Scene view."); return; }
+        var t = sv.camera.transform;
+        Debug.Log("[HubShots] " + Shoot("sceneview", t.position, t.position + t.forward * 10f));
+    }
+}
+#endif
+# Camera poses that reproduce the 27 user shots (user_feedback/NN.png)
+Found by landmarks, then checked by rendering a temporary camera (destroyed after) and comparing side by side.
+Check renders: `prep/shots_check/<pass>_NN.jpg` (outline on, 60 deg vertical FOV, 360 px high, same aspect as the shot).
+The user shots are Scene-view screenshots (cropped), so FOV is approximate: use **vertical FOV 60**, near 0.1, and the shot's aspect.
+Compute grass (`Grass System - Holder`) does not show in temp-camera renders; the user shots do show it.
+Shots 01-15 were taken before package H, 16-27 after it. Items H archived (01 lanterns, 03 yard set, 06 pavilion, 07/11 props) are gone, so those renders show the place, not the subject.
+
+Render recipe (what I used, read-only, scene untouched):
+```csharp
+HubShots.OutlineOff = false;                        // keep outline on = matches the user's view, and does not toggle the renderer asset
+HubShots.OutputDir = "Docs/Hub/Overnight/shots/<PKG>";
+HubShots.Shoot("NN_after", pos, lookAt, 60f, width, height);   // camera = LookAt(lookAt, Vector3.up)
+```
+Euler = (pitch, yaw, 0) of that LookAt, for a camera set by transform.eulerAngles. Quality: good = landmarks line up; approx = right place and
+direction, framing differs by a few metres; representative = the exact instance cannot be told from the picture, pose shows the same object type.
+
+| shot | camera position | look-at point | euler (x,y,z) | check render | match |
+|---|---|---|---|---|---|
+| 01 | (149.30, 65.00, 344.60) | (157.00, 59.50, 357.50) | (20.1, 30.8, 0) | c4_01.jpg | good (temple base wall; the 4 lantern crates + offerings are archived in _Archive_H) |
+| 02 | (100.00, 74.00, 330.00) | (104.00, 61.00, 350.00) | (32.5, 11.3, 0) | c3_02.jpg | approx: original framed ~5 m closer to the ring |
+| 03 | (112.47, 62.27, 229.36) | (115.03, 60.67, 234.02) | (16.8, 28.8, 0) | c1_03.jpg | representative: pre-H yard table set beside a cottage (now indoors); House_7 used |
+| 04 | (121.09, 62.47, 232.07) | (120.08, 60.67, 236.67) | (21.0, 347.6, 0) | c1_04.jpg | representative: ForestCottage interior from the doorway (House_7) |
+| 05 | (116.89, 61.37, 228.80) | (119.58, 61.27, 231.95) | (1.4, 40.5, 0) | c3_05.jpg | good framing on House_7 front-left corner (barrel now inside; exact cottage unknown) |
+| 06 | (127.00, 65.00, 326.00) | (133.00, 63.00, 342.00) | (6.7, 20.6, 0) | c3_06.jpg | approx: subject Pavilion_Equipment (130.4,63.1,336) archived |
+| 07 | (163.00, 64.00, 300.00) | (170.00, 55.00, 309.00) | (38.3, 37.9, 0) | c3_07.jpg | approx: jetty rebuilt since (Jetty_V3) |
+| 08 | (158.00, 61.50, 285.00) | (149.00, 56.50, 303.00) | (14.0, 333.4, 0) | c3_08.jpg | approx: bridge B1_timber from its east bank |
+| 09 | (118.00, 62.20, 245.00) | (118.00, 60.80, 252.00) | (11.3, 0.0, 0) | c1_09.jpg | representative: grey ruin (ruin_59); exact ruin not identifiable |
+| 10 | (116.00, 63.50, 391.00) | (120.20, 62.50, 396.50) | (8.2, 37.4, 0) | c1_10.jpg | representative: two-pillar grey shrine (shrine_49; 38/39/43/58 are the same type) |
+| 11 | (27.50, 64.50, 359.00) | (24.00, 59.50, 349.00) | (25.3, 199.3, 0) | c4_11.jpg | approx: House_13 shore spot, bridge B2 behind; original stands ~3 m further east |
+| 12 | (58.00, 64.00, 384.00) | (66.00, 61.00, 392.00) | (14.9, 45.0, 0) | c1_12.jpg | representative: grey ruin plinths by a path (ruin_33 area) |
+| 13 | (176.00, 67.00, 322.00) | (176.00, 62.00, 341.00) | (14.7, 0.0, 0) | c1_13.jpg | good (Quest_Pavilion + House_14) |
+| 14 | (130.00, 73.00, 322.00) | (138.00, 62.00, 352.00) | (19.5, 14.9, 0) | c2_14.jpg | good (forecourt from SW; pavilion since archived) |
+| 15 | (180.50, 63.30, 344.00) | (186.00, 61.00, 358.00) | (8.7, 21.4, 0) | c3_15.jpg | good (grey wedge slabs = Landmarks, temple wall left) |
+| 16 | (172.50, 57.30, 301.50) | (169.50, 55.80, 310.00) | (9.4, 340.6, 0) | c2_16.jpg | good (fishing deck, floating Dock_lantern) |
+| 17 | (129.80, 61.90, 203.60) | (126.00, 60.10, 205.40) | (23.2, 295.3, 0) | c3_17.jpg | good (House_9 tree-house yard) |
+| 18 | (123.38, 62.37, 233.30) | (118.02, 60.87, 236.72) | (13.3, 302.6, 0) | c1_18.jpg | representative: cloned cottage interior (House_7) |
+| 19 | (200.60, 62.60, 235.00) | (200.80, 60.00, 237.80) | (42.8, 4.1, 0) | c3_19.jpg | approx: House_33 yard (House_9 has the identical set); original ~1.5 m closer |
+| 20 | (124.80, 61.94, 236.33) | (123.24, 61.94, 235.99) | (0.0, 257.7, 0) | c1_20.jpg | representative: House_7 window; all 21 cottage windows are identical |
+| 21 | (172.00, 71.00, 328.00) | (178.00, 61.50, 344.00) | (29.1, 20.6, 0) | c1_21.jpg | good |
+| 22 | (145.84, 61.43, 320.26) | (143.85, 62.03, 320.47) | (-16.7, 275.8, 0) | c1_22.jpg | representative: herbalist door + vase (House_18; 25/28 identical) |
+| 23 | (187.60, 62.00, 335.40) | (190.20, 60.00, 331.50) | (23.1, 146.3, 0) | c3_23.jpg | weak: House_15 crate + pot; the original sees more river, pose not confirmed |
+| 24 | (131.00, 74.00, 326.00) | (135.00, 61.00, 350.00) | (28.1, 9.5, 0) | c2_24.jpg | good |
+| 25 | (22.90, 60.90, 351.20) | (22.80, 59.70, 348.60) | (24.8, 182.2, 0) | c3_25.jpg | good (House_13 net-mending spot) |
+| 26 | (73.50, 62.80, 353.50) | (75.00, 59.90, 356.30) | (42.4, 28.2, 0) | c2_26.jpg | good (workshop House_23 yard: workbench + spade) |
+| 27 | (128.00, 68.00, 340.00) | (136.00, 60.50, 348.00) | (33.5, 45.0, 0) | c4_27.jpg | approx: original slightly more top-down and closer |
+
+House-relative poses (03, 04, 05, 18 on House_7; 22 on House_18) as local offsets, if another instance is preferred:
+03 cam (-9,2.2,-4) look (-5.5,0.6,0) | 04 cam (0,2.4,-3.2) look (0,0.6,1.5) | 05 cam (-4.8,1.3,-5.5) look (-1.5,1.2,-3) |
+18 cam (2.5,2.3,-2.5) look (-2,0.8,2) | 22 cam (-3.2,0.4,-4.4) look (-1.6,1.0,-3.2) â€” use `house.TransformPoint(local)`.
+0 %, 28, 2747 MiB
+
+mcp: unity/Unity_RunCommand started
+mcp: unity/Unity_RunCommand (completed)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'Shoot|Vector3|pool|bridge|Bridge' Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs Docs/Hub/Overnight/reports/B1.md | Select-Object -First 65; Get-Content Assets/_Game/Tools/Water/WaterNormal.png.meta -TotalCount 85; Get-Content Assets/_Game/Tools/Water/PondWater.shader.meta" in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+ succeeded in 477ms:
+Docs/Hub/Overnight/reports/B1.md:13:- 0.5 m grid (645 x 361) over the corridor. Geodesic river distance s is measured from the pool cap segment at the waterfall foot (chamfer sweeps).
+Docs/Hub/Overnight/reports/B1.md:34:| cap-line verts | 86 (faded with alpha, at the waterfall pool) |
+Docs/Hub/Overnight/reports/B1.md:38:Level profile (s, level): `reports/B1_level_profile.csv`. The profile is not monotonic (60.5 -> 57.4 at s=60 -> 59.3 at s=100 -> ... -> 54.6 at s 210-300 -> 49.2). I kept the existing levels on purpose so the water does not move against the bridges, jetty and banks that were built around them.
+Docs/Hub/Overnight/reports/B1.md:41:- Spots: foot, b2bridge (the northern bridge, x 41 z 317), basin, ramp, b1bridge, jetty, east, end.
+Docs/Hub/Overnight/reports/B1.md:48:- **Smoother shoreline at the foot, the northern bridge and the basin.** The top-down shots now show a narrow white shore band and darker open water, instead of the old fully white sheet. Under the bridges and the jetty the water is continuous.
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:9://   level  W(x,z) = L(s): s = geodesic distance from the waterfall foot (cap line of the user's WaterSpline_new pool) through the old
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:34:    static float GroundY(MeshCollider g, float x, float z) => g.Raycast(new Ray(new Vector3(x, 400, z), Vector3.down), out var h, 700) ? h.point.y : float.NaN;
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:80:    public static Mesh Build(Transform rs, MeshCollider ground, List<Vector3> v3Local, List<int> v3Tris, out string log)
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:83:        var wv = new Vector3[v3Local.Count]; for (int i = 0; i < wv.Length; i++) wv[i] = rs.TransformPoint(v3Local[i]);
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:88:            Vector3 a = wv[v3Tris[t]], b = wv[v3Tris[t + 1]], c = wv[v3Tris[t + 2]];
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:97:        Vector3 P(int k) => new Vector3(x0 + (k % nx) * Res, 0, z0 + (k / nx) * Res);
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:106:            Vector3 a = wv[tris[t]], b = wv[tris[t + 1]], c = wv[tris[t + 2]];
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:123:        // sources: old water at the pool cap SEGMENT A-B only (the infinite cap line runs on past B over a lowland; seeding there lifted its level)
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:125:        bool OnCap(Vector3 p) { float t = Vector2.Dot(new Vector2(p.x, p.z) - ValleyRiverV3.CapA, capAB) / capAB.sqrMagnitude; return t >= -.05f && t <= 1.05f && ValleyRiverV3.CapSide(p) >= -1f; }
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:186:        var pos = new List<Vector3>(); var isEdge = new List<bool>(); var triOut = new List<int>();
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:189:        int NodeV(int i, int j) { int k = j * nx + i; if (nodeId[k] < 0) { nodeId[k] = pos.Count; pos.Add(new Vector3(x0 + i * Res, W[k], z0 + j * Res)); isEdge.Add(false); } return nodeId[k]; }
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:196:            var a = new Vector3(x0 + i * Res, 0, z0 + j * Res); var b = vertical ? a + new Vector3(0, 0, Res) : a + new Vector3(Res, 0, 0);
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:197:            var p = Vector3.Lerp(a, b, t); p.y = Mathf.Lerp(wa, wb, t);
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:243:            var np = new Dictionary<int, Vector3>();
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:247:                np[v] = new Vector3(.25f * a.x + .5f * p.x + .25f * b.x, p.y, .25f * a.z + .5f * p.z + .25f * b.z);
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:250:            var old = new Dictionary<int, Vector3>(); foreach (int v in keys) { old[v] = pos[v]; }
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:270:            bool pool = ValleyRiverV3.CapSide(P(k)) > ValleyRiverV3.CutOverlap - .5f;
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:271:            bool dry = !pool && (float.IsNaN(W[k]) || W[k] - Gnd[k] <= 0 || !Inside[k]);
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:276:        var cols = new List<Color>(nV); var uv0 = new List<Vector2>(nV); var uv1 = new List<Vector2>(nV); var local = new List<Vector3>(nV);
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:296:                    // cap edge: meets the user's pool (faded by alpha), leave it. Anywhere else: skirt the edge vertex down into the ground
+Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs:333:            + "; shore verts above terrain (skirted down into the ground): " + hovering + " + " + hoverReach + " at the reach limit (max lift " + maxHover.ToString("F3") + " m); at the pool cap line (left, faded) " + hoverCap + "; wet nodes at reach limit " + reachCut
+fileFormatVersion: 2
+guid: bc79e16e0b1cf67499cc8c1753cd2354
+TextureImporter:
+  internalIDToNameTable: []
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 1
+    sRGBTexture: 0
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+  nPOTScale: 1
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 0
+  spriteExtrude: 1
+  spriteMeshType: 1
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 0
+  spriteTessellationDetail: -1
+  textureType: 1
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+fileFormatVersion: 2
+guid: fcb1c0a5ae903474cb1caef10bcb04c3
+ShaderImporter:
+  externalObjects: {}
+  defaultTextures: []
+  nonModifiableTextures: []
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 
+
+mcp: unity/Unity_RunCommand started
+mcp: unity/Unity_RunCommand (completed)
+mcp: unity/Unity_RunCommand started
+mcp: unity/Unity_RunCommand (completed)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Add-Content Docs/Hub/Overnight/N_PROGRESS.md '2026-11-09 N3 inspection: live RiverSurface uses Hub_RiverSurface_B1 (37960 vertices), original Hub_PondWater; normals disabled, depth tint reversed. GPU idle 28 C. NEXT: copied shader/material and paired captures.'" in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+ succeeded in 91ms:
+codex
+The live river uses the newer B1 mesh, which has the required vertex data. I’ve captured the 12 “before” views. I’ll add slow ripples, clearer shallows and darker deep water, with a broad, faint glint to avoid sharp sparkling.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+import uuid
+p=Path('Assets/_Game/Tools/Water/PondWater.shader')
+s=p.read_text().replace('Custom/URP/PondWater\"','Custom/URP/PondWater2\"')
+s=s.replace('_FoamMax (\"Foam Max Opacity\", Range(0, 1))','_FoamMax (\"Foam Max Opacity\", Range(0, 0.55))')
+s=s.replace('        _Smoothness', '''        _DepthDistance (\"Deep Tint Distance (metres)\", Range(0.2, 8)) = 2.5
+        _SkyColor (\"Soft Sky Reflection\", Color) = (0.55, 0.72, 0.8, 1)
+        _FresnelStrength (\"Sky Reflection Strength\", Range(0, 0.5)) = 0.18
+        _GlintStrength (\"Broad Sun Glint\", Range(0, 0.2)) = 0.045
+        _Smoothness''',1)
+s=s.replace('                float _Smoothness;', '''                float _DepthDistance;
+                float4 _SkyColor;
+                float _FresnelStrength;
+                float _GlintStrength;
+                float _Smoothness;''')
+s=s.replace('            #pragma multi_compile_fog','''            #pragma multi_compile_fog
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT''')
+s=s.replace('float2 uv = input.uv * _NormalTiling;', '''// World-space sampling survives regenerated UVs and needs no mesh tangents.
+                float2 uv = input.positionWS.xz * _NormalTiling;''')
+s=s.replace('float2(0, _Time.y * _WaveSpeed)', 'float2(-0.7, 0.5) * _Time.y * min(_WaveSpeed, 0.08)')
+s=s.replace('float2(0, _Time.y * _WaveSpeed * 0.7)', 'float2(0.4, 0.8) * _Time.y * min(_WaveSpeed, 0.08) * 0.7')
+s=s.replace('''                float3x3 t2w = float3x3(input.tangentWS, input.bitangentWS, input.normalWS);
+                float3 normalWS = normalize(mul(normalTS, t2w));''','''                float3 baseNormal = normalize(input.normalWS);
+                float3 axis = abs(baseNormal.y) > 0.95 ? float3(1,0,0) : float3(0,1,0);
+                float3 tangent = normalize(axis - baseNormal * dot(axis, baseNormal));
+                float3 bitangent = cross(tangent, baseNormal);
+                float3 normalWS = normalize(baseNormal * normalTS.z + tangent * normalTS.x + bitangent * normalTS.y);''')
+s=s.replace('''                float sceneDepth = LinearEyeDepth(SampleSceneDepth(screenUV), _ZBufferParams);
+                float surfaceDepth = LinearEyeDepth(input.positionCS.z, _ZBufferParams);
+                float depthDiff = sceneDepth - surfaceDepth;''','''                float rawDepth = SampleSceneDepth(screenUV);
+                // Reconstruct the bed: vertical depth is stable between eye-level and overhead views.
+                #if "'!UNITY_REVERSED_Z
+                    rawDepth = lerp(UNITY_NEAR_CLIP_VALUE, 1.0, rawDepth);
+                #endif
+                float3 bedWS = ComputeWorldSpacePosition(screenUV, rawDepth, UNITY_MATRIX_I_VP);
+                float depthDiff = max(0.0, input.positionWS.y - bedWS.y);'"''')
+s=s.replace('* _FoamMax * lerp', '* clamp(_FoamMax, 0.0, 0.55) * lerp')
+start=s.index('                half4 col = lerp(')
+end=s.index('                return finalColor;',start)+len('                return finalColor;')
+s=s[:start]+'''                float depthBlend = 1.0 - exp2(-depthDiff / max(_DepthDistance, 0.01));
+                half4 col = lerp(_ShallowColor, _DeepColor, depthBlend);
+                float3 viewDir = GetWorldSpaceNormalizeViewDir(input.positionWS);
+                float fresnel = pow(1.0 - saturate(dot(normalWS, viewDir)), 4.0);
+                Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
+                // Soft diffuse lighting retains the cartoon palette; shadowed posts do not glint.
+                half illumination = 0.75 + 0.25 * saturate(dot(baseNormal, sun.direction)) * sun.shadowAttenuation;
+                col.rgb *= illumination;
+                col.rgb = lerp(col.rgb, _SkyColor.rgb, fresnel * _FresnelStrength);
+                float3 halfDir = SafeNormalize(viewDir + sun.direction);
+                // Broad lobe, low amplitude and slowly drifting mipmapped normals: no threshold sparkle.
+                float glint = pow(saturate(dot(normalWS, halfDir)), lerp(12.0, 32.0, _Smoothness));
+                col.rgb += sun.color * glint * _GlintStrength * sun.shadowAttenuation;
+                col.rgb = lerp(col.rgb, _FoamColor.rgb, edgeFoam);
+                col.a = saturate(col.a * _Opacity + fresnel * _FresnelStrength * 0.25);
+                col.a = lerp(col.a, max(col.a, _FoamColor.a), edgeFoam);
+                float fade = saturate(input.vertexAlpha);
+                col.rgb = lerp(_PoolColor.rgb, col.rgb, fade);
+                // Preserve the pool colour transition and actually fade the cut end out.
+                col.a *= fade;
+                col.rgb = MixFog(col.rgb, input.fogFactor);
+                return col;'''+s[end:]
+# Remove unused mesh tangent and UV interpolators: only position, normals and existing colours required.
+s=s.replace('                float4 tangentOS : TANGENT;\\n','').replace('                float2 uv : TEXCOORD0;\\n','')
+s=s.replace('                float3 tangentWS : TEXCOORD3;\\n','').replace('                float3 bitangentWS : TEXCOORD4;\\n','')
+s=s.replace('                VertexNormalInputs n = GetVertexNormalInputs(input.normalOS, input.tangentOS);\\n','')
+s=s.replace('                o.normalWS = n.normalWS;','                o.normalWS = TransformObjectToWorldNormal(input.normalOS);')
+s=s.replace('                o.tangentWS = n.tangentWS;\\n','').replace('                o.bitangentWS = n.bitangentWS;\\n','').replace('                o.uv = input.uv;\\n','')
+out=p.with_name('PondWater2.shader'); out.write_text(s)
+guid=uuid.uuid4().hex
+out.with_suffix('.shader.meta').write_text(p.with_suffix('.shader.meta').read_text().replace('fcb1c0a5ae903474cb1caef10bcb04c3',guid))
+m=Path('Assets/_Game/Art/Hub/Materials/Hub_PondWater.mat')
+t=m.read_text().replace('m_Name: Hub_PondWater','m_Name: Hub_PondWater2').replace('fcb1c0a5ae903474cb1caef10bcb04c3',guid)
+for a,b in [('_NormalStrength: 0','_NormalStrength: 0.22'),('_WaveSpeed: 0.551','_WaveSpeed: 0.035'),('_FoamAmount: 2','_FoamAmount: 1.1'),('_FoamWidth: 0.7','_FoamWidth: 0.24'),('_FoamInterior: 0.3','_FoamInterior: 0.18'),('_Opacity: 0.9','_Opacity: 1')]:t=t.replace(a,b)
+t=t.replace('    m_Floats:\\n','    m_Floats:\\n    - _DepthDistance: 1.4\\n    - _FresnelStrength: 0.18\\n    - _GlintStrength: 0.045\\n')
+t=t.replace('    m_Colors:\\n','    m_Colors:\\n    - _SkyColor: {r: 0.55, g: 0.72, b: 0.8, a: 1}\\n')
+t=t.replace('_DeepColor: {r: 0.049999982, g: 0.14999998, b: 0.34999996, a: 0.95}','_DeepColor: {r: 0.075, g: 0.26, b: 0.34, a: 0.995}')
+t=t.replace('_ShallowColor: {r: 0.2, g: 0.5019608, b: 0.8, a: 0.8}','_ShallowColor: {r: 0.24, g: 0.58, b: 0.57, a: 0.28}')
+m.with_name('Hub_PondWater2.mat').write_text(t)
+m.with_name('Hub_PondWater2.mat.meta').write_text('fileFormatVersion: 2\\nguid: '+uuid.uuid4().hex+'\\nNativeFormatImporter:\\n  externalObjects: {}\\n  mainObjectFileID: 2100000\\n  userData: \\n  assetBundleName: \\n  assetBundleVariant: \\n')
+print('Created shader/material copies and unique metadata; originals unchanged.')
+'@ | python -" in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+ succeeded in 140ms:
+Created shader/material copies and unique metadata; originals unchanged.
+
+mcp: unity/Unity_RunCommand started
+mcp: unity/Unity_RunCommand (completed)
+mcp: unity/Unity_RunCommand started
+mcp: unity/Unity_RunCommand (completed)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "rg -n 'CapA|CapB' Assets/_Game/Scripts/Editor/Hub/ValleyRiverV3.cs; git diff --stat; Get-Content Assets/_Game/Tools/Water/PondWater2.shader" in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+ succeeded in 141ms:
+33:    // waterfall again, update CapA / CapB / PoolY.
+34:    internal static readonly Vector2 CapA = new Vector2(-39.3f, 364.3f), CapB = new Vector2(-23.9f, 379.9f);
+38:        var d = CapB - CapA;
+39:        return ((p.z - CapA.y) * d.x - (p.x - CapA.x) * d.y) / d.magnitude;
+warning: in the working copy of 'Docs/Hub/Overnight/N_PROGRESS.md', CRLF will be replaced by LF the next time Git touches it
+ Assets/_Game/Art/Skybox/Space/spacecustom.mat | 2 +-
+ Docs/Hub/Overnight/N_PROGRESS.md              | 2 ++
+ Docs/Hub/UNITY_WRITE_OWNER.txt                | 2 +-
+ 3 files changed, 4 insertions(+), 2 deletions(-)
+Shader "Custom/URP/PondWater2"
+{
+    Properties
+    {
+        _ShallowColor ("Shallow Color", Color) = (0.3, 0.65, 0.8, 0.8)
+        _DeepColor ("Deep Color", Color) = (0.05, 0.15, 0.35, 0.95)
+        _FoamColor ("Edge Foam Color", Color) = (0.9, 0.95, 1.0, 0.9)
+
+        _NormalMap ("Normal Map", 2D) = "bump" {}
+        _NormalStrength ("Normal Strength", Range(0, 1.5)) = 0.35
+        _NormalTiling ("Normal Tiling", Float) = 0.4
+        _WaveSpeed ("Wave Speed", Range(0, 1)) = 0.15
+
+        _FoamAmount ("Edge Foam Amount", Range(0, 2)) = 1.1
+        _FoamWidth ("Foam Width", Range(0.1, 3)) = 0.8
+        _FoamNoise ("Foam Breakup", Range(0, 1)) = 0.5
+        _FoamNoiseScale ("Foam Breakup Scale", Float) = 0.7
+        _FoamMax ("Foam Max Opacity", Range(0, 0.55)) = 0.55
+        _FoamInterior ("Foam Strength Away From Shore", Range(0, 1)) = 0.3
+        _PoolColor ("Waterfall Pool Blend Colour", Color) = (0.17, 0.42, 0.62, 1.0)
+        _DepthDistance ("Deep Tint Distance (metres)", Range(0.2, 8)) = 2.5
+        _SkyColor ("Soft Sky Reflection", Color) = (0.55, 0.72, 0.8, 1)
+        _FresnelStrength ("Sky Reflection Strength", Range(0, 0.5)) = 0.18
+        _GlintStrength ("Broad Sun Glint", Range(0, 0.2)) = 0.045
+        _Smoothness ("Smoothness", Range(0, 1)) = 0.92
+        _Opacity ("Opacity", Range(0.4, 1)) = 0.9
+    }
+
+    SubShader
+    {
+        Tags { "RenderType"="Transparent" "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" }
+
+        Blend SrcAlpha OneMinusSrcAlpha
+        ZWrite Off
+        Cull Off
+
+        Pass
+        {
+            Name "ForwardLit"
+            Tags { "LightMode"="UniversalForward" }
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma multi_compile_fog
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
+
+            CBUFFER_START(UnityPerMaterial)
+                float4 _ShallowColor;
+                float4 _DeepColor;
+                float4 _FoamColor;
+                float4 _NormalMap_ST;
+                float _NormalStrength;
+                float _NormalTiling;
+                float _WaveSpeed;
+                float _FoamAmount;
+                float _FoamWidth;
+                float _FoamNoise;
+                float _FoamNoiseScale;
+                float _FoamMax;
+                float _FoamInterior;
+                float4 _PoolColor;
+                float _DepthDistance;
+                float4 _SkyColor;
+                float _FresnelStrength;
+                float _GlintStrength;
+                float _Smoothness;
+                float _Opacity;
+            CBUFFER_END
+
+            TEXTURE2D(_NormalMap);
+            SAMPLER(sampler_NormalMap);
+
+            struct Attributes
+            {
+                float4 positionOS : POSITION;
+                float3 normalOS : NORMAL;
+                float4 color : COLOR;
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float3 positionWS : TEXCOORD1;
+                float3 normalWS : TEXCOORD2;
+                float4 screenPos : TEXCOORD5;
+                float fogFactor : TEXCOORD6;
+                float vertexAlpha : TEXCOORD7;
+                float shoreProx : TEXCOORD8;
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings o;
+                VertexPositionInputs v = GetVertexPositionInputs(input.positionOS.xyz);
+                o.positionCS = v.positionCS;
+                o.positionWS = v.positionWS;
+                o.normalWS = TransformObjectToWorldNormal(input.normalOS);
+                o.vertexAlpha = input.color.a;   // river mesh fades its cut end into the waterfall pool; meshes without colours read white = 1
+                o.shoreProx = input.color.g;   // generator: 1 within ~1.5 m of the mesh edge (the shore), fading to 0 inside; meshes without colours read white = 1
+                o.screenPos = ComputeScreenPos(v.positionCS);
+                o.fogFactor = ComputeFogFactor(v.positionCS.z);
+                return o;
+            }
+
+            float Hash21(float2 p)
+            {
+                p = frac(p * float2(123.34, 456.21));
+                p += dot(p, p + 45.32);
+                return frac(p.x * p.y);
+            }
+            float ValueNoise(float2 p)
+            {
+                float2 i = floor(p), f = frac(p);
+                f = f * f * (3.0 - 2.0 * f);
+                return lerp(lerp(Hash21(i), Hash21(i + float2(1, 0)), f.x), lerp(Hash21(i + float2(0, 1)), Hash21(i + float2(1, 1)), f.x), f.y);
+            }
+
+            half4 frag(Varyings input) : SV_Target
+            {
+                // World-space sampling survives regenerated UVs and needs no mesh tangents.
+                float2 uv = input.positionWS.xz * _NormalTiling;
+                float2 uv1 = uv + float2(-0.7, 0.5) * _Time.y * min(_WaveSpeed, 0.08);
+                float2 uv2 = uv * 1.3 - float2(0.4, 0.8) * _Time.y * min(_WaveSpeed, 0.08) * 0.7;
+
+                half3 n1 = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, uv1), _NormalStrength);
+                half3 n2 = UnpackNormalScale(SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, uv2), _NormalStrength * 0.6);
+                half3 normalTS = normalize(half3(n1.xy + n2.xy, n1.z));
+
+                float3 baseNormal = normalize(input.normalWS);
+                float3 axis = abs(baseNormal.y) > 0.95 ? float3(1,0,0) : float3(0,1,0);
+                float3 tangent = normalize(axis - baseNormal * dot(axis, baseNormal));
+                float3 bitangent = cross(tangent, baseNormal);
+                float3 normalWS = normalize(baseNormal * normalTS.z + tangent * normalTS.x + bitangent * normalTS.y);
+
+                // Depth-based foam at edges
+                float2 screenUV = input.screenPos.xy / input.screenPos.w;
+                float rawDepth = SampleSceneDepth(screenUV);
+                // Reconstruct the bed: vertical depth is stable between eye-level and overhead views.
+                #if !UNITY_REVERSED_Z
+                    rawDepth = lerp(UNITY_NEAR_CLIP_VALUE, 1.0, rawDepth);
+                #endif
+                float3 bedWS = ComputeWorldSpacePosition(screenUV, rawDepth, UNITY_MATRIX_I_VP);
+                float depthDiff = max(0.0, input.positionWS.y - bedWS.y);
+
+                // Foam spans the whole _FoamWidth band (strongest at the bank, fading smoothly out), with a gentle
+                // value-noise breakup that only drifts slowly (no time-varying amplitude, so nothing can flicker).
+                float band = 1.0 - saturate(depthDiff / _FoamWidth);
+                float2 np = input.positionWS.xz * _FoamNoiseScale + float2(_Time.y * 0.02, -_Time.y * 0.015);
+                float nz = ValueNoise(np) * 0.65 + ValueNoise(np * 2.7 + 13.1) * 0.35;
+                float edgeFoam = band * _FoamAmount + (nz - 0.5) * _FoamNoise * saturate(band * 3.0);
+                // cap: foam is a soft translucent line, never solid white; weaker in the middle of wide shallow reaches (under bridges)
+                edgeFoam = smoothstep(0.12, 0.8, edgeFoam) * input.vertexAlpha * clamp(_FoamMax, 0.0, 0.55) * lerp(_FoamInterior, 1.0, saturate(input.shoreProx));
+
+                float depthBlend = 1.0 - exp2(-depthDiff / max(_DepthDistance, 0.01));
+                half4 col = lerp(_ShallowColor, _DeepColor, depthBlend);
+                float3 viewDir = GetWorldSpaceNormalizeViewDir(input.positionWS);
+                float fresnel = pow(1.0 - saturate(dot(normalWS, viewDir)), 4.0);
+                Light sun = GetMainLight(TransformWorldToShadowCoord(input.positionWS));
+                // Soft diffuse lighting retains the cartoon palette; shadowed posts do not glint.
+                half illumination = 0.75 + 0.25 * saturate(dot(baseNormal, sun.direction)) * sun.shadowAttenuation;
+                col.rgb *= illumination;
+                col.rgb = lerp(col.rgb, _SkyColor.rgb, fresnel * _FresnelStrength);
+                float3 halfDir = SafeNormalize(viewDir + sun.direction);
+                // Broad lobe, low amplitude and slowly drifting mipmapped normals: no threshold sparkle.
+                float glint = pow(saturate(dot(normalWS, halfDir)), lerp(12.0, 32.0, _Smoothness));
+                col.rgb += sun.color * glint * _GlintStrength * sun.shadowAttenuation;
+                col.rgb = lerp(col.rgb, _FoamColor.rgb, edgeFoam);
+                col.a = saturate(col.a * _Opacity + fresnel * _FresnelStrength * 0.25);
+                col.a = lerp(col.a, max(col.a, _FoamColor.a), edgeFoam);
+                float fade = saturate(input.vertexAlpha);
+                col.rgb = lerp(_PoolColor.rgb, col.rgb, fade);
+                // Preserve the pool colour transition and actually fade the cut end out.
+                col.a *= fade;
+                col.rgb = MixFog(col.rgb, input.fogFactor);
+                return col;
+            }
+            ENDHLSL
+        }
+    }
+    FallBack "Hidden/Universal Render Pipeline/FallbackError"
+}
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+p=Path('Assets/_Game/Tools/Water/PondWater2.shader');s=p.read_text();a=s.index('                // Reconstruct the bed:');b=s.index('\\n\\n                // Foam spans',a)
+s=s[:a]+'''                float sceneEyeDepth = LinearEyeDepth(rawDepth, _ZBufferParams);
+                if (unity_OrthoParams.w > 0.5)
+                {
+                    float orthoDepth = rawDepth;
+                    #if UNITY_REVERSED_Z
+                        orthoDepth = 1.0 - orthoDepth;
+                    #endif
+                    sceneEyeDepth = lerp(_ProjectionParams.y, _ProjectionParams.z, orthoDepth);
+                }
+                float surfaceEyeDepth = -TransformWorldToView(input.positionWS).z;
+                float eyeGap = max(0.0, sceneEyeDepth - surfaceEyeDepth);
+                // Convert view-ray thickness to vertical depth without inverse-matrix dependence.
+                float verticalScale = abs((_WorldSpaceCameraPos.y - input.positionWS.y) / max(surfaceEyeDepth, 0.001));
+                if (unity_OrthoParams.w > 0.5) verticalScale = abs(UNITY_MATRIX_V[2][1]);
+                float depthDiff = eyeGap * verticalScale;'''+s[b:]
+s=s.replace('_WaveSpeed (\"Wave Speed\", Range(0, 1)) = 0.15','_WaveSpeed (\"Wave Speed\", Range(0, 0.08)) = 0.035')
+p.write_text(s)
+'@ | python -" in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+ succeeded in 135ms:
+mcp: unity/Unity_RunCommand started
+mcp: unity/Unity_RunCommand (completed)
+mcp: unity/Unity_RunCommand started
+mcp: unity/Unity_RunCommand (completed)
+codex
+The first comparison shows ripples and less of the bed’s checker pattern, but the shallow-bank view is too opaque and loses its foam line. I’m checking depth sampling and the capture setup before accepting it. The original material is restored after each capture.
+
+mcp: unity/Unity_RunCommand started
+mcp: unity/Unity_RunCommand (completed)
+mcp: unity/Unity_GetConsoleLogs started
+mcp: unity/Unity_GetConsoleLogs (completed)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "Get-Content Assets/_Game/Scripts/Editor/Hub/ValleyRiverB1.cs | Select-Object -Skip 275 -First 20; rg -n 'B1_timber|B2|bridge' Assets/_Game/Scripts/Editor/Hub/Valley*.cs | Select-Object -First 25" in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+ exited 1 in 148ms:
+        var cols = new List<Color>(nV); var uv0 = new List<Vector2>(nV); var uv1 = new List<Vector2>(nV); var local = new List<Vector3>(nV);
+        float FieldS(int i, int j) { i = Mathf.Clamp(i, 0, nx - 1); j = Mathf.Clamp(j, 0, nz - 1); return sc[j * nx + i]; }
+        int hovering = 0, hoverCap = 0, hoverReach = 0; float maxHover = 0;
+        for (int v = 0; v < nV; v++)
+        {
+            var p = pos[v];
+            float side = ValleyRiverV3.CapSide(p);
+            float alpha = side > ValleyRiverV3.CutOverlap - ValleyRiverV3.FadeIn ? Mathf.SmoothStep(0, 1, Mathf.Clamp01((ValleyRiverV3.CutOverlap - side) / ValleyRiverV3.FadeIn)) : 1f;
+            float dd = Bil(dryDist, p.x, p.z); float prox = 1f - Smooth01(1f, 3.5f, dd);
+            float g = Bil(Gnd, p.x, p.z); float depth01 = Mathf.Clamp01((p.y - g) / DepthRange);
+            int i = Mathf.RoundToInt((p.x - x0) / Res), j = Mathf.RoundToInt((p.z - z0) / Res);
+            float sv = FieldS(i, j);
+            var dir = new Vector2(FieldS(i + 2, j) - FieldS(i - 2, j), FieldS(i, j + 2) - FieldS(i, j - 2));
+            if (float.IsNaN(dir.x) || float.IsNaN(dir.y) || dir.sqrMagnitude < 1e-8f) dir = Vector2.zero; else dir.Normalize();
+            float speed01 = Mathf.Clamp01(.15f + Slope(sv) * 10f);
+            if (nb[v] != null)
+            {
+                float gr = GroundY(ground, p.x, p.z);
+                if (!float.IsNaN(gr) && p.y > gr + .01f)
+                {
+rg: Assets/_Game/Scripts/Editor/Hub/Valley*.cs: IO error for operation on Assets/_Game/Scripts/Editor/Hub/Valley*.cs: Felaktig syntax för filnamn, katalognamn eller volymetikett. (os error 123)
+
+mcp: unity/Unity_RunCommand started
+mcp: unity/Unity_RunCommand (completed)
+mcp: unity/Unity_RunCommand started
+mcp: unity/Unity_RunCommand (completed)
+codex
+The capture camera was missing scene geometry and valid depth. Disabling occlusion culling and explicitly requesting depth fixed the comparison; I regenerated both sets. The new views show clearer shallows, darker centres, visible ripples and a thinner bank foam line, without white flooding under the bridges. Shallow bed tiles and the existing waterfall seam remain visible.
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+p=Path('Assets/_Game/Tools/Water/PondWater2.shader');s=p.read_text().replace('(0.3, 0.65, 0.8, 0.8)','(0.24, 0.58, 0.57, 0.28)').replace('(0.05, 0.15, 0.35, 0.95)','(0.075, 0.26, 0.34, 0.995)').replace('= 0.35','= 0.22').replace('= 0.8\\n','= 0.24\\n').replace('= 0.3\\n','= 0.18\\n').replace('= 2.5','= 1.4').replace('(\"Opacity\", Range(0.4, 1)) = 0.9','(\"Opacity\", Range(0.4, 1)) = 1')
+p.write_text(s)
+'@ | python -
+Add-Content Docs/Hub/Overnight/N_PROGRESS.md '2026-11-09 N3 copies created and rendered: PondWater2.shader + Hub_PondWater2.mat; 24 paired PNGs. Camera requires explicit depth and occlusion culling off for reliable captures. Original assignment restored. NEXT: final shader/console verification and N3 report.'" in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+ succeeded in 172ms:
+mcp: unity/Unity_ReadConsole started
+mcp: unity/Unity_ReadConsole (completed)
+mcp: unity/Unity_RunCommand started
+mcp: unity/Unity_RunCommand (completed)
+mcp: unity/Unity_RunCommand started
+mcp: unity/Unity_RunCommand (completed)
+mcp: unity/Unity_ReadConsole started
+mcp: unity/Unity_ReadConsole (completed)
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+from pathlib import Path
+import subprocess,hashlib,math
+paths=['Assets/_Game/Tools/Water/PondWater.shader','Assets/_Game/Art/Hub/Materials/Hub_PondWater.mat','Assets/_Game/Scenes/Lobby_scene.unity']
+for p in paths:
+    a=subprocess.check_output(['git','hash-object',p],text=True).strip();b=subprocess.check_output(['git','rev-parse','HEAD:'+p],text=True).strip();print(p, 'UNCHANGED' if a==b else 'DIFFERS')
+for d in [0,.25,.5,1,2,4,8]:
+    blend=1-2**(-d/1.4);alpha=.28+(.995-.28)*blend
+    print('depth %.2fm alpha %.3f'%(d,alpha))
+print('captures',len(list(Path('Docs/Hub/Overnight/reports').glob('N3_*.png'))))
+'@ | python -
+git diff --check
+ git status --short" in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+ succeeded in 565ms:
+Assets/_Game/Tools/Water/PondWater.shader UNCHANGED
+Assets/_Game/Art/Hub/Materials/Hub_PondWater.mat UNCHANGED
+Assets/_Game/Scenes/Lobby_scene.unity UNCHANGED
+depth 0.00m alpha 0.280
+depth 0.25m alpha 0.363
+depth 0.50m alpha 0.437
+depth 1.00m alpha 0.559
+depth 2.00m alpha 0.729
+depth 4.00m alpha 0.896
+depth 8.00m alpha 0.981
+captures 24
+warning: in the working copy of 'Docs/Hub/Overnight/N_PROGRESS.md', CRLF will be replaced by LF the next time Git touches it
+ M Assets/_Game/Art/Skybox/Space/spacecustom.mat
+ M Docs/Hub/Overnight/N_PROGRESS.md
+ M Docs/Hub/UNITY_WRITE_OWNER.txt
+?? Assets/_Game/Art/Hub/Materials/Hub_PondWater2.mat
+?? Assets/_Game/Art/Hub/Materials/Hub_PondWater2.mat.meta
+?? Assets/_Game/Tools/Water/PondWater2.shader
+?? Assets/_Game/Tools/Water/PondWater2.shader.meta
+?? Docs/Hub/Overnight/logs/N3_water_shader-night-1.log.err
+?? Docs/Hub/Overnight/logs/N3_water_shader-night-2.log.err
+?? Docs/Hub/Overnight/reports/N3_after_bridge_east_above.png
+?? Docs/Hub/Overnight/reports/N3_after_bridge_east_eye.png
+?? Docs/Hub/Overnight/reports/N3_after_bridge_north_above.png
+?? Docs/Hub/Overnight/reports/N3_after_bridge_north_eye.png
+?? Docs/Hub/Overnight/reports/N3_after_deep_centre_above.png
+?? Docs/Hub/Overnight/reports/N3_after_deep_centre_eye.png
+?? Docs/Hub/Overnight/reports/N3_after_pool_above.png
+?? Docs/Hub/Overnight/reports/N3_after_pool_eye.png
+?? Docs/Hub/Overnight/reports/N3_after_shallow_bank_above.png
+?? Docs/Hub/Overnight/reports/N3_after_shallow_bank_eye.png
+?? Docs/Hub/Overnight/reports/N3_after_wide_bend_above.png
+?? Docs/Hub/Overnight/reports/N3_after_wide_bend_eye.png
+?? Docs/Hub/Overnight/reports/N3_before_bridge_east_above.png
+?? Docs/Hub/Overnight/reports/N3_before_bridge_east_eye.png
+?? Docs/Hub/Overnight/reports/N3_before_bridge_north_above.png
+?? Docs/Hub/Overnight/reports/N3_before_bridge_north_eye.png
+?? Docs/Hub/Overnight/reports/N3_before_deep_centre_above.png
+?? Docs/Hub/Overnight/reports/N3_before_deep_centre_eye.png
+?? Docs/Hub/Overnight/reports/N3_before_pool_above.png
+?? Docs/Hub/Overnight/reports/N3_before_pool_eye.png
+?? Docs/Hub/Overnight/reports/N3_before_shallow_bank_above.png
+?? Docs/Hub/Overnight/reports/N3_before_shallow_bank_eye.png
+?? Docs/Hub/Overnight/reports/N3_before_wide_bend_above.png
+?? Docs/Hub/Overnight/reports/N3_before_wide_bend_eye.png
+?? Docs/Hub/backups/Lobby_scene_20261108_1951_user_h2_adjusted.unity
+?? Docs/Hub/backups/Lobby_scene_20261108_2020_doors_done.unity
+?? Docs/Hub/backups/Lobby_scene_20261108_2224_B1B2B3.unity
+?? Docs/Hub/backups/Lobby_scene_20261108_pre_water2.unity
+?? Docs/Hub/backups/Lobby_scene_20261108_pre_water3.unity
+?? Docs/Hub/backups/Lobby_scene_H2_20261108.unity
+?? Docs/Hub/backups/Lobby_scene_pre_N3_20261108_2205.unity
+?? Docs/Hub/backups/Lobby_scene_pre_N3_20261109_0755.unity
+
+exec
+"C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe" -Command "@'
+# N3 — copied river shader, 2026-11-09
+
+Implemented and editor-rendered; ready for visual review. Original remains selected. No scene saved.
+
+## Assets and choice
+
+- New shader: "'`Assets/_Game/Tools/Water/PondWater2.shader`, `Custom/URP/PondWater2`.
+- New material: `Assets/_Game/Art/Hub/Materials/Hub_PondWater2.mat` (plus unique .meta files).
+- To try: assign Hub_PondWater2 to `HUB_KeepersCourt/Water/RiverSurface`. To revert: assign Hub_PondWater.
+- Tested by temporarily assigning the copy, restoring the original in a finally block after every capture. No persistent assignment change, scene save, mesh edit or C# file added.
+- Live mesh is **Hub_RiverSurface_B1**, 37,960 vertices, rather than the V3 named in the brief. Existing colours and normals are available.
+- Original PondWater.shader, Hub_PondWater.mat and Lobby_scene.unity match HEAD. User waterfall assets were not edited.
+
+## Changes
+
+Two world-space normal samples, strength 0.22, tiling 0.4, different directions/scales, speed 0.035 (shader caps speed at 0.08). No vertex displacement or dependence on tangents, UVs, generated flow fields or baked depth. Uses existing vertex green for shore proximity and alpha for pool transition.
+
+Depth now blends shallow turquoise to deep dark teal, correcting the original reversed tint. Transparent shallow bed, increasingly opaque deeper water. Vertical depth derived from scene depth and view-ray slope; perspective and orthographic handling. Shallow alpha 0.28, deep alpha 0.995, depth half-distance 1.4 m. Before reflection/foam: alpha at 0.25/1/2/4/8 m = 0.363/0.559/0.729/0.896/0.981.
+
+Sky-colour Fresnel blend 0.18 (stylised sky tint, not an actual scene reflection), broad low-strength sun glint 0.045, main-light shadows. No hard specular thresholds, time-varying brightness pulses or sharp sparkling lobe.
+
+Depth shore foam retained: width 0.24 m, amount 1.1, interior multiplier 0.18, hard shader cap 0.55 even if a script sets a higher value. Vertex green still attenuates interior foam. Pool colour preserved; vertex alpha now also fades output opacity at the cut end.
+
+Single transparent pass: two normal samples, one depth sample, main-light shadow sample, procedural smooth foam noise. No extra reflection camera, opaque-colour copy, tessellation or additional-light loop. Performance not benchmarked on midrange hardware.
+
+## Verification and screenshots
+
+24 PNG camera renders: `N3_{before,after}_{pool,bridge_north,bridge_east,wide_bend,shallow_bank,deep_centre}_{eye,above}.png` in this directory. 960x640, 60 degree vertical FOV; eye cameras 1.7 m above the sampled water level and 6 m south; overhead cameras 18 m above and 10 m south, aimed at the same point. Eye height is relative to water, not bank terrain.
+
+| Spot | Surface aim point (world XYZ) |
+|---|---|
+| Waterfall join | -30, 60.48, 372 |
+| Northern bridge | 41, 58.20, 317 |
+| Eastern bridge | 158, 54.60, 290 |
+| Wide bend | 83, 58.28, 272 |
+| Shallow bank | 35.5, 57.98, 340 |
+| Deep centre | 225, 54.60, 255 |
+
+Captured through temporary Unity Camera.Render/RenderTexture cameras via RunCommand, not desktop screenshots. Main camera renderer/post-process settings copied; outline remains enabled. Explicit depth requested, occlusion culling disabled on temporary cameras. Initial captures had missing geometry/depth from the capture setup; all final before/after files were replaced using identical corrected settings. Temporary cameras/textures destroyed. Compute grass is not represented reliably by these cameras.
+
+Inspected the rendered views: thin bank foam, clear shallows, darker centres and subtle ripple shading; no white foam sheet beneath bridges. Bed checker patches remain visible in shallow water, as expected from retaining transparency. Existing outlined submerged geometry and angular terrain remain. Pool join still shows the user'"'s waterfall colour/geometry mismatch; neither waterfall nor mesh was altered.
+
+Final Unity checks: shader supported, ShaderHasError=False; copied material resolves to Custom/URP/PondWater2; foamMax=0.55, normalStrength=0.22, waveSpeed=0.035. Final import and all 12 after-renders completed; console **0 errors and 0 warnings** after clearing the baseline. Baseline had two old 07:55 Unity_ManageScene invalid-action tool errors, unrelated to N3. Git diff --check passed.
+
+Not verified: continuous Play-mode motion/flicker review, midrange GPU timing, build/player variants, regenerated V3 mesh, all sun/camera angles. Still captures and bounded slow shader motion are not a guarantee of flicker-free gameplay. Sol/Claude visual review and user preference remain open.
+
+## Handoff
+
+No scene save is needed for this work. Original remains active; copy is opt-in. No commits or pushes. Existing skybox, write-lock and earlier progress modifications were left alone. External "'`C:/Users/pontu/.claude/handoffs/from-codex.md` and skill memory are outside this session'"'s writable roots; this report is the local handoff.
+'@ | Set-Content Docs/Hub/Overnight/reports/N3.md
+Add-Content Docs/Hub/Overnight/N_PROGRESS.md '2026-11-09 DONE N3 asset copy and editor-render verification: reports/N3.md + 24 N3_before/after PNGs; supported shader, 0 console errors/warnings on final renders. Original material restored, scene unsaved. NEXT: Claude/Sol visual and motion review of N3; then N1 object identification per brief.'" in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game
+ succeeded in 81ms:
+codex
+Created `PondWater2.shader` and `Hub_PondWater2.mat` with slow ripples, clearer shallows, darker depths, soft Fresnel and subtle sun glint.
+
+- Saved 24 before/after screenshots.
+- Final Unity renders: 0 errors or warnings.
+- Originals untouched and original material restored. No scene saved.
+- Continuous motion and performance review remain open.
+
+[Report and handoff](C:/Users/pontu/Desktop/GameDev_repo/Dungeon-Game/Docs/Hub/Overnight/reports/N3.md)
+tokens used
+74 392
