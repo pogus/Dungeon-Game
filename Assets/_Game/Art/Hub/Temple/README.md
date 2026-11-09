@@ -52,3 +52,34 @@ Editor code: `Assets/_Game/Scripts/Editor/Hub/TempleDetailP3a.cs` (menu `Tools/R
 - The back 8 squares had no inlays before; they are new detail there.
 - The N4 preview copies portal meshes; any N4 copy of the old inlay glyphs is not touched.
 - The 8 sphere portal gems are left for P4 (N4 copies portal meshes, so swapping them is not trivially safe).
+
+## P3b detail (2026-11-10): reliefs, braziers, vines
+Groups under `P3_TempleDetail` (each rebuilt alone by `Assets/_Game/Scripts/Editor/Hub/TempleDetailP3b.cs`,
+menu `Tools/Reliquary/Temple/P3b ...`, seed 11092; a rebuild clears only its own group and overwrites `Meshes/P3b_*.asset`):
+
+- `P3b_Reliefs` - `Panels_<Face>` (32 slabs 0.12 m proud, one Flux image each, no repeats), 4 rune columns (front, glyphs from
+  `Runes/RuneAtlas.png`), `Frieze_<Face>` (8 strips on tier 4, all different), `Silhouettes_Front` (extruded guardian masks x+-15.5,
+  sun x-27 / moon x+27 on tier 1, serpent heads on the plinth face beside the stair; Hub_StoneCarved).
+  Material `Reliefs/P3b_ReliefPanel.mat` / `P3b_ReliefFrieze.mat` on shader `Reliquary/Hub/StonePanel` (`Shaders/HubStonePanel.shader`):
+  a COPY of the hub stone with `_PanelNormal` + `_PanelHeight` (cavity darkening) sampled with mesh UV0; the lighting normal uses the
+  panel normal, moss/damp/outline keep the geometric one. Hub_StoneCarved itself is untouched.
+  Atlases `Reliefs/P3b_PanelAtlas_{H,N}.png`, `P3b_FriezeAtlas_{H,N}.png`, index `P3b_atlas_index.json`, made by
+  `Reliefs/Source~/make_relief_atlas.py` from the Flux sources in `Reliefs/Source~/flux/` (grayscale JPG + `seeds.csv`;
+  Flux Schnell, panels 768x1024 seeds 31100-31131, friezes 1536x640 seeds 31200-31207). Frieze band rows are hand-picked (`BAND`).
+  Each panel is placed only where 25 rays find the wall flat (skips are logged).
+- `P3b_Braziers` - `Brazier_West/East` at (+-9.6, 65.15, -2.1) beside the front stair: stone (Hub_StoneCarved) + ember mound
+  (`Braziers/P3b_Embers.mat`, dim emission), `Flame` = 3 crossed additive cards (`Shaders/HubFlameCard.shader`, sway 0.21 Hz,
+  breath 0.15 Hz, no flicker), `WarmLight` point light 1.6 / range 7, no shadows, static. BoxCollider on the stone.
+  `Moss_Patches` = 46 flat 7-gon cushions (VB_BushB) on terrace tops, denser at corners and the back.
+- `P3b_Vines` - `Vines_<Face>`, 3 submeshes (VB_BushA stem, VB_BushB / VB_FernA leaves), static (no sway shader exists).
+  Hanging vines drape over every cornice and the plinth edge, corner climbers on plinth/T1/T2. Weights: lower tiers, corners and the
+  back get more; per-face share of the 5900-vert budget (front 18 %, sides 25 %, back 32 %). Exclusion boxes keep vines off the door
+  alcove/portal, both stairs, every RuneSquare + conduit, every relief/silhouette and the braziers (vine shortened, else skipped).
+
+To undo: disable the group (archive by moving it under `_Archive_P3a`'s sibling, never delete). Review renders: `TempleDetailP3b.Shots(prefix)`.
+
+### P3b known imperfections
+- The guardian masks sit over the tier-1 conduit line between two RuneSquares (the line runs behind the mask).
+- Sun / moon / masks read at eye height, but from 30 m+ the outline turns them into busy dark shapes.
+- Vines are static and fairly sparse at wide range; the budget allows ~85 vines.
+- Back panels and back frieze are mostly in shade in the current lighting.

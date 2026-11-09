@@ -1,0 +1,64 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: P3b_ReliefPanel
+  m_Shader: {fileID: 4800000, guid: 0634ef47445e86b4dbc91e441cd25d78, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BaseMap:
+        m_Texture: {fileID: 2800000, guid: 022ae675016a9e04db4bdfa39ecc11bf, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PanelHeight:
+        m_Texture: {fileID: 2800000, guid: bbe18d40e3cd9e14eae4f9c2a108b549, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _PanelNormal:
+        m_Texture: {fileID: 2800000, guid: 6962e8a2f832a1248b243b9eaa2f6843, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RuneMap:
+        m_Texture: {fileID: 2800000, guid: dc480353c9136594da01126cc6e47f9e, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _Cavity: 0.5
+    - _CavityGamma: 1
+    - _Contrast: 1
+    - _DampAmount: 0.1
+    - _DampBaseY: 58
+    - _DampHeight: 2.5
+    - _MossAmount: 0.06
+    - _MossNoiseScale: 0.35
+    - _MossUpBias: 1
+    - _PanelNormalStrength: 1.25
+    - _RuneScale: 0.5
+    - _RuneStrength: 0
+    - _Scale: 0.3
+    - _Smoothness: 0.12
+    m_Colors:
+    - _BaseColor: {r: 0.74, g: 0.69, b: 0.58, a: 1}
+    - _DampColor: {r: 0.19999993, g: 0.23999992, b: 0.25999993, a: 1}
+    - _MossColor: {r: 0.33999997, g: 0.5, b: 0.17999998, a: 1}
+    - _RuneColor: {r: 0.15, g: 0.9, b: 0.85, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
