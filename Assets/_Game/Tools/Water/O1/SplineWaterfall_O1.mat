@@ -1,0 +1,96 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: SplineWaterfall_O1
+  m_Shader: {fileID: 4800000, guid: e21d631cdc6155441bb0db796fdabe23, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords:
+  - _REVERSEFLOW_ON
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BackTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _DownTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _FrontTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _LeftTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: bc79e16e0b1cf67499cc8c1753cd2354, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _RightTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _UpTex:
+        m_Texture: {fileID: 0}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _CalmFlowMultiplier: 0.35
+    - _CalmFoamMultiplier: 0.25
+    - _EdgeFadeEnd: 0.1
+    - _EdgeFadeStart: 0.144
+    - _Exposure: 1
+    - _FlowSpeed: 2
+    - _FoamAmount: 0
+    - _FoamScale: 6
+    - _FoamSharpness: 0.55
+    - _FoamSpeed: 1.2
+    - _FresnelPower: 2
+    - _NormalScale: 0.4
+    - _NormalStrength: 2
+    - _Opacity: 1
+    - _PoolLevel: 59.52
+    - _ReverseFlow: 1
+    - _Rotation: 0
+    - _Smoothness: 0.7
+    - _TilingX: 2
+    - _TilingY: 0.35
+    - _WaterfallSoftness: 0.18
+    - _WaterfallThreshold: 0.38
+    - _WaveFreq: 5
+    - _WaveHeight: 0.04
+    - _WaveScale: 1.5
+    m_Colors:
+    - _BaseColor: {r: 0.19999996, g: 0.5, b: 0.8, a: 0.85}
+    - _DeepColor: {r: 0.08, g: 0.25, b: 0.55, a: 0.95}
+    - _FoamColor: {r: 0.92, g: 0.96, b: 1, a: 0.95}
+    - _FoamLine: {r: 6.2, g: 3.2, b: 4, a: 0.85}
+    - _FoamNoise: {r: 0.45, g: 0.25, b: 1.3, a: 0}
+    - _FootFoamColor: {r: 0.9, g: 0.95, b: 1, a: 1}
+    - _FootLine: {r: -39.3, g: 364.3, b: -23.9, a: 379.9}
+    - _FootZone: {r: 7, g: 13, b: 0, a: 0}
+    - _PoolTint: {r: 0.16999996, g: 0.41999996, b: 0.62, a: 1}
+    - _ShallowColor: {r: 0.45, g: 0.8, b: 0.92, a: 0.85}
+    - _TailFade: {r: 4.5, g: 0.5, b: 0.85, a: 0.75}
+    - _Tint: {r: 0.5, g: 0.5, b: 0.5, a: 0.5}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1
