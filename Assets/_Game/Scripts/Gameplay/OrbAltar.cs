@@ -17,6 +17,7 @@ public sealed class OrbAltar : MonoBehaviour
     private double lastTime;
     private MaterialPropertyBlock properties;
     private static readonly int Glow = Shader.PropertyToID("_RuneGlow");
+    private static readonly int AtlasGlow = Shader.PropertyToID("_Glow"); // Reliquary/RuneAtlasGlow glyphs (P1 platform)
 
     public void SetFilled(int index, bool value)
     {
@@ -84,7 +85,7 @@ public sealed class OrbAltar : MonoBehaviour
         foreach (var target in targets)
         {
             if (!target) continue;
-            target.GetPropertyBlock(properties); properties.SetFloat(Glow, glow); target.SetPropertyBlock(properties);
+            target.GetPropertyBlock(properties); properties.SetFloat(Glow, glow); properties.SetFloat(AtlasGlow, glow); target.SetPropertyBlock(properties);
         }
     }
 }

@@ -68,3 +68,6 @@ DONE P4
 2026-11-10 00:59 P6 started (Opus): scene clean at start, backup Lobby_scene_20261110_pre_P6.unity.
 - 2026-11-10 01:33 P6 awakening: root P6_TempleAwakening (TempleAwakeningP6, 96 parts, 36 s, reversible, reverse hash exact, 6/6 walk tests PASS), N4 archived, renders reports/P6_t*.png + P6_contact.png, report reports/P6.md. Scene saved dormant + backups/Lobby_scene_20261110_P6_saved.unity.
 DONE P6
+2026-11-10 01:34 P6 DONE+reviewed (36s awakening, commit 1c2e32a; leftovers: heads/towers too dark, AllFilled=True saved in scene -> P7 must save with sockets empty). NEXT: P1 platform (Opus), then P7 crystals, P6b polish, P8 delivery.
+2026-11-10 07:56 P1 DONE (Opus): P1_Platform built (Tools/Reliquary/Hub/P1 Build Platform). Stone 2240 v, runes 2630 v. West wide stair + landing to the plaza, north path to the temple stair, east flights continue the House_18 steps, 3 pedestals 2.55 m = OrbSocket_1..3. N1_OrbAltar disabled archive. P6.altar -> P1, conduit re-seated. Capsule routes 5/5, ray grid 937/937. Saved DORMANT (sockets empty, P6 T=0). Report reports/P1.md. NEXT: P7 crystals (sockets have 1.25 m triggers).
+DONE P1
