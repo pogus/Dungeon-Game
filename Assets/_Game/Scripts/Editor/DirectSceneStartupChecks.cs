@@ -15,6 +15,7 @@ public static class DirectSceneStartupChecks
     }
     public static void BeginPlayCheck()
     {
+        System.IO.File.WriteAllText("C:/Users/pontu/.claude/gpt-cwd/direct_play_check.txt","RUNNING");
         UnityEditor.SessionState.SetBool(WatchKey,true);
         UnityEditor.EditorApplication.isPlaying=true;
     }
@@ -29,6 +30,11 @@ public static class DirectSceneStartupChecks
         }
         if(outcome==null&&UnityEditor.EditorApplication.timeSinceStartup>deadline)outcome="FAIL direct Play: no rendered character before timeout";
         if(outcome==null)return;
+        if(outcome.StartsWith("PASS"))
+        {
+            var hall=System.Type.GetType("RoyalHallV3, Assembly-CSharp-Editor");
+            var smoke=hall?.GetMethod("RuntimeSmokeCheck");if(smoke!=null)outcome+="\n"+(string)smoke.Invoke(null,null);
+        }
         System.IO.File.WriteAllText("C:/Users/pontu/.claude/gpt-cwd/direct_play_check.txt",outcome);
         UnityEditor.EditorApplication.update-=Watch;UnityEditor.SessionState.SetBool(WatchKey,false);
         UnityEditor.EditorApplication.isPlaying=false;

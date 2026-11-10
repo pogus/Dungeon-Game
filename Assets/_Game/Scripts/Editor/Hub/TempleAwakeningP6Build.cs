@@ -45,6 +45,7 @@ public static class TempleAwakeningP6Build
     // ------------------------------------------------------------------ build
     public static string Build()
     {
+        if (!GameObject.Find("HUB_KeepersCourt/Layout/Portal/ExpeditionPortal")) return "Legacy full P6 rebuild requires the removed old portal; use the in-place A4 builder for the V3 temple.";
         log = new StringBuilder(); totalAnimV = 0;
         lib = AssetDatabase.LoadAssetAtPath<RuneLibrary>("Assets/_Game/Art/Hub/Runes/RuneLibrary.asset");
         temple = GameObject.Find("TEMPLE_Expedition").transform;
@@ -903,19 +904,19 @@ public static class TempleAwakeningP6Build
         try
         {
             c.SetState(0f, 0f); Physics.SyncTransforms();
-            var a = Walk(new[] { new Vector3(0f, 0.3f, -13f), new Vector3(0f, 0.3f, -3f), new Vector3(0f, 0.3f, 0.9f), new Vector3(0f, 0.3f, 3.2f) }, out st);
-            sb.AppendLine("dormant forecourt -> door -> room: end " + V(a) + (a.z > 2.9f ? "  PASS (inside the room)" : "  FAIL"));
-            var a2 = Walk(new[] { new Vector3(0f, 0.3f, 3.0f), new Vector3(-2.8f, 0.3f, 3.0f), new Vector3(2.8f, 0.3f, 3.0f) }, out st);
-            sb.AppendLine("dormant room left->right: end " + V(a2) + (a2.x > 2.5f ? "  PASS" : "  FAIL"));
+            var a = Walk(new[] { new Vector3(0f, 0.3f, -13f), new Vector3(0f, 0.3f, -3f), new Vector3(0f, 0.3f, 0.9f), new Vector3(0f, 0.3f, 12f) }, out st);
+            sb.AppendLine("dormant forecourt -> door -> room: end " + V(a) + (a.z > 11.7f ? "  PASS (inside the room)" : "  FAIL"));
+            var a2 = Walk(new[] { new Vector3(0f, 0.3f, 6f), new Vector3(-10f, 0.3f, 6f), new Vector3(10f, 0.3f, 6f) }, out st);
+            sb.AppendLine("dormant room left->right: end " + V(a2) + (a2.x > 9.7f ? "  PASS" : "  FAIL"));
             c.SetState(1f, 0f); Physics.SyncTransforms();
-            var b = Walk(new[] { new Vector3(0f, 0.3f, -13f), new Vector3(0f, 0.3f, -3f), new Vector3(0f, 0.3f, 3.2f) }, out st);
-            sb.AppendLine("active forecourt -> portal: end " + V(b) + (b.z < 0.2f && b.z > -1.5f ? "  PASS (stopped at the portal, DoorWall)" : "  FAIL"));
-            var b2 = Walk(new[] { new Vector3(-6f, 0.3f, -5f), new Vector3(6f, 0.3f, -5f) }, out st);
-            sb.AppendLine("active forecourt left->right at z -5: end " + V(b2) + (b2.x > 5.7f ? "  PASS" : "  FAIL"));
-            var b3 = Walk(new[] { new Vector3(0f, 0.3f, -3f), new Vector3(0f, 0.3f, -26f) }, out st);
+            var b = Walk(new[] { new Vector3(0f, 0.3f, -13f), new Vector3(0f, 0.3f, -3f), new Vector3(0f, 0.3f, 12f) }, out st);
+            sb.AppendLine("active forecourt -> portal: end " + V(b) + (b.z < -8.7f && b.z > -9.5f ? "  PASS (stopped at the portal, DoorWall)" : "  FAIL"));
+            var b2 = Walk(new[] { new Vector3(-6f, 0.3f, -11f), new Vector3(6f, 0.3f, -11f) }, out st);
+            sb.AppendLine("active forecourt left->right outside portal at z -11: end " + V(b2) + (b2.x > 5.7f ? "  PASS" : "  FAIL"));
+            var b3 = Walk(new[] { new Vector3(0f, 0.3f, -11f), new Vector3(0f, 0.3f, -26f) }, out st);
             sb.AppendLine("active down the front stair: end " + V(b3) + (b3.z < -25.5f ? "  PASS" : "  FAIL"));
-            var b4 = Walk(new[] { new Vector3(0f, 0.3f, -26f), new Vector3(0f, 0.3f, -3f) }, out st);
-            sb.AppendLine("active up the front stair: end " + V(b4) + (b4.z > -3.4f ? "  PASS" : "  FAIL"));
+            var b4 = Walk(new[] { new Vector3(0f, 0.3f, -26f), new Vector3(0f, 0.3f, -11f) }, out st);
+            sb.AppendLine("active up the front stair: end " + V(b4) + (b4.z > -11.3f ? "  PASS" : "  FAIL"));
         }
         finally { c.SetState(prevT, prevIdle); Physics.SyncTransforms(); }
         return sb.ToString();

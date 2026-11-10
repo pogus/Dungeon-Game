@@ -12,7 +12,7 @@ using GlowProp = TempleAwakeningP6.GlowProp;
 
 /// <summary>
 /// A4 temple front rebuild, applied IN PLACE under the existing P6_TempleAwakening root (the full P6 Build is never rerun).
-/// Dormant: one closed carved wall in the pillar plane (front face portal-local z -0.9) across the whole 20 m slot, an upper
+/// Dormant: one closed carved wall in the pillar plane (front face portal-local z -8.69) across the whole 20 m slot, an upper
 /// wall in the tier-3 face line (z 1.31) above the lintel, ONE door (1.6 x 2.7 m) flush in that wall, and a decorated walkable
 /// room behind it. Awakening (same P6 clock, portal timing untouched): the door leaf closes (19.4-21 s), the upper plates slide
 /// into tier 3 (20.5-25.1) and uncover a crown (sun disc + rune frieze + keystone), the flank plates slide into the side walls
@@ -45,9 +45,9 @@ public static class TempleFrontA4
     static Quaternion PQ { get { return Quaternion.Inverse(root.rotation) * p4.rotation; } }
 
     // course boundaries (y) shared by the inner and flank plates so the joints line up
-    static readonly float[] Courses = { 0.24f, 2.94f, 6.4f, 9.9f, 13.5f, 16.9f };
-    const float DoorHalf = 0.8f, DoorTop = 2.94f, PillarX = 4.55f, SlotX = 10.12f, WallF = -0.9f, WallB = 0.1f, Gap = 0.02f;
-    const float UpperF = 1.31f, UpperB = 2.5f, UpperTop = 23.9f, LedgeY = 16.6f;
+    static readonly float[] Courses = { 0.24f, 2.94f, 6.4f, 8.9f, 13.5f, 16.9f };
+    const float DoorHalf = 0.8f, DoorTop = 2.94f, PillarX = 4.55f, SlotX = 10.18f, WallF = -8.69f, WallB = 5.5f, Gap = 0.005f;
+    const float UpperF = 1.31f, UpperB = 5.5f, UpperTop = 23.9f, LedgeY = 16.6f;
 
     // ------------------------------------------------------------------ build
     public static string Build()
@@ -78,6 +78,8 @@ public static class TempleFrontA4
 
         // 2. materials ---------------------------------------------------------------------------------------------
         var lime = Stone("Limestone"); var carved = Stone("Carved");
+        var panelMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Hub/Temple/Reliefs/P3b_ReliefPanel.mat");
+        var friezeMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Hub/Temple/Reliefs/P3b_ReliefFrieze.mat");
         var vine = AssetDatabase.LoadAssetAtPath<Material>(ArtDir + "/Materials/A4_Vine.mat");
         if (!vine) { vine = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(vine, ArtDir + "/Materials/A4_Vine.mat"); }
         vine.SetTexture("_BaseMap", null); vine.SetColor("_BaseColor", new Color(0.16f, 0.25f, 0.08f)); vine.SetFloat("_Smoothness", 0f); EditorUtility.SetDirty(vine);
@@ -102,9 +104,11 @@ public static class TempleFrontA4
             {
                 float ya = Courses[k], yb = Courses[k + 1];
                 float xa = k == 0 ? DoorHalf : 0f, xb = PillarX;
-                float hx = (xb - xa) * 0.5f - Gap, hy = (yb - ya) * 0.5f - Gap, hz = (WallB - WallF) * 0.5f;
-                var mb = new MB(3);
+                float wallFront = k <= 2 ? WallF : -4.69f;
+                float hx = (xb - xa) * 0.5f - Gap, hy = (yb - ya) * 0.5f - Gap, hz = .4f;
+                var mb = new MB(4);
                 mb.Box(0, -hx, -hy, -hz, hx, hy, hz);
+                if(k==2||k==4)mb.Box(0,-hx,-.2f+hy,-hz,hx,hy+Gap,(k==2?-4.69f:1.31f)-wallFront-.3f);
                 float inner = s > 0 ? -hx : hx;    // edge next to the door / centre line (local)
                 float zf = -hz;                     // front face (local)
                 if (k == 0)
@@ -125,12 +129,16 @@ public static class TempleFrontA4
                     for (int i = 0; i < 3; i++) mb.Glyph(2, lib, ids[gi++], Matrix4x4.Translate(new Vector3(-0.95f + i * 0.95f, 0f, zf - 0.125f)), 1.0f, 0f);
                 }
                 else if (k == 3)
-                    mb.Box(1, -hx - Gap, hy - 0.4f, zf - 0.15f, hx + Gap, hy + Gap, zf + 0.02f);                      // string course under the lintel
+                {
+                    mb.Box(1, -hx - Gap, hy - 0.4f, zf - 0.15f, hx + Gap, hy + Gap, zf + 0.02f);
+                    mb.Box(1,-1.6f,-1.7f,zf-.12f,1.6f,1.7f,zf+.01f);
+                    mb.Relief(3,Matrix4x4.Translate(new Vector3(0f,0f,zf-.125f)),3.0f,3.2f,new Vector4(s<0?.125f:0f,.8f,.125f,.2f));
+                }
                 var mesh = Save(mb.ToMesh(), "A4_Inner_" + k + (s < 0 ? "L" : "R")); innerV += mesh.vertexCount;
-                var go = Go("A4_Inner_" + k + (s < 0 ? "_L" : "_R"), g, mesh, new[] { lime, carved, wallRunes });
-                Vector3 cen = PL(s * (xa + xb) * 0.5f, (ya + yb) * 0.5f, (WallF + WallB) * 0.5f);
+                var go = Go("A4_Inner_" + k + (s < 0 ? "_L" : "_R"), g, mesh, new[] { lime, carved, wallRunes, panelMat });
+                Vector3 cen = PL(s * (xa + xb) * 0.5f, (ya + yb) * 0.5f, wallFront + .4f);
                 go.transform.localPosition = PL2G(cen); go.transform.localRotation = Quaternion.identity;
-                var bc = go.AddComponent<BoxCollider>(); bc.size = new Vector3(hx * 2f, hy * 2f, hz * 2f);
+                var bc = go.AddComponent<MeshCollider>(); bc.sharedMesh = mesh;
                 float slide = SlotX + 0.05f - xa;   // ends fully inside the side wall
                 float a = 23.0f + k * 0.12f + (s > 0 ? 0.06f : 0f), b = 3.5f;
                 parts.Add(new Part
@@ -147,10 +155,12 @@ public static class TempleFrontA4
             {
                 float ya = k == 0 ? 0.07f : Courses[k], yb = Courses[k + 1];
                 float xa = PillarX, xb = SlotX;
-                float hx = (xb - xa) * 0.5f - Gap, hy = (yb - ya) * 0.5f - Gap, hz = (WallB - WallF) * 0.5f, zf = -hz;
+                float wallFront = k <= 2 ? WallF : -4.69f;
+                float hx = (xb - xa) * 0.5f - Gap, hy = (yb - ya) * 0.5f - Gap, hz = .4f, zf = -hz;
                 float cx = (xa + xb) * 0.5f, cy = (ya + yb) * 0.5f;
                 var mb = new MB(3);
                 mb.Box(0, -hx, -hy, -hz, hx, hy, hz);
+                if(k==2||k==4)mb.Box(0,-hx,hy-.2f,-hz,hx,hy+Gap,(k==2?-4.69f:1.31f)-wallFront-.3f);
                 if (k == 2)
                 {   // visible pocket between the pillar and Shoulder3: one carved tablet
                     BoxS(mb, 1, s, 7.45f - cx, 7.35f - cy, zf - 0.12f, 9.0f - cx, 9.65f - cy, zf + 0.02f);
@@ -167,9 +177,9 @@ public static class TempleFrontA4
                     mb.Box(1, -hx - Gap, hy - 0.4f, zf - 0.15f, hx + Gap, hy + Gap, zf + 0.02f);                      // top string course
                 var mesh = Save(mb.ToMesh(), "A4_Flank_" + k + (s < 0 ? "L" : "R")); flankV += mesh.vertexCount;
                 var go = Go("A4_Flank_" + k + (s < 0 ? "_L" : "_R"), g, mesh, new[] { lime, carved, wallRunes });
-                Vector3 cen = PL(s * cx, cy, (WallF + WallB) * 0.5f);
+                Vector3 cen = PL(s * cx, cy, wallFront + .4f);
                 go.transform.localPosition = PL2G(cen); go.transform.localRotation = Quaternion.identity;
-                var bc = go.AddComponent<BoxCollider>(); bc.size = new Vector3(hx * 2f, hy * 2f, hz * 2f);
+                var bc = go.AddComponent<MeshCollider>(); bc.sharedMesh = mesh;
                 float slide = SlotX + 0.05f - xa;
                 float a = 21.4f + k * 0.18f + (s > 0 ? 0.09f : 0f), b = 3.0f;
                 parts.Add(new Part
@@ -185,30 +195,28 @@ public static class TempleFrontA4
         int upperV = 0;
         for (int s = -1; s <= 1; s += 2)
         {
-            var mb = new MB(2);
-            BoxS(mb, 0, s, 0f, LedgeY, UpperF, SlotX, UpperTop, UpperB);                 // plate
-            BoxS(mb, 0, s, 0f, LedgeY, WallB - 0.05f, SlotX, 16.9f, UpperF);            // ledge over the pillar wall (buried in tier 2 after the slide)
+            var mb = new MB(3);
+            BoxS(mb, 0, s, 0f, LedgeY, UpperF, SlotX, UpperTop, UpperF+.7f);
+            BoxS(mb, 0, s, 0f, UpperTop-.3f, UpperF, SlotX, UpperTop, UpperB);
             BoxS(mb, 1, s, 0f, 16.9f, UpperF - 0.2f, SlotX + Gap, 17.45f, UpperF + 0.02f);   // cornice band
             BoxS(mb, 1, s, 0f, UpperTop - 0.5f, UpperF - 0.15f, SlotX + Gap, UpperTop + Gap, UpperF + 0.02f); // top band
+            mb.Relief(2,Matrix4x4.Translate(new Vector3(s*5.05f,20.3f,UpperF-.21f)),8.7f,2.6f,new Vector4(s<0?0f:.5f,s<0?.8925781f:.890625f,.5f,s<0?.1074219f:.109375f));
             var mesh = Save(mb.ToMesh(), "A4_Upper_" + (s < 0 ? "L" : "R")); upperV += mesh.vertexCount;
-            var go = Go("A4_Upper" + (s < 0 ? "_L" : "_R"), g, mesh, new[] { lime, carved });
+            var go = Go("A4_Upper" + (s < 0 ? "_L" : "_R"), g, mesh, new[] { lime, carved, friezeMat });
             go.transform.localPosition = Vector3.zero; go.transform.localRotation = Quaternion.identity;
+            var upperCollider=go.AddComponent<MeshCollider>();upperCollider.sharedMesh=mesh;
             Vector3 p0 = PL(0, 0, 0);
             float a = 20.5f + (s > 0 ? 0.15f : 0f), b = 4.6f;
             parts.Add(new Part
             {
-                name = go.name, kind = Kind.Slab, tr = go.transform, renderers = new Renderer[] { go.GetComponent<Renderer>() },
+                name = go.name, kind = Kind.Slab, tr = go.transform, renderers = new Renderer[] { go.GetComponent<Renderer>() }, colliders=new Collider[]{upperCollider},
                 p0 = p0, p1 = p0 + q * new Vector3(s * (SlotX + 0.2f), 0f, 0f), p2 = Vector3.zero, r0 = q, r1 = q, a = a, b = b, c = a + b + 0.2f
             });
         }
         {
-            var mb = new MB(1);
-            mb.Box(0, -SlotX, LedgeY - 0.3f, 1.6f, SlotX, LedgeY, 5.3f);                 // static cap over the pit behind the wall (under the crown)
-            var mesh = Save(mb.ToMesh(), "A4_PitCap"); upperV += mesh.vertexCount;
-            var go = Go("A4_PitCap", g, mesh, new[] { lime });
-            go.transform.localPosition = Vector3.zero; go.transform.localRotation = Quaternion.identity;
+            // V3: terrace caps belong to moving plates; no static slab crosses the royal hall.
         }
-        log.AppendLine("upper plates 2 + pit cap (" + upperV + " v), slide 20.5-25.1 s into tier 3"); totalV += upperV;
+        log.AppendLine("upper plates 2 with closing terrace caps (" + upperV + " v), slide 20.5-25.1 s into tier 3"); totalV += upperV;
 
         // 6. crown in the notch (revealed by the upper plates, runes light 26-30 s) -----------------------------------
         {
@@ -250,96 +258,33 @@ public static class TempleFrontA4
             mb.Box(1, -0.5f, 0.4f, 0.3f, 0.5f, dh - 0.4f, 0.38f);
             var mesh = Save(mb.ToMesh(), "A4_DoorLeaf"); totalV += mesh.vertexCount;
             var go = Go("A4_DoorLeaf", g, mesh, new[] { lime, carved });
-            Vector3 rest = PL(0f, 0.24f, -0.42f), hid = rest - q * new Vector3(0f, dh + 0.12f, 0f);
+            var doorCollider=go.AddComponent<BoxCollider>();doorCollider.center=mesh.bounds.center;doorCollider.size=mesh.bounds.size;
+            Vector3 rest = PL(0f, 0.24f, WallF + .32f), hid = rest - q * new Vector3(0f, dh + 0.12f, 0f);
             go.transform.localPosition = PL2G(hid); go.transform.localRotation = Quaternion.identity;
             parts.Add(new Part
             {
-                name = go.name, kind = Kind.Rise, tr = go.transform, renderers = new Renderer[] { go.GetComponent<Renderer>() },
+                name = go.name, kind = Kind.Rise, tr = go.transform, renderers = new Renderer[] { go.GetComponent<Renderer>() }, colliders=new Collider[]{doorCollider},
                 p0 = hid, p1 = rest, p2 = hid - rest, r0 = q, r1 = q, a = 19.4f, b = 1.6f, c = 23.0f, d = 1.2f
             });
             log.AppendLine("door leaf " + VT(mesh) + ": rises 19.4-21 s, sinks 23-24.2 s");
         }
 
-        // 8. interior room ----------------------------------------------------------------------------------------------
-        {
-            const float ix = 3.6f, wt = 0.4f, fy = 0.24f, z0 = 0.1f, z1 = 4.9f, ceil = 4.2f;
-            var rb = new MB(5);
-            rb.Box(1, -ix - wt, 0f, z0, ix + wt, fy, z1 + wt);                           // floor
-            rb.Box(0, -ix - wt, fy, z0, -ix, ceil, z1 + wt);                             // left wall
-            rb.Box(0, ix, fy, z0, ix + wt, ceil, z1 + wt);                               // right wall
-            rb.Box(0, -ix, fy, z1, ix, ceil, z1 + wt);                                   // back wall
-            rb.Box(0, -ix - wt, ceil, z0, ix + wt, ceil + 0.4f, z1 + wt);                // ceiling
-            rb.Box(1, -ix, ceil - 0.35f, z0, ix, ceil, z0 + 0.4f);                       // beam over the door
-            rb.Box(1, -ix, ceil - 0.35f, 2.3f, ix, ceil, 2.7f);                          // middle beam
-            foreach (float px in new[] { -2.6f, 2.6f }) rb.Box(1, px - 0.3f, fy, z1 - 0.2f, px + 0.3f, ceil - 0.35f, z1); // back pilasters
-            foreach (float pz in new[] { 1.3f, 3.6f })                                   // side pilasters
-            { rb.Box(1, -ix, fy, pz - 0.25f, -ix + 0.2f, ceil - 0.35f, pz + 0.25f); rb.Box(1, ix - 0.2f, fy, pz - 0.25f, ix, ceil - 0.35f, pz + 0.25f); }
-            rb.Box(1, -2.9f, 3.3f, z1 - 0.22f, 2.9f, 3.65f, z1);                         // back frieze band
-            rb.Box(1, -1.8f, fy, 2.0f, 1.8f, fy + 0.04f, 4.4f);                          // floor inlay
-            // dais + brazier
-            rb.Box(1, -1.3f, fy, 3.6f, 1.3f, fy + 0.22f, z1);                            // dais step
-            rb.Box(1, -0.5f, fy + 0.22f, 3.95f, 0.5f, fy + 1.0f, 4.75f);                 // pedestal
-            rb.Prism(1, new Vector3(0f, fy + 1.0f, 4.35f), 0.6f, 0.3f, 8);               // bowl
-            rb.Disc(3, new Vector3(0f, fy + 1.29f, 4.35f), 0.46f, 8);                    // warm ember (static, no flicker)
-            // carved rune reliefs: framed wall panels (left, right) and a frieze over the dais
-            var rid = RuneSequence.Band(16, lib.Count, RuneSequence.SeedFrom("A4/Room"));
-            int ri = 0;
-            foreach (int sx in new[] { -1, 1 })
-            {
-                float xw = sx > 0 ? ix : -ix, xo = sx > 0 ? -0.1f : 0.1f;
-                BoxS(rb, 1, sx, ix - 0.1f, 1.3f, 1.75f, ix, 3.1f, 3.15f);                // raised panel on the side wall
-                for (int i = 0; i < 3; i++)
-                    rb.Glyph(2, lib, rid[ri++], Matrix4x4.TRS(new Vector3(xw + xo * 1.05f, 2.2f, 2.0f + i * 0.45f + 0.0f), Quaternion.Euler(0, sx > 0 ? 90f : -90f, 0), Vector3.one), 0.55f, 0f);
-            }
-            for (int i = 0; i < 6; i++) rb.Glyph(2, lib, rid[ri++], Matrix4x4.Translate(new Vector3(-1.75f + i * 0.7f, 2.95f, z1 - 0.01f)), 0.55f, 0f);
-            rb.Glyph(2, lib, rid[ri++], Matrix4x4.Translate(new Vector3(0f, 2.2f, z1 - 0.01f)), 0.9f, 0f);
-            // vines: chunky strands hanging from the ceiling corners and creeping along the beams
-            foreach (int sx in new[] { -1, 1 })
-            {
-                BoxS(rb, 4, sx, ix - 0.3f, ceil - 1.6f, z0 + 0.2f, ix - 0.05f, ceil, z0 + 0.5f);
-                BoxS(rb, 4, sx, ix - 0.28f, ceil - 1.0f, z0 + 0.5f, ix - 0.03f, ceil - 0.75f, z0 + 1.4f);
-                BoxS(rb, 4, sx, ix - 0.3f, ceil - 2.2f, z1 - 0.6f, ix - 0.05f, ceil, z1 - 0.3f);
-                BoxS(rb, 4, sx, 1.2f, ceil - 0.6f, 2.3f, 2.4f, ceil - 0.35f, 2.65f);
-                BoxS(rb, 4, sx, ix - 0.5f, ceil - 0.3f, 1.0f, ix, ceil, 1.3f);
-                BoxS(rb, 4, sx, 1.6f, ceil - 1.3f, 2.35f, 1.85f, ceil - 0.6f, 2.6f);
-            }
-            var roomMesh = Save(rb.ToMesh(), "A4_Interior"); totalV += roomMesh.vertexCount;
-            var room = Go("A4_Interior", g, roomMesh, new[] { lime, carved, roomRunes, warm, vine });
-            room.transform.localPosition = Vector3.zero; room.transform.localRotation = Quaternion.identity;
-            var cols = new List<Collider>();
-            System.Action<Vector3, Vector3> Bc = (mn, mx) => { var b = room.AddComponent<BoxCollider>(); b.center = (mn + mx) * 0.5f; b.size = mx - mn; cols.Add(b); };
-            Bc(new Vector3(-ix - wt, 0f, z0), new Vector3(ix + wt, fy, z1 + wt));
-            Bc(new Vector3(-ix - wt, fy, z0), new Vector3(-ix, ceil, z1 + wt));
-            Bc(new Vector3(ix, fy, z0), new Vector3(ix + wt, ceil, z1 + wt));
-            Bc(new Vector3(-ix, fy, z1), new Vector3(ix, ceil, z1 + wt));
-            Bc(new Vector3(-ix - wt, ceil, z0), new Vector3(ix + wt, ceil + 0.4f, z1 + wt));
-            Bc(new Vector3(-1.3f, fy, 3.6f), new Vector3(1.3f, fy + 0.22f, z1));
-            Bc(new Vector3(-0.5f, fy + 0.22f, 3.95f), new Vector3(0.5f, fy + 1.3f, 4.75f));
-            var lampGo = new GameObject("A4_InteriorLamp"); lampGo.transform.SetParent(room.transform, false);
-            lampGo.transform.localPosition = new Vector3(0f, 2.4f, 3.3f);
-            var lamp = lampGo.AddComponent<Light>(); lamp.type = LightType.Point; lamp.range = 8f; lamp.intensity = 2.4f; lamp.shadows = LightShadows.None;
-            var warmCol = new Color(1f, 0.74f, 0.48f); lamp.color = warmCol;
-            parts.Add(new Part
-            {
-                name = room.name, kind = Kind.Visible, renderers = new Renderer[] { room.GetComponent<Renderer>() }, colliders = cols.ToArray(), a = 21f,
-                light = lamp, lightMax = 2.4f, lightFrom = warmCol, lightTo = warmCol
-            });
-            log.AppendLine("interior " + VT(roomMesh) + ": " + cols.Count + " box colliders, 16 carved runes, 12 vine pieces, brazier, warm light; hidden from 21 s");
-        }
+        // V3: large furnished hall; floor colliders persist behind the sealed portal.
+        log.AppendLine(RoyalHallV3.Build(g, c, parts, lib, lime));
 
         // 9. portal a bit bigger -------------------------------------------------------------------------------------------
         var vis = p4.Find("Visuals");
-        if (vis) { vis.localScale = Vector3.one * PortalScale; EditorUtility.SetDirty(vis); log.AppendLine("P4_Portal/Visuals scale " + F(PortalScale)); }
+        if (vis) { vis.localScale = Vector3.one * PortalScale; vis.localPosition=new Vector3(0f,0f,-7.8f); EditorUtility.SetDirty(vis); log.AppendLine("P4_Portal/Visuals scale " + F(PortalScale)+", aligned with new doorway"); }
 
         foreach (var r in g.GetComponentsInChildren<Renderer>(true))
-        { r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.Off; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off; }
+        { r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.BlendProbes; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off; }
 
         c.parts = parts.ToArray(); c.dustSources = dust.ToArray(); c.doorWallOnAt = 21f;
         c.SetState(0f, 0f);
         EditorUtility.SetDirty(c);
         EditorSceneManager.MarkSceneDirty(c.gameObject.scene);
         AssetDatabase.SaveAssets();
-        log.AppendLine("A4 total " + totalV + " v; controller parts " + c.parts.Length + " (archived " + c.archivedPartsA4.Length + ")");
+        log.AppendLine("A4 moving facade total " + totalV + " v; controller parts " + c.parts.Length + " (archived " + c.archivedPartsA4.Length + ")");
         return log.ToString();
     }
 
@@ -362,6 +307,7 @@ public static class TempleFrontA4
 
     static bool IsUnder(Part p, Transform g)
     {
+        if(p.light && p.light.transform.IsChildOf(g))return true;
         if (p.tr && p.tr.IsChildOf(g)) return true;
         foreach (var r in p.renderers) if (r && r.transform.IsChildOf(g)) return true;
         if (p.glow && p.glow.transform.IsChildOf(g)) return true;
@@ -383,28 +329,28 @@ public static class TempleFrontA4
         try
         {
             c.SetState(0f, 0f); Physics.SyncTransforms();
-            var a = Walk(new[] { new Vector3(0f, 0.3f, -13f), new Vector3(0f, 0.3f, -3f), new Vector3(0f, 0.3f, -0.4f), new Vector3(0f, 0.3f, 3.6f) });
-            sb.AppendLine("A4 dormant: forecourt -> door -> room: end " + V(a) + (a.z > 3.3f ? "  PASS" : "  FAIL"));
-            var a2 = Walk(new[] { new Vector3(0f, 0.3f, 3.6f), new Vector3(-3.0f, 0.3f, 4.2f), new Vector3(-3.0f, 0.3f, 0.8f), new Vector3(3.0f, 0.3f, 0.8f), new Vector3(3.0f, 0.3f, 3.2f), new Vector3(0f, 0.3f, 1.0f), new Vector3(0f, 0.3f, -0.4f), new Vector3(0f, 0.3f, -7f) });
-            sb.AppendLine("A4 dormant: round the room and out: end " + V(a2) + (a2.z < -6.7f ? "  PASS" : "  FAIL"));
-            var a3 = Walk(new[] { new Vector3(0f, 0.3f, 3.0f), new Vector3(0f, 0.3f, 9f) });
-            sb.AppendLine("A4 dormant: back wall holds: end " + V(a3) + (a3.z < 4.6f ? "  PASS" : "  FAIL"));
-            var a4 = Walk(new[] { new Vector3(-2.6f, 0.3f, -4f), new Vector3(-2.6f, 0.3f, 3f) });
-            sb.AppendLine("A4 dormant: wall beside the door holds: end " + V(a4) + (a4.z < -1.0f ? "  PASS" : "  FAIL"));
-            var a5 = Walk(new[] { new Vector3(8.7f, 0.3f, -6f), new Vector3(8.7f, 0.3f, 3f) });
-            sb.AppendLine("A4 dormant: flank wall holds: end " + V(a5) + (a5.z < -1.0f ? "  PASS" : "  FAIL"));
+            var a = Walk(new[] { new Vector3(0f, 0.3f, -13f), new Vector3(0f, 0.3f, -3f), new Vector3(0f, 0.3f, -0.4f), new Vector3(0f, 0.3f, 12f) });
+            sb.AppendLine("A4 dormant: forecourt -> door -> room: end " + V(a) + (a.z > 11.7f ? "  PASS" : "  FAIL"));
+            var a2 = Walk(new[] { new Vector3(0f, 0.3f, 12f), new Vector3(-11f, 0.3f, 6f), new Vector3(-11f, 0.3f, -3f), new Vector3(11f, 0.3f, -3f), new Vector3(11f, 0.3f, 6f), new Vector3(0f, 0.3f, 1.0f), new Vector3(0f, 0.3f, -0.4f), new Vector3(0f, 0.3f, -13f) });
+            sb.AppendLine("A4 dormant: round the room and out: end " + V(a2) + (a2.z < -12.7f ? "  PASS" : "  FAIL"));
+            var a3 = Walk(new[] { new Vector3(12f, 0.3f, 27f), new Vector3(12f, 0.3f, 35f) });
+            sb.AppendLine("A4 dormant: back wall holds: end " + V(a3) + (a3.z < 29.8f && a3.z > 28f ? "  PASS" : "  FAIL"));
+            var a4 = Walk(new[] { new Vector3(-2.6f, 0.3f, -13f), new Vector3(-2.6f, 0.3f, 3f) });
+            sb.AppendLine("A4 dormant: wall beside the door holds: end " + V(a4) + (a4.z < -8.8f ? "  PASS" : "  FAIL"));
+            RaycastHit flankHit; bool flankBlocked=Physics.Raycast(p4.TransformPoint(new Vector3(8.7f,1.3f,-13f)),p4.forward,out flankHit,20f,~0,QueryTriggerInteraction.Ignore) && flankHit.collider.name.StartsWith("A4_Flank");
+            sb.AppendLine("A4 dormant: flank wall ray at body height " + (flankBlocked ? "PASS" : "FAIL"));
             var crown = g.Find("A4_Crown").GetComponent<Renderer>(); var room = g.Find("A4_Interior");
             sb.AppendLine("A4 dormant: crown hidden " + crown.forceRenderingOff + ", room drawn " + !room.GetComponent<Renderer>().forceRenderingOff + (crown.forceRenderingOff && !room.GetComponent<Renderer>().forceRenderingOff ? "  PASS" : "  FAIL"));
             c.SetState(22f / c.duration, 0f); Physics.SyncTransforms();
             sb.AppendLine("A4 closing: hidden interior blocks entry " + (c.doorWall && c.doorWall.enabled ? "PASS" : "FAIL"));
             c.SetState(1f, 0f); Physics.SyncTransforms();
-            var b = Walk(new[] { new Vector3(0f, 0.3f, -13f), new Vector3(0f, 0.3f, -3f), new Vector3(0f, 0.3f, 3.6f) });
-            sb.AppendLine("A4 awake: forecourt -> portal face: end " + V(b) + (b.z < 0.2f && b.z > -1.5f ? "  PASS (reaches the portal face, cannot enter)" : "  FAIL"));
-            var b2 = Walk(new[] { new Vector3(2.5f, 0.3f, -6f), new Vector3(2.5f, 0.3f, 3.6f) });
-            sb.AppendLine("A4 awake: off-centre -> portal face: end " + V(b2) + (b2.z < 0.2f && b2.z > -1.5f ? "  PASS" : "  FAIL"));
-            bool roomOff = room.GetComponent<Renderer>().forceRenderingOff; bool colsOff = true; foreach (var col in room.GetComponents<Collider>()) if (col.enabled) colsOff = false;
+            var b = Walk(new[] { new Vector3(0f, 0.3f, -13f), new Vector3(0f, 0.3f, -3f), new Vector3(0f, 0.3f, 12f) });
+            sb.AppendLine("A4 awake: forecourt -> portal face: end " + V(b) + (b.z < -8.7f && b.z > -9.5f ? "  PASS (reaches the portal face, cannot enter)" : "  FAIL"));
+            var b2 = Walk(new[] { new Vector3(2.5f, 0.3f, -13f), new Vector3(2.5f, 0.3f, 3.6f) });
+            sb.AppendLine("A4 awake: off-centre -> portal face: end " + V(b2) + (b2.z < -8.7f && b2.z > -9.5f ? "  PASS" : "  FAIL"));
+            bool roomOff = room.GetComponent<Renderer>().forceRenderingOff; bool colsOn = true; foreach (var col in room.GetComponents<Collider>()) if (!col.enabled) colsOn = false;
             int plateVisible = 0; foreach (Transform ch in g) if (ch.name.StartsWith("A4_Inner") || ch.name.StartsWith("A4_Flank") || ch.name.StartsWith("A4_Upper") || ch.name.StartsWith("A4_DoorLeaf")) if (!ch.GetComponent<Renderer>().forceRenderingOff) plateVisible++;
-            sb.AppendLine("A4 awake: room hidden " + roomOff + ", room colliders off " + colsOff + ", plates still drawn " + plateVisible + ", crown drawn " + !crown.forceRenderingOff + (roomOff && colsOff && plateVisible == 0 && !crown.forceRenderingOff ? "  PASS" : "  FAIL"));
+            sb.AppendLine("A4 awake: room hidden " + roomOff + ", room colliders retained " + colsOn + ", plates still drawn " + plateVisible + ", crown drawn " + !crown.forceRenderingOff + (roomOff && colsOn && plateVisible == 0 && !crown.forceRenderingOff ? "  PASS" : "  FAIL"));
             var vis = p4.Find("Visuals"); sb.AppendLine("A4 portal scale " + F(vis.localScale.x));
         }
         finally { c.SetState(prevT, prevIdle); Physics.SyncTransforms(); }
@@ -476,7 +422,7 @@ public static class TempleFrontA4
         EnsureFolder(parent);
         AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
     }
-    static Material Stone(string which) { return AssetDatabase.LoadAssetAtPath<Material>(PortalMats + "P4_Stone_" + which + ".mat"); }
+    static Material Stone(string which) { return AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Hub/Materials/Hub_StoneRuin.mat"); }
     static Material RuneMat(string name, bool solid, Color glow, Color dormant, int queue)
     {
         string p = ArtDir + "/Materials/" + name + ".mat";
@@ -521,7 +467,7 @@ public static class TempleFrontA4
     }
 
     // ------------------------------------------------------------------ mesh builder (same conventions as the P6 one)
-    class MB
+    public class MB
     {
         readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>();
         readonly List<Vector2> uv = new List<Vector2>(), uv1 = new List<Vector2>();
@@ -597,6 +543,15 @@ public static class TempleFrontA4
             Add(s, m.MultiplyPoint3x4(new Vector3(w * .5f, h * .5f, 0)), nn, new Vector2(u1, v1), order);
             Add(s, m.MultiplyPoint3x4(new Vector3(w * .5f, -h * .5f, 0)), nn, new Vector2(u1, v0), order);
             subs[s].Add(i); subs[s].Add(i + 1); subs[s].Add(i + 2); subs[s].Add(i); subs[s].Add(i + 2); subs[s].Add(i + 3);
+        }
+        public void Relief(int s, Matrix4x4 m, float w, float h, Vector4 rect)
+        {
+            int i=v.Count;var normal=m.MultiplyVector(Vector3.back).normalized;
+            Add(s,m.MultiplyPoint3x4(new Vector3(-w/2,-h/2,0)),normal,new Vector2(rect.x,rect.y),0);
+            Add(s,m.MultiplyPoint3x4(new Vector3(-w/2,h/2,0)),normal,new Vector2(rect.x,rect.y+rect.w),0);
+            Add(s,m.MultiplyPoint3x4(new Vector3(w/2,h/2,0)),normal,new Vector2(rect.x+rect.z,rect.y+rect.w),0);
+            Add(s,m.MultiplyPoint3x4(new Vector3(w/2,-h/2,0)),normal,new Vector2(rect.x+rect.z,rect.y),0);
+            subs[s].AddRange(new[]{i,i+1,i+2,i,i+2,i+3});
         }
         public UnityEngine.Mesh ToMesh()
         {

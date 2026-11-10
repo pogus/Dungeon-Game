@@ -32,6 +32,7 @@ public static class PortalP4
     // ---------------------------------------------------------------- build
     public static string Build()
     {
+        if (!GameObject.Find(OriginalPath)) return "Legacy P4 rebuild requires the removed ExpeditionPortal. The current V3 portal is maintained in place by TempleFrontA4; restore the archived prefab only for an intentional legacy rebuild.";
         var log = new StringBuilder();
         var lib = AssetDatabase.LoadAssetAtPath<RuneLibrary>("Assets/_Game/Art/Hub/Runes/RuneLibrary.asset");
         var temple = GameObject.Find("TEMPLE_Expedition").transform;

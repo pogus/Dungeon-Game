@@ -1,0 +1,23 @@
+PASS old portal removed; 28x38m hall; exact Hub_StoneRuin facade; stepped roof closure 36/36; interior hidden and safely collidable behind active barrier.
+PASS interior-envelope points=484, minimum clearance=0,4191971m; terrain intrusion rays=0/25
+transforms hashed 251; dormant 651C2F780088D1C8 | awake 4FF9054591262532 (821 steps of 0.05 s) | after reverse 651C2F780088D1C8 (361 steps at 2x)
+REVERSE EXACT: hashes equal
+dormant forecourt -> door -> room: end (0,0.29,11.8)  PASS (inside the room)
+dormant room left->right: end (10,0.29,5.66)  PASS
+active forecourt -> portal: end (0,0.29,-8.9)  PASS (stopped at the portal, DoorWall)
+active forecourt left->right outside portal at z -11: end (5.87,0.12,-11)  PASS
+active down the front stair: end (0,-2.28,-25.8)  PASS
+active up the front stair: end (0,0.12,-11.2)  PASS
+A4 dormant: forecourt -> door -> room: end (0,0.29,11.8)  PASS
+A4 dormant: round the room and out: end (0,0.1,-12.8)  PASS
+A4 dormant: back wall holds: end (12,0.29,29.6)  PASS
+A4 dormant: wall beside the door holds: end (-2.6,0.12,-9.21)  PASS
+A4 dormant: flank wall ray at body height PASS
+A4 dormant: crown hidden True, room drawn True  PASS
+A4 closing: hidden interior blocks entry PASS
+A4 awake: forecourt -> portal face: end (0,0.29,-8.9)  PASS (reaches the portal face, cannot enter)
+A4 awake: off-centre -> portal face: end (2.5,0.12,-8.9)  PASS
+A4 awake: room hidden True, room colliders retained True, plates still drawn 0, crown drawn True  PASS
+A4 portal scale 1.1
+
+Total V3 facade/hall/furnishings 11212 vertices, 5510 triangles; PASS budget
