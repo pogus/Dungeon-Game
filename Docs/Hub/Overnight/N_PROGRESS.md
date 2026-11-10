@@ -79,3 +79,6 @@ DONE P7
 
 2026-11-10 P6b DONE (Opus): heads/towers/pillars on P6_Stone_Awaken (light stone + cyan rim on _P6Awake), carved head faces <=276 v, original stone hidden at 24.9 s, eye camera from the P1 west landing + intro preset, AwakeningRender.RenderFullCycle (42 s). Reverse exact, 6/6 walks PASS, 0 errors, saved dormant + backups/Lobby_scene_20261110_P6b_saved.unity. Report reports/P6b.md. Lock released.
 DONE P6b
+2026-11-10 08:15 P6b DONE+reviewed OK (commit 6385fac). NEXT: P8 final video render + report + Discord.
+2026-11-10 DONE P8 (Sonnet): 42 s full-cycle video (8.6 MB), contact sheet, 6 hero stills, 3 collages + before/after images in Docs/Hub/Overnight/final/, delivered to Discord (3 messages). REPORT_1109.md could not be written by the agent (Write blocked); orchestrator to add. Lock released.
+DONE P8
