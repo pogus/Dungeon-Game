@@ -75,3 +75,7 @@ DONE P1
 2026-11-10 P7 started (Sonnet): scene clean+sockets empty at start, backup Lobby_scene_20261110_pre_P7.unity.
 2026-11-10 P7 DONE (Sonnet): Crystal_Pickup prefab, CrystalPickup/CrystalSocket/CrystalSpawnPoint, 3 crystals on the plaza (P7_Crystals), sockets wired, edit-mode tests all PASS (OnAllFilled once, P6 forward+reverse), saved dormant, local only (no PurrNet). Report reports/P7.md. Lock released.
 DONE P7
+2026-11-10 08:04 P7 DONE (3 crystals, commit 4fd7d27; local-only, not Play-tested). NEXT: P6b polish (Opus) then P8 delivery.
+
+2026-11-10 P6b DONE (Opus): heads/towers/pillars on P6_Stone_Awaken (light stone + cyan rim on _P6Awake), carved head faces <=276 v, original stone hidden at 24.9 s, eye camera from the P1 west landing + intro preset, AwakeningRender.RenderFullCycle (42 s). Reverse exact, 6/6 walks PASS, 0 errors, saved dormant + backups/Lobby_scene_20261110_P6b_saved.unity. Report reports/P6b.md. Lock released.
+DONE P6b

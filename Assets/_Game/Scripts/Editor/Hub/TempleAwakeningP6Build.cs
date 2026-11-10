@@ -75,6 +75,7 @@ public static class TempleAwakeningP6Build
         BuildSkyShafts(parts);
         var ps = BuildParticles();
         dust.Add(new Vector4(2f, 62.6f, -23f, 0.3f));
+        { var d1 = PL(-3.2f, 0.3f, -0.6f); var d2 = PL(3.2f, 0.3f, -0.6f); dust.Add(new Vector4(d1.x, d1.y, d1.z, 24.3f)); dust.Add(new Vector4(d2.x, d2.y, d2.z, 24.4f)); } // P6b: covers the original-stone swap
 
         // originals: P4's hide list split into magic parts (hidden whenever P6 runs) and stone (hidden once the P4 frame is up)
         var always = new List<Renderer>(); var stone = new List<Renderer>();
@@ -95,13 +96,13 @@ public static class TempleAwakeningP6Build
         var rs = temple.Find("P3_TempleDetail/RuneSquares");
         ctrl.runeSquares = rs ? rs.GetComponent<RuneSquareSet>() : null;
         ctrl.portal = fx; ctrl.portalStart = 25f; ctrl.portalLength = 10f;
-        ctrl.originalsAlwaysHidden = always.ToArray(); ctrl.originalStone = stone.ToArray(); ctrl.originalStoneHideAt = 28.2f;
+        ctrl.originalsAlwaysHidden = always.ToArray(); ctrl.originalStone = stone.ToArray(); ctrl.originalStoneHideAt = OriginalStoneHideAt;
         ctrl.originalLightsOff = fx.lightsHideWhenActive;
         ctrl.doorWall = doorWall; ctrl.doorWallOnAt = 25f;
         ctrl.particles = ps; ctrl.dustSources = dust.ToArray();
         ctrl.ringCentre = RingCentre; ctrl.ringRadius = RingRadius;
         fx.hideOriginalWhenActive = false; EditorUtility.SetDirty(fx);
-        log.AppendLine("originals: " + always.Count + " always hidden, " + stone.Count + " stone hidden from 28.2 s, light " + fx.lightsHideWhenActive.Length + ", DoorWall collider on from 25 s; altar " + (ctrl.altar ? ctrl.altar.name : "none") + ", squares " + (ctrl.runeSquares ? "yes" : "none"));
+        log.AppendLine("originals: " + always.Count + " always hidden, " + stone.Count + " stone hidden from " + F(OriginalStoneHideAt) + " s, light " + fx.lightsHideWhenActive.Length + ", DoorWall collider on from 25 s; altar " + (ctrl.altar ? ctrl.altar.name : "none") + ", squares " + (ctrl.runeSquares ? "yes" : "none"));
 
         // archive N4 (kept, disabled)
         var n4 = GameObject.Find("N4_TempleAwakening");
@@ -187,7 +188,15 @@ public static class TempleAwakeningP6Build
         var existing = AssetDatabase.LoadAssetAtPath<UnityEngine.Mesh>(p);
         m.name = name;
         if (existing == null) { AssetDatabase.CreateAsset(m, p); return m; }
-        EditorUtility.CopySerialized(m, existing); existing.name = name; EditorUtility.SetDirty(existing);
+        // P6b: copy through the Mesh API (CopySerialized left the GPU copy stale, renders kept the old shape)
+        existing.Clear();
+        existing.SetVertices(m.vertices); existing.SetNormals(m.normals);
+        var u0 = new List<Vector2>(); m.GetUVs(0, u0); existing.SetUVs(0, u0);
+        var u1 = new List<Vector2>(); m.GetUVs(1, u1); existing.SetUVs(1, u1);
+        existing.subMeshCount = m.subMeshCount;
+        for (int i = 0; i < m.subMeshCount; i++) existing.SetTriangles(m.GetTriangles(i), i);
+        existing.RecalculateBounds();
+        existing.name = name; EditorUtility.SetDirty(existing);
         Object.DestroyImmediate(m);
         return existing;
     }
@@ -444,7 +453,7 @@ public static class TempleAwakeningP6Build
     static void BuildTowers(List<Part> parts, List<Vector4> dust)
     {
         var g = Group("Towers");
-        var carved = Stone("Carved");
+        var carved = AwakenStone();
         var glowMat = RuneMat("P6_Eyes", true, new Color(0.45f, 1.75f, 1.65f), new Color(0.04f, 0.07f, 0.07f), 3002);
         glowMat.SetFloat("_Reveal", 1.2f);
         var spots = new[] { new Vector2(-27.5f, 3.5f), new Vector2(27.5f, 3.5f), new Vector2(-27.5f, 55f), new Vector2(27.5f, 55f) };
@@ -501,7 +510,7 @@ public static class TempleAwakeningP6Build
     static void BuildRingPillars(List<Part> parts, List<Vector4> dust)
     {
         var g = Group("Ring_Pillars");
-        var lime = Stone("Limestone");
+        var lime = AwakenStone();
         var runeMat = RuneMat("P6_PillarRunes", false, new Color(0.3f, 1.55f, 1.45f), new Color(0.1f, 0.12f, 0.12f), 3002);
         const int N = 24;
         float x0 = -17.5f, x1 = 17.5f, z0 = 17.5f, z1 = 46f;
@@ -567,57 +576,141 @@ public static class TempleAwakeningP6Build
         log.AppendLine("Ring pillars: " + spots.Count + " x " + (spots.Count > 0 ? pv / spots.Count : 0) + " v = " + pv + " v, rise 16-21 s from tier 3, spiral into the ring 20.5-29.7 s (centre " + V(RingCentre) + ", r " + F(RingRadius) + ")");
     }
 
-    // ------------------------------------------------------------------ F: floating carved heads (3 variants x 2)
-    static void BuildHeads(List<Part> parts)
+    // ------------------------------------------------------------------ P6b: lighter weathered stone + carved faces
+    public const string AwakenStonePath = ArtDir + "/Materials/P6_Stone_Awaken.mat";
+    static readonly string[] HeadNames = { "GuardianMask", "RuneTablet", "CrownedHead" };
+
+    /// <summary>Copy of P4_Stone_Carved on Reliquary/Hub/StoneAwaken: lighter tint, a little albedo lift so the parts
+    /// do not go black against the sky, little moss, cyan view rim that ramps with the global _P6Awake.</summary>
+    static Material AwakenStone()
     {
-        var g = Group("Heads");
-        var panel = Stone("Panel");
-        var eyes = RuneMat("P6_Eyes", true, new Color(0.45f, 1.75f, 1.65f), new Color(0.04f, 0.07f, 0.07f), 3002);
-        eyes.SetFloat("_Reveal", 1.2f); // driven by _Glow only (GlowProp.Glow)
-        var meshes = new UnityEngine.Mesh[3]; var eyeMeshes = new UnityEngine.Mesh[3];
-        string[] names = { "GuardianMask", "RuneTablet", "CrownedHead" };
+        var m = CopyMat(PortalMats + "P4_Stone_Carved.mat", "P6_Stone_Awaken");
+        var sh = Shader.Find("Reliquary/Hub/StoneAwaken");
+        if (sh) m.shader = sh;
+        m.SetColor("_BaseColor", new Color(0.84f, 0.78f, 0.64f, 1f));
+        m.SetFloat("_Contrast", 0.8f);
+        m.SetFloat("_MossAmount", 0.03f);
+        m.SetFloat("_DampAmount", 0f);
+        m.SetFloat("_Lift", 0.32f);
+        m.SetColor("_RimColor", new Color(0.25f, 1.1f, 1.05f, 1f));
+        m.SetFloat("_RimPower", 3.2f);
+        m.SetFloat("_RimStrength", 0.7f);
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    /// <summary>Three carved faces (brow ridge, nose block, lips with a slit between, cheeks/ears, crest) from boxes,
+    /// each <= 300 v; the eyes are a separate glow mesh under the brow. Mesh asset names are kept (overwritten in place).</summary>
+    static void BuildHeadMeshes(out UnityEngine.Mesh[] meshes, out UnityEngine.Mesh[] eyeMeshes)
+    {
+        meshes = new UnityEngine.Mesh[3]; eyeMeshes = new UnityEngine.Mesh[3];
         for (int vi = 0; vi < 3; vi++)
         {
             var mb = new MB(1); var eb = new MB(1);
             if (vi == 0)
             {
-                mb.Box(0, -1.2f, -1.5f, -0.3f, 1.2f, 1.3f, 0.5f);
-                mb.Box(0, -1.35f, 0.45f, -0.62f, 1.35f, 0.85f, 0f);
-                mb.Box(0, -0.28f, -0.5f, -0.72f, 0.28f, 0.45f, -0.2f);
-                mb.Box(0, -0.6f, -1.05f, -0.45f, 0.6f, -0.82f, -0.25f);
-                mb.Box(0, -1.15f, -0.6f, -0.5f, -0.5f, 0.05f, -0.2f); mb.Box(0, 0.5f, -0.6f, -0.5f, 1.15f, 0.05f, -0.2f);
-                mb.Box(0, -0.5f, 1.3f, -0.2f, 0.5f, 2.1f, 0.4f);
-                mb.Box(0, -1.6f, -0.4f, -0.1f, -1.2f, 0.6f, 0.3f); mb.Box(0, 1.2f, -0.4f, -0.1f, 1.6f, 0.6f, 0.3f);
-                eb.Diamond(0, new Vector3(-0.62f, 0.2f, -0.32f), 0.62f, 0.34f); eb.Diamond(0, new Vector3(0.62f, 0.2f, -0.32f), 0.62f, 0.34f);
+                // GuardianMask: broad face, ear flaps, crest
+                mb.Box(0, -1.2f, -1.6f, -0.3f, 1.2f, 1.4f, 0.6f);          // head block, face at z -0.3
+                mb.Box(0, -1.3f, 0.38f, -0.68f, 1.3f, 0.72f, -0.3f);       // brow ridge
+                mb.Box(0, -0.24f, -0.5f, -0.78f, 0.24f, 0.38f, -0.3f);     // nose bridge
+                mb.Box(0, -0.42f, -0.72f, -0.72f, 0.42f, -0.5f, -0.3f);    // nose base
+                mb.Box(0, -1.12f, -0.8f, -0.5f, -0.55f, -0.18f, -0.3f);    // cheek L
+                mb.Box(0, 0.55f, -0.8f, -0.5f, 1.12f, -0.18f, -0.3f);      // cheek R
+                mb.Box(0, -0.68f, -1.02f, -0.66f, 0.68f, -0.86f, -0.3f);   // upper lip
+                mb.Box(0, -0.62f, -1.45f, -0.62f, 0.62f, -1.14f, -0.3f);   // lower lip / chin (slit -1.14..-1.02)
+                mb.Box(0, -1.65f, -0.65f, -0.1f, -1.2f, 0.85f, 0.35f);     // ear L
+                mb.Box(0, 1.2f, -0.65f, -0.1f, 1.65f, 0.85f, 0.35f);       // ear R
+                mb.Box(0, -0.5f, 1.4f, -0.2f, 0.5f, 2.15f, 0.45f);         // crest
+                eb.Diamond(0, new Vector3(-0.62f, 0.12f, -0.34f), 0.66f, 0.36f); eb.Diamond(0, new Vector3(0.62f, 0.12f, -0.34f), 0.66f, 0.36f);
             }
             else if (vi == 1)
             {
-                mb.Box(0, -1.1f, -1.8f, -0.25f, 1.1f, 1.8f, 0.25f);
-                mb.Box(0, -1.25f, 1.5f, -0.4f, 1.25f, 1.9f, 0.3f); mb.Box(0, -1.25f, -1.9f, -0.4f, 1.25f, -1.5f, 0.3f);
-                mb.Box(0, -1.25f, -1.5f, -0.4f, -0.92f, 1.5f, 0.3f); mb.Box(0, 0.92f, -1.5f, -0.4f, 1.25f, 1.5f, 0.3f);
-                var lv = new List<Vector3>(); var ln = new List<Vector3>(); var lt = new List<int>();
-                int gid = RuneSequence.Band(1, lib.Count, RuneSequence.SeedFrom("P6/Heads/Tablet"))[0];
-                RuneMeshBuilder.AppendExtruded(lib, gid, Matrix4x4.TRS(new Vector3(0f, -0.35f, -0.25f), Quaternion.identity, Vector3.one), 1.7f, 0.12f, false, lv, ln, lt);
-                // the glyph extrudes from z=0 back; shift it so it stands proud of the slab face
-                for (int i = 0; i < lv.Count; i++) lv[i] += new Vector3(0f, 0f, -0.12f);
-                mb.Append(0, lv, ln, lt);
-                eb.Diamond(0, new Vector3(-0.48f, 1.05f, -0.27f), 0.6f, 0.2f); eb.Diamond(0, new Vector3(0.48f, 1.05f, -0.27f), 0.6f, 0.2f);
+                // RuneTablet (name kept): tall elongated head like the Atlantis carvings, headband, carved cheek bands
+                mb.Box(0, -1.0f, -2.0f, -0.35f, 1.0f, 1.6f, 0.35f);        // head block, face at z -0.35
+                mb.Box(0, -0.75f, 1.6f, -0.3f, 0.75f, 2.15f, 0.3f);        // crown taper
+                mb.Box(0, -0.7f, -2.45f, -0.3f, 0.7f, -2.0f, 0.3f);        // chin taper
+                mb.Box(0, -1.08f, 1.22f, -0.5f, 1.08f, 1.46f, 0.42f);      // headband
+                mb.Box(0, -1.05f, 0.72f, -0.62f, 1.05f, 0.98f, -0.35f);    // brow ridge
+                mb.Box(0, -0.2f, -0.62f, -0.72f, 0.2f, 0.72f, -0.35f);     // long nose
+                mb.Box(0, -0.38f, -0.82f, -0.66f, 0.38f, -0.62f, -0.35f);  // nose base
+                mb.Box(0, -0.55f, -1.22f, -0.64f, 0.55f, -1.06f, -0.35f);  // upper lip
+                mb.Box(0, -0.5f, -1.55f, -0.6f, 0.5f, -1.32f, -0.35f);    // lower lip (slit -1.32..-1.22)
+                mb.Box(0, -0.96f, -1.3f, -0.47f, -0.76f, 0.45f, -0.35f);   // carved cheek band L
+                mb.Box(0, 0.76f, -1.3f, -0.47f, 0.96f, 0.45f, -0.35f);     // carved cheek band R
+                eb.Diamond(0, new Vector3(-0.45f, 0.44f, -0.37f), 0.52f, 0.26f); eb.Diamond(0, new Vector3(0.45f, 0.44f, -0.37f), 0.52f, 0.26f);
             }
             else
             {
-                mb.Box(0, -1.0f, -1.4f, -0.8f, 1.0f, 0.9f, 0.8f);
-                mb.Box(0, -0.8f, -1.7f, -0.7f, 0.8f, -1.4f, 0.6f);
-                mb.Box(0, -1.1f, 0.2f, -1.05f, 1.1f, 0.55f, -0.6f);
-                mb.Box(0, -0.22f, -0.6f, -1.1f, 0.22f, 0.2f, -0.75f);
-                mb.Box(0, -1.12f, 0.9f, -0.92f, 1.12f, 1.3f, 0.92f);
-                mb.Box(0, -0.5f, -1.05f, -0.92f, 0.5f, -0.9f, -0.78f);
+                // CrownedHead: deep block head, crown band with three spikes, ears, jaw
+                mb.Box(0, -1.0f, -1.4f, -0.8f, 1.0f, 0.9f, 0.8f);          // head block, face at z -0.8
+                mb.Box(0, -0.8f, -1.75f, -0.7f, 0.8f, -1.4f, 0.6f);        // jaw
+                mb.Box(0, -1.1f, 0.18f, -1.08f, 1.1f, 0.5f, -0.8f);        // brow ridge
+                mb.Box(0, -0.22f, -0.55f, -1.14f, 0.22f, 0.18f, -0.8f);    // nose bridge
+                mb.Box(0, -0.36f, -0.72f, -1.08f, 0.36f, -0.52f, -0.8f);   // nose base
+                mb.Box(0, -0.55f, -1.0f, -1.06f, 0.55f, -0.86f, -0.8f);    // upper lip
+                mb.Box(0, -0.5f, -1.32f, -1.02f, 0.5f, -1.1f, -0.8f);      // lower lip (slit -1.1..-1.0)
+                mb.Box(0, -1.12f, 0.9f, -0.92f, 1.12f, 1.3f, 0.92f);       // crown band
+                mb.Box(0, -1.25f, -0.6f, -0.2f, -1.0f, 0.35f, 0.3f);       // ear L
+                mb.Box(0, 1.0f, -0.6f, -0.2f, 1.25f, 0.35f, 0.3f);         // ear R
                 foreach (float px in new[] { -0.72f, 0f, 0.72f }) mb.Pyramid(0, new Vector3(px, 1.3f, -0.55f), 0.26f, 0.26f, px == 0f ? 1.05f : 0.8f);
-                eb.Diamond(0, new Vector3(-0.5f, -0.05f, -0.82f), 0.55f, 0.3f); eb.Diamond(0, new Vector3(0.5f, -0.05f, -0.82f), 0.55f, 0.3f);
+                eb.Diamond(0, new Vector3(-0.5f, -0.1f, -0.82f), 0.55f, 0.28f); eb.Diamond(0, new Vector3(0.5f, -0.1f, -0.82f), 0.55f, 0.28f);
             }
-            meshes[vi] = Save(mb.ToMesh(), "P6_Head_" + names[vi]);
-            eyeMeshes[vi] = Save(eb.ToMesh(), "P6_Head_" + names[vi] + "_Eyes");
-            log.AppendLine("  head " + names[vi] + ": " + VT(meshes[vi]) + " + eyes " + VT(eyeMeshes[vi]));
+            meshes[vi] = Save(mb.ToMesh(), "P6_Head_" + HeadNames[vi]);
+            eyeMeshes[vi] = Save(eb.ToMesh(), "P6_Head_" + HeadNames[vi] + "_Eyes");
+            if (log != null) log.AppendLine("  head " + HeadNames[vi] + ": " + VT(meshes[vi]) + " + eyes " + VT(eyeMeshes[vi]));
         }
+    }
+
+    /// <summary>P6b in place (no rebuild, so hand edits under P6_TempleAwakening survive): rewrite the head meshes, put the
+    /// StoneAwaken material on towers, ring pillars and heads, hide the original portal stone before the P4 frame rises,
+    /// add two dust puffs at the threshold to cover that swap.</summary>
+    [MenuItem("Tools/Reliquary/Temple/P6b Apply look (in place)")]
+    static void MenuApplyP6b() { Debug.Log(ApplyP6b()); }
+    public const float OriginalStoneHideAt = 24.9f;
+    public static string ApplyP6b()
+    {
+        log = new StringBuilder();
+        lib = AssetDatabase.LoadAssetAtPath<RuneLibrary>("Assets/_Game/Art/Hub/Runes/RuneLibrary.asset");
+        var c = Controller; if (!c) return "no controller";
+        UnityEngine.Mesh[] meshes, eyeMeshes;
+        BuildHeadMeshes(out meshes, out eyeMeshes);
+        var mat = AwakenStone();
+        int swapped = 0;
+        foreach (var gname in new[] { "Towers", "Ring_Pillars", "Heads" })
+        {
+            var g = c.transform.Find(gname); if (!g) { log.AppendLine("  WARN no group " + gname); continue; }
+            foreach (Transform ch in g)
+            {
+                var r = ch.GetComponent<MeshRenderer>(); if (!r) continue;
+                var mats = r.sharedMaterials; if (mats.Length == 0) continue;
+                mats[0] = mat; r.sharedMaterials = mats; EditorUtility.SetDirty(r); swapped++;
+            }
+        }
+        c.originalStoneHideAt = OriginalStoneHideAt;
+        var dl = new List<Vector4>(c.dustSources);
+        root = c.transform; p4 = GameObject.Find("TEMPLE_Expedition").transform.Find("P4_Portal");
+        var d1 = PL(-3.2f, 0.3f, -0.6f); var d2 = PL(3.2f, 0.3f, -0.6f);
+        bool has = false; foreach (var d in dl) if (Mathf.Abs(d.w - 24.3f) < 0.01f) has = true;
+        if (!has) { dl.Add(new Vector4(d1.x, d1.y, d1.z, 24.3f)); dl.Add(new Vector4(d2.x, d2.y, d2.z, 24.4f)); }
+        c.dustSources = dl.ToArray();
+        EditorUtility.SetDirty(c);
+        EditorSceneManager.MarkSceneDirty(c.gameObject.scene);
+        AssetDatabase.SaveAssets();
+        c.SetState(c.T, c.IdleSeconds);
+        log.AppendLine("P6b: " + swapped + " renderers -> P6_Stone_Awaken, original stone hidden from " + F(OriginalStoneHideAt) + " s, dust " + c.dustSources.Length);
+        return log.ToString();
+    }
+
+    // ------------------------------------------------------------------ F: floating carved heads (3 variants x 2)
+    static void BuildHeads(List<Part> parts)
+    {
+        var g = Group("Heads");
+        var panel = AwakenStone();
+        var eyes = RuneMat("P6_Eyes", true, new Color(0.45f, 1.75f, 1.65f), new Color(0.04f, 0.07f, 0.07f), 3002);
+        eyes.SetFloat("_Reveal", 1.2f); // driven by _Glow only (GlowProp.Glow)
+        UnityEngine.Mesh[] meshes, eyeMeshes;
+        BuildHeadMeshes(out meshes, out eyeMeshes);
+        string[] names = HeadNames;
         // (variant, x, emerge z, expected ledge top, hover height above ledge, hover z)
         var defs = new[] { new Vector4(0, 21f, 1.5f, 74f), new Vector4(1, 13f, 6f, 82f), new Vector4(2, 8.5f, 13f, 89f) };
         float[] hoverUp = { 8.2f, 8.4f, 9.2f }, hoverZ = { -3.0f, 1.5f, 9.5f };

@@ -51,3 +51,19 @@ Scene backups: `Docs/Hub/backups/Lobby_scene_20261110_pre_P6.unity` (before) and
   The menu has `P6 Render sequence eye/aerial 30fps` (into `Temp/`), and ffmpeg can turn the frames into a video.
 - `AwakeningRender.KeyFrames()` writes `Docs/Hub/Overnight/reports/P6_t{000..100}_{eye|wide}.png` and `P6_contact.png`.
 - `Tools/Reliquary/Temple/P6 Tests` runs the reverse hash test and the CharacterController walks.
+
+## P6b look + full-cycle render (2026-11-10)
+- Heads, towers and ring pillars use `Materials/P6_Stone_Awaken.mat` on shader `Shaders/HubStoneAwaken.shader` (`Reliquary/Hub/StoneAwaken`):
+  a copy of StoneMoving (keeps `_TexOffset`) with `_Lift` (albedo self-lift, so they don't go black against the sky) and a cyan rim
+  scaled by the global `_P6Awake`. `TempleAwakeningP6.Evaluate` sets `_P6Awake` purely from t (window `awakeRimWindow`, 14..24 s), so
+  the rim is reversible and has no flicker.
+- Heads are carved faces (brow ridge, nose, lip slit, cheeks, glowing diamond eyes), each 264-276 v + a 12 v eye mesh.
+- The original portal stone is now hidden at 24.9 s (`originalStoneHideAt`), before the P4 frame rises (25 s), with 2 dust puffs at 24.3/24.4 s.
+- `Tools/Reliquary/Temple/P6b Apply look (in place)` (`TempleAwakeningP6Build.ApplyP6b`) rewrites head meshes and swaps the material without a rebuild.
+- Camera: "eye" now starts on the P1 west landing at 1.7 m and pushes in toward the stair top (`AwakeningRender.EyeA/EyeB/EyeLookA/EyeLookB`).
+  The new "intro" pose sits on the dais looking at the three pedestals.
+- `AwakeningRender.RenderFullCycle(outDir, fps, w, h[, from, to])`: 0-6 s crystals appear (v 0/1/2 s) and the altar runes/beams light up,
+  the camera goes from intro to eye; then 36 s awakening on the eye path; over the last 8 s it blends to the aerial orbit. 42 s = 1260 frames at 30 fps.
+  Deterministic, no Play; the altar is driven directly, not through SetFilled, so the scene stays clean. It restores the sockets and state afterwards.
+  Menu: `P6b Render full cycle 30fps (Temp folder)`.
+- Scene backups: `Docs/Hub/backups/Lobby_scene_20261110_pre_P6b.unity` and `..._P6b_saved.unity`.

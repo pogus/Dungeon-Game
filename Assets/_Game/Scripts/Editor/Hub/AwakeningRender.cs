@@ -32,11 +32,22 @@ public static class AwakeningRender
         u = Mathf.Clamp01(u); float e = u * u * (3f - 2f * u);
         if (cameraName == "eye")
         {
-            var a = new Vector3(0.5f, 0f, -42f); var b = new Vector3(-3.5f, 0f, -33f); // forecourt behind the orb altar (z -23), looking up the stair
-            var p = Vector3.Lerp(a, b, e);
+            // P6b: from the P1 west stair landing (plaza side, clear of the three pedestals at z -20.5 / -28), slow push-in
+            // toward the foot of the temple stair; eye height 1.7 m over the ground under the camera
+            var p = Vector3.Lerp(EyeA, EyeB, e);
             pos = root.TransformPoint(p); pos.y = Ground(pos) + 1.7f;
-            look = root.TransformPoint(Vector3.Lerp(new Vector3(0f, 76f, 18f), new Vector3(0f, 88f, 24f), e));
+            look = root.TransformPoint(Vector3.Lerp(EyeLookA, EyeLookB, e));
             fov = Mathf.Lerp(64f, 60f, e);
+            return true;
+        }
+        if (cameraName == "intro")
+        {
+            // P6b: on the P1 dais (south-west corner), the three pedestals in front with the temple behind them; the camera
+            // eases back and up a little (u 0..1 = the first 3 s of RenderFullCycle)
+            var p = Vector3.Lerp(IntroA, IntroB, e);
+            pos = root.TransformPoint(p);
+            look = root.TransformPoint(Vector3.Lerp(IntroLookA, IntroLookB, e));
+            fov = Mathf.Lerp(50f, 56f, e);
             return true;
         }
         if (cameraName == "aerial")
@@ -118,6 +129,115 @@ public static class AwakeningRender
         }
         finally { c.SetAwakened(aw); c.SetState(t0, i0); }
         return frames + " frames " + w + "x" + h + " @" + fps + " fps (" + cameraName + ") -> " + Path.GetFullPath(outDir);
+    }
+
+    // ---- P6b camera presets (P6 root local = temple local; the P1 dais centre is (2, 62.75, -23)) ----
+    public static Vector3 EyeA = new Vector3(-11f, 0f, -22f), EyeB = new Vector3(-6.5f, 0f, -18.5f);
+    public static Vector3 EyeLookA = new Vector3(0f, 76f, 6f), EyeLookB = new Vector3(0f, 90f, 18f);
+    public static Vector3 IntroA = new Vector3(-4.8f, 65.4f, -31.5f), IntroB = new Vector3(-6.2f, 66.4f, -32.6f);
+    public static Vector3 IntroLookA = new Vector3(2.2f, 64.3f, -22.6f), IntroLookB = new Vector3(1.0f, 67f, -16f);
+
+    /// <summary>Same shot as a preset but blended between two presets (pos and look lerped, fov lerped) with weight k.</summary>
+    static void Blend(TempleAwakeningP6 c, string a, float ua, string b, float ub, float k, out Vector3 pos, out Vector3 look, out float fov)
+    {
+        Vector3 pa, la, pb, lb; float fa, fb;
+        Pose(c, a, ua, out pa, out la, out fa); Pose(c, b, ub, out pb, out lb, out fb);
+        k = Mathf.Clamp01(k); k = k * k * (3f - 2f * k);
+        pos = Vector3.Lerp(pa, pb, k); look = Vector3.Lerp(la, lb, k); fov = Mathf.Lerp(fa, fb, k);
+    }
+
+    public const float IntroSeconds = 6f;
+    public static readonly float[] CrystalTimes = { 0f, 1f, 2f };
+
+    /// <summary>Camera of the full cycle at video second v (0 .. IntroSeconds + duration).</summary>
+    public static void FullCyclePose(TempleAwakeningP6 c, float v, out Vector3 pos, out Vector3 look, out float fov)
+    {
+        float dur = c.duration, total = IntroSeconds + dur;
+        if (v < 3f) { Pose(c, "intro", v / 3f, out pos, out look, out fov); return; }
+        if (v < IntroSeconds) { Blend(c, "intro", 1f, "eye", 0f, (v - 3f) / (IntroSeconds - 3f), out pos, out look, out fov); return; }
+        float u = (v - IntroSeconds) / dur;                 // eye path over the awakening
+        const float tail = 8f;
+        if (v < total - tail) { Pose(c, "eye", u, out pos, out look, out fov); return; }
+        float k = (v - (total - tail)) / tail;               // last 8 s: eye -> aerial orbit
+        Blend(c, "eye", u, "aerial", 0.3f + 0.25f * k, k, out pos, out look, out fov);
+    }
+
+    /// <summary>Altar state at video second v: crystals placed at CrystalTimes, pedestal glyphs light per crystal,
+    /// floor runes and beams fade in after the third (OrbAltar.fadeSeconds). Pure function of v.</summary>
+    static void ApplyAltar(OrbAltar altar, float v, MaterialPropertyBlock mpb)
+    {
+        if (!altar) return;
+        for (int i = 0; i < 3; i++) SetCrystal(altar, i, v >= CrystalTimes[i]);
+        float all = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((v - CrystalTimes[2]) / Mathf.Clamp(altar.fadeSeconds, 1.5f, 3f)));
+        SetGlow(altar.runes, all, mpb);
+        foreach (var r in altar.beams)
+        {
+            if (!r) continue;
+            int owner = -1;
+            for (int i = 0; i < 3; i++) if (altar.diamonds[i] && r.transform.IsChildOf(altar.diamonds[i].transform.parent)) owner = i;
+            float g = owner < 0 ? all : Mathf.Max(all, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((v - CrystalTimes[owner]) / 0.8f)));
+            SetGlow(new[] { r }, g, mpb);
+        }
+    }
+    static void SetGlow(Renderer[] rs, float g, MaterialPropertyBlock mpb)
+    {
+        foreach (var r in rs) { if (!r) continue; r.GetPropertyBlock(mpb); mpb.SetFloat("_RuneGlow", g); mpb.SetFloat("_Glow", g); r.SetPropertyBlock(mpb); }
+    }
+    /// <summary>OrbAltar.SetFilled without the scene-dirty flag (it calls EditorUtility.SetDirty): same field, same diamonds.
+    /// The altar events are not needed here (the render drives the awakening itself).</summary>
+    static void SetCrystal(OrbAltar altar, int i, bool on)
+    {
+        var f = typeof(OrbAltar).GetField("filled", System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic);
+        var arr = (bool[])f.GetValue(altar);
+        if (arr == null || arr.Length != 3) { arr = new bool[3]; f.SetValue(altar, arr); }
+        arr[i] = on;
+        if (altar.diamonds[i] && altar.diamonds[i].activeSelf != on) altar.diamonds[i].SetActive(on);
+    }
+
+    [MenuItem("Tools/Reliquary/Temple/P6b Render full cycle 30fps (Temp folder)")]
+    static void MenuFull() { Debug.Log(RenderFullCycle("Temp/P6_full", 30, 1280, 720)); }
+
+    /// <summary>The whole video: 0-6 s three crystals placed on the pedestals (altar glow reacts, camera on the dais, then
+    /// easing back to the west landing), then the 36 s awakening on the eye path, blending into the aerial orbit for the
+    /// last 8 s. frame_#####.png continuous. Deterministic, no Play; the altar (sockets empty, glow 0) and the controller
+    /// are restored afterwards. framesFrom/framesTo (optional) render a subrange of frame indices.</summary>
+    public static string RenderFullCycle(string outDir, int fps, int w, int h, int framesFrom = 0, int framesTo = -1)
+    {
+        var c = TempleAwakeningP6Build.Controller; if (!c) return "no P6_TempleAwakening in the scene";
+        var altar = c.altar;
+        Directory.CreateDirectory(outDir);
+        float t0 = c.T, i0 = c.IdleSeconds; bool aw = c.Awakened;
+        bool[] was = new bool[3];
+        if (altar) for (int i = 0; i < 3; i++) was[i] = altar.diamonds[i] && altar.diamonds[i].activeSelf;
+        var mpb = new MaterialPropertyBlock();
+        float total = IntroSeconds + c.duration;
+        int frames = Mathf.RoundToInt(total * fps);
+        int f1 = framesTo < 0 ? frames : Mathf.Min(frames, framesTo), n = 0;
+        try
+        {
+            using (var sh = new Shooter(w, h))
+                for (int f = Mathf.Max(0, framesFrom); f < f1; f++, n++)
+                {
+                    float v = f / (float)fps;
+                    ApplyAltar(altar, v, mpb);
+                    float s = Mathf.Max(0f, v - IntroSeconds);
+                    c.SetState(s / c.duration, 0f);
+                    Vector3 pos, look; float fov;
+                    FullCyclePose(c, v, out pos, out look, out fov);
+                    File.WriteAllBytes(Path.Combine(outDir, "frame_" + f.ToString("00000") + ".png"), sh.Shot(pos, look, fov).EncodeToPNG());
+                }
+        }
+        finally
+        {
+            if (altar)
+            {
+                for (int i = 0; i < 3; i++) SetCrystal(altar, i, was[i]);
+                float g = altar.AllFilled ? 1f : 0f;
+                SetGlow(altar.runes, g, mpb); SetGlow(altar.beams, g, mpb);
+            }
+            c.SetAwakened(aw); c.SetState(t0, i0);
+        }
+        return n + " of " + frames + " frames " + w + "x" + h + " @" + fps + " fps (full cycle " + total + " s) -> " + Path.GetFullPath(outDir);
     }
 
     public static readonly float[] KeyTs = { 0f, 0.1f, 0.2f, 0.35f, 0.5f, 0.65f, 0.8f, 1f };

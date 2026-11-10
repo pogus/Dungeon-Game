@@ -71,6 +71,10 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
     [Header("Heads")]
     public float bobAmplitude = 0.3f, bobHz = 0.15f;
 
+    [Header("P6b stone look")]
+    [Tooltip("Seconds: the global _P6Awake (cyan rim on the Reliquary/Hub/StoneAwaken parts) ramps 0..1 over this window")]
+    public Vector2 awakeRimWindow = new Vector2(14f, 24f);
+
     [Header("Parts (filled by the P6 builder)")]
     public Part[] parts = new Part[0];
 
@@ -100,7 +104,8 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
 
     static readonly int IdGlow = Shader.PropertyToID("_Glow"), IdRuneGlow = Shader.PropertyToID("_RuneGlow"),
         IdReveal = Shader.PropertyToID("_Reveal"), IdAlpha = Shader.PropertyToID("_Alpha"),
-        IdTexOffset = Shader.PropertyToID("_TexOffset"), IdPhase = Shader.PropertyToID("_Phase");
+        IdTexOffset = Shader.PropertyToID("_TexOffset"), IdPhase = Shader.PropertyToID("_Phase"),
+        IdP6Awake = Shader.PropertyToID("_P6Awake");
 
     public bool Awakened => awakened;
     public float T => t;
@@ -360,6 +365,8 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
                 p.light.enabled = li > 0.001f;
             }
         }
+
+        Shader.SetGlobalFloat(IdP6Awake, W(s, awakeRimWindow.x, awakeRimWindow.y));
 
         if (runeSquares) runeSquares.SetT(Mathf.Clamp01((s - runeSquareWindow.x) / Mathf.Max(0.01f, runeSquareWindow.y - runeSquareWindow.x)));
 
