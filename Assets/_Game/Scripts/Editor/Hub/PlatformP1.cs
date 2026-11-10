@@ -260,7 +260,13 @@ public static class PlatformP1
     [MenuItem("Tools/Reliquary/Hub/P1 Build Platform")]
     public static void Build()
     {
-        var lib = AssetDatabase.LoadAssetAtPath<RuneLibrary>("Assets/_Game/Art/Hub/Runes/RuneLibrary.asset");
+        var existing = GameObject.Find(RootName);
+        if (existing && existing.transform.Find("_Archive_A2"))
+        {
+            Debug.LogWarning("P1 Build refused: P1_Platform carries the A2 forecourt (see Art/Hub/Platform/A2/README.md). Rebuilding would destroy the sockets, P7 wiring and the A2 layout.");
+            return;
+        }
+        var lib =AssetDatabase.LoadAssetAtPath<RuneLibrary>("Assets/_Game/Art/Hub/Runes/RuneLibrary.asset");
         if (!lib) throw new System.Exception("RuneLibrary.asset missing");
         EnsureFolders();
         var matGlyph = CopyMat("Assets/_Game/Art/Hub/Runes/RuneAtlasGlow.mat", "P1_RuneGlyph");

@@ -1,5 +1,7 @@
 # P1 Platform (orb altar in front of the temple)
 
+> **A2 (2026-11-10): this layout was replaced by the temple forecourt, see `A2/README.md`. Do NOT run P1 Build Platform any more; it would destroy the sockets, P7 wiring and the A2 layout.**
+
 Scene root: `P1_Platform` in `Lobby_scene` (at the old N1 altar centre 130.977, 0, 347.202, yaw 30.7 = temple yaw).
 Builder: `Assets/_Game/Scripts/Editor/Hub/PlatformP1.cs`, menu **Tools/Reliquary/Hub/P1 Build Platform**.
 Rebuild-safe: it replaces only `P1_Platform` and rewrites its own meshes in `Meshes/` (GUIDs kept).

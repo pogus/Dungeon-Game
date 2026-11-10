@@ -91,6 +91,9 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
     public Vector4[] dustSources = new Vector4[0];   // xyz = local point, w = start second (4 s puff)
     public Vector2 moteWindow = new Vector2(25f, 32f);
 
+    [Header("A2 platform energy (veins + border glyphs, pure function of the P6 seconds)")]
+    public PlatformEnergyA2 platformEnergy;
+
     // ---- runtime ----
     float idle;
     bool originalsCaptured;
@@ -367,6 +370,8 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
         }
 
         Shader.SetGlobalFloat(IdP6Awake, W(s, awakeRimWindow.x, awakeRimWindow.y));
+
+        if (platformEnergy) platformEnergy.Evaluate(s, idleSeconds);   // A2: platform veins/border glow arrive on the same clock
 
         if (runeSquares) runeSquares.SetT(Mathf.Clamp01((s - runeSquareWindow.x) / Mathf.Max(0.01f, runeSquareWindow.y - runeSquareWindow.x)));
 
