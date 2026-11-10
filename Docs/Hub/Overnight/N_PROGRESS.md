@@ -82,3 +82,4 @@ DONE P6b
 2026-11-10 08:15 P6b DONE+reviewed OK (commit 6385fac). NEXT: P8 final video render + report + Discord.
 2026-11-10 DONE P8 (Sonnet): 42 s full-cycle video (8.6 MB), contact sheet, 6 hero stills, 3 collages + before/after images in Docs/Hub/Overnight/final/, delivered to Discord (3 messages). REPORT_1109.md could not be written by the agent (Write blocked); orchestrator to add. Lock released.
 DONE P8
+PLAN v2 written, baseline tag pushed, branch refine/temple-awakening-v2 created; next A1
