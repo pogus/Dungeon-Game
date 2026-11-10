@@ -25,3 +25,7 @@ A8  Final: re-render the full-cycle video, before/after collages, REPORT, Discor
 - Opus (shifting-reliquary-agent): A2-A5, A7 (visual judgement).
 - Astra: measurable sub-jobs only (collider tests, vertex counts, walk routes) if ChatGPT is idle.
 - Fable 5.2 recommendation: use it on A4 only (the temple front: hardest geometry and mechanical animation, where the last round got everything right except this one point). Everything else runs on Opus/Sonnet. Use the reset only if Fable has finished the A4 geometry and is below ~15% budget while the remaining work is the render check; I will tell you before that point. If Fable's first A4 attempt is not clearly better than Opus on the render check, switch back to Opus and do not spend the reset.
+
+## Update 2026-11-10 (user decisions)
+- Git LFS: YES. After A1 commits, `git lfs track Lobby_scene.unity` on the work branch, no history rewrite. Commit the scene only at package milestones (free LFS quota ~1 GB).
+- Astra (ChatGPT) is used for measurable work: A6 (bridge/jetty rune swap), the measurable parts of A7 (spline edge, stone tint values), and walk/collider tests after A2, A4. It cannot see images, so Opus/Claude judge renders. Serial only, behind UNITY_WRITE_OWNER.
