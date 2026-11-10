@@ -34,8 +34,8 @@ public static class AwakeningRender
         {
             // P6b: from the P1 west stair landing (plaza side, clear of the three pedestals at z -20.5 / -28), slow push-in
             // toward the foot of the temple stair; eye height 1.7 m over the ground under the camera
-            var p = Vector3.Lerp(EyeA, EyeB, e);
-            pos = root.TransformPoint(p); pos.y = Ground(pos) + 1.7f;
+            var p = Vector3.Lerp(EyeA, EyeB, u);
+            pos = root.TransformPoint(p); pos.y = Mathf.Lerp(Ground(root.TransformPoint(EyeA)), Ground(root.TransformPoint(EyeB)), u) + 3f;
             look = root.TransformPoint(Vector3.Lerp(EyeLookA, EyeLookB, e));
             fov = Mathf.Lerp(64f, 60f, e);
             return true;
@@ -47,7 +47,7 @@ public static class AwakeningRender
             var p = Vector3.Lerp(IntroA, IntroB, e);
             pos = root.TransformPoint(p);
             look = root.TransformPoint(Vector3.Lerp(IntroLookA, IntroLookB, e));
-            fov = Mathf.Lerp(50f, 56f, e);
+            fov = Mathf.Lerp(46f, 54f, e);
             return true;
         }
         if (cameraName == "aerial")
@@ -132,10 +132,10 @@ public static class AwakeningRender
     }
 
     // ---- P6b camera presets (P6 root local = temple local; the P1 dais centre is (2, 62.75, -23)) ----
-    public static Vector3 EyeA = new Vector3(-11f, 0f, -22f), EyeB = new Vector3(-6.5f, 0f, -18.5f);
+    public static Vector3 EyeA = new Vector3(-15f, 0f, -25f), EyeB = new Vector3(-5f, 0f, -15f);
     public static Vector3 EyeLookA = new Vector3(0f, 76f, 6f), EyeLookB = new Vector3(0f, 90f, 18f);
-    public static Vector3 IntroA = new Vector3(-4.8f, 65.4f, -31.5f), IntroB = new Vector3(-6.2f, 66.4f, -32.6f);
-    public static Vector3 IntroLookA = new Vector3(2.2f, 64.3f, -22.6f), IntroLookB = new Vector3(1.0f, 67f, -16f);
+    public static Vector3 IntroA = new Vector3(-2f, 71f, -35f), IntroB = new Vector3(-4f, 72f, -37f);
+    public static Vector3 IntroLookA = new Vector3(0f, 65.5f, -24f), IntroLookB = new Vector3(0f, 67f, -19f);
 
     /// <summary>Same shot as a preset but blended between two presets (pos and look lerped, fov lerped) with weight k.</summary>
     static void Blend(TempleAwakeningP6 c, string a, float ua, string b, float ub, float k, out Vector3 pos, out Vector3 look, out float fov)
