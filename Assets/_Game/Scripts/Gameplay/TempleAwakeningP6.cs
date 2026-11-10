@@ -77,6 +77,8 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
 
     [Header("Parts (filled by the P6 builder)")]
     public Part[] parts = new Part[0];
+    [Tooltip("A4: the P6 facade/interior parts taken out of 'parts' by the temple front rebuild (Tools/Reliquary/Temple/A4 Restore puts them back)")]
+    public Part[] archivedPartsA4 = new Part[0];
 
     [Header("Original portal (hidden / switched by state, restored on disable and before saving)")]
     public Renderer[] originalsAlwaysHidden = new Renderer[0];
