@@ -845,6 +845,7 @@ public static class TempleAwakeningP6Build
         if (c.runeSquares) foreach (var tr in c.runeSquares.GetComponentsInChildren<Transform>()) addT(tr);
         if (c.portal) foreach (var tr in c.portal.GetComponentsInChildren<Transform>(true)) addT(tr);
         if (c.doorWall) addF(c.doorWall.enabled ? 1 : 0);
+        if (c.platformCircle && c.platformCircle.pivot) addT(c.platformCircle.pivot);   // A3 spinning centre circle
         count = cnt;
         return h.ToString("X16");
     }

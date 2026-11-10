@@ -94,6 +94,10 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
     [Header("A2 platform energy (veins + border glyphs, pure function of the P6 seconds)")]
     public PlatformEnergyA2 platformEnergy;
 
+    [Header("A3: travelling temple-wall energy + spinning centre circle (same clock)")]
+    public PlatformEnergyA2 templeEnergy;
+    public PlatformCircleA3 platformCircle;
+
     // ---- runtime ----
     float idle;
     bool originalsCaptured;
@@ -373,7 +377,11 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
 
         if (platformEnergy) platformEnergy.Evaluate(s, idleSeconds);   // A2: platform veins/border glow arrive on the same clock
 
-        if (runeSquares) runeSquares.SetT(Mathf.Clamp01((s - runeSquareWindow.x) / Mathf.Max(0.01f, runeSquareWindow.y - runeSquareWindow.x)));
+        if (templeEnergy) templeEnergy.Evaluate(s, idleSeconds);       // A3: wall energy travels from the forecourt vein
+        if (platformCircle) platformCircle.Evaluate(s, idleSeconds);   // A3: centre circle turns, eases out, stops
+
+        if (runeSquares && runeSquares.HasArrival) runeSquares.SetSeconds(s);   // A3: each square turns when the energy reaches it
+        else if (runeSquares) runeSquares.SetT(Mathf.Clamp01((s - runeSquareWindow.x) / Mathf.Max(0.01f, runeSquareWindow.y - runeSquareWindow.x)));
 
         if (portal)
         {

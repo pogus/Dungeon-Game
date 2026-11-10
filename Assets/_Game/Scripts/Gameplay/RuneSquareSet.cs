@@ -18,10 +18,37 @@ public class RuneSquareSet : MonoBehaviour
     [SerializeField, Range(0f, 1f)] float dormantGlow = 0.3f;
     [SerializeField, Range(0f, 1f)] float awakeGlow = 1f;
 
+    [Header("A3: per-square arrival (travelling energy)")]
+    [Tooltip("P6 second at which the travelling wall energy reaches each square (same order as squares). Empty = old window mode.")]
+    [SerializeField] float[] arrivalSeconds = new float[0];
+    [SerializeField, Min(0.2f)] float turnSeconds = 2.2f;
+
     MaterialPropertyBlock mpb;
     static readonly int GlowId = Shader.PropertyToID("_Glow");
 
     public RuneSquare[] Squares => squares;
+    public bool HasArrival => arrivalSeconds != null && squares != null && arrivalSeconds.Length == squares.Length && squares.Length > 0;
+    public float[] ArrivalSeconds => arrivalSeconds;
+
+    public void SetArrival(float[] seconds, float turn) { arrivalSeconds = seconds; turnSeconds = Mathf.Max(0.2f, turn); }
+
+    /// <summary>A3: each square turns over [arrival, arrival + turnSeconds] of the P6 clock (pure, exact at s = 0).</summary>
+    public void SetSeconds(float s)
+    {
+        if (!HasArrival) return;
+        float first = float.MaxValue, last = 0f;
+        for (int i = 0; i < squares.Length; i++)
+        {
+            float a = arrivalSeconds[i];
+            first = Mathf.Min(first, a); last = Mathf.Max(last, a + turnSeconds);
+            if (squares[i] == null) continue;
+            float local = Mathf.Clamp01((s - a) / turnSeconds);
+            squares[i].SetT(local);
+            squares[i].GlowAmount = Mathf.Lerp(dormantGlow, awakeGlow, local);
+        }
+        float k = last > first ? Mathf.Clamp01((s - first) / (last - first)) : (s >= first ? 1f : 0f);
+        SetConduitGlow(Mathf.Lerp(dormantGlow, awakeGlow, Mathf.SmoothStep(0f, 1f, k)));
+    }
 
     public void Setup(RuneSquare[] sq, Renderer[] cond, Vector3 origin)
     {

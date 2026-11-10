@@ -169,15 +169,9 @@ public static class AwakeningRender
         if (!altar) return;
         for (int i = 0; i < 3; i++) SetCrystal(altar, i, v >= CrystalTimes[i]);
         float all = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((v - CrystalTimes[2]) / Mathf.Clamp(altar.fadeSeconds, 1.5f, 3f)));
-        SetGlow(altar.runes, all, mpb);
-        foreach (var r in altar.beams)
-        {
-            if (!r) continue;
-            int owner = -1;
-            for (int i = 0; i < 3; i++) if (altar.diamonds[i] && r.transform.IsChildOf(altar.diamonds[i].transform.parent)) owner = i;
-            float g = owner < 0 ? all : Mathf.Max(all, Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((v - CrystalTimes[owner]) / 0.8f)));
-            SetGlow(new[] { r }, g, mpb);
-        }
+        // A3: each pedestal has its own eased light (OrbAltar.pedestalFadeSeconds), pushed without touching the altar state
+        float P(int i) => Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((v - CrystalTimes[i]) / Mathf.Clamp(altar.pedestalFadeSeconds, 0.5f, 3f)));
+        altar.ApplyVisual(all, P(0), P(1), P(2));
     }
     static void SetGlow(Renderer[] rs, float g, MaterialPropertyBlock mpb)
     {
@@ -232,8 +226,7 @@ public static class AwakeningRender
             if (altar)
             {
                 for (int i = 0; i < 3; i++) SetCrystal(altar, i, was[i]);
-                float g = altar.AllFilled ? 1f : 0f;
-                SetGlow(altar.runes, g, mpb); SetGlow(altar.beams, g, mpb);
+                altar.ApplyVisual(altar.AllFilled ? 1f : 0f, altar.IsFilled(0) ? 1f : 0f, altar.IsFilled(1) ? 1f : 0f, altar.IsFilled(2) ? 1f : 0f);
             }
             c.SetAwakened(aw); c.SetState(t0, i0);
         }

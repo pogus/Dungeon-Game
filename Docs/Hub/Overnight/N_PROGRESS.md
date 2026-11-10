@@ -87,3 +87,5 @@ PLAN v2 written, baseline tag pushed, branch refine/temple-awakening-v2 created;
 2026-11-10 DONE A1 (Sonnet): commit f7a9dd1. Old N4 animation removed (scene root + 2 scripts, archived to D:\GameAssets\Archive\Dungeon-Game_old_temple_anim), 10 Door_SinglePlank leaves fitted to openings (gap ~45000 -> ~25 cm2), capsule 21/21, P6 reverse exact + 6/6 walks, console 0 errors, 37 old untracked backups deleted (3 newest kept). Tool DoorFitA1.cs. NEXT: A2.
 2026-11-10 19:11 A2 started (Opus): scene clean at start, backup Lobby_scene_20261110_A2_pre.unity.
 2026-11-10 19:35 DONE A2 (forecourt option 1, one wide west + east stair, energy overlay on P6 clock; walk 9/9, reverse hash equal, 0 errors)
+2026-11-10 19:43 A3 started (Opus): scene clean at start, backup Lobby_scene_20261110_A3_pre.unity.
+DONE A3 (Opus, 2026-11-10): per-pedestal glow+light (1.2 s ease), centre circle spins 180 deg on the P6 clock (2-24 s), travelling seeded temple-wall veins 6.1-20.8 s with per-square arrival, old conduits archived. P6 reverse exact, P6 walk 6/6, A2 walk 9/9, console 0 errors. No Play test. Report reports/A3.md.
