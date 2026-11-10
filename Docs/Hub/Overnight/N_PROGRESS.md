@@ -83,3 +83,5 @@ DONE P6b
 2026-11-10 DONE P8 (Sonnet): 42 s full-cycle video (8.6 MB), contact sheet, 6 hero stills, 3 collages + before/after images in Docs/Hub/Overnight/final/, delivered to Discord (3 messages). REPORT_1109.md could not be written by the agent (Write blocked); orchestrator to add. Lock released.
 DONE P8
 PLAN v2 written, baseline tag pushed, branch refine/temple-awakening-v2 created; next A1
+
+2026-11-10 DONE A1 (Sonnet): commit f7a9dd1. Old N4 animation removed (scene root + 2 scripts, archived to D:\GameAssets\Archive\Dungeon-Game_old_temple_anim), 10 Door_SinglePlank leaves fitted to openings (gap ~45000 -> ~25 cm2), capsule 21/21, P6 reverse exact + 6/6 walks, console 0 errors, 37 old untracked backups deleted (3 newest kept). Tool DoorFitA1.cs. NEXT: A2.
