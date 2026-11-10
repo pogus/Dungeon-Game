@@ -339,7 +339,7 @@ public static class TempleFrontA4
             sb.AppendLine("A4 dormant: wall beside the door holds: end " + V(a4) + (a4.z < -8.8f ? "  PASS" : "  FAIL"));
             RaycastHit flankHit; bool flankBlocked=Physics.Raycast(p4.TransformPoint(new Vector3(8.7f,1.3f,-13f)),p4.forward,out flankHit,20f,~0,QueryTriggerInteraction.Ignore) && flankHit.collider.name.StartsWith("A4_Flank");
             sb.AppendLine("A4 dormant: flank wall ray at body height " + (flankBlocked ? "PASS" : "FAIL"));
-            var crown = g.Find("A4_Crown").GetComponent<Renderer>(); var room = g.Find("A4_Interior");
+            var crown = c.upperAccess ? c.upperAccess.stone.GetComponent<Renderer>() : g.Find("A4_Crown").GetComponent<Renderer>(); var room = g.Find("A4_Interior");
             sb.AppendLine("A4 dormant: crown hidden " + crown.forceRenderingOff + ", room drawn " + !room.GetComponent<Renderer>().forceRenderingOff + (crown.forceRenderingOff && !room.GetComponent<Renderer>().forceRenderingOff ? "  PASS" : "  FAIL"));
             c.SetState(22f / c.duration, 0f); Physics.SyncTransforms();
             sb.AppendLine("A4 closing: hidden interior blocks entry " + (c.doorWall && c.doorWall.enabled ? "PASS" : "FAIL"));
@@ -350,7 +350,7 @@ public static class TempleFrontA4
             sb.AppendLine("A4 awake: off-centre -> portal face: end " + V(b2) + (b2.z < -8.7f && b2.z > -9.5f ? "  PASS" : "  FAIL"));
             bool roomOff = room.GetComponent<Renderer>().forceRenderingOff; bool colsOn = true; foreach (var col in room.GetComponents<Collider>()) if (!col.enabled) colsOn = false;
             int plateVisible = 0; foreach (Transform ch in g) if (ch.name.StartsWith("A4_Inner") || ch.name.StartsWith("A4_Flank") || ch.name.StartsWith("A4_Upper") || ch.name.StartsWith("A4_DoorLeaf")) if (!ch.GetComponent<Renderer>().forceRenderingOff) plateVisible++;
-            sb.AppendLine("A4 awake: room hidden " + roomOff + ", room colliders retained " + colsOn + ", plates still drawn " + plateVisible + ", crown drawn " + !crown.forceRenderingOff + (roomOff && colsOn && plateVisible == 0 && !crown.forceRenderingOff ? "  PASS" : "  FAIL"));
+            sb.AppendLine("A4 awake: room retained " + !roomOff + ", room colliders retained " + colsOn + ", plates still drawn " + plateVisible + ", crown drawn " + !crown.forceRenderingOff + (!roomOff && colsOn && plateVisible == 0 && !crown.forceRenderingOff ? "  PASS" : "  FAIL"));
             var vis = p4.Find("Visuals"); sb.AppendLine("A4 portal scale " + F(vis.localScale.x));
         }
         finally { c.SetState(prevT, prevIdle); Physics.SyncTransforms(); }

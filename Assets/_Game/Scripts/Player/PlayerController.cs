@@ -142,6 +142,7 @@ public class PlayerController : NetworkBehaviour
     public void TestTeleport(Vector3 position, float yaw)
     {
         if (traversalMotor.IsActive) traversalMotor.Release();
+        if(ropeMotor)ropeMotor.Release();
         controller.enabled = false;
         transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
         controller.enabled = true;
@@ -154,13 +155,14 @@ public class PlayerController : NetworkBehaviour
     /// <summary>On the ground this physics step (read by CameraFollow).</summary>
     public bool IsGrounded => isGrounded;
     /// <summary>Hanging, shimmying or climbing (read by CameraFollow).</summary>
-    public bool IsTraversing => traversalMotor != null && traversalMotor.IsActive;
+    public bool IsTraversing => (traversalMotor != null && traversalMotor.IsActive)||(ropeMotor&&ropeMotor.IsActive);
 
     // ─── Components ───────────────────────────────────────────────────────────
     private CharacterController controller;
     private Animator animator;
     private Transform cameraTransform;
     private TraversalMotor traversalMotor;
+    private PlayerRopeMotor ropeMotor;
 
     // ─── Core physics ─────────────────────────────────────────────────────────
     private Vector3 velocity;          // only .y is used; horizontal motion lives in moveVelocity
@@ -243,6 +245,7 @@ public class PlayerController : NetworkBehaviour
         animator = GetComponent<Animator>();
         traversalMotor = GetComponent<TraversalMotor>();
         traversalMotor.Initialize(controller, animator, wallJumpLayers, wallJumpTag);
+        ropeMotor=GetComponent<PlayerRopeMotor>(); if(!ropeMotor)ropeMotor=gameObject.AddComponent<PlayerRopeMotor>(); ropeMotor.Initialize(controller,animator);
 
         jumpInput.onChanged += OnJumpServer;
         jumpInput.onSentData += OnJumpSent;
@@ -347,6 +350,17 @@ public class PlayerController : NetworkBehaviour
             return;
         }
 
+        Vector2 ropeInput=isOwner?ledgeMoveInput:moveInput.value;
+        Vector3 ropeForward=cameraForward.value;ropeForward.y=0;ropeForward.Normalize();
+        if(isOwner&&cameraTransform){ropeForward=cameraTransform.forward;ropeForward.y=0;ropeForward.Normalize();}
+        Vector3 ropeDirection=ropeForward*ropeInput.y+Vector3.Cross(Vector3.up,ropeForward)*ropeInput.x;
+        Vector3 ropeLaunch=Vector3.zero;
+        if(ropeMotor.Tick(ropeInput,ropeDirection,velocity.y,jumpFlag,ref ropeLaunch))
+        {
+            jumpFlag=false;dropFlag=false;jumpBufferTimer=0;isGrounded=false;isWallSliding=false;isJumping=false;
+            velocity=Vector3.up*ropeLaunch.y;moveVelocity=new Vector3(ropeLaunch.x,0,ropeLaunch.z);
+            return;
+        }
         CheckGround();
         CheckWall();
         CheckLedge();
@@ -551,7 +565,7 @@ public class PlayerController : NetworkBehaviour
         groundSpeed = Mathf.Lerp(groundSpeed, frameSpeed, 1f - Mathf.Exp(-Time.deltaTime * 15f));
 
         // TraversalMotor times its climb arcs through animator.speed.
-        if (traversalMotor.IsActive) return;
+        if (traversalMotor.IsActive || (ropeMotor&&ropeMotor.IsActive)) return;
 
         // The Walk state is a walk->run blend tree on Speed, so the clip's ground speed blends too.
         var state = animator.IsInTransition(0) ? animator.GetNextAnimatorStateInfo(0)
@@ -768,7 +782,7 @@ public class PlayerController : NetworkBehaviour
     private void OnAnimatorMove()
     {
         if (!isOwner && !isServer) return;
-        if (traversalMotor.IsActive) return;
+        if (traversalMotor.IsActive || (ropeMotor&&ropeMotor.IsActive)) return;
     }
 
     private void OnAnimatorIK(int layerIndex)
@@ -950,7 +964,7 @@ public class PlayerController : NetworkBehaviour
         // But clearing it would let AnyState → Jump Falling fire (requires VelocityY < -1
         // AND IsLedgeHanging = false). Override VelocityY to 0 during traversal so that
         // transition stays blocked. velocity.y is stale during traversal anyway.
-        animator.SetFloat(HashVelocityY, traversalMotor.IsActive ? 0f : velocity.y);
+        animator.SetFloat(HashVelocityY, IsTraversing ? 0f : velocity.y);
 
         // Hold IsJumping true for a short window so the Animator reliably picks
         // it up, then clear it before Jump Start exits to Jump Falling.

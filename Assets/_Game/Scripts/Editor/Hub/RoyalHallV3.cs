@@ -254,10 +254,10 @@ public static class RoyalHallV3
                 if(Physics.Raycast(origin,Vector3.down,out h,50f,~0,QueryTriggerInteraction.Ignore)&&Mathf.Abs(p4.InverseTransformPoint(h.point).y-expect)<.2f)roof++;
             }
             if(roof!=total)return "FAIL stepped roof closure "+roof+"/"+total;
-            c.SetState(1f,0f);foreach(var r in hall.GetComponentsInChildren<Renderer>(true))if(!r.forceRenderingOff)return "FAIL interior visible after portal activation";
+            c.SetState(1f,0f);foreach(var r in hall.GetComponentsInChildren<Renderer>(true))if(r.forceRenderingOff)return "FAIL persistent interior hidden after portal activation";
             foreach(var col in hall.GetComponentsInChildren<Collider>(true))if(!col.enabled)return "FAIL hidden hall lost safe colliders";
             if(!c.doorWall||!c.doorWall.enabled)return "FAIL portal does not seal hall";
-            return "PASS old portal removed; 28x38m hall; exact Hub_StoneRuin facade; stepped roof closure "+roof+"/"+total+"; interior hidden and safely collidable behind active barrier.";
+            return "PASS old portal removed; 28x38m hall; exact Hub_StoneRuin facade; stepped roof closure "+roof+"/"+total+"; interior retained and safely collidable behind active barrier.";
         }
         finally{c.SetState(oldT,oldIdle);Physics.SyncTransforms();}
     }
@@ -301,11 +301,11 @@ public static class RoyalHallV3
         var c=TempleAwakeningP6Build.Controller;var hall=c.transform.Find("A4_Front/A4_Interior");
         c.SetAwakened(true);c.Step(c.duration+1f);
         if(c.T<1f||!c.doorWall.enabled)return "FAIL awakening did not seal the royal hall";
-        foreach(var r in hall.GetComponentsInChildren<Renderer>())if(!r.forceRenderingOff)return "FAIL runtime interior remained visible";
+        foreach(var r in hall.GetComponentsInChildren<Renderer>())if(r.forceRenderingOff)return "FAIL runtime persistent interior hidden";
         foreach(var collider in hall.GetComponentsInChildren<Collider>())if(!collider.enabled)return "FAIL runtime hidden interior lost floor/walls";
         c.SetAwakened(false);c.Step(c.duration);
         if(c.T>0f||c.doorWall.enabled||hall.GetComponent<Renderer>().forceRenderingOff)return "FAIL runtime reverse did not reopen the hall";
-        return "PASS Play awakening: room hidden and sealed, colliders retained; reverse reopened furnished hall";
+        return "PASS Play awakening: room retained and ground door sealed, colliders retained; reverse reopened furnished hall";
     }
     public static string Renders()
     {

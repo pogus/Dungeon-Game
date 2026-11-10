@@ -78,6 +78,7 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
     [Header("Parts (filled by the P6 builder)")]
     public Part[] parts = new Part[0];
     public TempleHeadStates headStates;
+    public TempleUpperAccess upperAccess;
     [Tooltip("A4: the P6 facade/interior parts taken out of 'parts' by the temple front rebuild (Tools/Reliquary/Temple/A4 Restore puts them back)")]
     public Part[] archivedPartsA4 = new Part[0];
 
@@ -349,7 +350,11 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
                 Vector3 world = root.TransformPoint(pos);
                 p.tr.SetPositionAndRotation(world, root.rotation * rot);
                 Vector3 off = world - root.TransformPoint(p.p0);
-                foreach (var r in p.renderers) if (r) { r.GetPropertyBlock(mpb); mpb.SetVector(IdTexOffset, off); r.SetPropertyBlock(mpb); }
+                foreach (var r in p.renderers) if (r)
+                {
+                    bool followsTexture=false; foreach(var material in r.sharedMaterials) if(material && material.HasProperty(IdTexOffset)) followsTexture=true;
+                    if(followsTexture) { r.GetPropertyBlock(mpb); mpb.SetVector(IdTexOffset, off); r.SetPropertyBlock(mpb); }
+                }
             }
             foreach (var r in p.renderers) if (r) r.forceRenderingOff = !visible;
             foreach (var c in p.colliders) if (c) c.enabled = visible;
@@ -401,6 +406,7 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
         foreach (var r in originalStone) if (r) r.forceRenderingOff = s >= originalStoneHideAt;
         if (doorWall) doorWall.enabled = s >= doorWallOnAt;
         if (headStates) headStates.Evaluate(s);
+        if (upperAccess) upperAccess.Evaluate();
 
         EvaluateParticles(s, idleSeconds);
     }
