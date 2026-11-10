@@ -24,7 +24,7 @@ public class DevNetworkStarter : MonoBehaviour
     private void Awake()
     {
         var holder = FindAnyObjectByType<LobbyDataHolder>();
-        devMode = holder == null || !holder.CurrentLobby.IsValid;
+        devMode = DirectSceneStartupPolicy.UseLocalSession(holder != null && holder.CurrentLobby.IsValid, Application.isEditor, HasArg("-devhost") || HasArg("-devclient"));
         if (!devMode) return;
 
         var starter = networkManager.GetComponent<ConnectionStarter>();
@@ -37,6 +37,19 @@ public class DevNetworkStarter : MonoBehaviour
 
         bool asClient = HasArg("-devclient") || IsParrelSyncClone();
         ApplyCloneArgument();
+        if (!IsParrelSyncClone() && !HasArg("-character") && CharacterRoster.Instance && CharacterRoster.Instance.Default)
+            CharacterSelection.SetSessionOverride(CharacterRoster.Instance.Default.id);
+        ushort requested = udpTransport.serverPort;
+        var args = System.Environment.GetCommandLineArgs();
+        for (int i = 0; i < args.Length - 1; i++) if (args[i] == "-devport" && ushort.TryParse(args[i + 1], out var port) && port > 0) requested = port;
+#if UNITY_EDITOR
+        if (asClient && !HasArg("-devport")) requested = (ushort)UnityEditor.EditorPrefs.GetInt("Reliquary.DevHostPort", requested);
+#endif
+        udpTransport.serverPort = asClient ? requested : DirectSceneStartupPolicy.AvailablePort(requested);
+#if UNITY_EDITOR
+        if (!asClient) UnityEditor.EditorPrefs.SetInt("Reliquary.DevHostPort", udpTransport.serverPort);
+#endif
+        Debug.Log("[DevNetwork] Local test port " + udpTransport.serverPort + "; character " + CharacterSelection.LocalCharacterId);
 
         udpTransport.enabled = true;
         networkManager.transport = udpTransport;

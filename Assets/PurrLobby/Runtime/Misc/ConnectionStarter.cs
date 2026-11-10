@@ -54,7 +54,8 @@ namespace PurrLobby
             _lobbyDataHolder = FindAnyObjectByType<LobbyDataHolder>();
             if(!_lobbyDataHolder) {
                 // Normal when the game scene is played directly (DevNetworkStarter then runs a local session).
-                PurrLogger.LogWarning($"No {nameof(LobbyDataHolder)} - scene was not started from the lobby.", this);
+                if (Application.isEditor) PurrLogger.Log("Direct scene Play - DevNetworkStarter handles the local test session.", this);
+                else PurrLogger.LogWarning($"No {nameof(LobbyDataHolder)} - scene was not started from the lobby.", this);
                 return;
             }
             
