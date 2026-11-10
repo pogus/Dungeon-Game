@@ -92,3 +92,4 @@ DONE A3 (Opus, 2026-11-10): per-pedestal glow+light (1.2 s ease), centre circle 
 19:57 A4 started (Fable): scene clean at start, backup Lobby_scene_20261110_A4_pre.unity
 DONE A4 (Codex takeover, 2026-11-10): applied prepared front, vine material corrected, closure blocker aligned at 21s; exact reversal, P6/A4/A2 walks and A3 checks pass, 22 renders reviewed, zero console errors. Saved dormant. NEXT: A5.
 DONE A5 (Codex): six configurable unique forehead runes/colours, isolated progress activation and eased fades on P6 clock; tests and render checks pass, zero console errors, saved dormant. NEXT A6.
+DONE A6 (Codex): 90 library glyphs/360 vertices on N2,N5,N7,N6, archived old marks, collider counts unchanged; bridge traversal 18/18 and jetty 5/6 with existing Dock_post_lamp edge obstruction documented. NEXT A7.
