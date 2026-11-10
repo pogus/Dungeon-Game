@@ -91,3 +91,4 @@ PLAN v2 written, baseline tag pushed, branch refine/temple-awakening-v2 created;
 DONE A3 (Opus, 2026-11-10): per-pedestal glow+light (1.2 s ease), centre circle spins 180 deg on the P6 clock (2-24 s), travelling seeded temple-wall veins 6.1-20.8 s with per-square arrival, old conduits archived. P6 reverse exact, P6 walk 6/6, A2 walk 9/9, console 0 errors. No Play test. Report reports/A3.md.
 19:57 A4 started (Fable): scene clean at start, backup Lobby_scene_20261110_A4_pre.unity
 DONE A4 (Codex takeover, 2026-11-10): applied prepared front, vine material corrected, closure blocker aligned at 21s; exact reversal, P6/A4/A2 walks and A3 checks pass, 22 renders reviewed, zero console errors. Saved dormant. NEXT: A5.
+DONE A5 (Codex): six configurable unique forehead runes/colours, isolated progress activation and eased fades on P6 clock; tests and render checks pass, zero console errors, saved dormant. NEXT A6.

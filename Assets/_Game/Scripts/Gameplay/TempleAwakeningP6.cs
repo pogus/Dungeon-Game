@@ -77,6 +77,7 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
 
     [Header("Parts (filled by the P6 builder)")]
     public Part[] parts = new Part[0];
+    public TempleHeadStates headStates;
     [Tooltip("A4: the P6 facade/interior parts taken out of 'parts' by the temple front rebuild (Tools/Reliquary/Temple/A4 Restore puts them back)")]
     public Part[] archivedPartsA4 = new Part[0];
 
@@ -218,6 +219,7 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
     /// <summary>Advance the run by dt seconds (forward 1x when awakened, back at reverseSpeed when not).</summary>
     public void Step(float dt)
     {
+        if (headStates) headStates.Advance(dt);
         if (!awakened && t <= 0f && idle <= 0f && restingApplied) return; // dormant and already applied: nothing to do
         float s = t * duration;
         if (awakened)
@@ -398,6 +400,7 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
         foreach (var l in originalLightsOff) if (l) l.enabled = false;
         foreach (var r in originalStone) if (r) r.forceRenderingOff = s >= originalStoneHideAt;
         if (doorWall) doorWall.enabled = s >= doorWallOnAt;
+        if (headStates) headStates.Evaluate(s);
 
         EvaluateParticles(s, idleSeconds);
     }
