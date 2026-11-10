@@ -64,3 +64,7 @@ SAVED N4(removable)+N5+N6+N7+waterfall end 20:06 by Claude, backup Lobby_scene_2
 
 - 2026-11-10 P4 portal remake: TEMPLE_Expedition/P4_Portal (PortalFX, Activation 0..1), square frame 1176 v + rings 10/14/18 6220 v, shots reports/P4_v2_*, report reports/P4.md. N4 untouched. Scene saved + backups/Lobby_scene_20261110_P4_saved.unity.
 DONE P4
+2026-11-10 00:58 P4 DONE+reviewed OK (PortalFX square portal + 3 rune rings, commit e3d4e3a). NEXT: P6 awakening (Opus).
+2026-11-10 00:59 P6 started (Opus): scene clean at start, backup Lobby_scene_20261110_pre_P6.unity.
+- 2026-11-10 01:33 P6 awakening: root P6_TempleAwakening (TempleAwakeningP6, 96 parts, 36 s, reversible, reverse hash exact, 6/6 walk tests PASS), N4 archived, renders reports/P6_t*.png + P6_contact.png, report reports/P6.md. Scene saved dormant + backups/Lobby_scene_20261110_P6_saved.unity.
+DONE P6

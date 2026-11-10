@@ -140,7 +140,14 @@ public sealed class PortalFX : MonoBehaviour
         bool on = t > 0.0005f;
         if (visuals && visuals.activeSelf != on) visuals.SetActive(on);
         if (hideOriginalWhenActive && on) HideOriginals(); else RestoreOriginals();
-        if (!on) return;
+        if (!on)
+        {
+            // keep the (hidden) rings on the clock too, so a scrub back to 0 lands on the exact same transforms (P6 reverse test)
+            for (int i = 0; i < rings.Length; i++)
+                if (rings[i]) rings[i].localRotation = Quaternion.Euler(0f, 0f, (i < ringSpeeds.Length ? ringSpeeds[i] : 5f) * spinClock);
+            if (frame) frame.localPosition = frameHiddenOffset;
+            return;
+        }
 
         // frame rise (eased, with the texture pinned to the stone)
         float rise = Win(t, 0f, 0.30f);
