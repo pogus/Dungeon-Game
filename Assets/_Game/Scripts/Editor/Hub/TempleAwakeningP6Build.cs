@@ -910,7 +910,7 @@ public static class TempleAwakeningP6Build
             sb.AppendLine("dormant room left->right: end " + V(a2) + (a2.x > 9.7f ? "  PASS" : "  FAIL"));
             c.SetState(1f, 0f); Physics.SyncTransforms();
             var b = Walk(new[] { new Vector3(0f, 0.3f, -13f), new Vector3(0f, 0.3f, -3f), new Vector3(0f, 0.3f, 12f) }, out st);
-            sb.AppendLine("active forecourt -> portal: end " + V(b) + (b.z < -8.7f && b.z > -9.5f ? "  PASS (stopped at the portal, DoorWall)" : "  FAIL"));
+            sb.AppendLine("active forecourt -> portal: end " + V(b) + (b.z < .2f && b.z > -.5f ? "  PASS (stopped at the portal, DoorWall)" : "  FAIL"));
             var b2 = Walk(new[] { new Vector3(-6f, 0.3f, -11f), new Vector3(6f, 0.3f, -11f) }, out st);
             sb.AppendLine("active forecourt left->right outside portal at z -11: end " + V(b2) + (b2.x > 5.7f ? "  PASS" : "  FAIL"));
             var b3 = Walk(new[] { new Vector3(0f, 0.3f, -11f), new Vector3(0f, 0.3f, -26f) }, out st);

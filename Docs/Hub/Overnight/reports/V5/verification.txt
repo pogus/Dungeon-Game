@@ -1,0 +1,41 @@
+PASS matched stone/no unused blocks; room persists; hatch and rope unlock only after awakening; reversible hatch movement
+PASS backing/roof rays 126/126 across six timeline stages; hatch covers shaft closed and opens clear to royal hall floor.
+PASS shaft body capsules 111/111 and upper landing capsule cast
+PASS original portal/blocker pose; portal face sight lines 12/12
+PASS front-face hall rays 81570/81570; misses=0; designed doorway exclusions=2430
+PASS front-face hall rays 81561/81561; misses=0; designed doorway exclusions=2439
+transforms hashed 256; dormant 7ACC2E2321F38A6A | awake 6413B4491B9CF964 (821 steps of 0.05 s) | after reverse 7ACC2E2321F38A6A (361 steps at 2x)
+REVERSE EXACT: hashes equal
+dormant forecourt -> door -> room: end (0,0.29,11.8)  PASS (inside the room)
+dormant room left->right: end (10,0.29,5.66)  PASS
+active forecourt -> portal: end (0,0.29,0.05)  PASS (stopped at the portal, DoorWall)
+active forecourt left->right outside portal at z -11: end (5.87,0.12,-11)  PASS
+active down the front stair: end (0,-2.28,-25.8)  PASS
+active up the front stair: end (0,0.12,-11.2)  PASS
+A4 dormant: forecourt -> door -> room: end (0,0.29,11.8)  PASS
+A4 dormant: round the room and out: end (0,0.1,-12.8)  PASS
+A4 dormant: back wall holds: end (12,0.29,29.6)  PASS
+A4 dormant: wall beside the door holds: end (-2.6,0.12,-9.21)  PASS
+A4 dormant: flank wall ray at body height PASS
+A4 dormant: crown hidden True, room drawn True  PASS
+A4 closing: hidden interior blocks entry PASS
+A4 awake: forecourt -> portal face: end (0,0.29,0.05)  PASS (reaches the portal face, cannot enter)
+A4 awake: off-centre -> portal face: end (2.5,0.29,0.05)  PASS
+A4 awake: room retained True, room colliders retained True, plates still drawn 0, crown drawn True  PASS
+A4 portal scale 1.1
+
+PASS old portal removed; 28x38m hall; exact Hub_StoneRuin facade; stepped roof closure 36/36; interior retained and safely collidable behind active barrier.
+PASS interior-envelope points=529, minimum clearance=0,4191971m; terrain intrusion rays=0/25
+A2 walk tests 9/9
+PASS plaza -> west stair -> forecourt: end (-2.23, 62.78, -0.50) max stall 0,00s
+PASS forecourt -> west stair -> plaza: end (-13.76, 61.51, -0.50) max stall 0,00s
+PASS west stair north edge (z 2.6) up: end (-5.71, 62.78, 2.59) max stall 0,00s
+PASS forecourt -> temple stair (top): end (0.00, 65.18, 20.78) max stall 0,00s
+PASS temple stair -> forecourt: end (0.00, 62.78, 6.20) max stall 0,00s
+PASS forecourt -> east stair -> road: end (12.28, 60.82, -1.00) max stall 0,00s
+PASS road -> east stair -> forecourt: end (3.22, 62.78, -1.00) max stall 0,00s
+PASS east stair south edge (z -4.6) up: end (5.23, 62.78, -4.59) max stall 0,00s
+PASS plaza -> forecourt -> temple (full procession): end (-0.01, 65.18, 20.80) max stall 0,00s
+
+PASS A5: six distinct runes; all dark at awakening; each activation/deactivation isolated; rune/eyes agree; eased fade; dormant hidden.
+

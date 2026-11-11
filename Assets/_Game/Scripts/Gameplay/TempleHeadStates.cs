@@ -2,6 +2,7 @@ using System;
 using UnityEngine;
 
 /// <summary>Six level-progress hooks. No persistence or network authority is implied.</summary>
+[ExecuteAlways]
 public sealed class TempleHeadStates : MonoBehaviour
 {
     [Serializable]
@@ -12,6 +13,9 @@ public sealed class TempleHeadStates : MonoBehaviour
         public int glyph;
         [ColorUsage(false, true)] public Color colour = Color.white;
         public float appearsAt;
+        [Tooltip("Override level progress for this head in Edit or Play mode.")]
+        public bool useManual;
+        [Range(0f, 1f)] public float manualGlow;
     }
 
     public Head[] heads = new Head[0];
@@ -20,6 +24,12 @@ public sealed class TempleHeadStates : MonoBehaviour
     readonly float[] amounts = new float[6];
     MaterialPropertyBlock block;
     float seconds;
+
+    // ExecuteAlways makes inspector overrides visible even when the P6 preview is stopped.
+    void Update()
+    {
+        if (!Application.isPlaying) Evaluate(seconds);
+    }
 
     public void Activate(int index, bool active)
     {
@@ -43,9 +53,10 @@ public sealed class TempleHeadStates : MonoBehaviour
         {
             var h = heads[i];
             if (h == null) continue;
-            bool visible = seconds > h.appearsAt;
-            Apply(h.eyes, h.colour, amounts[i], visible);
-            Apply(h.rune, h.colour, amounts[i], visible);
+            bool visible = h.useManual || seconds > h.appearsAt;
+            float amount = h.useManual ? Mathf.Clamp01(h.manualGlow) : amounts[i];
+            Apply(h.eyes, h.colour, amount, visible);
+            Apply(h.rune, h.colour, amount, visible);
         }
     }
 

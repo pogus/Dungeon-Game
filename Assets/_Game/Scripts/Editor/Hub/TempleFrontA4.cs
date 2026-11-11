@@ -274,7 +274,7 @@ public static class TempleFrontA4
 
         // 9. portal a bit bigger -------------------------------------------------------------------------------------------
         var vis = p4.Find("Visuals");
-        if (vis) { vis.localScale = Vector3.one * PortalScale; vis.localPosition=new Vector3(0f,0f,-7.8f); EditorUtility.SetDirty(vis); log.AppendLine("P4_Portal/Visuals scale " + F(PortalScale)+", aligned with new doorway"); }
+        if (vis) { vis.localScale = Vector3.one * PortalScale; vis.localPosition=Vector3.zero; EditorUtility.SetDirty(vis); log.AppendLine("P4_Portal/Visuals scale " + F(PortalScale)+", aligned with new doorway"); }
 
         foreach (var r in g.GetComponentsInChildren<Renderer>(true))
         { r.lightProbeUsage = UnityEngine.Rendering.LightProbeUsage.BlendProbes; r.reflectionProbeUsage = UnityEngine.Rendering.ReflectionProbeUsage.Off; }
@@ -339,16 +339,16 @@ public static class TempleFrontA4
             sb.AppendLine("A4 dormant: wall beside the door holds: end " + V(a4) + (a4.z < -8.8f ? "  PASS" : "  FAIL"));
             RaycastHit flankHit; bool flankBlocked=Physics.Raycast(p4.TransformPoint(new Vector3(8.7f,1.3f,-13f)),p4.forward,out flankHit,20f,~0,QueryTriggerInteraction.Ignore) && flankHit.collider.name.StartsWith("A4_Flank");
             sb.AppendLine("A4 dormant: flank wall ray at body height " + (flankBlocked ? "PASS" : "FAIL"));
-            var crown = c.upperAccess ? c.upperAccess.stone.GetComponent<Renderer>() : g.Find("A4_Crown").GetComponent<Renderer>(); var room = g.Find("A4_Interior");
+            var crown = g.Find("A4_Crown/V4_HatchStone") ? g.Find("A4_Crown/V4_HatchStone").GetComponent<Renderer>() : g.Find("A4_Crown").GetComponent<Renderer>(); var room = g.Find("A4_Interior");
             sb.AppendLine("A4 dormant: crown hidden " + crown.forceRenderingOff + ", room drawn " + !room.GetComponent<Renderer>().forceRenderingOff + (crown.forceRenderingOff && !room.GetComponent<Renderer>().forceRenderingOff ? "  PASS" : "  FAIL"));
             c.SetState(22f / c.duration, 0f); Physics.SyncTransforms();
             sb.AppendLine("A4 closing: hidden interior blocks entry " + (c.doorWall && c.doorWall.enabled ? "PASS" : "FAIL"));
             c.SetState(1f, 0f); Physics.SyncTransforms();
             var b = Walk(new[] { new Vector3(0f, 0.3f, -13f), new Vector3(0f, 0.3f, -3f), new Vector3(0f, 0.3f, 12f) });
-            sb.AppendLine("A4 awake: forecourt -> portal face: end " + V(b) + (b.z < -8.7f && b.z > -9.5f ? "  PASS (reaches the portal face, cannot enter)" : "  FAIL"));
+            sb.AppendLine("A4 awake: forecourt -> portal face: end " + V(b) + (b.z < .2f && b.z > -.5f ? "  PASS (reaches the portal face, cannot enter)" : "  FAIL"));
             var b2 = Walk(new[] { new Vector3(2.5f, 0.3f, -13f), new Vector3(2.5f, 0.3f, 3.6f) });
-            sb.AppendLine("A4 awake: off-centre -> portal face: end " + V(b2) + (b2.z < -8.7f && b2.z > -9.5f ? "  PASS" : "  FAIL"));
-            bool roomOff = room.GetComponent<Renderer>().forceRenderingOff; bool colsOn = true; foreach (var col in room.GetComponents<Collider>()) if (!col.enabled) colsOn = false;
+            sb.AppendLine("A4 awake: off-centre -> portal face: end " + V(b2) + (b2.z < .2f && b2.z > -.5f ? "  PASS" : "  FAIL"));
+            bool roomOff = room.GetComponent<Renderer>().forceRenderingOff; bool colsOn = false; foreach (var col in room.GetComponents<MeshCollider>()) if (col.enabled && col.sharedMesh == room.GetComponent<MeshFilter>().sharedMesh) colsOn = true;
             int plateVisible = 0; foreach (Transform ch in g) if (ch.name.StartsWith("A4_Inner") || ch.name.StartsWith("A4_Flank") || ch.name.StartsWith("A4_Upper") || ch.name.StartsWith("A4_DoorLeaf")) if (!ch.GetComponent<Renderer>().forceRenderingOff) plateVisible++;
             sb.AppendLine("A4 awake: room retained " + !roomOff + ", room colliders retained " + colsOn + ", plates still drawn " + plateVisible + ", crown drawn " + !crown.forceRenderingOff + (!roomOff && colsOn && plateVisible == 0 && !crown.forceRenderingOff ? "  PASS" : "  FAIL"));
             var vis = p4.Find("Visuals"); sb.AppendLine("A4 portal scale " + F(vis.localScale.x));

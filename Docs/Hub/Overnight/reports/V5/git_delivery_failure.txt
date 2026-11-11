@@ -1,0 +1,13 @@
+Branch: refine/temple-awakening-v2
+HEAD: a0f66db
+
+git diff --check (after scene save):
+Error cleaning Git LFS object: .git/lfs/tmp: Access is denied.
+fatal: Assets/_Game/Scenes/Lobby_scene.unity: clean filter 'lfs' failed
+
+git add -- <paths from commit_paths.txt>:
+fatal: Unable to create .git/index.lock: Permission denied
+
+Staging failed; commit and push were not attempted.
+The session exposes .git as read-only and approval escalation is unavailable.
+All implementation, scene and report files remain in the workspace.

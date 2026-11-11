@@ -136,7 +136,7 @@ public static class TempleCompletionV4
     }
     public static string GapCheck()
     {
-        var c=TempleAwakeningP6Build.Controller;var frame=c.upperAccess.transform;var shell=frame.Find("Permanent_StoneBacking").GetComponent<Collider>();
+        var c=TempleAwakeningP6Build.Controller;var frame=GameObject.Find("TEMPLE_Expedition/P4_Portal").transform;
         float oldT=c.T,oldIdle=c.IdleSeconds;int count=0;
         try
         {
@@ -144,18 +144,29 @@ public static class TempleCompletionV4
             {
                 c.SetState(time/c.duration,0);Physics.SyncTransforms();
                 foreach(float x in new[]{-9f,-5f,0f,5f,9f})foreach(float y in new[]{5f,12f,20f})
-                {if(!shell.Raycast(new Ray(frame.TransformPoint(new Vector3(x,y,-20)),frame.forward),out var h,40))return "FAIL backing gap at "+x+","+y+" time="+time;count++;}
+                {if(!StoneClosure(new Ray(frame.TransformPoint(new Vector3(x,y,-20)),frame.forward),frame,false))return "FAIL backing gap at "+x+","+y+" time="+time;count++;}
                 foreach(float x in new[]{-5f,5f})foreach(float z in new[]{-6f,0f,3f})
-                {if(!shell.Raycast(new Ray(frame.TransformPoint(new Vector3(x,30,z)),Vector3.down),out var h,40))return "FAIL roof gap at "+x+","+z;count++;}
+                {if(!StoneClosure(new Ray(frame.TransformPoint(new Vector3(x,30,z)),Vector3.down),frame,true))return "FAIL roof gap at "+x+","+z;count++;}
             }
             c.SetState(1,0);c.upperAccess.SetOpen(false);c.upperAccess.Advance(5);Physics.SyncTransforms();
-            var ray=new Ray(frame.TransformPoint(new Vector3(0,18,2.8f)),Vector3.down);
-            if(!Physics.Raycast(ray,out var closed,20,~0,QueryTriggerInteraction.Ignore)||frame.InverseTransformPoint(closed.point).y<16.5f)return "FAIL closed hatch has no safe cover";
+            var rope=c.upperAccess.rope.GetComponent<ClimbableRope>();
+            var ray=new Ray(rope.Point(rope.top.y+2.5f),Vector3.down);
+            if(!Physics.Raycast(ray,out var closed,40,~0,QueryTriggerInteraction.Ignore)||rope.Local(closed.point).y<rope.top.y-.1f)return "FAIL closed altar hatch has no safe cover";
             c.upperAccess.SetOpen(true);c.upperAccess.Advance(5);Physics.SyncTransforms();
-            if(!Physics.Raycast(ray,out var opened,20,~0,QueryTriggerInteraction.Ignore)||frame.InverseTransformPoint(opened.point).y>1f)return "FAIL open shaft blocked above hall floor";
+            if(!Physics.Raycast(ray,out var opened,40,~0,QueryTriggerInteraction.Ignore)||Mathf.Abs(rope.Local(opened.point).y-rope.bottom.y)>.15f)return "FAIL open altar shaft blocked above dais floor";
             return "PASS backing/roof rays "+count+"/"+count+" across six timeline stages; hatch covers shaft closed and opens clear to royal hall floor.";
         }
         finally{c.SetState(0,0);c.SetState(oldT,oldIdle);Physics.SyncTransforms();}
+    }
+    static bool StoneClosure(Ray ray,Transform frame,bool roof)
+    {
+        foreach(var hit in Physics.RaycastAll(ray,40,~0,QueryTriggerInteraction.Ignore))
+        {
+            if(roof&&frame.InverseTransformPoint(hit.point).y<8.1f)continue;
+            var r=hit.collider.GetComponent<Renderer>();if(!r||!r.enabled||r.forceRenderingOff)continue;
+            foreach(var m in r.sharedMaterials)if(m&&m.shader.name.Contains("/Stone"))return true;
+        }
+        return false;
     }
 }
 #endif

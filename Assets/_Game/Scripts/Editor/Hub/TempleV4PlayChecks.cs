@@ -6,7 +6,7 @@ using System.Text;
 [InitializeOnLoad]
 public static class TempleV4PlayChecks
 {
-    const string Key="Reliquary.V4PlayCheck",Report="C:/Users/pontu/.claude/gpt-cwd/V4_play_check.txt";
+    const string Key="Reliquary.V4PlayCheck",Report="Docs/Hub/Overnight/reports/V5/play_check.txt";
     static double deadline;static int phase;static PlayerController player;static TempleAwakeningP6 temple;static ClimbableRope rope;static StringBuilder log;
     static TempleV4PlayChecks(){EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool(Key,false)){deadline=EditorApplication.timeSinceStartup+40;phase=0;log=new StringBuilder();EditorApplication.update+=Tick;}};}
     public static void Begin(){System.IO.File.WriteAllText(Report,"RUNNING");SessionState.SetBool(Key,true);EditorApplication.isPlaying=true;}
@@ -19,25 +19,25 @@ public static class TempleV4PlayChecks
         {
             foreach(var p in Object.FindObjectsByType<PlayerController>(FindObjectsSortMode.None))if(p.isOwner&&p.GetComponentsInChildren<SkinnedMeshRenderer>().Length>0){player=p;break;}
             if(!player)return;
-            log.AppendLine("PASS direct Play default character spawned");temple=TempleAwakeningP6Build.Controller;temple.JumpTo(true);temple.upperAccess.Interact();temple.upperAccess.Advance(5);rope=temple.upperAccess.GetComponent<ClimbableRope>();
+            log.AppendLine("PASS direct Play default character spawned");temple=TempleAwakeningP6Build.Controller;temple.JumpTo(true);temple.upperAccess.Interact();temple.upperAccess.Advance(5);rope=temple.upperAccess.rope.GetComponent<ClimbableRope>();
             if(!rope.Available){Finish("FAIL unlocked E hatch did not expose usable rope");return;}
-            player.TestTeleport(rope.Point(18),rope.transform.eulerAngles.y);PlayerController.TestMoveOverride=Vector2.zero;Next(1,5);return;
+            player.TestTeleport(rope.Point(rope.top.y+.6f),rope.transform.eulerAngles.y);PlayerController.TestMoveOverride=Vector2.zero;Next(1,5);return;
         }
         if(phase==7&&Camera.main)
         {
             var forward=Camera.main.transform.forward;forward.y=0;forward.Normalize();var right=Vector3.Cross(Vector3.up,forward);
-            var toward=rope.Point(.24f)-player.transform.position;toward.y=0;toward.Normalize();
+            var toward=rope.Point(rope.bottom.y)-player.transform.position;toward.y=0;toward.Normalize();
             PlayerController.TestMoveOverride=new Vector2(Vector3.Dot(toward,right),Vector3.Dot(toward,forward));
         }
         var motor=player.GetComponent<PlayerRopeMotor>();
-        if(phase==1&&motor.IsActive){log.AppendLine("PASS falling into shaft auto-grabbed rope");PlayerController.TestMoveOverride=Vector2.down;Next(2,14);}
-        else if(phase==2&&!motor.IsActive&&rope.Local(player.transform.position).y<1)
+        if(phase==1&&motor.IsActive){log.AppendLine("PASS falling into shaft auto-grabbed rope");PlayerController.TestMoveOverride=Vector2.down;Next(2,25);}
+        else if(phase==2&&!motor.IsActive&&rope.Local(player.transform.position).y<rope.bottom.y+.25f)
         {
             log.AppendLine("PASS rope descent and lower landing "+rope.Local(player.transform.position));
             player.TestTeleport(rope.Grip(2),rope.transform.eulerAngles.y);PlayerController.TestMoveOverride=Vector2.zero;Next(3,5);
         }
-        else if(phase==3&&motor.IsActive){PlayerController.TestMoveOverride=Vector2.up;Next(4,14);}
-        else if(phase==4&&!motor.IsActive&&rope.Local(player.transform.position).y>16&&rope.Local(player.transform.position).z<1.1f)
+        else if(phase==3&&motor.IsActive){PlayerController.TestMoveOverride=Vector2.up;Next(4,25);}
+        else if(phase==4&&!motor.IsActive&&Vector3.Distance(rope.Local(player.transform.position),rope.upperLanding)<.4f)
         {
             log.AppendLine("PASS rope ascent and upper landing "+rope.Local(player.transform.position));
             player.TestTeleport(rope.Grip(8),rope.transform.eulerAngles.y);PlayerController.TestMoveOverride=Vector2.zero;Next(5,5);

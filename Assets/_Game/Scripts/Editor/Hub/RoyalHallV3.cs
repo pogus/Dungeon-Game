@@ -255,7 +255,9 @@ public static class RoyalHallV3
             }
             if(roof!=total)return "FAIL stepped roof closure "+roof+"/"+total;
             c.SetState(1f,0f);foreach(var r in hall.GetComponentsInChildren<Renderer>(true))if(r.forceRenderingOff)return "FAIL persistent interior hidden after portal activation";
-            foreach(var col in hall.GetComponentsInChildren<Collider>(true))if(!col.enabled)return "FAIL hidden hall lost safe colliders";
+            bool fittedCollider=false;foreach(var col in hall.GetComponents<MeshCollider>())if(col.enabled&&col.sharedMesh==hall.GetComponent<MeshFilter>().sharedMesh)fittedCollider=true;
+            if(!fittedCollider)return "FAIL fitted hall collision mesh missing";
+            foreach(float x in new[]{-12f,0f,12f})foreach(float z in new[]{5f,10f,15f,20f,24f})if(!Physics.Raycast(p4.TransformPoint(new Vector3(x,3f,z)),Vector3.down,4f,~0,QueryTriggerInteraction.Ignore))return "FAIL hall floor missing";
             if(!c.doorWall||!c.doorWall.enabled)return "FAIL portal does not seal hall";
             return "PASS old portal removed; 28x38m hall; exact Hub_StoneRuin facade; stepped roof closure "+roof+"/"+total+"; interior retained and safely collidable behind active barrier.";
         }
