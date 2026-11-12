@@ -10,6 +10,8 @@ public sealed class TempleHeadStates : MonoBehaviour
     {
         public Renderer eyes;
         public Renderer rune;
+        [Tooltip("V6: soft additive halo quads around the eyes and the rune (Reliquary/Hub/EyeHalo); optional")]
+        public Renderer halo;
         public int glyph;
         [ColorUsage(false, true)] public Color colour = Color.white;
         public float appearsAt;
@@ -37,6 +39,24 @@ public sealed class TempleHeadStates : MonoBehaviour
         levelProgress[index] = active;
     }
 
+    /// <summary>0..1 glow of head i as it is shown now (manual override or the eased level progress).</summary>
+    public float Amount(int index)
+    {
+        if (index < 0 || index >= heads.Length || index >= amounts.Length || heads[index] == null) return 0f;
+        return heads[index].useManual ? Mathf.Clamp01(heads[index].manualGlow) : amounts[index];
+    }
+
+    /// <summary>V6 finale condition: every head is fully lit (six heads, none missing).</summary>
+    public bool AllLit
+    {
+        get
+        {
+            if (heads.Length < 6) return false;
+            for (int i = 0; i < heads.Length; i++) if (Amount(i) < 0.999f) return false;
+            return true;
+        }
+    }
+
     public void Advance(float deltaSeconds)
     {
         for (int i = 0; i < heads.Length && i < amounts.Length; i++)
@@ -57,6 +77,14 @@ public sealed class TempleHeadStates : MonoBehaviour
             float amount = h.useManual ? Mathf.Clamp01(h.manualGlow) : amounts[i];
             Apply(h.eyes, h.colour, amount, visible);
             Apply(h.rune, h.colour, amount, visible);
+            if (h.halo)
+            {
+                h.halo.GetPropertyBlock(block);
+                block.SetColor("_Color", h.colour);
+                block.SetFloat("_Glow", amount * amount * (3f - 2f * amount));
+                h.halo.SetPropertyBlock(block);
+                h.halo.forceRenderingOff = !visible || amount <= 0.001f;
+            }
         }
     }
 

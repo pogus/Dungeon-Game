@@ -34,7 +34,9 @@ public sealed class TempleUpperAccess : MonoBehaviour,IInteractable
         if(!Unlocked){requestedOpen=false;openness=0f;}
         float e=openness*openness*(3f-2f*openness);
         if(stone)stone.localPosition=closedPosition+openOffset*e;
-        if(rope&&rope.gameObject.activeSelf!=Unlocked)rope.gameObject.SetActive(Unlocked);
+        // V6: the rope only exists while the hatch is (partly) open, so it never hangs in the hall under a closed hatch
+        bool showRope=Unlocked&&openness>.01f;
+        if(rope&&rope.gameObject.activeSelf!=showRope)rope.gameObject.SetActive(showRope);
     }
     void Update(){if(Application.isPlaying)Advance(Time.deltaTime);}
 }

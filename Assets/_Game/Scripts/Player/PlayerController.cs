@@ -143,6 +143,7 @@ public class PlayerController : NetworkBehaviour
     {
         if (traversalMotor.IsActive) traversalMotor.Release();
         if(ropeMotor)ropeMotor.Release();
+        if(swimMotor)swimMotor.Release();
         controller.enabled = false;
         transform.SetPositionAndRotation(position, Quaternion.Euler(0f, yaw, 0f));
         controller.enabled = true;
@@ -163,6 +164,7 @@ public class PlayerController : NetworkBehaviour
     private Transform cameraTransform;
     private TraversalMotor traversalMotor;
     private PlayerRopeMotor ropeMotor;
+    private PlayerSwimMotor swimMotor;
 
     // ─── Core physics ─────────────────────────────────────────────────────────
     private Vector3 velocity;          // only .y is used; horizontal motion lives in moveVelocity
@@ -246,6 +248,7 @@ public class PlayerController : NetworkBehaviour
         traversalMotor = GetComponent<TraversalMotor>();
         traversalMotor.Initialize(controller, animator, wallJumpLayers, wallJumpTag);
         ropeMotor=GetComponent<PlayerRopeMotor>(); if(!ropeMotor)ropeMotor=gameObject.AddComponent<PlayerRopeMotor>(); ropeMotor.Initialize(controller,animator);
+        swimMotor=GetComponent<PlayerSwimMotor>(); if(!swimMotor)swimMotor=gameObject.AddComponent<PlayerSwimMotor>(); swimMotor.Initialize(controller,animator);
 
         jumpInput.onChanged += OnJumpServer;
         jumpInput.onSentData += OnJumpSent;
@@ -340,6 +343,7 @@ public class PlayerController : NetworkBehaviour
 
         if (traversalMotor.IsActive)
         {
+            swimMotor.Release();
             // Prevent wall-slide state bleeding into traversal frames
             if (isWallSliding) isWallSliding = false;
 
@@ -357,8 +361,35 @@ public class PlayerController : NetworkBehaviour
         Vector3 ropeLaunch=Vector3.zero;
         if(ropeMotor.Tick(ropeInput,ropeDirection,velocity.y,jumpFlag,ref ropeLaunch))
         {
+            swimMotor.Release();
             jumpFlag=false;dropFlag=false;jumpBufferTimer=0;isGrounded=false;isWallSliding=false;isJumping=false;
             velocity=Vector3.up*ropeLaunch.y;moveVelocity=new Vector3(ropeLaunch.x,0,ropeLaunch.z);
+            return;
+        }
+        bool wadingAtSurface = SurfaceWaterVolume.Find(transform.position, out float swimSurface)
+            && transform.position.y < swimSurface && transform.position.y > swimSurface - 1.3f;
+        if (swimMotor.IsActive || wadingAtSurface)
+        {
+            CheckWall();
+            CheckLedge();
+            // A swimmer's chest can already be below the thin deck's underside. Probe at
+            // shoulder height and place the down-ray beyond the actual wall contact.
+            if (!traversalMotor.IsActive && Physics.SphereCast(transform.position + Vector3.up * controller.height * .85f,
+                controller.radius * .7f, transform.forward, out var swimWall, .9f, wallJumpLayers, QueryTriggerInteraction.Ignore)
+                && (string.IsNullOrEmpty(wallJumpTag) || swimWall.collider.CompareTag(wallJumpTag)))
+            {
+                var above = swimWall.point - swimWall.normal * .25f;
+                above.y = transform.position.y + controller.height + ledgeDetectionHeight;
+                if (Physics.Raycast(above, Vector3.down, out var swimTop, controller.height + .5f, wallJumpLayers, QueryTriggerInteraction.Ignore)
+                    && swimTop.point.y >= transform.position.y + minGrabHeight)
+                    traversalMotor.GrabLedge(swimWall, swimTop);
+            }
+            if (traversalMotor.IsActive) { swimMotor.Release(); velocity=Vector3.zero; return; }
+        }
+        if (!traversalMotor.IsActive && swimMotor.Tick(ropeDirection))
+        {
+            jumpFlag=false;dropFlag=false;jumpBufferTimer=0;isGrounded=false;isWallSliding=false;isJumping=false;
+            velocity=Vector3.zero;moveVelocity=Vector3.zero;
             return;
         }
         CheckGround();

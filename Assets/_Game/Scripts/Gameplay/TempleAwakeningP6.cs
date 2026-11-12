@@ -79,6 +79,11 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
     public Part[] parts = new Part[0];
     public TempleHeadStates headStates;
     public TempleUpperAccess upperAccess;
+    [Tooltip("V6: finale (all six heads lit -> ribbons, sky beam, crown). Stepped and evaluated from here.")]
+    public TempleFinale finale;
+    public TempleTransitionV7 transitionV7;
+    public Renderer[] transitionHood = new Renderer[0];
+    public Collider[] transitionHoodColliders = new Collider[0];
     [Tooltip("A4: the P6 facade/interior parts taken out of 'parts' by the temple front rebuild (Tools/Reliquary/Temple/A4 Restore puts them back)")]
     public Part[] archivedPartsA4 = new Part[0];
 
@@ -221,6 +226,7 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
     public void Step(float dt)
     {
         if (headStates) headStates.Advance(dt);
+        if (finale) finale.Step(dt);
         if (!awakened && t <= 0f && idle <= 0f && restingApplied) return; // dormant and already applied: nothing to do
         float s = t * duration;
         if (awakened)
@@ -406,7 +412,11 @@ public sealed class TempleAwakeningP6 : MonoBehaviour
         foreach (var r in originalStone) if (r) r.forceRenderingOff = s >= originalStoneHideAt;
         if (doorWall) doorWall.enabled = s >= doorWallOnAt;
         if (headStates) headStates.Evaluate(s);
+        foreach (var hood in transitionHood) if (hood) hood.forceRenderingOff = s >= portalStart + portalLength;
+        foreach (var hood in transitionHoodColliders) if (hood) hood.enabled = s < portalStart + portalLength;
         if (upperAccess) upperAccess.Evaluate();
+        if (transitionV7) transitionV7.Apply(s);
+        if (finale) finale.Evaluate();   // after the heads are placed: the ribbons start at their runes
 
         EvaluateParticles(s, idleSeconds);
     }

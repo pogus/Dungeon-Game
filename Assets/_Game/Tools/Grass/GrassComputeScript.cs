@@ -478,6 +478,7 @@ public class GrassComputeScript : MonoBehaviour
         // variables sent to the shader every frame
         m_InstantiatedComputeShader.SetFloat("_Time", Time.time);
         m_InstantiatedComputeShader.SetMatrix("_LocalToWorld", transform.localToWorldMatrix);
+        int activeInteractors = 0;
         if (interactors.Length > 0)
         {
             Vector4[] positions = new Vector4[interactors.Length];
@@ -485,14 +486,21 @@ public class GrassComputeScript : MonoBehaviour
 
             for (int i = 0; i < interactors.Length; i++)
             {
-                positions[i] = new Vector4(interactors[i].transform.position.x, interactors[i].transform.position.y, interactors[i].transform.position.z,
-                interactors[i].radius);
-                data[i] = new Vector4(interactors[i].strength, 0f, 0f, 0f);
+                var interactor = interactors[i];
+                // Network despawns can destroy an interactor between one-second cache refreshes.
+                if (!interactor || !interactor.isActiveAndEnabled) continue;
+                var position = interactor.transform.position;
+                positions[activeInteractors] = new Vector4(position.x, position.y, position.z, interactor.radius);
+                data[activeInteractors] = new Vector4(interactor.strength, 0f, 0f, 0f);
+                activeInteractors++;
             }
-            m_InstantiatedComputeShader.SetVectorArray(shaderID, positions);
-            m_InstantiatedComputeShader.SetVectorArray("_InteractorData", data);
-            m_InstantiatedComputeShader.SetFloat("_InteractorsLength", interactors.Length);
+            if (activeInteractors > 0)
+            {
+                m_InstantiatedComputeShader.SetVectorArray(shaderID, positions);
+                m_InstantiatedComputeShader.SetVectorArray("_InteractorData", data);
+            }
         }
+        m_InstantiatedComputeShader.SetFloat("_InteractorsLength", activeInteractors);
         if (m_MainCamera != null)
         {
             m_InstantiatedComputeShader.SetVector("_CameraPositionWS", m_MainCamera.transform.position);

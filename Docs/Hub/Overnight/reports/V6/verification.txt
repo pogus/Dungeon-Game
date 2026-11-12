@@ -1,0 +1,27 @@
+PASS hood absent at full awakening and restored on reverse
+PASS water triangle centroid heights 719; outside river rejected
+0/6 lit, temple awake: finale 0.00 s, complete False
+1/6 lit, temple awake: finale 0.00 s, complete False
+2/6 lit, temple awake: finale 0.00 s, complete False
+3/6 lit, temple awake: finale 0.00 s, complete False
+4/6 lit, temple awake: finale 0.00 s, complete False
+5/6 lit, temple awake: finale 0.00 s, complete False
+6/6 lit, temple awake: finale 12.00 s, complete True
+6/6 lit, temple at T 0.9: finale 0.00 s
+head 3 dark from complete: back to 0.00 in 120 steps (2x)
+levelProgress 5/6: finale 0.00
+levelProgress 6/6: finale 12.00, complete True
+levelProgress restored: finale 0.00
+
+
+PASS matched stone/no unused blocks; room persists; hatch and rope unlock only after awakening; reversible hatch movement
+PASS backing/roof rays 105/105 (V6 full-awake portal hood intentionally absent); hatch covers shaft closed and opens clear to royal hall floor.
+transforms hashed 256; dormant CA887F0F22F38A6A | awake 48905791729CF964 (821 steps of 0.05 s) | after reverse CA887F0F22F38A6A (361 steps at 2x)
+REVERSE EXACT: hashes equal
+
+dormant forecourt -> door -> room: end (0,0.29,11.8)  PASS (inside the room)
+dormant room left->right: end (10,0.29,5.66)  PASS
+active forecourt -> portal: end (0,0.29,0.05)  PASS (stopped at the portal, DoorWall)
+active forecourt left->right outside portal at z -11: end (5.87,0.12,-11)  PASS
+active down the front stair: end (0,-2.28,-25.8)  PASS
+active up the front stair: end (0,0.12,-11.2)  PASS

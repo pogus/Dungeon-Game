@@ -1,0 +1,57 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+/// <summary>Surface swimming uses the actual river triangles, including its sloping water level.</summary>
+[ExecuteAlways]
+public sealed class SurfaceWaterVolume : MonoBehaviour
+{
+    public MeshFilter surface;
+    public static readonly HashSet<SurfaceWaterVolume> Active = new HashSet<SurfaceWaterVolume>();
+    readonly Dictionary<Vector2Int, List<int>> cells = new Dictionary<Vector2Int, List<int>>();
+    Vector3[] vertices;
+    int[] triangles;
+    const float CellSize = 4f;
+    void OnEnable() { Active.Add(this); Rebuild(); }
+    void OnDisable() { Active.Remove(this); }
+    static Vector2Int Cell(Vector3 p) => new Vector2Int(Mathf.FloorToInt(p.x / CellSize), Mathf.FloorToInt(p.z / CellSize));
+    public void Rebuild()
+    {
+        cells.Clear();
+        if (!surface || !surface.sharedMesh) return;
+        vertices = surface.sharedMesh.vertices; triangles = surface.sharedMesh.triangles;
+        for (int i = 0; i < vertices.Length; i++) vertices[i] = surface.transform.TransformPoint(vertices[i]);
+        for (int i = 0; i < triangles.Length; i += 3)
+        {
+            var a = vertices[triangles[i]]; var b = vertices[triangles[i + 1]]; var c = vertices[triangles[i + 2]];
+            var min = Cell(Vector3.Min(a, Vector3.Min(b, c))); var max = Cell(Vector3.Max(a, Vector3.Max(b, c)));
+            for (int x = min.x; x <= max.x; x++) for (int z = min.y; z <= max.y; z++)
+            {
+                var key = new Vector2Int(x, z);
+                if (!cells.TryGetValue(key, out var list)) cells[key] = list = new List<int>();
+                list.Add(i);
+            }
+        }
+    }
+    public bool Sample(Vector3 p, out float height)
+    {
+        height = float.NegativeInfinity;
+        if (!cells.TryGetValue(Cell(p), out var list)) return false;
+        foreach (int i in list)
+        {
+            var a = vertices[triangles[i]]; var b = vertices[triangles[i + 1]]; var c = vertices[triangles[i + 2]];
+            float den = (b.z - c.z) * (a.x - c.x) + (c.x - b.x) * (a.z - c.z);
+            if (Mathf.Abs(den) < .000001f) continue;
+            float u = ((b.z - c.z) * (p.x - c.x) + (c.x - b.x) * (p.z - c.z)) / den;
+            float v = ((c.z - a.z) * (p.x - c.x) + (a.x - c.x) * (p.z - c.z)) / den;
+            if (u < -.0001f || v < -.0001f || u + v > 1.0001f) continue;
+            height = Mathf.Max(height, u * a.y + v * b.y + (1f - u - v) * c.y);
+        }
+        return !float.IsNegativeInfinity(height);
+    }
+    public static bool Find(Vector3 p, out float height)
+    {
+        height = float.NegativeInfinity;
+        foreach (var volume in Active) if (volume.Sample(p, out float h)) height = Mathf.Max(height, h);
+        return !float.IsNegativeInfinity(height);
+    }
+}

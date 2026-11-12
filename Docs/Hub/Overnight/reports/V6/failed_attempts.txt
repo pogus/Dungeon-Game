@@ -1,0 +1,3 @@
+Jetty attempt 1: camera-relative test input steered away; corrected test steering.
+Jetty attempt 2: owner player disappeared and the harness raised MissingReferenceException. The outside-water fixture was at world 10000; it and the missing lifetime guard were corrected. Cause of player loss is not established.
+Later repeated owner loss also occurred before the outside-water fixture, so its cause is not established. Stable-startup wait timed out. Direct fixed-step grab reproduced failure; ray tracing identified nearer untagged parapets/posts. After tagging these, failure persisted: a down-ray measured ground y=53.83169 below water y=54.6, proving the player transitions to wading before reaching the edge. Shoulder probe now remains available while wading at the surface.

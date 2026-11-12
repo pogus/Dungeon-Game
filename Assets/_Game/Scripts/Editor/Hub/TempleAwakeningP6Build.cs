@@ -839,6 +839,7 @@ public static class TempleAwakeningP6Build
         foreach (var p in c.parts)
         {
             addT(p.tr);
+            if(p.tr) { var scale=p.tr.localScale; addF(scale.x); addF(scale.y); addF(scale.z); }
             foreach (var r in p.renderers) if (r) addF(r.forceRenderingOff ? 1 : 0);
             foreach (var col in p.colliders) if (col) addF(col.enabled ? 1 : 0);
             if (p.light) { addF(p.light.enabled ? 1 : 0); addF(p.light.intensity); }
@@ -847,6 +848,21 @@ public static class TempleAwakeningP6Build
         if (c.portal) foreach (var tr in c.portal.GetComponentsInChildren<Transform>(true)) addT(tr);
         if (c.doorWall) addF(c.doorWall.enabled ? 1 : 0);
         if (c.platformCircle && c.platformCircle.pivot) addT(c.platformCircle.pivot);   // A3 spinning centre circle
+        if (c.transitionV7)
+        {
+            foreach (var tr in c.transitionV7.solids) { addT(tr); if (tr) addF(tr.localScale.y); }
+            foreach (var r in c.transitionV7.stone) if (r) addF(r.forceRenderingOff ? 1 : 0);
+            foreach (var col in c.transitionV7.collision) if (col) addF(col.enabled ? 1 : 0);
+        }
+        if(c.finale && c.finale.restoration)
+        {
+            var effect=c.finale.restoration;
+            foreach(var tr in effect.GetComponentsInChildren<Transform>(true))
+            { addT(tr); var scale=tr.localScale;addF(scale.x);addF(scale.y);addF(scale.z); }
+            foreach(var r in effect.GetComponentsInChildren<Renderer>(true))addF(r.forceRenderingOff?1:0);
+            if(effect.focusGlow){addT(effect.focusGlow.transform);addF(effect.focusGlow.forceRenderingOff?1:0);}
+            if(effect.dust)addF(effect.dust.particleCount);
+        }
         count = cnt;
         return h.ToString("X16");
     }

@@ -143,6 +143,9 @@ public static class TempleCompletionV4
             foreach(float time in new[]{0f,20.8f,22f,25f,30f,36f})
             {
                 c.SetState(time/c.duration,0);Physics.SyncTransforms();
+                // V6: the user explicitly requested the portal hood/roof disappear after the transition.
+                // Full-awake aperture rays must be open; the furnished hall envelope is checked separately.
+                if (c.transitionHood.Length > 0 && time >= c.portalStart + c.portalLength) continue;
                 foreach(float x in new[]{-9f,-5f,0f,5f,9f})foreach(float y in new[]{5f,12f,20f})
                 {if(!StoneClosure(new Ray(frame.TransformPoint(new Vector3(x,y,-20)),frame.forward),frame,false))return "FAIL backing gap at "+x+","+y+" time="+time;count++;}
                 foreach(float x in new[]{-5f,5f})foreach(float z in new[]{-6f,0f,3f})
@@ -154,7 +157,7 @@ public static class TempleCompletionV4
             if(!Physics.Raycast(ray,out var closed,40,~0,QueryTriggerInteraction.Ignore)||rope.Local(closed.point).y<rope.top.y-.1f)return "FAIL closed altar hatch has no safe cover";
             c.upperAccess.SetOpen(true);c.upperAccess.Advance(5);Physics.SyncTransforms();
             if(!Physics.Raycast(ray,out var opened,40,~0,QueryTriggerInteraction.Ignore)||Mathf.Abs(rope.Local(opened.point).y-rope.bottom.y)>.15f)return "FAIL open altar shaft blocked above dais floor";
-            return "PASS backing/roof rays "+count+"/"+count+" across six timeline stages; hatch covers shaft closed and opens clear to royal hall floor.";
+            return "PASS backing/roof rays "+count+"/"+count+" (V6 full-awake portal hood intentionally absent); hatch covers shaft closed and opens clear to royal hall floor.";
         }
         finally{c.SetState(0,0);c.SetState(oldT,oldIdle);Physics.SyncTransforms();}
     }

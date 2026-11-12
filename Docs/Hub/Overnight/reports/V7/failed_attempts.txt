@@ -1,0 +1,16 @@
+V7 failures/probe corrections retained for honesty and to avoid repeating them:
+
+1. Initial live swim run lost its owner during phase 1 after another Unity command ran during Play. Cause is not proven. Subsequent runs used filesystem-only polling while Play ran; do not compile/run new command scripts during these tests.
+2. First uninterrupted run passed 5.09 stationary cycles but movement was 0m. The fixture had only checked water extent in two directions. Replaced it with four-direction 4m capsule clearance; final run passed 5.10 loops, 3.08m movement and shallow-water exit.
+3. Above-water enabled/disabled JPEGs were not byte-identical. Animated water is not a static control. Static dry hall comparison later measured exactly 0 RGB difference, while ground-facing submerged rendering showed the intended fog.
+4. First full-scene portal header capsule probe was pushed out to 1.73m separation before reaching its intended face; inconclusive due surrounding geometry. Did not claim pass. Final helper checks exact geometry/capsules translated into empty space and passes both columns/header.
+5. A dynamic command probe failed compilation because the Unity.AI.Mesh namespace shadowed Mesh. No production-script compile failure; final helper qualifies UnityEngine.Mesh.
+6. Initial isolated-scene helper used SceneManager.CreateScene(LocalPhysicsMode.Physics3D), which is Play-only in this Unity version. It threw before creating a scene. Final helper uses temporary translated geometry in the existing editor physics world, with finally cleanup. Capsule tests then passed.
+
+7. Expanded dust-presence assertion failed (11 samples): stopped ParticleSystem discarded authored particles. Play+Pause before SetParticles demonstrated98particles; runtime corrected to initialise then pause, stop/clear when empty. Earlier cap-only check and live event test did NOT establish visible dust. Rerun required. Water coverage first foot fixture(-34,376) lay outside river; corrected to measured(-30,375).
+
+8. Fine motion probe found upper heads4/5 passed within.607m at5.1s in initial sequential-index orbit. Replaced slots with left/right tier-preserving fan-out and layered buoyant arcs; added all-pair separation assertion (>8m). Rerun required before video. Upper hatch/actual owner fullrope route passed with final flat mask.
+
+9. Full rune-corner survey found8 unsupported corners and a.478m max offset when using centre normals on steep faces. Builder now fits per-corner normals, rejects unsupported/sharp-ridge glyph footprints, and contract checks every retained corner independently within.08m. Rebuild/retest required; review media to be updated aftergeometry changes.
+
+10. Local UDP swimming and remote cycles passed, but clone after host disconnect reported GrassComputeScript cached destroyed ShaderInteractor references. Added null/disabled guards, compact live GPU input and explicit zero count when empty. A direct private-method probe was rejected by the RunCommand tool's namespace policy before execution; it did NOT establish1,0,0. Retesting the actual two-peer disconnect path instead. First host timeout was test sequencing while clone launch waited, not a game failure. Review contact sheet also caught outline override differences across capture batches; final movie will use one explicit game preset throughout.

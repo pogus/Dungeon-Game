@@ -1,0 +1,59 @@
+ROOT VALLEY_Reclaimed/Buildings/hut_12/House_13_Village_RiverStiltHome_Bamboo/Walls_Finish/Wall_FrontL
+  Wall_FrontL mesh=Cube collider=0 parent=Walls_Finish
+ROOT VALLEY_Reclaimed/Buildings/storehouse_16/House_17_Village_RiverStiltHome_Thatch/Walls_Finish/Wall_FrontL
+  Wall_FrontL mesh=Cube collider=0 parent=Walls_Finish
+ROOT VALLEY_Reclaimed/Buildings/storehouse_14/House_15_Village_RiverStiltHome_Bamboo/Walls_Finish/Wall_FrontL
+  Wall_FrontL mesh=Cube collider=0 parent=Walls_Finish
+ROOT VALLEY_Reclaimed/Buildings/workshop_22/House_23_Village_VillageWorkshop_Thatch
+  ST_Env_Block_01 mesh=ST_Env_Block_01 collider=0 parent=ST_Env_Block_01_Assembly
+  SM_Floor_LOD0 mesh=SM_Floor_LOD0 collider=0 parent=SM_Floor
+  SM_ThickBeam mesh=SM_ThickBeam collider=0 parent=SM_ThickBeam
+  SM_ThickBeam mesh=SM_ThickBeam collider=0 parent=SM_ThickBeam
+  SM_ThickBeam mesh=SM_ThickBeam collider=0 parent=SM_ThickBeam
+  SM_ThickBeam mesh=SM_ThickBeam collider=0 parent=SM_ThickBeam
+  SM_BigShingle_LOD0 mesh=SM_BigShingle_LOD0 collider=0 parent=SM_BigShingle
+  SM_BigShingle_LOD0 mesh=SM_BigShingle_LOD0 collider=0 parent=SM_BigShingle
+  SM_BigBeam_LOD0 mesh=SM_BigBeam_LOD0 collider=0 parent=SM_BigBeam
+  SM_Wall mesh=SM_Wall collider=0 parent=SM_Wall
+  SM_Canopy_LOD0 mesh=SM_Canopy_LOD0 collider=0 parent=SM_Canopy
+  SM_Bench_LOD0 mesh=SM_Bench_LOD0 collider=0 parent=SM_Bench
+  SM_Bench_LOD0 mesh=SM_Bench_LOD0 collider=0 parent=SM_Bench
+  SM_Box_LOD0 mesh=SM_Box_LOD0 collider=0 parent=SM_Box
+  SM_Barrel_LOD0 mesh=SM_Barrel_LOD0 collider=0 parent=SM_Barrel
+  SM_Spade_LOD0 mesh=SM_Spade_LOD0 collider=0 parent=SM_Spade
+  ST_Prop_Vine_01 mesh=ST_Prop_Vine_01 collider=0 parent=ST_Prop_Vine_01_Assembly
+  SM_Gen_Env_Fern_01 mesh=SM_Gen_Env_Fern_01 collider=0 parent=SM_Gen_Env_Fern_01_Assembly
+  SM_Stairs_LOD0 mesh=SM_Stairs_LOD0 collider=0 parent=SM_Stairs
+CHILD ST_Env_Block_01_Assembly active=True colliders=0
+CHILD FoundationCollision active=True colliders=1
+CHILD SM_Floor_Assembly active=True colliders=0
+CHILD FloorCollision active=True colliders=1
+CHILD SM_ThickBeam_Assembly active=True colliders=0
+CHILD PostCollision active=True colliders=1
+CHILD SM_ThickBeam_Assembly active=True colliders=0
+CHILD PostCollision active=True colliders=1
+CHILD SM_ThickBeam_Assembly active=True colliders=0
+CHILD PostCollision active=True colliders=1
+CHILD SM_ThickBeam_Assembly active=True colliders=0
+CHILD PostCollision active=True colliders=1
+CHILD SM_BigShingle_Assembly active=True colliders=0
+CHILD SM_BigShingle_Assembly active=True colliders=0
+CHILD SM_BigBeam_Assembly active=True colliders=0
+CHILD SM_Wall_Assembly active=True colliders=0
+CHILD RearWall active=True colliders=1
+CHILD SM_Canopy_Assembly active=True colliders=0
+CHILD SM_Bench_Assembly active=True colliders=0
+CHILD SM_Bench_Assembly active=True colliders=0
+CHILD SM_Box_Assembly active=True colliders=0
+CHILD SM_Barrel_Assembly active=True colliders=0
+CHILD SM_Spade_Assembly active=True colliders=0
+CHILD WalkableStep_0 active=True colliders=1
+CHILD WalkableStep_1 active=True colliders=1
+CHILD ST_Prop_Vine_01_Assembly active=True colliders=0
+CHILD SM_Gen_Env_Fern_01_Assembly active=True colliders=0
+CHILD SM_Stairs_Assembly active=True colliders=0
+CHILD SM_Bench_Assembly_Collision active=True colliders=1
+CHILD SM_Bench_Assembly_Collision active=True colliders=1
+CHILD SM_Box_Assembly_Collision active=True colliders=1
+CHILD SM_Barrel_Assembly_Collision active=True colliders=1
+CHILD Footprint_9.3x8.3 active=True colliders=0

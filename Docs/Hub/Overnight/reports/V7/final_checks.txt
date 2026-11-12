@@ -1,0 +1,40 @@
+5 loops / 110 windows: min motion=3,482631 max=9,480935 seam=2,980232E-08
+PASS sustained motion and exact curve-value seam over five loops; visible pose/Play check still required.
+
+RockDeposit13: physical surface rays 52/52
+RockDeposit10: physical surface rays 52/52
+RockDeposit6: physical surface rays 52/52
+RockDeposit19: physical surface rays 52/52
+RockDeposit35: physical surface rays 52/52
+RockDeposit25: physical surface rays 52/52
+RockDeposit23: physical surface rays 52/52
+PASS 7 cliff rocks; 364 physical mesh-surface samples. Roofs and portal frame are separate pending repairs.
+
+PASS 9 structural roof meshes / 471 surface rays; portal stone / 48 surface rays; frame collision inactive with dormant Visuals.
+Exact mesh holes preserved; physical owner capsule/roof traversal and other roof styles remain separate checks.
+
+PASS frame capsule group 0: 0,4679801m outside stone
+PASS frame capsule group 1: 0,4678702m outside stone
+PASS frame capsule group 2: 0,467734m outside stone
+PASS exact meshes translated into empty space: portal capsule approaches=3; roof capsule landings=9. Full-scene owner traversal is separate.
+
+transforms hashed 256; dormant CA887F0F22F38A6A | awake 48905791729CF964 (821 steps of 0.05 s) | after reverse CA887F0F22F38A6A (361 steps at 2x)
+REVERSE EXACT: hashes equal
+
+dormant forecourt -> door -> room: end (0,0.29,11.8)  PASS (inside the room)
+dormant room left->right: end (10,0.29,5.66)  PASS
+active forecourt -> portal: end (0,0.38,0.05)  PASS (stopped at the portal, DoorWall)
+active forecourt left->right outside portal at z -11: end (5.87,0.12,-11)  PASS
+active down the front stair: end (0,-2.28,-25.8)  PASS
+active up the front stair: end (0,0.12,-11.2)  PASS
+
+A2 walk tests 9/9
+PASS plaza -> west stair -> forecourt: end (-2.19, 62.78, -0.50) max stall 0,00s
+PASS forecourt -> west stair -> plaza: end (-13.76, 61.51, -0.50) max stall 0,00s
+PASS west stair north edge (z 2.6) up: end (-5.71, 62.78, 2.59) max stall 0,00s
+PASS forecourt -> temple stair (top): end (0.00, 65.18, 20.78) max stall 0,00s
+PASS temple stair -> forecourt: end (0.00, 62.78, 6.20) max stall 0,00s
+PASS forecourt -> east stair -> road: end (12.28, 60.82, -1.00) max stall 0,00s
+PASS road -> east stair -> forecourt: end (3.22, 62.78, -1.00) max stall 0,00s
+PASS east stair south edge (z -4.6) up: end (5.23, 62.78, -4.59) max stall 0,00s
+PASS plaza -> forecourt -> temple (full procession): end (-0.01, 65.18, 20.80) max stall 0,00s

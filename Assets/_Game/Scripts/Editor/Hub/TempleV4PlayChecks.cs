@@ -6,7 +6,7 @@ using System.Text;
 [InitializeOnLoad]
 public static class TempleV4PlayChecks
 {
-    const string Key="Reliquary.V4PlayCheck",Report="Docs/Hub/Overnight/reports/V5/play_check.txt";
+    const string Key="Reliquary.V4PlayCheck",Report="Docs/Hub/Overnight/reports/V6/rope_play.txt";
     static double deadline;static int phase;static PlayerController player;static TempleAwakeningP6 temple;static ClimbableRope rope;static StringBuilder log;
     static TempleV4PlayChecks(){EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool(Key,false)){deadline=EditorApplication.timeSinceStartup+40;phase=0;log=new StringBuilder();EditorApplication.update+=Tick;}};}
     public static void Begin(){System.IO.File.WriteAllText(Report,"RUNNING");SessionState.SetBool(Key,true);EditorApplication.isPlaying=true;}
