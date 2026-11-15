@@ -153,6 +153,23 @@ public class PlayerController : NetworkBehaviour
         prevFixedRot = currFixedRot = transform.rotation;
     }
 
+    /// <summary>
+    /// Owner-side level travel: teleport like <see cref="TestTeleport"/>, then throw the player with a velocity
+    /// (the arrival portal spits the player out). Horizontal speed fades through normal air control.
+    /// </summary>
+    public void TeleportAndLaunch(Vector3 position, float yaw, Vector3 launch)
+    {
+        TestTeleport(position, yaw);
+        velocity.y = launch.y;
+        moveVelocity = new Vector3(launch.x, 0f, launch.z);
+        if (launch.y > 0f)
+        {
+            isJumping = true;
+            lastGroundedTime = -coyoteTime;
+            jumpCanCut = false;
+        }
+    }
+
     /// <summary>On the ground this physics step (read by CameraFollow).</summary>
     public bool IsGrounded => isGrounded;
     /// <summary>Hanging, shimmying or climbing (read by CameraFollow).</summary>

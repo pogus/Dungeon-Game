@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59633d402d662ab448f5b074c4d367d8, type: 3}
+  m_Name: Level04_FloorConfig
+  m_EditorClassIdentifier: Assembly-CSharp::FloorConfig
+  roomPool:
+  - {fileID: 11400000, guid: a82ddb77068e81541a0fd0669a7a9b6f, type: 2}
+  - {fileID: 11400000, guid: 916b1675346132043a33c0150f46cecb, type: 2}
+  - {fileID: 11400000, guid: 21b79672973c5b046be61f8d85a4f3f9, type: 2}
+  - {fileID: 11400000, guid: ce5ead94603191647a880e58ca08055d, type: 2}
+  - {fileID: 11400000, guid: 9580c8325def4d443b6edd11ef1c34f2, type: 2}
+  - {fileID: 11400000, guid: 52d10c6022ead2942b6e94d6a31a9c2a, type: 2}
+  startRoom: {fileID: 11400000, guid: aa1eb05188dc37442b6e8b7cab2861aa, type: 2}
+  endRoom: {fileID: 11400000, guid: 2c0520d8bce264042bc8376cbb7a3bf8, type: 2}
+  mainPathLength: 6
+  branchChance: 0.3
+  maxBranchLength: 2
+  seed: 0
+  overlapMargin: 1

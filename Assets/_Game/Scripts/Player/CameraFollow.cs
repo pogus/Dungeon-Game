@@ -56,6 +56,20 @@ public class CameraFollow : MonoBehaviour
     public static bool TestLockLook;
     public void TestSetLook(float yaw, float pitch) { rotationY = yaw; rotationX = pitch; }
 
+    private bool snapNext;
+    /// <summary>
+    /// Level travel: the next frame places the camera behind the target at once (no smoothing across a 1 km
+    /// teleport), looking along <paramref name="yaw"/>.
+    /// </summary>
+    public void SnapBehind(float yaw, float pitch = 12f)
+    {
+        rotationY = yaw; rotationX = pitch;
+        snapNext = true;
+        followInit = false;
+        positionVelocity = Vector3.zero;
+        followYVelocity = 0f;
+    }
+
     private void Start()
     {
         currentDistance = defaultDistance;
@@ -171,6 +185,12 @@ public class CameraFollow : MonoBehaviour
         
         // Vertical is already smoothed through followY (verticalSmoothTime + maxVerticalSpeed).
         transform.position = new Vector3(smoothedHorizontal.x, desiredPosition.y, smoothedHorizontal.z);
+        if (snapNext)
+        {
+            snapNext = false;
+            transform.position = desiredPosition;
+            positionVelocity = Vector3.zero;
+        }
         
         // Always look at target
         transform.LookAt(lookAtPosition);
