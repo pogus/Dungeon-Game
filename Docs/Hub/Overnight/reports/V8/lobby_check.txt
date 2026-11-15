@@ -1,0 +1,10 @@
+V8 lobby entry check 2026-11-15 (editor, Unity 6000.6.5f1)
+
+Static: Build Profile Windows + EditorBuildSettings list MainMenu, Lobby_scene (enabled). MainMenu LobbyManager -> SteamLobbyProvider, SceneSwitcher nextScene=Lobby_scene on OnAllReady. Lobby_scene NetworkManager: ConnectionStarter, PlayerSpawner(PLAYER_master), SteamTransport, DevNetworkStarter. 0 missing scripts in both scenes.
+
+Play A - Lobby_scene direct (dev path): DevNetworkStarter -> local UDP host. server=True client=True, 1 player PLAYER_master(Clone) spawned at (144,60.04,194) isOwner, model attached. Forward input 4.5 s -> moved 6.34 m. Console errors: 0.
+
+Play B - full Steam path (Steam client started silently first; it was NOT running before):
+MainMenu Play -> LobbyManager.CreateRoom -> Steam lobby valid, owner, 1 member -> ToggleLocalReady -> OnAllReady -> SceneSwitcher loaded Lobby_scene -> LobbyDataHolder carried over -> transport SteamTransport, server=True client=True, 1 owned player spawned, model attached. Forward input 4.6 s -> moved 6.64 m. Console errors: 0.
+
+Conclusion: lobby entry works end to end in the editor with Steam running. No regression from V7/V8 found. Most likely 11-14 cause: Steam client not running (SteamAPI.Init fails / ConnectionStarter logs STEAM NOT RUNNING and returns), not reproducible without the 11-14 log. A built player also needs steam_appid.txt (480) next to the exe. 2-person Steam test needs a second PC/account.

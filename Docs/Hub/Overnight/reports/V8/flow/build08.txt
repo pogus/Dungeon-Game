@@ -1,0 +1,54 @@
+Grid 12 m over the ground mesh bounds x -120..281 z 172..711: 1610 cells, 1193 sites (122 moved inside their cell to find dry open ground).
+Cells without a site: 351 no ground (sea/sky), 41 water, 25 covered by a structure collider, 0 near-vertical (normal.y < 0.1).
+Candidate links (plan distance <= 21 m): 4174 supported, 418 rejected because a sample was water, covered or off the ground.
+Beam hit 0 world (104.0, 222.2, 558.6) (beam target (104.0, 222.4, 558.6)): 14 links into the network.
+Beam hit 1 world (276.9, 250.2, 560.1) (beam target (276.9, 250.3, 560.1)): 7 links into the network.
+Beam hit 2 world (201.2, 237.9, 187.8) (beam target (201.2, 238.0, 187.8)): 17 links into the network.
+Beam hit 3 world (263.7, 217.4, 378.1) (beam target (263.7, 217.6, 378.1)): 16 links into the network.
+Beam hit 4 world (-118.0, 209.2, 195.3) (beam target (-118.0, 209.3, 195.3)): 12 links into the network.
+Beam hit 5 world (-95.7, 232.4, 541.0) (beam target (-95.7, 232.5, 541.0)): 15 links into the network.
+Bridge Bridge_Temple_N2: deck 54.0 x 5.0 m, 29 deck samples, 4 bank connectors.
+Bridge Jetty_Temple_N5: deck 12.4 x 3.4 m, 8 deck samples, 4 bank connectors.
+Bridge Bridge_TimberTemple_N7: deck 52.8 x 5.0 m, 28 deck samples, 4 bank connectors.
+Bridge Bridge_PlankRope_N6: deck 57.0 x 1.8 m, 30 deck samples, 4 bank connectors.
+Network: 1207 nodes, 4275 supported links, longest route from a beam hit 365 m, wave speed 32.0 m/s, arrivals 34.0..46.4 s.
+Jumps (timing only, no vein drawn): 3; sites that depend on a jump: 3.
+  jump 9.0 m from (110, 61, 330) to (104, 60, 337)
+  jump 9.2 m from (96, 60, 364) to (104, 60, 361)
+  jump 12.0 m from (96, 60, 364) to (96, 60, 352)
+Bridge Bridge_Temple_N2: wave arrives 42.2 s (colour 3), ends at 42.6 / 42.2 s; A6 runes and deck rails stay lit.
+Bridge Jetty_Temple_N5: wave arrives 41.8 s (colour 3), ends at 42.1 / 41.8 s; A6 runes and deck rails stay lit.
+Bridge Bridge_TimberTemple_N7: wave arrives 43.0 s (colour 4), ends at 44.6 / 43.0 s; A6 runes and deck rails stay lit.
+Bridge Bridge_PlankRope_N6: wave arrives 41.1 s (colour 3), ends at 41.8 / 41.1 s; A6 runes and deck rails stay lit.
+Glyphs: 1056 placed as 6 fitted fragments each (114 at reduced size to fit their facet), 143 sites kept as vein junctions only because no size fitted (ridge or water edge).
+Veins: 1787 drawn links, 42927 m, 54898 vertices; 377 edge vertices pinched to the centre line where the side had no surface.
+Meshes: ground flow 79862 vertices (1 draw), bridge flow 380 (1 draw), motes 2211 quads of which 91 ambient bridge motes (1 draw).
+Timeline: beams 32-34 s, flow 34-48 s, hold to 49.5 s, release wave 49.5-57.0 s, last mote gone by 67.8 s, beams fade 55.5-60.5 s, completion at 66 s (was 54).
+
+COVERAGE (every 2 m cell of the ground mesh, 54270 cells; 'lit element' = a rune site or a vein sample)
+Deliberate exclusions: 10945 cells with no ground under them (sea/sky inside the bounds), 2170 under water, 2466 under a structure collider (temple, platform, houses, bridges, market).
+region | dry open ground cells | within 10 m of a lit element | farther than 15 m (red on the map) | largest gap
+valley (<80 m) front | 6663 | 99.9 % | 0 (0.0 %) | 12.7 m
+valley (<80 m) right | 1841 | 98.9 % | 3 (0.2 %) | 17.2 m
+valley (<80 m) back | 3748 | 98.7 % | 4 (0.1 %) | 17.2 m
+valley (<80 m) left | 4585 | 99.3 % | 2 (0.0 %) | 17.7 m
+slopes (80-140 m) front | 2125 | 96.5 % | 10 (0.5 %) | 19.0 m
+slopes (80-140 m) right | 2092 | 99.2 % | 0 (0.0 %) | 14.2 m
+slopes (80-140 m) back | 1753 | 97.3 % | 3 (0.2 %) | 16.3 m
+slopes (80-140 m) left | 3108 | 94.2 % | 31 (1.0 %) | 19.5 m
+mountains (>140 m) front | 2758 | 98.0 % | 0 (0.0 %) | 14.3 m
+mountains (>140 m) right | 1105 | 98.1 % | 0 (0.0 %) | 14.4 m
+mountains (>140 m) back | 2842 | 95.6 % | 5 (0.2 %) | 16.7 m
+mountains (>140 m) left | 6069 | 98.4 % | 4 (0.1 %) | 16.8 m
+Sides are temple-relative as seen from the forecourt (left/back = the big mountains of reference_07). Uncovered cells (>15 m): 62 of 38689 (0.16 %), of which 0 are near-vertical faces.
+  uncovered cluster 13 cells (52 m2 plan) near (89, 94, 501)
+  uncovered cluster 9 cells (36 m2 plan) near (39, 109, 215)
+  uncovered cluster 8 cells (32 m2 plan) near (153, 79, 453)
+  uncovered cluster 7 cells (28 m2 plan) near (69, 135, 477)
+  uncovered cluster 4 cells (16 m2 plan) near (39, 119, 473)
+  uncovered cluster 4 cells (16 m2 plan) near (211, 192, 541)
+  uncovered cluster 3 cells (12 m2 plan) near (7, 140, 571)
+  uncovered cluster 3 cells (12 m2 plan) near (279, 42, 221)
+  uncovered cluster 2 cells (8 m2 plan) near (-75, 126, 389)
+  uncovered cluster 2 cells (8 m2 plan) near (31, 131, 481)
+Maps: coverage_map_colour.png (beam colour, brighter = earlier) and coverage_map_arrival.png (red = first, blue = last). North is up, 1 px = 1 m. Dots = rune sites (grey = junction without glyph), lines = drawn veins, cyan = bridge decks, white rings = the six beam hits, large ring = temple, white dashes = timing jumps, red tint = uncovered ground, blue = water, brown = under a structure, dark = no ground.

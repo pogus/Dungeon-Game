@@ -79,6 +79,14 @@ public static class TempleTransitionBuildV7
     public static string Check()
     {
         var c = TempleAwakeningP6Build.Controller; var frame = c.portal.transform;
+        // V8 deliberately reveals the solid crown above the shorter final mask. Its closure contract
+        // includes that real crown and the measured return boundaries, instead of demanding an obscuring slab.
+        if(c.transitionV7&&c.transitionV7.crownRevealMask&&c.transitionV7.crownSettledScale<.99f)
+        {
+            string report=HatchPresentationV8.Check();
+            if(c.transform.Find("V8_EntryReturns"))report+="\n"+TempleSeamsV8.Check();
+            return report;
+        }
         float t = c.T, idle = c.IdleSeconds; int rays = 0;
         try
         {

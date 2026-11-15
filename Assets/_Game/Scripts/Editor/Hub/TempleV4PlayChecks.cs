@@ -9,9 +9,9 @@ public static class TempleV4PlayChecks
     const string Key="Reliquary.V4PlayCheck",Report="Docs/Hub/Overnight/reports/V6/rope_play.txt";
     static double deadline;static int phase;static PlayerController player;static TempleAwakeningP6 temple;static ClimbableRope rope;static StringBuilder log;
     static TempleV4PlayChecks(){EditorApplication.playModeStateChanged+=s=>{if(s==PlayModeStateChange.EnteredPlayMode&&SessionState.GetBool(Key,false)){deadline=EditorApplication.timeSinceStartup+40;phase=0;log=new StringBuilder();EditorApplication.update+=Tick;}};}
-    public static void Begin(){System.IO.File.WriteAllText(Report,"RUNNING");SessionState.SetBool(Key,true);EditorApplication.isPlaying=true;}
+    public static void Begin(string report=Report){SessionState.SetString(Key+".Report",report);System.IO.File.WriteAllText(report,"RUNNING");SessionState.SetBool(Key,true);EditorApplication.isPlaying=true;}
     static void Next(int p,float timeout){phase=p;deadline=Time.time+timeout;}
-    static void Finish(string message){log.AppendLine(message);PlayerController.TestMoveOverride=null;System.IO.File.WriteAllText(Report,log.ToString());EditorApplication.update-=Tick;SessionState.SetBool(Key,false);EditorApplication.isPlaying=false;}
+    static void Finish(string message){log.AppendLine(message);PlayerController.TestMoveOverride=null;System.IO.File.WriteAllText(SessionState.GetString(Key+".Report",Report),log.ToString());EditorApplication.update-=Tick;SessionState.SetBool(Key,false);EditorApplication.isPlaying=false;}
     static void Tick()
     {
         if((phase==0?EditorApplication.timeSinceStartup:Time.time)>deadline){Finish("FAIL timeout phase "+phase+(player?" position="+rope.Local(player.transform.position):" no player"));return;}

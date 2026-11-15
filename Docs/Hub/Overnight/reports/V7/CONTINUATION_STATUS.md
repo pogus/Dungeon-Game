@@ -1,4 +1,8 @@
+LATEST V8 CHECKPOINT:01 hatch and02 seams VERIFIED;127 missing static rock colliders added including9 Rock_Pile_03,6473 surface probes+134/134 capsule approaches PASS. Full-scene inventory13,419 renderers; broad collision review still OPEN. Saved scene, no new commit/push. Current authoritative continuation: Docs/Hub/Overnight/reports/V8/CONTINUATION_STATUS.md and V8_PROGRESS.md.
+
 # V7 FINISHED — 2026-11-12 final handoff
+
+LATEST 2026-11-13 IMPLEMENTATION: V8-01 verified and saved (crown reveal, narrow interior ceiling trim, retired front wall, live altar route retained). Read reports/V8/CONTINUATION_STATUS.md and V8_PROGRESS.md for current state. V8-02 also VERIFIED:410 targeted seam rays, matched top/flank renders, exact285-transform reverse,6 walks and actual-owner rope route PASS; saved stopped/clean,0 console errors. V8-05 read-only whole-scene collision discovery started; see V8 continuation for current evidence. The planning-only instruction below is historical and superseded by the user's implementation authorisation. No further commit/push in this continuation.
 
 ## LATEST USER REVIEW: V8 PLAN READY, IMPLEMENTATION NOT STARTED
 

@@ -1,6 +1,6 @@
 # V8 implementation plan — user review, 2026-11-12
 
-This is the next work package, shared by Codex and Claude. **Planning/checkpoint only in this pass; V8 scene/code implementation has not begun.** The user's latest instruction authorises a checkpoint commit of the current work; it does not authorise a push. Keep the current branch and preserve unrelated working changes.
+This is the work package shared by Codex and Claude. Plan/checkpoint f48c189 was completed 2026-11-12. The user authorised implementation on 2026-11-13, progressing in complete packages and updating Markdown before context/token limits. See V8_PROGRESS.md for actual state. No push. Keep the current branch and preserve unrelated working changes.
 
 ## Baseline and what is actually finished
 

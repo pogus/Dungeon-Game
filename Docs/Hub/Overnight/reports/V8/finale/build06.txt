@@ -1,0 +1,4 @@
+Emerald: Assets/_Game/Art/Hub/Temple/V8/MasterDiamondV8.asset size (18.00, 11.60, 18.00) -> Assets/_Game/Art/Hub/Temple/V8/MasterDiamondV8.asset size (18.00, 11.60, 18.00) (240 vertices, girdle band + two-step crown and pavilion, flat table). Material and colour unchanged.
+Pillar extra spin peak 150 -> 150 deg/s (same smooth 8-18 s ramp, 26-32 s release); at ring radius 24 m that is 63 m/s.
+Added V8_PillarTrails (1 draw, 720 vertices, additive, alpha = speed fraction squared x 0.28) and V8_FormationMotes (1 draw, cap 300: 120 inward spiral 19-26 s, 180 radial release 25.6-33 s; every mote fades in >= 0.8 s and out >= 0.9 s). Material Assets/_Game/Art/Hub/Awakening/Materials/P6_SoftMote.mat reused.
+Focus glow .20 held to 24 s -> .34 held to 26.5 s, faded by 31 s. Crystal swell +10% between 25.5 and 30.5 s.

@@ -1,0 +1,11 @@
+PASS bank: owner swimming in the river at (-30.00, 58.65, 375.00)
+PASS bank: after 11 s toward the refitted bank owner at (-26.87, 60.73, 386.81), ground 60.65, water none, swimming False, lowest y 58.22
+PASS bank: swim state changed 1 times on the way out (more than 2 = flicker at the waterline)
+PASS bank: largest camera-distance jump between frames 0.02 m
+PASS cave: owner swimming at the cave mouth (250.01, 48.83, 235.97)
+PASS cave: 7 s swimming into the cave, owner stopped at (259.75, 47.87, 239.60); closest centre-to-wall-plane -0.76 m (wall half thickness .4, capsule radius .3)
+PASS cave: swim state changed 1 times, swimming at the wall False
+PASS cave forward: camera distance 3.61-4.69 m, largest jump between frames 0.06 m
+INFO cave look-back (camera on the wall side): camera distance 2.10-2.10 m of 4 m wanted, camera 1.03 m from the wall plane, largest jump 0.00 m
+PASS cave look-back: camera does not jump or shake at the invisible wall (it may pass through it: the follow camera sphere-cast starts too close to the wall to see it, which only shows the player from inside the cave)
+PASS overall. Actual owner in the editor, scripted input; physical keyboard, remote player and standalone not covered.
