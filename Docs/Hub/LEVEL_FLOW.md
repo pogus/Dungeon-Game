@@ -1,0 +1,81 @@
+# Level flow: hub portal -> dungeon level -> back (2026-11-15)
+
+## Scene architecture (decision)
+
+Lobby + Hub + ONE parameterised level scene:
+
+| Scene | Role | Loaded |
+|---|---|---|
+| `MainMenu` | Steam lobby, character select | first; replaced by Lobby_scene when all are ready |
+| `Lobby_scene` | hub village, temple, NetworkManager, players, `LevelFlow` object | stays loaded the whole session |
+| `Level_Dungeon` | one scene reused for levels 1-6: `LevelDirector` + `FloorManager` + `ReliquaryEntrance`, floor built at y = -1200 | additively on entering, unloaded on return |
+
+Why:
+- The player objects, NetworkManager and the hub stay alive, so there is no respawn and no reconnect. The hub's
+  temple state (heads lit) is still there when you come back.
+- One level scene means six levels cost one scene. A level is data (a `FloorConfig` + its index in
+  `LevelCatalog`), not a scene file.
+- The level scene has **no network objects**. Every machine generates the same floor from config + a shared seed
+  (`GraphGenerator` is deterministic for config + seed + entry pose), so there is nothing to spawn or sync.
+- The transition (screen swirl) covers the screen first; the scene loads/unloads only while covered.
+
+## Runtime pieces (`Assets/_Game/Scripts/Levels/`)
+
+| Script | Where | Job |
+|---|---|---|
+| `LevelFlow` (static) | - | session state: current travel, completed levels, events `TravelStarted/Finished`, `LevelCompleted(i)`, `HeadShotRequested(i)` |
+| `LevelSession` (NetworkBehaviour) | Lobby_scene `LevelFlow` | requests -> ServerRpc -> server picks level + seed -> `BeginTravelObserversRpc` to all (host included). Each machine: cover, move its own player, uncover. Server loads/unloads Level_Dungeon via PurrNet scene module (public, additive). Offline it falls back to SceneManager |
+| `HubPortalEntrance` | in front of P4_Portal (its outward face is local -Z of P4_Portal; the entrance object faces out) | oriented-box test of the owned player -> `RequestEnter()`, spins up the portal swirl |
+| `HubReturnPoint` | court, 15 m out from the portal, facing away | where players land on return |
+| `TempleHeadLevelHook` | Lobby_scene `LevelFlow` | `LevelCompleted(i)` -> `TempleHeadStates.Activate(i, true)`; logs `HeadShotRequested` (camera shot not built) |
+| `TravelOverlay` | created at runtime | full-screen swirl (SwirlPortal shader) that grows from the centre and shrinks back. Slow, no flash |
+| `LevelDirector` | Level_Dungeon | generates the floor for `LevelFlow.Current`, places the arrival swirl in the green room, lights, end-room trigger, choice pedestals |
+| `ArrivalPortal` | runtime in the green room | borderless swirl; holds the player ~1 s, throws them out, then dissolves into motes |
+| `LevelChoice` | red room | `IInteractable` (E): Continue -> `RequestContinue()`, Return -> `RequestReturn()` |
+| `SwirlSpinner` | swirl disks | slow spin |
+| `LevelCatalog` | `_Game/Levels/LevelCatalog.asset` | 6 entries -> `Level01..06_FloorConfig.asset` |
+
+Fixed rooms: `Rooms/Level_Start_Room` (green, 12x12) and `Rooms/Level_End_Room` (red), made with the Create Room
+tool (`RoomCreatorWindow.CreateRoom`), referenced by every level's `FloorConfig.startRoom/endRoom`.
+
+## Flow
+
+1. Player walks into the portal box -> `RequestEnter` -> server: `BeginTravel(EnterFromHub, NextLevelToPlay, seed)`.
+2. Every machine covers (1.8 s). The server loads Level_Dungeon after the cover.
+3. `LevelDirector` generates the floor for `(config, seed)`; each machine moves its own player into the arrival
+   swirl, uncovers (2.2 s), and the swirl throws the player out and dissolves.
+4. Entering the red room (and `LevelDirector.CanComplete(i)` not false) -> `RequestComplete(i)` -> ServerRpc ->
+   `CompletedObserversRpc` -> `LevelFlow.MarkCompleted(i)` on all -> head `i` lights.
+5. Red room choices: **Continue** regenerates the same scene for level i+1 (new seed) under the cover; **Return**
+   (and Continue after level 6) moves everyone to `HubReturnPoint`, then the server unloads the level scene and
+   `HeadShotRequested(i)` fires.
+
+## How to add a level
+
+1. Make a `FloorConfig` (copy `Level01_FloorConfig`), set its pool, path length, branches. Keep `startRoom` =
+   Level_Start_Room_Def and `endRoom` = Level_End_Room_Def. Seed 0 = random per visit (the server's seed).
+2. Put it into `LevelCatalog.asset` at the index of its temple head. `LevelFlow.LevelCount` is 6 (one per head).
+3. No scene work needed.
+
+## How objectives hook in
+
+`LevelDirector.CanComplete = levelIndex => MyObjectives.Done(levelIndex);` (null = reaching the red room is enough).
+It is asked every frame while a player stands in the red room. When objectives need network state, keep the
+decision on the server and let the end-room check call `RequestComplete` only once it is true.
+
+## Editor tools (menu Tools/Reliquary/Levels)
+
+1 Build Level Assets (rooms, materials, configs, catalog) - 2 Build Level_Dungeon Scene (+ build lists) - 3 Wire
+Hub (open Lobby_scene first; idempotent, archives the old in-hub FloorManager/ReliquaryEntrance as inactive) -
+Repair Room Door-Frame Materials. Test driver: `LevelFlowPlayTest` (editor statics: `WalkIntoPortal`,
+`WalkIntoEndRoom`, `WalkToChoice("Continue"|"Return")`, `PressE`, `DoorApproach/DoorOpenAndWalk/DoorResult`,
+`Shoot`, `Status`), called by reflection from Unity MCP.
+
+## Known limits
+
+- Progress is session-only (`LevelFlow` static); no save yet. Late joiners do not get the completed set or an
+  in-progress level.
+- Heads only render once the P6 awakening timeline has reached them; a head lit while dormant shows later.
+- `HeadShotRequested` keeps only the latest pending level (Continue through several levels -> one shot).
+- The head-lighting camera shot is a hook only.
+- Two-client test over a real network not done yet (host-only over Steam and UDP verified).
