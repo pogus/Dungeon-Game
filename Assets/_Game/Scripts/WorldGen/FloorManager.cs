@@ -6,11 +6,11 @@ using UnityEngine;
 /// Connects GraphGenerator and RoomPlacer to produce a playable floor.
 /// Place in the scene alongside a ReliquaryEntrance to define the starting point.
 ///
-/// Scene strategy:
-/// - Each "floor" (10-15 rooms) lives in its own scene.
-/// - The lobby scene is separate and persists across runs.
-/// - When a floor is completed, transition to the next floor scene.
-/// - For testing, you can generate directly in the lobby scene.
+/// Scene strategy (2026-11-15, see Docs/Hub/LEVEL_FLOW.md):
+/// - The hub (Lobby_scene) holds no FloorManager any more.
+/// - One parameterised scene, Level_Dungeon, is loaded additively for every level; its LevelDirector calls
+///   GenerateFloor(levelConfig, sharedSeed) so every machine builds the same floor.
+/// - "Generate" in the inspector still works for editor previews (random seed unless the config sets one).
 /// </summary>
 public class FloorManager : MonoBehaviour
 {
@@ -61,12 +61,36 @@ public class FloorManager : MonoBehaviour
         }
     }
 
-    /// <summary>Generates and places a new floor of rooms.</summary>
+    /// <summary>The config used by the last generation (the assigned one unless a level overrode it).</summary>
+    public FloorConfig ActiveConfig { get; private set; }
+
+    /// <summary>Instance of the config's fixed start room after generation, or null.</summary>
+    public GameObject StartRoomInstance { get; private set; }
+
+    /// <summary>Instance of the config's fixed end room after generation, or null (end room did not fit).</summary>
+    public GameObject EndRoomInstance { get; private set; }
+
+    /// <summary>Generates and places a new floor of rooms (assigned config; config seed, or a random one).</summary>
     public void GenerateFloor()
     {
         if (floorConfig == null)
         {
             Debug.LogError("[FloorManager] No FloorConfig assigned.");
+            return;
+        }
+        int seed = floorConfig.Seed != 0 ? floorConfig.Seed : Random.Range(1, int.MaxValue);
+        GenerateFloor(floorConfig, seed);
+    }
+
+    /// <summary>
+    /// Deterministic generation for the level flow: the same config + seed gives the same rooms on every machine
+    /// (no Random, no physics queries). Unused sockets are sealed so nobody walks out into the void.
+    /// </summary>
+    public void GenerateFloor(FloorConfig config, int seed)
+    {
+        if (config == null)
+        {
+            Debug.LogError("[FloorManager] No FloorConfig given.");
             return;
         }
 
@@ -82,17 +106,15 @@ public class FloorManager : MonoBehaviour
         // Create container for generated rooms
         EnsureRoomsContainer();
 
-        // Build exclusion zones to protect the lobby area behind the entrance
+        // Exclusion zone protecting the lobby area behind the entrance. A fixed start room occupies that space
+        // itself (its body sits behind the entry point), so the zone is skipped then.
         List<Bounds> exclusionZones = new List<Bounds>();
-        exclusionZones.Add(entrance.GetLobbyExclusionBounds());
+        if (config.StartRoom == null) exclusionZones.Add(entrance.GetLobbyExclusionBounds());
 
-        // Generate the abstract graph with spatial layout
-        currentGraph = GraphGenerator.Generate(
-            floorConfig,
-            entrance.EntryPosition,
-            entrance.EntryForward,
-            exclusionZones
-        );
+        ActiveConfig = config;
+        LastUsedSeed = seed;
+        currentGraph = GraphGenerator.Generate(config, entrance.EntryPosition, entrance.EntryForward,
+            exclusionZones, seed);
 
         if (currentGraph.Nodes.Count == 0)
         {
@@ -103,12 +125,62 @@ public class FloorManager : MonoBehaviour
         // Instantiate room prefabs at computed positions
         placedRooms = RoomPlacer.PlaceRooms(currentGraph, roomsContainer);
 
-        Debug.Log($"[FloorManager] Floor ready: {placedRooms.Count} rooms placed.");
+        for (int i = 0; i < currentGraph.Nodes.Count && i < placedRooms.Count; i++)
+        {
+            RoomDefinition room = currentGraph.Nodes[i].Room;
+            if (room != null && room == config.StartRoom && StartRoomInstance == null) StartRoomInstance = placedRooms[i];
+            else if (room != null && room == config.EndRoom) EndRoomInstance = placedRooms[i];
+        }
+
+        SealUnusedSockets();
+
+        Debug.Log($"[FloorManager] Floor ready: {placedRooms.Count} rooms placed (seed {seed}, " +
+                  $"start {(StartRoomInstance != null)}, end {(EndRoomInstance != null)}).");
+    }
+
+    // Door openings that no room connects to used to be open holes into the void. A plain wall slab closes each one.
+    private const float SealWidth = 3.2f;   // RoomCreatorWindow DoorWidth 3 + overlap
+    private const float SealHeight = 4.2f;  // DoorHeight 4 + overlap
+    private const float SealDepth = 0.5f;   // WallThickness
+    private static Material sealMaterial;
+
+    private void SealUnusedSockets()
+    {
+        if (currentGraph == null || roomsContainer == null) return;
+        if (sealMaterial == null)
+        {
+            Shader sh = Shader.Find("Universal Render Pipeline/Lit");
+            if (sh != null) sealMaterial = new Material(sh) { name = "SealedDoor (runtime)", color = new Color(0.32f, 0.3f, 0.28f) };
+        }
+
+        int sealedCount = 0;
+        foreach (GraphNode node in currentGraph.Nodes)
+        {
+            for (int s = 0; s < node.Sockets.Length; s++)
+            {
+                if (node.IsSocketUsed(s)) continue;
+                Vector3 pos = node.WorldPosition + node.WorldRotation * node.Sockets[s].LocalPosition;
+                Vector3 fwd = node.WorldRotation * node.Sockets[s].LocalForward;
+                fwd.y = 0f;
+                if (fwd.sqrMagnitude < 1e-4f) continue;
+                GameObject seal = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                seal.name = $"SealedDoor_{node.Id}_{s}";
+                seal.transform.SetParent(roomsContainer, true);
+                seal.transform.SetPositionAndRotation(pos + Vector3.up * (SealHeight * 0.5f), Quaternion.LookRotation(fwd.normalized));
+                seal.transform.localScale = new Vector3(SealWidth, SealHeight, SealDepth);
+                if (sealMaterial != null) seal.GetComponent<Renderer>().sharedMaterial = sealMaterial;
+                sealedCount++;
+            }
+        }
+        if (sealedCount > 0) Debug.Log($"[FloorManager] Sealed {sealedCount} unused door opening(s).");
     }
 
     /// <summary>Destroys all generated rooms and clears the graph.</summary>
     public void ClearFloor()
     {
+        // After a domain reload roomsContainer is null although the rooms are still in the scene: find it first,
+        // or Clear silently left the old floor standing.
+        if (roomsContainer == null) roomsContainer = transform.Find(RoomsContainerName);
         if (roomsContainer != null)
         {
             RoomPlacer.ClearRooms(roomsContainer);
@@ -116,6 +188,8 @@ public class FloorManager : MonoBehaviour
 
         currentGraph = null;
         placedRooms.Clear();
+        StartRoomInstance = null;
+        EndRoomInstance = null;
     }
 
     private void EnsureRoomsContainer()

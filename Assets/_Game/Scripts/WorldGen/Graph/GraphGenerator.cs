@@ -26,30 +26,104 @@ public static class GraphGenerator
     public static ReliquaryGraph Generate(FloorConfig config, Vector3 entryPosition, Vector3 entryForward,
         List<Bounds> exclusionZones = null)
     {
+        // Seed 0 in the config used to roll UnityEngine.Random here, which gave every client of a networked game a
+        // different dungeon. A random roll is still the editor default, but networked callers pass a shared seed
+        // through the overload below.
+        int seed = config.Seed != 0 ? config.Seed : Random.Range(1, int.MaxValue);
+        return Generate(config, entryPosition, entryForward, exclusionZones, seed);
+    }
+
+    /// <summary>Max derived seeds tried when the fixed end room does not fit at the end of the main path.</summary>
+    public const int MaxEndRoomAttempts = 8;
+
+    /// <summary>
+    /// Deterministic generation: the same config + seed + entry pose gives the same graph on every machine.
+    /// With a fixed start room it is placed first (its socket at the entry point, body behind it); with a fixed end
+    /// room it closes the main path. If the end room cannot be placed, the floor is regenerated from derived seeds
+    /// (seed, seed+1 ... capped at <see cref="MaxEndRoomAttempts"/>); the last attempt is returned with a warning.
+    /// </summary>
+    public static ReliquaryGraph Generate(FloorConfig config, Vector3 entryPosition, Vector3 entryForward,
+        List<Bounds> exclusionZones, int seed)
+    {
         if (config.RoomPool == null || config.RoomPool.Length == 0)
         {
             Debug.LogError("[GraphGenerator] FloorConfig has no rooms in the pool.");
             return new ReliquaryGraph();
         }
 
-        int seed = config.Seed != 0 ? config.Seed : Random.Range(1, int.MaxValue);
+        int attempts = config.EndRoom != null ? MaxEndRoomAttempts : 1;
+        ReliquaryGraph graph = null;
+        for (int attempt = 0; attempt < attempts; attempt++)
+        {
+            int s = unchecked(seed + attempt);
+            graph = GenerateOnce(config, entryPosition, entryForward, exclusionZones, s, out bool endPlaced);
+            if (config.EndRoom == null || endPlaced)
+            {
+                Debug.Log($"[GraphGenerator] Floor generated: {graph.Nodes.Count} rooms, " +
+                          $"{graph.Edges.Count} connections (seed: {seed}, attempt {attempt})");
+                return graph;
+            }
+        }
+
+        Debug.LogWarning($"[GraphGenerator] End room '{config.EndRoom.RoomName}' could not be placed after " +
+                         $"{attempts} attempts (seed {seed}). The floor has no end room.");
+        return graph;
+    }
+
+    private static ReliquaryGraph GenerateOnce(FloorConfig config, Vector3 entryPosition, Vector3 entryForward,
+        List<Bounds> exclusionZones, int seed, out bool endPlaced)
+    {
         System.Random rng = new System.Random(seed);
         ReliquaryGraph graph = new ReliquaryGraph();
         List<Bounds> placedBounds = new List<Bounds>();
+        endPlaced = false;
 
         // Pre-seed with exclusion zones (lobby, existing structures, etc.)
-        if (exclusionZones != null)
+        if (exclusionZones != null) placedBounds.AddRange(exclusionZones);
+
+        Vector3 pathPos = entryPosition;
+        Vector3 pathFwd = entryForward;
+        int prevNode = -1, prevSocket = -1;
+
+        if (config.StartRoom != null && config.StartRoom.RoomPrefab != null)
         {
-            placedBounds.AddRange(exclusionZones);
-            Debug.Log($"[GraphGenerator] Added {exclusionZones.Count} exclusion zone(s).");
+            SocketData[] ss = SocketData.ExtractFromPrefab(config.StartRoom.RoomPrefab);
+            if (ss.Length > 0)
+            {
+                // The start room's (first) socket faces INTO the dungeon at the entry point; the room sits behind it.
+                Quaternion rot = ComputeYAxisRotation(ss[0].LocalForward, entryForward);
+                Vector3 pos = entryPosition - rot * ss[0].LocalPosition;
+                GraphNode start = graph.AddNode(config.StartRoom, pos, rot, ss);
+                placedBounds.Add(ComputeWorldBounds(config.StartRoom, pos, rot, config.OverlapMargin));
+                prevNode = start.Id; prevSocket = 0;
+            }
+            else Debug.LogWarning("[GraphGenerator] Start room has no sockets, ignored.");
         }
 
-        BuildMainPath(graph, config, entryPosition, entryForward, rng, placedBounds);
-        BuildBranches(graph, config, rng, placedBounds);
+        bool hasEnd = config.EndRoom != null && config.EndRoom.RoomPrefab != null;
+        BuildMainPath(graph, config, pathPos, pathFwd, rng, placedBounds, prevNode, prevSocket, !hasEnd,
+            out Vector3 endPos, out Vector3 endFwd, out int lastNode, out int lastSocket);
 
-        Debug.Log($"[GraphGenerator] Floor generated: {graph.Nodes.Count} rooms, " +
-                  $"{graph.Edges.Count} connections (seed: {seed})");
+        int mainCount = graph.Nodes.Count;
+        if (hasEnd && lastNode >= 0)
+        {
+            SocketData[] es = SocketData.ExtractFromPrefab(config.EndRoom.RoomPrefab);
+            if (es.Length > 0)
+            {
+                PlacementResult r = TryPlaceRoom(config.EndRoom, es, endPos, endFwd, placedBounds,
+                    config.OverlapMargin, rng, true);
+                if (r.Success)
+                {
+                    GraphNode end = graph.AddNode(config.EndRoom, r.WorldPosition, r.WorldRotation, es);
+                    placedBounds.Add(r.Bounds);
+                    graph.AddEdge(lastNode, lastSocket, end.Id, r.EntrySocketIndex);
+                    endPlaced = true;
+                    mainCount = graph.Nodes.Count;
+                }
+            }
+        }
 
+        BuildBranches(graph, config, rng, placedBounds, mainCount);
         return graph;
     }
 
@@ -58,16 +132,20 @@ public static class GraphGenerator
     // ─────────────────────────────────────────────────────────────────────────
 
     private static void BuildMainPath(ReliquaryGraph graph, FloorConfig config,
-        Vector3 entryPos, Vector3 entryFwd, System.Random rng, List<Bounds> placedBounds)
+        Vector3 entryPos, Vector3 entryFwd, System.Random rng, List<Bounds> placedBounds,
+        int startNodeId, int startSocketIdx, bool lastIsTerminal,
+        out Vector3 tailPos, out Vector3 tailFwd, out int tailNodeId, out int tailSocketIdx)
     {
         Vector3 connectionPos = entryPos;
         Vector3 connectionFwd = entryFwd;
-        int prevNodeId = -1;
-        int prevExitSocketIdx = -1;
+        int prevNodeId = startNodeId;
+        int prevExitSocketIdx = startSocketIdx;
+        tailPos = connectionPos; tailFwd = connectionFwd; tailNodeId = prevNodeId; tailSocketIdx = prevExitSocketIdx;
 
         for (int i = 0; i < config.MainPathLength; i++)
         {
-            bool isLastRoom = (i == config.MainPathLength - 1);
+            // With a fixed end room after it, the last pool room still needs an exit socket.
+            bool isLastRoom = lastIsTerminal && (i == config.MainPathLength - 1);
 
             PlacementResult result = TryPlaceAnyRoom(
                 config.RoomPool, connectionPos, connectionFwd,
@@ -101,6 +179,11 @@ public static class GraphGenerator
                 connectionFwd = result.WorldRotation * sockets[result.ExitSocketIndex].LocalForward;
                 prevNodeId = node.Id;
                 prevExitSocketIdx = result.ExitSocketIndex;
+                tailPos = connectionPos; tailFwd = connectionFwd; tailNodeId = prevNodeId; tailSocketIdx = prevExitSocketIdx;
+            }
+            else
+            {
+                tailNodeId = -1; // terminal room: nothing can follow it
             }
         }
     }
@@ -110,9 +193,8 @@ public static class GraphGenerator
     // ─────────────────────────────────────────────────────────────────────────
 
     private static void BuildBranches(ReliquaryGraph graph, FloorConfig config,
-        System.Random rng, List<Bounds> placedBounds)
+        System.Random rng, List<Bounds> placedBounds, int mainPathCount)
     {
-        int mainPathCount = graph.Nodes.Count;
 
         for (int i = 0; i < mainPathCount; i++)
         {

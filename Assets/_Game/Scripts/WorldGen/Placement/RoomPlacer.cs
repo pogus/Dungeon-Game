@@ -53,7 +53,19 @@ public static class RoomPlacer
         int count = parent.childCount;
         for (int i = count - 1; i >= 0; i--)
         {
-            Object.DestroyImmediate(parent.GetChild(i).gameObject);
+            GameObject child = parent.GetChild(i).gameObject;
+            if (Application.isPlaying)
+            {
+                // Destroy is deferred to the end of the frame: detach and hide first so a regeneration in the
+                // same frame (Continue to the next level) never collides with the old floor.
+                child.SetActive(false);
+                child.transform.SetParent(null, false);
+                Object.Destroy(child);
+            }
+            else
+            {
+                Object.DestroyImmediate(child);
+            }
         }
 
         if (count > 0)

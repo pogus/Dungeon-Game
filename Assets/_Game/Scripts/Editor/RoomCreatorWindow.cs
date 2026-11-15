@@ -213,7 +213,41 @@ public class RoomCreatorWindow : EditorWindow
         EditorGUI.EndDisabledGroup();
     }
 
-    private void CreateRoom()
+    /// <summary>Everything the window asks for, so code (menus, builders) can create rooms with the same tool.</summary>
+    public struct RoomSpec
+    {
+        public string name;
+        public float width, depth, height;
+        public bool north, south, east, west;
+        public RoomTag tag;
+        public int difficultyTier;
+        public Material floorMaterial, wallMaterial;
+    }
+
+    /// <summary>
+    /// Creates (or overwrites without asking) `Rooms/&lt;name&gt;_Room.prefab` and its RoomDefinition exactly like the
+    /// Create Room button does. Returns the definition.
+    /// </summary>
+    public static RoomDefinition CreateRoomAsset(RoomSpec spec)
+    {
+        var w = CreateInstance<RoomCreatorWindow>();
+        try
+        {
+            w.roomName = spec.name;
+            w.roomSize = RoomSize.Custom;
+            w.customWidth = spec.width; w.customDepth = spec.depth; w.roomHeight = spec.height;
+            w.doorNorth = spec.north; w.doorSouth = spec.south; w.doorEast = spec.east; w.doorWest = spec.west;
+            w.randomizeDoors = false;
+            w.primaryTag = spec.tag;
+            w.difficultyTier = spec.difficultyTier;
+            w.floorMaterial = spec.floorMaterial;
+            w.wallMaterial = spec.wallMaterial;
+            return w.CreateRoom(false);
+        }
+        finally { DestroyImmediate(w); }
+    }
+
+    private RoomDefinition CreateRoom(bool interactive = true)
     {
         EnsureFolderExists(RoomsFolderPath);
         string definitionsPath = Path.Combine(RoomsFolderPath, DefinitionSubFolder);
@@ -223,13 +257,13 @@ public class RoomCreatorWindow : EditorWindow
         string prefabName = $"{safeName}_Room";
         string prefabPath = Path.Combine(RoomsFolderPath, $"{prefabName}.prefab");
 
-        if (File.Exists(prefabPath))
+        if (interactive && File.Exists(prefabPath))
         {
             if (!EditorUtility.DisplayDialog("Room Exists",
                 $"A room named '{prefabName}' already exists. Overwrite?",
                 "Overwrite", "Cancel"))
             {
-                return;
+                return null;
             }
         }
 
@@ -280,14 +314,18 @@ public class RoomCreatorWindow : EditorWindow
         AssetDatabase.Refresh();
 
         // Select and ping the new prefab
-        Selection.activeObject = prefab;
-        EditorGUIUtility.PingObject(prefab);
+        if (interactive)
+        {
+            Selection.activeObject = prefab;
+            EditorGUIUtility.PingObject(prefab);
+        }
 
         int doorCount = CountDoors(doors);
         Debug.Log($"[RoomCreator] Created '{prefabName}' ({customWidth}x{customDepth}m, " +
                   $"{doorCount} door(s)) at {prefabPath}");
         Debug.Log($"[RoomCreator] Definition saved at {definitionAssetPath}");
-        Debug.Log("[RoomCreator] Open the prefab to start designing the interior.");
+        if (interactive) Debug.Log("[RoomCreator] Open the prefab to start designing the interior.");
+        return definition;
     }
 
     /// <summary>Creates the floor plane as a scaled cube.</summary>
@@ -461,10 +499,8 @@ public class RoomCreatorWindow : EditorWindow
             Renderer renderer = post.GetComponent<Renderer>();
             if (renderer != null)
             {
-                Material markerMat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                markerMat.SetColor("_BaseColor", new Color(1f, 0.6f, 0.1f, 1f));
-                markerMat.name = "DoorFrameMarker";
-                renderer.sharedMaterial = markerMat;
+                // Shared, saved material (a per-post `new Material` was lost when the prefab saved).
+                renderer.sharedMaterial = RoomMaterials.DoorFrameMarker;
             }
         }
     }

@@ -11,9 +11,17 @@ public class FloorConfig : ScriptableObject
     [Tooltip("Available room definitions for this floor. The generator picks from this pool.")]
     [SerializeField] private RoomDefinition[] roomPool;
 
+    [Header("Fixed Start / End (level flow)")]
+    [Tooltip("Optional fixed first room (the green arrival room). Its single socket becomes the exit into the floor. " +
+             "Placed with the socket at the ReliquaryEntrance, room body behind it. Leave empty for the old behaviour.")]
+    [SerializeField] private RoomDefinition startRoom;
+    [Tooltip("Optional fixed last room (the red choice room). Placed terminal at the end of the main path. " +
+             "If it cannot fit, the generator retries with derived seeds (capped).")]
+    [SerializeField] private RoomDefinition endRoom;
+
     [Header("Main Path")]
-    [Tooltip("Number of rooms in the main path from entrance to exit.")]
-    [Range(3, 15)]
+    [Tooltip("Number of rooms in the main path from entrance to exit (between start and end room when those are set).")]
+    [Range(1, 15)]
     [SerializeField] private int mainPathLength = 5;
 
     [Header("Branching")]
@@ -35,6 +43,12 @@ public class FloorConfig : ScriptableObject
 
     /// <summary>Available room definitions for this floor.</summary>
     public RoomDefinition[] RoomPool => roomPool;
+
+    /// <summary>Fixed first room, or null.</summary>
+    public RoomDefinition StartRoom => startRoom;
+
+    /// <summary>Fixed last room, or null.</summary>
+    public RoomDefinition EndRoom => endRoom;
 
     /// <summary>Number of rooms in the main path.</summary>
     public int MainPathLength => mainPathLength;

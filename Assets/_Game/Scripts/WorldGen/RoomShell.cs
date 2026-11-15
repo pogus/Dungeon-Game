@@ -402,10 +402,8 @@ public class RoomShell : MonoBehaviour
             Renderer renderer = post.GetComponent<Renderer>();
             if (renderer != null)
             {
-                Material mat = new Material(Shader.Find("Universal Render Pipeline/Lit"));
-                mat.SetColor("_BaseColor", new Color(1f, 0.6f, 0.1f, 1f));
-                mat.name = "DoorFrameMarker";
-                renderer.sharedMaterial = mat;
+                // Shared, saved material (a per-post `new Material` was lost when the prefab saved).
+                renderer.sharedMaterial = RoomMaterials.DoorFrameMarker;
             }
         }
     }

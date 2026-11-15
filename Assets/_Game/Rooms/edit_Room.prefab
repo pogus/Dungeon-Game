@@ -200,7 +200,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 2100000, guid: 1850e86e47f258e47b418237054997dc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -424,7 +424,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 2100000, guid: 1850e86e47f258e47b418237054997dc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -760,7 +760,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 2100000, guid: 1850e86e47f258e47b418237054997dc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1090,6 +1090,7 @@ MonoBehaviour:
   socketType: 0
   wallSide: 3
   isConnected: 0
+  doorPrefab: {fileID: 0}
 --- !u!1 &3459109198081166089
 GameObject:
   m_ObjectHideFlags: 0
@@ -1178,7 +1179,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 2100000, guid: 1850e86e47f258e47b418237054997dc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1290,7 +1291,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 2100000, guid: 1850e86e47f258e47b418237054997dc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1361,6 +1362,7 @@ MonoBehaviour:
   socketType: 0
   wallSide: 2
   isConnected: 0
+  doorPrefab: {fileID: 0}
 --- !u!1 &3736286655374054617
 GameObject:
   m_ObjectHideFlags: 0
@@ -1449,7 +1451,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 2100000, guid: 1850e86e47f258e47b418237054997dc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1561,7 +1563,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 2100000, guid: 1850e86e47f258e47b418237054997dc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1750,9 +1752,12 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::RoomShell
   roomDefinition: {fileID: 0}
-  buildSettings: {fileID: 0}
   generateFloor: 1
   generateCeiling: 1
+  savedWallMaterial: {fileID: 0}
+  savedDoorFrameMaterial: {fileID: 0}
+  savedFloorMaterial: {fileID: 0}
+  savedCeilingMaterial: {fileID: 0}
 --- !u!1 &6851643262304438994
 GameObject:
   m_ObjectHideFlags: 0
@@ -2248,6 +2253,7 @@ MonoBehaviour:
   socketType: 0
   wallSide: 1
   isConnected: 0
+  doorPrefab: {fileID: 0}
 --- !u!1 &7244595229902172687
 GameObject:
   m_ObjectHideFlags: 0
@@ -2591,7 +2597,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 0}
+  - {fileID: 2100000, guid: 1850e86e47f258e47b418237054997dc, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -2662,6 +2668,7 @@ MonoBehaviour:
   socketType: 0
   wallSide: 0
   isConnected: 0
+  doorPrefab: {fileID: 0}
 --- !u!1 &8263461990200528256
 GameObject:
   m_ObjectHideFlags: 0
