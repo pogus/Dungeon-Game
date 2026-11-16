@@ -107,6 +107,13 @@ clear height (2.31 m is the minimum) and 0.2 m side margin, through collision-on
 BeginWalks / BeginClosedChecks in Play), CSVs in `Docs/Hub/Overnight/reports/V9_doors/`. Result: walks
 216/243 -> 243/243, closed doors still block 21/21. House_23's stair entrance measures 2.27 m but walks clean.
 
+## Secret cave rune door (2026-11-16)
+
+The island's secret cave ends in a rune door (`SecretCaveDoor`). It reads `LevelFlow.IsCompleted(0..5)`: while
+any level is open, E shows "Sealed. Six heads must awaken.". Once all six are done, E opens it host-authoritatively
+(ServerRpc -> SyncVar). Force-complete for testing: `Tools/Reliquary/Secret Cave/Force-complete all six levels
+(Play)`. Details, revert steps and audit numbers: `Assets/_Game/Art/Hub/SecretCave/README.md`.
+
 ## Known limits
 
 - Progress is session-only (`LevelFlow` static); no save yet. Late joiners do not get the completed set or an
