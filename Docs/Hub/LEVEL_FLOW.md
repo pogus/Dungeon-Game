@@ -71,6 +71,42 @@ Repair Room Door-Frame Materials. Test driver: `LevelFlowPlayTest` (editor stati
 `WalkIntoEndRoom`, `WalkToChoice("Continue"|"Return")`, `PressE`, `DoorApproach/DoorOpenAndWalk/DoorResult`,
 `Shoot`, `Status`), called by reflection from Unity MCP.
 
+**Look at a floor in edit mode** (2026-11-16, `Editor/Levels/LevelDungeonPreview.cs`):
+1. Tools/Reliquary/Levels/Preview Floor In Editor... opens a small window.
+2. Pick Level and Seed (or tick Random seed), press Generate. The tool opens Level_Dungeon additively if
+   needed, makes it the active scene (so the Scene view shows its own sky) and builds the floor under a
+   hidden-from-save preview root.
+3. Frame moves the Scene view onto the floor. Clear (or Tools/Reliquary/Levels/Clear Floor Preview) removes
+   it and gives back the scene setup you had.
+The preview never saves into a scene and clears itself on entering Play, on script reload and on quit, so
+nothing leaks into Play and Lobby_scene stays clean.
+
+Level_Dungeon has its own skybox `Art/Skybox/Space/LevelDungeon_Space.mat` (a copy of the space sky). At
+runtime the sky still comes from the active scene (Lobby_scene), so it only shows in the edit preview.
+
+## Room convention (V9, 2026-11-16)
+
+- A room's footprint (floor bounds) is its outer boundary; the socket plane sits on that boundary. Walls,
+  lintels, door-frame posts and FloorManager seals stand fully INSIDE it (outer face on the plane), so two
+  joined rooms meet face to face with no shared wall volume and no z-fighting.
+- `RoomCreatorWindow` builds walls that way; `Tools/Reliquary/Levels/Inset Room Walls (V9)` migrated the
+  existing room prefabs (134 pieces in 10 prefabs).
+- `GraphGenerator` uses the geometry footprint inset by 0.01 m and keeps `OverlapMargin` from every room except
+  the parent. Sockets with |local y| > 0.5 m (`GraphGenerator.IsWalkable`) are never used as connections;
+  they are sealed.
+- Unused sockets get a 3.0 x 4.0 x 0.5 m seal set behind the plane. Doors between rooms are still open doorways
+  (no door object yet).
+- Audit: `Editor/Levels/WorldGenAuditV9.cs`, reports in `Docs/Hub/Overnight/reports/V9_rooms/`. Over 204 seeds:
+  overlap pairs 19421 -> 0, bad sockets 190 -> 0, wall holes 1050 -> 0, end room reached 204/204.
+
+## Hub doorways (V9, 2026-11-16)
+
+Every hub doorway gives the CharacterController (h 1.8, r 0.3, skin 0.08, stepOffset 0.35) at least 2.40 m
+clear height (2.31 m is the minimum) and 0.2 m side margin, through collision-only pieces
+(`Tools/Reliquary/Hub/Apply V9 Door Collision`, idempotent). Re-audit with `DoorAuditV9` (Measure in edit mode;
+BeginWalks / BeginClosedChecks in Play), CSVs in `Docs/Hub/Overnight/reports/V9_doors/`. Result: walks
+216/243 -> 243/243, closed doors still block 21/21. House_23's stair entrance measures 2.27 m but walks clean.
+
 ## Known limits
 
 - Progress is session-only (`LevelFlow` static); no save yet. Late joiners do not get the completed set or an
