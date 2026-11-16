@@ -139,8 +139,11 @@ public class FloorManager : MonoBehaviour
     }
 
     // Door openings that no room connects to used to be open holes into the void. A plain wall slab closes each one.
-    private const float SealWidth = 3.2f;   // RoomCreatorWindow DoorWidth 3 + overlap
-    private const float SealHeight = 4.2f;  // DoorHeight 4 + overlap
+    // V9: the slab fills exactly the 3 x 4 m opening INSIDE its own room (outer face on the socket plane), so it shares
+    // no volume or face area with the walls around it (the old 3.2 x 4.2 slab centred on the plane z-fought with them
+    // and stuck 0.25 m out of the room).
+    private const float SealWidth = 3.0f;   // RoomCreatorWindow / RoomShell DoorWidth
+    private const float SealHeight = 4.0f;  // DoorHeight
     private const float SealDepth = 0.5f;   // WallThickness
     private static Material sealMaterial;
 
@@ -166,7 +169,8 @@ public class FloorManager : MonoBehaviour
                 GameObject seal = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 seal.name = $"SealedDoor_{node.Id}_{s}";
                 seal.transform.SetParent(roomsContainer, true);
-                seal.transform.SetPositionAndRotation(pos + Vector3.up * (SealHeight * 0.5f), Quaternion.LookRotation(fwd.normalized));
+                seal.transform.SetPositionAndRotation(pos - fwd.normalized * (SealDepth * 0.5f) + Vector3.up * (SealHeight * 0.5f),
+                    Quaternion.LookRotation(fwd.normalized));
                 seal.transform.localScale = new Vector3(SealWidth, SealHeight, SealDepth);
                 if (sealMaterial != null) seal.GetComponent<Renderer>().sharedMaterial = sealMaterial;
                 sealedCount++;

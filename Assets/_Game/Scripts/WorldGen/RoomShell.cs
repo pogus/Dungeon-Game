@@ -377,6 +377,9 @@ public class RoomShell : MonoBehaviour
     {
         float postH = door.Top - door.Bottom;
         float postCenterY = (door.Bottom + door.Top) / 2f;
+        // V9: posts sit inside the room with their outer face on the boundary (socket plane); centred on it they
+        // shared volume with the connected room's posts and z-fought.
+        normalPos -= Mathf.Sign(normalPos) * DoorFramePostWidth / 2f;
 
         for (int i = 0; i < 2; i++)
         {

@@ -469,6 +469,8 @@ public class RoomCreatorWindow : EditorWindow
     {
         float postWidth = 0.15f;
         float halfDoor = DoorWidth / 2f;
+        // V9: posts sit inside the room (outer face on the boundary), not centred on it.
+        halfWidth -= postWidth / 2f; halfDepth -= postWidth / 2f;
 
         for (int i = 0; i < 2; i++)
         {
@@ -509,6 +511,9 @@ public class RoomCreatorWindow : EditorWindow
     private void SetWallTransform(Transform wall, ConnectionSocket.WallSide side,
         float halfWidth, float halfDepth, float centerY, float width, float depth, float height)
     {
+        // V9 convention: the room boundary (socket plane) is the OUTER face of every wall, so two connected rooms
+        // meet on that plane with no shared volume (walls centred on it overlapped the neighbour and z-fought).
+        halfWidth -= WallThickness / 2f; halfDepth -= WallThickness / 2f;
         switch (side)
         {
             case ConnectionSocket.WallSide.North:
@@ -534,6 +539,9 @@ public class RoomCreatorWindow : EditorWindow
     private void SetSplitWallTransform(Transform wall, ConnectionSocket.WallSide side,
         float halfWidth, float halfDepth, float centerY, float segmentLength, bool isLeft)
     {
+        // V9 convention: the room boundary (socket plane) is the OUTER face of every wall, so two connected rooms
+        // meet on that plane with no shared volume (walls centred on it overlapped the neighbour and z-fought).
+        halfWidth -= WallThickness / 2f; halfDepth -= WallThickness / 2f;
         float halfDoor = DoorWidth / 2f;
         float segmentCenter = halfDoor + segmentLength / 2f;
         float sign = isLeft ? -1f : 1f;
@@ -563,6 +571,9 @@ public class RoomCreatorWindow : EditorWindow
     private void SetLintelTransform(Transform lintel, ConnectionSocket.WallSide side,
         float halfWidth, float halfDepth, float lintelHeight)
     {
+        // V9 convention: the room boundary (socket plane) is the OUTER face of every wall, so two connected rooms
+        // meet on that plane with no shared volume (walls centred on it overlapped the neighbour and z-fought).
+        halfWidth -= WallThickness / 2f; halfDepth -= WallThickness / 2f;
         float lintelCenterY = DoorHeight + lintelHeight / 2f;
 
         switch (side)

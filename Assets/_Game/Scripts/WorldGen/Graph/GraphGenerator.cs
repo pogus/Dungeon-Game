@@ -10,10 +10,10 @@ public static class GraphGenerator
 {
     private const int MaxRoomPickAttempts = 30;
 
-    // Touching walls need a tiny tolerance so Bounds.Intersects doesn't flag them.
-    // Added on top of the overlap margin to form the total bounds inset.
-    // Max undetected overlap at non-connection walls = 2 * epsilon (0.1 units = invisible).
-    private const float TouchEpsilon = 0.05f;
+    // Room footprints come from the prefab geometry (every wall, post and lintel sits INSIDE the room boundary; the
+    // boundary = the plane of the sockets). Two connected rooms touch exactly on that plane, so the footprints are
+    // inset by this tiny tolerance only, which keeps Bounds.Intersects from flagging a shared door plane.
+    private const float TouchEpsilon = 0.01f;
 
     /// <summary>
     /// Generates a complete floor graph starting from an entry point.
@@ -74,6 +74,7 @@ public static class GraphGenerator
         List<Bounds> exclusionZones, int seed, out bool endPlaced)
     {
         System.Random rng = new System.Random(seed);
+        footprintCache.Clear(); // prefabs may have been edited since the last floor (editor)
         ReliquaryGraph graph = new ReliquaryGraph();
         List<Bounds> placedBounds = new List<Bounds>();
         endPlaced = false;
@@ -111,7 +112,7 @@ public static class GraphGenerator
             if (es.Length > 0)
             {
                 PlacementResult r = TryPlaceRoom(config.EndRoom, es, endPos, endFwd, placedBounds,
-                    config.OverlapMargin, rng, true);
+                    BoundsIndex(graph, placedBounds, lastNode), config.OverlapMargin, rng, true);
                 if (r.Success)
                 {
                     GraphNode end = graph.AddNode(config.EndRoom, r.WorldPosition, r.WorldRotation, es);
@@ -149,7 +150,7 @@ public static class GraphGenerator
 
             PlacementResult result = TryPlaceAnyRoom(
                 config.RoomPool, connectionPos, connectionFwd,
-                placedBounds, config.OverlapMargin, rng, isLastRoom);
+                placedBounds, BoundsIndex(graph, placedBounds, prevNodeId), config.OverlapMargin, rng, isLastRoom);
 
             if (!result.Success)
             {
@@ -223,7 +224,7 @@ public static class GraphGenerator
 
                 PlacementResult result = TryPlaceAnyRoom(
                     config.RoomPool, connectionPos, connectionFwd,
-                    placedBounds, config.OverlapMargin, rng, isLastInBranch);
+                    placedBounds, BoundsIndex(graph, placedBounds, prevBranchNodeId), config.OverlapMargin, rng, isLastInBranch);
 
                 if (!result.Success) break;
 
@@ -263,7 +264,7 @@ public static class GraphGenerator
     /// </summary>
     private static PlacementResult TryPlaceAnyRoom(RoomDefinition[] pool,
         Vector3 connectionPos, Vector3 connectionFwd,
-        List<Bounds> placedBounds, float overlapMargin,
+        List<Bounds> placedBounds, int parentIndex, float overlapMargin,
         System.Random rng, bool isTerminal)
     {
         // Build weighted selection order
@@ -283,7 +284,7 @@ public static class GraphGenerator
 
             PlacementResult result = TryPlaceRoom(
                 room, sockets, connectionPos, connectionFwd,
-                placedBounds, overlapMargin, rng, isTerminal);
+                placedBounds, parentIndex, overlapMargin, rng, isTerminal);
 
             if (result.Success) return result;
         }
@@ -296,7 +297,7 @@ public static class GraphGenerator
     /// </summary>
     private static PlacementResult TryPlaceRoom(RoomDefinition room, SocketData[] sockets,
         Vector3 connectionPos, Vector3 connectionFwd,
-        List<Bounds> placedBounds, float overlapMargin,
+        List<Bounds> placedBounds, int parentIndex, float overlapMargin,
         System.Random rng, bool isTerminal)
     {
         int[] socketOrder = ShuffledIndices(sockets.Length, rng);
@@ -304,6 +305,7 @@ public static class GraphGenerator
         foreach (int entryIdx in socketOrder)
         {
             SocketData entrySocket = sockets[entryIdx];
+            if (!IsWalkable(entrySocket)) continue; // a door high up a wall: nobody can walk through it
 
             // Compute Y-axis-only rotation so the entry socket faces opposite to the connection direction.
             // Rooms always stay upright — no flipping on X or Z axes.
@@ -316,7 +318,7 @@ public static class GraphGenerator
             // Check bounding box overlap against all placed rooms.
             // Bounds are inset so rooms sharing a wall don't trigger false positives.
             Bounds bounds = ComputeWorldBounds(room, roomPos, roomRot, overlapMargin);
-            if (HasOverlap(bounds, placedBounds)) continue;
+            if (HasOverlap(bounds, placedBounds, parentIndex, overlapMargin)) continue;
 
             // Find an exit socket (different from entry) for chaining to the next room
             int exitIdx = -1;
@@ -345,13 +347,28 @@ public static class GraphGenerator
     // HELPERS
     // ─────────────────────────────────────────────────────────────────────────
 
+    /// <summary>Highest socket above its room's floor that still counts as a walkable doorway (CC stepOffset 0.35).</summary>
+    public const float MaxSocketRise = 0.5f;
+
+    /// <summary>
+    /// A socket the player can walk through: at floor level. edit_samuel_Room has a door 13.19 m up its wall with
+    /// nothing to climb; chaining through it put the path behind a 13 m drop. Such sockets are never used (sealed).
+    /// </summary>
+    public static bool IsWalkable(SocketData socket) => Mathf.Abs(socket.LocalPosition.y) <= MaxSocketRise;
+
+    /// <summary>Index of a node's bounds in placedBounds (exclusion zones first, then one entry per node in id order).</summary>
+    private static int BoundsIndex(ReliquaryGraph graph, List<Bounds> placedBounds, int nodeId)
+    {
+        return nodeId < 0 ? -1 : placedBounds.Count - graph.Nodes.Count + nodeId;
+    }
+
     /// <summary>Picks a random unused socket that differs from the entry socket.</summary>
     private static int PickExitSocket(SocketData[] sockets, int entryIndex, System.Random rng)
     {
         List<int> candidates = new List<int>();
         for (int i = 0; i < sockets.Length; i++)
         {
-            if (i != entryIndex) candidates.Add(i);
+            if (i != entryIndex && IsWalkable(sockets[i])) candidates.Add(i);
         }
 
         if (candidates.Count == 0) return -1;
@@ -364,53 +381,82 @@ public static class GraphGenerator
         List<int> unused = new List<int>();
         for (int i = 0; i < node.Sockets.Length; i++)
         {
-            if (!node.IsSocketUsed(i)) unused.Add(i);
+            if (!node.IsSocketUsed(i) && IsWalkable(node.Sockets[i])) unused.Add(i);
         }
         return unused;
     }
 
+    // Geometry footprint per room prefab (prefab-root space), cached for one Generate call.
+    private static readonly Dictionary<GameObject, Bounds> footprintCache = new Dictionary<GameObject, Bounds>();
+    public static void ClearFootprintCache() => footprintCache.Clear();
+
     /// <summary>
-    /// Computes axis-aligned world-space bounding box for a room.
-    /// Bounds are inset by (margin + epsilon) so that rooms sharing a wall at their
-    /// connection point don't trigger false overlap. The epsilon is tiny (0.05) so
-    /// the maximum undetected overlap at non-connection walls is only 0.1 units.
+    /// Local footprint of a room: the bounds of every mesh in its prefab (walls, posts, floor, ceiling), in the
+    /// prefab root's space. The RoomDefinition sizes are hand-typed and do not match several prefabs (First_Room says
+    /// 38.6 x 16 but its floor is 16 x 16), so they are only the fallback when the prefab has no meshes.
+    /// </summary>
+    public static Bounds LocalFootprint(RoomDefinition room)
+    {
+        GameObject prefab = room.RoomPrefab;
+        if (prefab != null && footprintCache.TryGetValue(prefab, out Bounds cached)) return cached;
+        Bounds b = new Bounds(new Vector3(0f, room.RoomHeight / 2f, 0f), new Vector3(room.RoomWidth, room.RoomHeight, room.RoomDepth));
+        if (prefab != null)
+        {
+            bool any = false;
+            Matrix4x4 toRoot = prefab.transform.worldToLocalMatrix;
+            foreach (MeshFilter mf in prefab.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (mf.sharedMesh == null) continue;
+                Bounds mb = mf.sharedMesh.bounds;
+                Matrix4x4 m = toRoot * mf.transform.localToWorldMatrix;
+                for (int i = 0; i < 8; i++)
+                {
+                    Vector3 c = mb.center + Vector3.Scale(mb.extents, new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1));
+                    Vector3 p = m.MultiplyPoint3x4(c);
+                    if (!any) { b = new Bounds(p, Vector3.zero); any = true; } else b.Encapsulate(p);
+                }
+            }
+            footprintCache[prefab] = b;
+        }
+        return b;
+    }
+
+    /// <summary>
+    /// Axis-aligned world bounds of a room's geometry footprint, inset by <see cref="TouchEpsilon"/> so a room
+    /// touching its neighbour on the shared door plane is not an overlap. (The old version inset by the overlap
+    /// margin too, which let unconnected rooms sink up to 2.1 m into each other.)
     /// </summary>
     private static Bounds ComputeWorldBounds(RoomDefinition room, Vector3 worldPos,
         Quaternion worldRot, float margin)
     {
-        // Room origin is at floor center. Bounding box center is offset upward by half height.
-        Vector3 localCenter = new Vector3(0f, room.RoomHeight / 2f, 0f);
-        Vector3 worldCenter = worldPos + worldRot * localCenter;
-
-        // Inset = margin + epsilon ensures:
-        // - Connected rooms touching at walls: bounds gap = 2*epsilon > 0 (no false positive)
-        // - Non-connected rooms: max undetected overlap = 2*epsilon = 0.1 units (invisible)
-        float inset = margin + TouchEpsilon;
-        float halfX = Mathf.Max(0.5f, room.RoomWidth / 2f - inset);
-        float halfY = room.RoomHeight / 2f;
-        float halfZ = Mathf.Max(0.5f, room.RoomDepth / 2f - inset);
-
-        Vector3 halfExtents = new Vector3(halfX, halfY, halfZ);
+        Bounds local = LocalFootprint(room);
+        Vector3 e = local.extents - new Vector3(TouchEpsilon, TouchEpsilon, TouchEpsilon);
+        e = Vector3.Max(e, Vector3.one * 0.05f);
+        Vector3 worldCenter = worldPos + worldRot * local.center;
 
         // For axis-aligned bounds with Y-axis-only rotation, transform X and Z axes.
-        Vector3 axisX = worldRot * new Vector3(halfExtents.x, 0f, 0f);
-        Vector3 axisZ = worldRot * new Vector3(0f, 0f, halfExtents.z);
-
+        Vector3 axisX = worldRot * new Vector3(e.x, 0f, 0f);
+        Vector3 axisZ = worldRot * new Vector3(0f, 0f, e.z);
         Vector3 aabbHalfExtents = new Vector3(
             Mathf.Abs(axisX.x) + Mathf.Abs(axisZ.x),
-            halfExtents.y,
+            e.y,
             Mathf.Abs(axisX.z) + Mathf.Abs(axisZ.z)
         );
-
         return new Bounds(worldCenter, aabbHalfExtents * 2f);
     }
 
-    /// <summary>Returns true if the given bounds overlaps any existing bounds.</summary>
-    private static bool HasOverlap(Bounds newBounds, List<Bounds> existing)
+    /// <summary>
+    /// True if the new room's bounds overlap a placed room. The room it connects to (parentIndex) may touch it on the
+    /// shared door plane; every other room must stay at least <paramref name="gap"/> metres away (the FloorConfig
+    /// overlap margin), so unconnected rooms never share walls or volume.
+    /// </summary>
+    private static bool HasOverlap(Bounds newBounds, List<Bounds> existing, int parentIndex, float gap)
     {
         for (int i = 0; i < existing.Count; i++)
         {
-            if (newBounds.Intersects(existing[i])) return true;
+            Bounds other = existing[i];
+            if (i != parentIndex && gap > 0f) other.Expand(gap * 2f);
+            if (newBounds.Intersects(other)) return true;
         }
         return false;
     }
