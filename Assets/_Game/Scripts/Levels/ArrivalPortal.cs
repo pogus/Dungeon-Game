@@ -39,7 +39,7 @@ public class ArrivalPortal : MonoBehaviour
     {
         var disk = GameObject.CreatePrimitive(PrimitiveType.Quad);
         disk.name = name;
-        Object.Destroy(disk.GetComponent<Collider>());
+        DestroySafe(disk.GetComponent<Collider>()); // edit-mode floor preview builds it too
         disk.transform.SetParent(parent, false);
         disk.transform.localScale = Vector3.one * size;
         var r = disk.GetComponent<Renderer>();
@@ -120,5 +120,6 @@ public class ArrivalPortal : MonoBehaviour
         }
     }
 
-    void OnDestroy() { if (mat != null) Destroy(mat); }
+    void OnDestroy() { if (mat != null) DestroySafe(mat); }
+    static void DestroySafe(Object o) { if (Application.isPlaying) Destroy(o); else DestroyImmediate(o); }
 }

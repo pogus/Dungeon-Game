@@ -9,5 +9,5 @@ public class SwirlSpinner : MonoBehaviour
 
     void Start() { var r = GetComponent<Renderer>(); if (r != null) mat = r.material; }
     void Update() { if (mat == null) return; phase += radPerSec * Time.deltaTime; mat.SetFloat("_Phase", phase); }
-    void OnDestroy() { if (mat != null) Destroy(mat); }
+    void OnDestroy() { if (mat == null) return; if (Application.isPlaying) Destroy(mat); else DestroyImmediate(mat); }
 }

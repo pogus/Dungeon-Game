@@ -105,7 +105,7 @@ public class LevelDirector : MonoBehaviour
         if (cfg == null) { Debug.LogError($"[LevelDirector] No FloorConfig for level {levelIndex}."); GeneratedSerial = serial; return; }
 
         if (arrivalRoutine != null) { StopCoroutine(arrivalRoutine); arrivalRoutine = null; }
-        if (extras != null) Destroy(extras.gameObject);
+        if (extras != null) { if (Application.isPlaying) Destroy(extras.gameObject); else DestroyImmediate(extras.gameObject); } // edit-mode preview
         extras = new GameObject("_LevelExtras").transform;
         extras.SetParent(transform, false);
 
