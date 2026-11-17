@@ -11,6 +11,7 @@ public class CharacterRoster : ScriptableObject
     public const string ResourcePath = "CharacterRoster";
 
     public List<CharacterDefinition> characters = new List<CharacterDefinition>();
+    [SerializeField] private CharacterDefinition defaultCharacter;
 
     [Tooltip("Idle-only controller used by the lobby preview.")]
     public RuntimeAnimatorController previewController;
@@ -27,7 +28,7 @@ public class CharacterRoster : ScriptableObject
         }
     }
 
-    public CharacterDefinition Default => characters.Count > 0 ? characters[0] : null;
+    public CharacterDefinition Default => defaultCharacter != null ? defaultCharacter : characters.Find(character => character != null);
 
     /// <summary>The character with this id, or the default one for unknown/empty ids.</summary>
     public CharacterDefinition Get(string id)

@@ -5,7 +5,7 @@ using UnityEngine;
 using UnityEngine.UI;
 
 /// <summary>
-/// Lobby character picker: one icon button per roster character, the big preview of your pick,
+/// Lobby character picker: cycles the roster, previews your pick,
 /// and your pick published as lobby member data so everyone's member list shows your icon.
 /// Locked while you are ready, so the character you start with is the one everybody saw.
 /// </summary>
@@ -13,14 +13,13 @@ public class CharacterSelectPanel : MonoBehaviour
 {
     [SerializeField] private LobbyManager lobbyManager;
     [SerializeField] private CharacterPreviewStage previewStage;
-    [SerializeField] private RectTransform iconGrid;
-    [Tooltip("Inactive template: a Button with a child Image named \"Icon\".")]
-    [SerializeField] private Button iconButtonTemplate;
+    [SerializeField] private Button previous;
+    [SerializeField] private Button next;
     [SerializeField] private TMP_Text nameLabel;
-    [SerializeField] private Color normalTint = new Color(1f, 1f, 1f, 0.25f);
-    [SerializeField] private Color selectedTint = new Color(1f, 0.85f, 0.35f, 1f);
+    [SerializeField] private Image namePlaque;
 
-    private readonly Dictionary<string, Button> buttons = new Dictionary<string, Button>();
+    private readonly List<CharacterDefinition> choices = new List<CharacterDefinition>();
+    private int index;
     private string selectedId;
     private string publishedLobbyId;
     private string publishedId;
@@ -34,11 +33,19 @@ public class CharacterSelectPanel : MonoBehaviour
             return def != null ? def.icon : null;
         };
 
-        BuildButtons();
+        var roster = CharacterRoster.Instance;
+        if (roster != null)
+            foreach (var def in roster.characters)
+                if (def != null) choices.Add(def);
+
+        previous.onClick.AddListener(() => Step(-1));
+        next.onClick.AddListener(() => Step(1));
+        SetLocked(false);
     }
 
     private void OnEnable()
     {
+        previewStage.CharacterShown += StyleName;
         lobbyManager.OnRoomJoined.AddListener(OnLobby);
         lobbyManager.OnRoomUpdated.AddListener(OnLobby);
         lobbyManager.OnRoomLeft.AddListener(OnLeft);
@@ -46,6 +53,7 @@ public class CharacterSelectPanel : MonoBehaviour
 
     private void OnDisable()
     {
+        previewStage.CharacterShown -= StyleName;
         lobbyManager.OnRoomJoined.RemoveListener(OnLobby);
         lobbyManager.OnRoomUpdated.RemoveListener(OnLobby);
         lobbyManager.OnRoomLeft.RemoveListener(OnLeft);
@@ -53,39 +61,46 @@ public class CharacterSelectPanel : MonoBehaviour
 
     private void Start() => Select(CharacterSelection.LocalCharacterId);
 
-    private void BuildButtons()
+    private void Step(int direction)
     {
-        var roster = CharacterRoster.Instance;
-        if (roster == null) return;
-
-        iconButtonTemplate.gameObject.SetActive(false);
-        foreach (var def in roster.characters)
-        {
-            if (def == null) continue;
-            var button = Instantiate(iconButtonTemplate, iconGrid);
-            button.name = def.id;
-            button.gameObject.SetActive(true);
-            var icon = button.transform.Find("Icon")?.GetComponent<Image>();
-            if (icon != null) icon.sprite = def.icon;
-            var id = def.id;
-            button.onClick.AddListener(() => Select(id));
-            buttons[id] = button;
-        }
+        if (locked || choices.Count < 2) return;
+        Pick((index + direction + choices.Count) % choices.Count, direction);
     }
 
     public void Select(string id)
     {
-        if (locked) return;
-        var def = CharacterRoster.Instance != null ? CharacterRoster.Instance.Get(id) : null;
-        if (def == null) return;
+        if (locked || choices.Count == 0) return;
+        int match = choices.FindIndex(def => def.id == id);
+        Pick(Mathf.Max(0, match), 0);
+    }
 
+    private void Pick(int choice, int direction)
+    {
+        index = choice;
+        var def = choices[index];
         selectedId = def.id;
         CharacterSelection.LocalCharacterId = def.id;
-        if (nameLabel != null) nameLabel.text = def.displayName;
-        foreach (var pair in buttons)
-            pair.Value.image.color = pair.Key == selectedId ? selectedTint : normalTint;
-        previewStage.Show(def);
+        previewStage.Show(def, direction);
         Publish();
+    }
+
+    private void StyleName(CharacterDefinition def)
+    {
+        if (nameLabel == null) return;
+
+        var (text, plaque, light, intensity) = def.rarity switch
+        {
+            CharacterRarity.Uncommon => (new Color32(169, 242, 194, 255), new Color32(154, 219, 176, 255), new Color32(91, 255, 166, 255), .65f),
+            CharacterRarity.Rare => (new Color32(219, 191, 255, 255), new Color32(180, 146, 235, 255), new Color32(164, 100, 255, 255), 1.15f),
+            CharacterRarity.Legendary => (new Color32(255, 108, 105, 255), new Color32(179, 63, 59, 255), new Color32(255, 39, 30, 255), 1.65f),
+            _ => (new Color32(255, 255, 255, 255), new Color32(212, 212, 212, 255), new Color32(255, 255, 255, 255), 0f)
+        };
+
+        nameLabel.text = def.displayName;
+        nameLabel.color = text;
+        nameLabel.fontStyle = def.rarity >= CharacterRarity.Rare ? FontStyles.Bold | FontStyles.UpperCase : FontStyles.Normal;
+        if (namePlaque != null) namePlaque.color = plaque;
+        previewStage.SetRarityLight(light, intensity);
     }
 
     private void Publish()
@@ -120,7 +135,7 @@ public class CharacterSelectPanel : MonoBehaviour
     private void SetLocked(bool value)
     {
         locked = value;
-        foreach (var b in buttons.Values) b.interactable = !value;
+        previous.interactable = next.interactable = !value && choices.Count > 1;
     }
 
     private LobbyUser? FindLocalMember(Lobby lobby)

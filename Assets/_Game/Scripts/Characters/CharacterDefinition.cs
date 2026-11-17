@@ -1,5 +1,13 @@
 using UnityEngine;
 
+public enum CharacterRarity
+{
+    Common,
+    Uncommon,
+    Rare,
+    Legendary
+}
+
 /// <summary>
 /// One playable character: a humanoid model plus what the lobby needs to show it.
 /// Created and refreshed by Tools/Reliquary/Characters/Rebuild Characters - one per folder
@@ -11,6 +19,8 @@ public class CharacterDefinition : ScriptableObject
     [Tooltip("Stable id stored in lobby member data and synced in game. Never rename once players use it.")]
     public string id;
     public string displayName;
+    [Tooltip("Presentation tier for the lobby preview.")]
+    public CharacterRarity rarity;
 
     [Tooltip("The imported humanoid model (FBX). Instantiated under the player or the lobby preview.")]
     public GameObject modelPrefab;
