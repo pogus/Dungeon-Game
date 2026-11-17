@@ -6,16 +6,9 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 
 /// <summary>
-/// The island's secret cave (Lobby_scene, mouth on the east side near x 176, z 500; NOT the river-side water cave
-/// with V8_CaveBlocker). The cave hollow is part of the ground mesh (Ground_CaveLipV8) and was lined with flat green
-/// ground planes. This builder does NOT touch that mesh: it generates a separate low-poly rock shell (tunnel ->
-/// bend -> rune door -> small secret room) that sits INSIDE the old hollow, with its own MeshCollider, plus
-/// stalactites, rock fins, SyntyTemples vines, soft lights and the networked <see cref="SecretCaveDoor"/>.
-/// Every shell point is pulled inside the old hollow by rays against the ground triangles (0.3 m margin), so the
-/// mountain's outside, the cave mouth and the terrain stay exactly as they were.
-/// The old pink "cave_door" slab (child of ground, from ground.fbx) only gets its MeshRenderer disabled.
-/// Revert: delete the "SecretCave" root and enable ground/cave_door's MeshRenderer.
-/// Menu: Tools/Reliquary/Secret Cave/...
+/// Legacy shell construction code and retained real-player test driver. The narrow shell was rejected.
+/// Public build/audit/route calls now delegate to SecretCaveReshape, which edits a copy of the original
+/// island cave faces and retains its full volume. See SecretCave/README.md for the current revert steps.
 /// </summary>
 public static class SecretCaveBuilder
 {
@@ -501,10 +494,13 @@ public static class SecretCaveBuilder
 
     // ───────────────────────── build ─────────────────────────
 
-    [MenuItem("Tools/Reliquary/Secret Cave/Build (rock shell + rune door + room)")]
+    // The old shell was rejected for reducing the original cave volume.
     public static void BuildMenu() { Debug.Log(Build()); }
 
-    public static string Build()
+    public static string Build() => CavernRevision.Build();
+
+    // Kept for historical reference; never exposed as a menu or the public rebuild entry point.
+    static string BuildRejectedShell()
     {
         if (EditorApplication.isPlaying) return "stop Play first";
         var log = new StringBuilder();
@@ -820,11 +816,7 @@ public static class SecretCaveBuilder
     /// <summary>Waypoints of the walk test (world), mouth outside -> door front -> room, ending before the pedestal.</summary>
     public static List<Vector3> RoutePoints(bool includeRoom)
     {
-        var pts = new List<Vector3> { new Vector3(190f, 0f, 500f), new Vector3(178f, 0f, 499.6f) };
-        for (float s = 0f; s <= SFront - 1.3f; s += 2f) { Centre(s, out var p, out _); pts.Add(p); }
-        Centre(SFront - 1.3f, out var pf, out _); pts.Add(pf);
-        if (includeRoom) { pts.Add(new Vector3(DoorX, 0f, DoorZ + 1.5f)); pts.Add(new Vector3(DoorX, 0f, 514f)); pts.Add(new Vector3(DoorX - 0.6f, 0f, 516.4f)); }
-        return pts;
+        return SecretCaveReshape.RoutePoints(includeRoom);
     }
 
     [MenuItem("Tools/Reliquary/Secret Cave/Audit (capsule, holes, leaks)")]
@@ -832,7 +824,9 @@ public static class SecretCaveBuilder
 
     /// <summary>Capsule clearance along the walk line (CC r 0.3 + skin 0.08, 2.31 m incl. step lift), free width,
     /// floor holes and inward leaks. doorOpen samples the door fully open first (edit mode only).</summary>
-    public static string Audit(bool doorOpen)
+    public static string Audit(bool doorOpen) => CavernRevisionAudit.Run() + CavernRevisionAudit.Geometry();
+
+    static string AuditRejectedShell(bool doorOpen)
     {
         var sb = new StringBuilder();
         var root = GameObject.Find(RootName); if (root == null) return "no SecretCave";

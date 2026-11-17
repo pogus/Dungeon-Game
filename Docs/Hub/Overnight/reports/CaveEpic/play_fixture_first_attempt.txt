@@ -1,0 +1,39 @@
+Actual-owner cave verification started 2026-11-17 00:03:42
+PASS fresh session starts sealed
+playing=True t=2.8
+player PLAYER_master(Clone) owner=True pos=144.0/60.0/194.0
+flow travelling=False covered=False serial=0 kind=EnterFromHub level=0 active=-1 completed=
+levelScene loaded=False
+interact current=none
+
+at 192.0/63.6/500.0
+walking in over 76 waypoints from 192.0/63.6/500.0
+stage=1
+walk running pos 192.0/63.6/500.0 stalls 0 y 63.6..63.6
+
+FAIL owner walks natural entrance to door
+facing door yaw 274 dist 67.20
+stage=2
+prompt none | door open=False progress=0.00 message=False allHeads=False | completed=
+nothing prompted
+stage=3
+FAIL locked E interaction shows message and leaves seal closed
+shot Docs/Hub/Overnight/reports/CaveEpic/live-locked.png
+stage=4
+PASS closed seal physically stops actual owner at (186.08, 63.63, 499.50)
+facing door yaw 275 dist 61.35
+prompt none | door open=False progress=0.00 message=False allHeads=False | completed=
+stage=5
+PASS all six level-completion gates acknowledged
+nothing prompted
+stage=6
+FAIL opening starts gradually through normal interaction
+stage=7
+FAIL live full-size stone opening reaches completion
+walking room over 30 waypoints from 170.3/62.7/499.5
+stage=8
+walk running pos 165.6/62.0/499.9 stalls 0 y 62.1..62.7
+168.8/62.5/499.6 | 167.3/62.3/499.8 | 165.8/62.1/499.9 | 
+FAIL owner walks through full opening into sanctuary
+shot Docs/Hub/Overnight/reports/CaveEpic/live-room.png
+stage=9

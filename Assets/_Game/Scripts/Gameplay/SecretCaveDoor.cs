@@ -7,12 +7,12 @@ using UnityEngine;
 ///
 /// Locked: E shows "Sealed. Six heads must awaken." on the pressing player's screen, nothing moves.
 /// Unlocked: E asks the server (ServerRpc, requireOwnership: false; nobody owns a scene door). The server checks the
-/// six levels itself and flips the SyncVar; every machine then plays the same ~3.6 s opening from the change callback:
+/// six levels itself and flips the SyncVar; every machine then plays the configured opening from the change callback:
 /// the runes and emerald inlays fade up (no pulsing), then the two stone leaves slide apart into the wall pockets
 /// with dust drifting out. The door stays open. A late joiner snaps straight to open.
 /// No network running (plain editor test): it opens locally.
 /// Progress is session-only, like LevelFlow: after a restart the door is sealed again.
-/// Built by Tools/Reliquary/Secret Cave/Build (SecretCaveBuilder).
+/// Full-size six-section variant built by SecretCaveEpic uses an 8.2s staggered opening.
 /// </summary>
 public class SecretCaveDoor : NetworkBehaviour, IInteractable
 {
@@ -41,6 +41,11 @@ public class SecretCaveDoor : NetworkBehaviour, IInteractable
     [SerializeField] private float glowSeconds = 1.6f;
     [SerializeField] private float slideStart = 1.0f;
     [SerializeField] private float slideSeconds = 2.6f;
+
+    [Header("Optional full-size stone sections")]
+    [SerializeField] private Transform[] stoneSections = new Transform[0];
+    [SerializeField] private Vector3[] sectionClosed = new Vector3[0];
+    [SerializeField] private Vector3[] sectionTravel = new Vector3[0];
 
     [SerializeField] private SyncVar<bool> opened = new SyncVar<bool>(false);
 
@@ -147,6 +152,15 @@ public class SecretCaveDoor : NetworkBehaviour, IInteractable
         float slide = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((seconds - slideStart) / Mathf.Max(0.01f, slideSeconds)));
         if (leafLeft) leafLeft.localPosition = leftClosed + Vector3.left * (slideDistance * slide);
         if (leafRight) leafRight.localPosition = rightClosed + Vector3.right * (slideDistance * slide);
+        // Each row disengages slowly before withdrawing into the rock. Absolute sampling
+        // keeps closed/open, editor previews and late-join snaps identical to live playback.
+        for (int i = 0; i < stoneSections.Length; i++)
+        {
+            if (!stoneSections[i] || i >= sectionClosed.Length || i >= sectionTravel.Length) continue;
+            float delay = (i % 3) * 0.38f;
+            float move = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01((seconds - slideStart - delay) / Mathf.Max(0.01f, slideSeconds - 0.76f)));
+            stoneSections[i].localPosition = sectionClosed[i] + sectionTravel[i] * move;
+        }
 
         if (mpb == null) mpb = new MaterialPropertyBlock();
         foreach (var r in runeRenderers)
@@ -202,5 +216,13 @@ public class SecretCaveDoor : NetworkBehaviour, IInteractable
         rightClosed = right ? right.localPosition : Vector3.zero;
         runeRenderers = runes; inlayRenderers = inlays; glowLights = lights; dust = dustSystem;
         interactLocalPoint = localInteractPoint;
+    }
+
+    public void ConfigureStoneSections(Transform[] sections, Vector3[] travel)
+    {
+        if (sections == null || travel == null || sections.Length != travel.Length)
+            throw new System.ArgumentException("Each stone section needs one travel vector.");
+        stoneSections = sections; sectionTravel = travel; sectionClosed = new Vector3[sections.Length];
+        for (int i = 0; i < sections.Length; i++) sectionClosed[i] = sections[i].localPosition;
     }
 }

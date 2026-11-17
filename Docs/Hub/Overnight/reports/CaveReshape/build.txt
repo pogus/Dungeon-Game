@@ -1,0 +1,13 @@
+Replaced 266 existing interior faces with 17024 subdivided faces; 9034 exterior/other faces unchanged; 34 boundary edges pinned.
+Maximum vertex displacement 0,955m. Source asset and FBX untouched.
+Local rounding limited at 52 vertex visits to prevent triangle folds.
+Original cave_door restored as full-width rock slab, opening cut through copied mesh. Rune door at (125.00, 49.08, 506.30); room floor 49,71.
+Refitted 53 wall vines and six steady fill lights to full-size original hollow.
+PASS rejected narrow shell absent
+PASS versioned island mesh with rock interior submesh
+PASS island render and collision use identical edited mesh
+PASS all 9034 exterior/other original triangles and original vertex positions unchanged
+PASS 51 sections vs original (16 open to rear chamber in ORIGINAL): missing=0, undersized=0, min bounded width=18,78m, min height=26,25m; max width loss=0,72m, max height loss=0,73m
+PASS original cave_door renderer restored with copied opening mesh
+Failures=0
+

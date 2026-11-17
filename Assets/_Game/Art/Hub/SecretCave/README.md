@@ -1,4 +1,64 @@
-# Secret cave (island) + rune door
+# Current: sculpted original full cavern (2026-11-17 review revision)
+
+Authoritative builder: `CavernRevision.Build()` / **Tools > Reliquary > Secret Cave > Revise full cavern from original mesh**. Generic SecretCaveBuilder.Build and the old Epic menu redirect here. It preserves the accepted six-section seal, removes the rejected z532 rear wall and opens the complete original chamber to its original z711 rock hull.
+
+- Actual source island mesh sculpt: 373 original cave faces -> 95,488 detailed cave faces, with 35 integrated floor/ceiling formations. Rolling ground, wall shelves and irregular ceiling rock; a smooth walking strip through the bend. All 8,927 non-cave triangles and original exterior vertices remain exact. Main render and collider share `Revision/Ground_SculptedFullCavern.asset`. Imported FBX and prior copied meshes untouched.
+- Full 360-degree, 12.5m stone entrance passage covers the original roof/side seam, with existing library outcrops. Its lower surface is buried in the terrain to avoid an entry lip.
+- Original prefab colliders restored, replacement overrides reverted. Rock model imports now explicitly pre-bake triangle collision; each entrance rock has one collider and no removed-component entry.
+- Original small altar retained and its rune circle refitted. Existing near-room furnishings retained. Full original rear chamber furnished to z691 with 12 tall pillars, 12 real scene flame-card torches, outcrops, broken columns and a 26m fitted rune circle. No small room/shell/end cap replaces the original chamber.
+- Sphere flames removed. All 16 torches use the existing `P3b_FlameCards` mesh/material from the scene. Same slow sway/breath shader, no intensity flicker. Cave-only shader uses stable local lighting and confines entrance moss to the actual entrance.
+
+Evidence/review/checklist: `Docs/Hub/Overnight/reports/CaveRevision/`. Audits: `CavernRevisionAudit.Run/Geometry/Seal`. Actual-owner driver in Play: `CavernRevisionPlay.Start()`. Scene backup before this review revision: `Docs/Hub/backups/Lobby_scene_20261117_CaveRevision_pre.unity`.
+
+Do not call legacy SecretCaveEpic.Build or SecretCaveReshape.Build directly over this scene: those are historical recovery builders and can restore the rejected room truncation or miniature opening.
+
+## Historical earlier passes, superseded above
+# Current cave: full stone seal and sanctuary (2026-11-17)
+
+Authoritative builder: `SecretCaveEpic.cs`, menu **Tools > Reliquary > Secret Cave > Build full stone seal and sanctuary**. Save/review before building. The older reshape builder is recovery history; rerunning it replaces the full-size seal with the rejected miniature opening.
+
+- Full imported `cave_door` silhouette becomes six bevelled stone sections, about 31.4 x 25.2 m including embedded edges. The original slab and collider are disabled but preserved. The miniature door, frame and jambs are removed.
+- The existing `SecretCaveDoor` keeps its six-level ServerRpc/SyncVar gate. Its optional stone-section array samples absolute closed-to-open transforms with slow row staggering over 8.2 seconds; late-join snaps use the same endpoint. Stones retreat 22 m sideways into the rock.
+- All recovered island vertex positions and triangles are identical. 28 rear interior triangles change material assignment only. The imported FBX and both earlier ground copies are untouched. Render mesh and collider share `Epic/Ground_CaveSanctuary.asset`.
+- Two-sided triplanar cave rock, moss fading across 15 m, and 24 existing Meadow Forest rocks soften the entrance. The cave shader has constant ambient/brazier contributions because URP's four-per-renderer light selection otherwise misses local lights on the island-sized renderer; actual point lights remain for characters and smaller props. No time-dependent intensity or flashing.
+- Original altar retained. Six Synty temple pillars, four temple torches with steady stylized flames, fitted runes, rear rubble and a broad rock closure at the existing rear junction (z532) create a generic sanctuary. This adds a rear wall; it does not alter or delete the original terrain behind it. No reward, quest, persistence or new room purpose is assumed.
+
+Review/checklist/evidence: `Docs/Hub/Overnight/reports/CaveEpic/`. Geometry audit: `CaveEpicAudit.Geometry()`. Live-owner driver: `CaveEpicPlay.Start()` in Play. Baseline scene backup: `Docs/Hub/backups/Lobby_scene_20261116_CaveEpic_pre.unity`.
+
+## Prior recovered reshape implementation (superseded where above differs)
+# Secret cave: original island mesh reshaped
+
+Current implementation: `SecretCaveReshape.cs`. The smaller inner shell described in the
+historical notes below was rejected and has been removed from the scene.
+
+- The cave is part of the island mesh again. A versioned copy of `Ground_CaveLipV8` replaces
+  only 266 measured interior faces, subdividing and rounding them into 17,024 triangles.
+- All 9,034 other triangles and original vertex positions remain identical. Entrance and
+  rear-junction boundary edges are pinned. The island FBX and the V8 source asset are untouched.
+- Render mesh and MeshCollider use the same `Reshaped/Ground_SecretCaveReshaped.asset`.
+  The exterior keeps Hub_Ground; a second submesh gives the cave the existing grey rock material.
+- The original full-width `ground/cave_door` is visible again. Its copied mesh has a doorway
+  cut through it; the existing animated emerald door is refitted to this opening. The original
+  imported slab remains untouched. The six-completed-level gate and door animation are retained.
+- Vines and steady lights are refitted to the original walls; the placeholder room uses the
+  original rear-chamber floor. No smaller tunnel or independent cave floor is added.
+
+Rebuild: **Tools > Reliquary > Secret Cave > Reshape original island cave (preserve volume)**.
+The old public builder entry point redirects here so it cannot accidentally recreate the narrow shell.
+Save/review the current scene before rebuilding, then explicitly save the generated result.
+
+Audit: **Tools > Reliquary > Secret Cave > Audit reshaped original cave**.
+Evidence and local review page: `Docs/Hub/Overnight/reports/CaveReshape/`.
+Compare widths at the same height: the original sloping floor is much narrower at ankle height,
+and the bend has no north side wall because it opens into the original rear chamber.
+
+Revert the reshaping: use the local pre-change scene backup
+`Docs/Hub/backups/Lobby_scene_20261116_CaveReshape_pre.unity` (this restores the rejected shell too),
+or restore the ground filter/collider to `Ground_CaveLipV8`, its original single ground material,
+and `ground/cave_door` to its imported FBX mesh/material. Versioned pre-reshape mesh assets are
+also kept in `Reshaped/`. Deleting `SecretCave` alone no longer reverts the island mesh.
+
+## Historical notes: rejected shell implementation (superseded)
 
 Built 2026-11-16 by `Tools/Reliquary/Secret Cave/Build (rock shell + rune door + room)`
 (`Assets/_Game/Scripts/Editor/Hub/SecretCaveBuilder.cs`). The builder can be run again: it replaces the scene
