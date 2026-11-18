@@ -173,6 +173,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 14c2176eb87b0bf4990e9fd3650259f3, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  entranceHeading: {fileID: 849589688}
+  animateButtonHover: 1
   OnViewShow:
     m_PersistentCalls:
       m_Calls: []
@@ -819,6 +821,8 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   lobbyManager: {fileID: 1097043115}
+  entranceHeading: {fileID: 449505367}
+  animateButtonHover: 1
   lobbyList: {fileID: 2086255125}
 --- !u!225 &267031315
 CanvasGroup:
@@ -3556,19 +3560,7 @@ MonoBehaviour:
         m_CallState: 2
   OnAllReady:
     m_PersistentCalls:
-      m_Calls:
-      - m_Target: {fileID: 1097043116}
-        m_TargetAssemblyTypeName: PurrLobby.SceneSwitcher, PurrNetLobbySetup
-        m_MethodName: SwitchScene
-        m_Mode: 1
-        m_Arguments:
-          m_ObjectArgument: {fileID: 0}
-          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
-          m_IntArgument: 0
-          m_FloatArgument: 0
-          m_StringArgument: 
-          m_BoolArgument: 0
-        m_CallState: 2
+      m_Calls: []
   OnError:
     m_PersistentCalls:
       m_Calls: []
@@ -3942,7 +3934,7 @@ MonoBehaviour:
   m_charWidthMaxAdj: 0
   m_TextWrappingMode: 0
   m_wordWrappingRatios: 0.4
-  m_overflowMode: 1
+  m_overflowMode: 3
   m_linkedTextComponent: {fileID: 0}
   parentLinkedComponent: {fileID: 0}
   m_enableKerning: 0
@@ -4784,6 +4776,7 @@ MonoBehaviour:
   - {fileID: 210951986}
   - {fileID: 1101296066}
   defaultView: {fileID: 32129101}
+  transitionStone: {fileID: 2800000, guid: d7c078f671154112a0312adcce74b3f6, type: 3}
 --- !u!1 &1290876045
 GameObject:
   m_ObjectHideFlags: 0
@@ -7145,6 +7138,8 @@ MonoBehaviour:
   OnViewHide:
     m_PersistentCalls:
       m_Calls: []
+  entranceHeading: {fileID: 831017390}
+  animateButtonHover: 1
   codeButton: {fileID: 1724632833}
   lobbyManager: {fileID: 1097043115}
 --- !u!225 &1295349078

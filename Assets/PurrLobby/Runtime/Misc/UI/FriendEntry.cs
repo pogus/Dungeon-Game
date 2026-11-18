@@ -15,6 +15,8 @@ namespace PurrLobby
         private LobbyManager _lobbyManager;
         private float _inviteTime = -999;
         private Button _button;
+
+        private void Awake() => MenuButtonHover.AttachToButtons(this);
         
         public void Init(FriendUser friend, LobbyManager lobbyManager)
         {

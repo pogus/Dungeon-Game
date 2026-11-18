@@ -95,7 +95,14 @@ public class CameraFollow : MonoBehaviour
             HandleMouseInput();
             HandleZoomInput();
         }
+        bool revealPlayer = PurrLobby.TempleLoadingCurtain.IsWaitingForPlayer(gameObject.scene)
+            && player != null && player.isSpawned && player.isOwner
+            && player.TryGetComponent<PlayerCharacter>(out var character)
+            && !string.IsNullOrEmpty(character.CharacterId)
+            && character.transform.Find(CharacterModel.ModelChildName) != null;
+        if (revealPlayer) snapNext = true;
         UpdateCameraPosition();
+        if (revealPlayer) PurrLobby.TempleLoadingCurtain.LocalPlayerReady(gameObject.scene);
     }
 
     private void HandleMouseInput()

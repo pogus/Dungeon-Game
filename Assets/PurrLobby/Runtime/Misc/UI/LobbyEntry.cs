@@ -10,6 +10,8 @@ namespace PurrLobby
 
         private Lobby _room;
         private LobbyManager _lobbyManager;
+
+        private void Awake() => MenuButtonHover.AttachToButtons(this);
         
         public void Init(Lobby room, LobbyManager lobbyManager)
         {

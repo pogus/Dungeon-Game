@@ -57,14 +57,13 @@ namespace PurrLobby
                 return;
             }
             
-            _hasAlreadySwitched = true;
-            
-            if (string.IsNullOrEmpty(nextScene))
+            if (string.IsNullOrEmpty(nextScene) || !Application.CanStreamedLevelBeLoaded(nextScene))
             {
-                PurrLogger.LogError("Next scene name is not set!", this);
+                PurrLogger.LogError($"Cannot load scene '{nextScene}'. Check the build scene list.", this);
                 return;
             }
 
+            _hasAlreadySwitched = true;
             PurrLogger.Log($"Switching to scene: {nextScene}", this);
             
             // Mark lobby as started to prevent new players from joining
@@ -75,7 +74,9 @@ namespace PurrLobby
             
             // Load game scene - ConnectionStarter in new scene will handle network initialization
             // LobbyDataHolder persists with DontDestroyOnLoad, carrying lobby info to next scene
-            SceneManager.LoadSceneAsync(nextScene);
+            var views = FindAnyObjectByType<ViewManager>();
+            if (views == null || !views.TryPlayGameTransition(nextScene))
+                SceneManager.LoadSceneAsync(nextScene);
         }
     }
 }
