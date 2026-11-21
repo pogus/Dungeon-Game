@@ -10,6 +10,23 @@ public sealed class PlayerSwimMotor : MonoBehaviour
     static readonly int Swimming = Animator.StringToHash("IsSwimming");
     public void Initialize(CharacterController c, Animator a) { capsule = c; animator = a; }
     public void Release() { IsActive = false; if (animator) animator.SetBool(Swimming, false); }
+    public bool TickWaterfall(Vector3 direction)
+    {
+        Vector3 feet = transform.position;
+        if (!SurfaceWaterVolume.FindWaterfall(feet, out float surface, out var downhill)) return false;
+
+        const float currentSpeed = 8f;
+        Vector3 flow = downhill * currentSpeed;
+        Vector3 steering = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(direction, Vector3.up), 1f);
+        Vector3 step = (flow + steering * 1.5f) * Time.fixedDeltaTime;
+        if (SurfaceWaterVolume.FindWaterfall(feet + step + Vector3.down * .4f, out float nextSurface, out _))
+            surface = nextSurface;
+        step.y = Mathf.Clamp(surface - immersion - feet.y, -18f * Time.fixedDeltaTime, 0f);
+        capsule.Move(step);
+        IsActive = true;
+        if (animator) animator.SetBool(Swimming, true);
+        return true;
+    }
     public bool Tick(Vector3 direction)
     {
         var p = transform.position;

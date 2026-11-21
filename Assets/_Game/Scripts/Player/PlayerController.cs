@@ -383,6 +383,12 @@ public class PlayerController : NetworkBehaviour
             velocity=Vector3.up*ropeLaunch.y;moveVelocity=new Vector3(ropeLaunch.x,0,ropeLaunch.z);
             return;
         }
+        if (swimMotor.TickWaterfall(ropeDirection))
+        {
+            jumpFlag=false;dropFlag=false;jumpBufferTimer=0;isGrounded=false;isWallSliding=false;isJumping=false;
+            velocity=Vector3.zero;moveVelocity=Vector3.zero;
+            return;
+        }
         bool wadingAtSurface = SurfaceWaterVolume.Find(transform.position, out float swimSurface)
             && transform.position.y < swimSurface && transform.position.y > swimSurface - 1.3f;
         if (swimMotor.IsActive || wadingAtSurface)

@@ -12,14 +12,16 @@ public class HubPortalEntrance : MonoBehaviour
     [Tooltip("Local-space box (centre/size) the player's feet must be inside.")]
     [SerializeField] private Vector3 boxCenter = new Vector3(0f, 1.2f, 0f);
     [SerializeField] private Vector3 boxSize = new Vector3(6f, 3f, 2.5f);
-    [Tooltip("Only enterable once the temple is awake (the portal is sealed while dormant).")]
-    [SerializeField] private bool requireAwakeTemple;
     [SerializeField] private TempleAwakeningP6 temple;
     [SerializeField] private PortalFX portalFx;
     [SerializeField] private float cooldown = 4f;
 
     PlayerController me;
     float nextFind, readyAt;
+
+    public bool IsReady => isActiveAndEnabled && temple && temple.isActiveAndEnabled
+        && temple.Awakened && temple.T >= 1f && temple.portal && temple.portal.isActiveAndEnabled
+        && temple.portal.Activation >= 1f;
 
     public bool Contains(Vector3 worldPos)
     {
@@ -32,7 +34,7 @@ public class HubPortalEntrance : MonoBehaviour
     {
         if (Time.unscaledTime >= nextFind) { nextFind = Time.unscaledTime + 0.5f; me = LevelSession.LocalPlayer(); }
         if (me == null || LevelFlow.IsTravelling || Time.unscaledTime < readyAt) return;
-        if (requireAwakeTemple && temple != null && !temple.Awakened) return;
+        if (!IsReady) return;
         if (!Contains(me.transform.position)) return;
         if (LevelSession.Instance == null) { Debug.LogWarning("[HubPortalEntrance] No LevelSession in the hub."); return; }
 

@@ -6,7 +6,9 @@ public sealed class UnderwaterEffectV7 : FullScreenPassRendererFeature
 {
     public static float DepthAt(Vector3 cameraPosition)
     {
-        return SurfaceWaterVolume.Find(cameraPosition, out float surface) ? Mathf.Max(0, surface - cameraPosition.y) : 0;
+        SurfaceWaterVolume.Find(cameraPosition, out float surface);
+        SurfaceWaterVolume.FindWaterfall(cameraPosition, out float waterfall, out _);
+        return Mathf.Max(0, Mathf.Max(surface, waterfall) - cameraPosition.y);
     }
     public override void AddRenderPasses(ScriptableRenderer renderer, ref RenderingData renderingData)
     {

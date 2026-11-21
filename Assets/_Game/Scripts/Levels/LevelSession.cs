@@ -45,6 +45,7 @@ public class LevelSession : NetworkBehaviour
     }
 
     bool Networked => isSpawned;
+    bool HubPortalReady => GetComponentInChildren<HubPortalEntrance>() is { } entrance && entrance.IsReady;
 
     // ── Requests (any machine) ─────────────────────────────────────────────
 
@@ -83,6 +84,7 @@ public class LevelSession : NetworkBehaviour
     void ServerStart(LevelFlow.TravelKind kind, int levelIndex)
     {
         if (serverBusy) return;
+        if (kind == LevelFlow.TravelKind.EnterFromHub && !HubPortalReady) return;
         serverBusy = true;
         serverSerial = Mathf.Max(serverSerial, LevelFlow.Current.serial) + 1;
         int seed = new System.Random(unchecked(System.Environment.TickCount * 31 + serverSerial)).Next(1, int.MaxValue);
