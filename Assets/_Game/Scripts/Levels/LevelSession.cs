@@ -33,6 +33,14 @@ public class LevelSession : NetworkBehaviour
     int serverSerial;
     bool serverBusy;
     Coroutine localRoutine;
+    private readonly SyncList<long> resolvedRoomActions = new SyncList<long>();
+    private int roomActionSerial = -1;
+    private readonly SyncList<long> openDoors = new SyncList<long>();
+    private readonly SyncList<long> unlockedDoors = new SyncList<long>();
+    private int doorSerial = -1;
+    // Team keys for the current floor (TeamKeyring): (GeneratedSerial << 32) | key hash. Server writes, everyone reads.
+    private readonly SyncList<long> teamKeys = new SyncList<long>();
+    private int teamKeySerial = -1;
 
     public Transform HubReturnPoint => hubReturnPoint;
 
@@ -60,6 +68,177 @@ public class LevelSession : NetworkBehaviour
 
     /// <summary>A player reached the red end room of the active level (objectives hook: LevelDirector.CanComplete).</summary>
     public void RequestComplete(int levelIndex) { if (Networked) CompleteServerRpc(levelIndex); else LevelFlow.MarkCompleted(levelIndex); }
+
+    internal void RequestRoomAction(int room, int action)
+    {
+        var director = LevelDirector.Instance;
+        if (!director) return;
+        if (Networked) ResolveRoomActionServerRpc(director.GeneratedSerial, room, action);
+        else
+        {
+            var mechanism = FindRoomAction(director, room, action);
+            if (mechanism && mechanism.CanResolve) mechanism.Resolve(authoritative: true);
+        }
+    }
+
+    private static long DoorKey(int serial, int edge) => ((long)serial << 32) | (uint)edge;
+
+    internal bool UsesDoorNetwork(GeneratedRoomDoor door, int edge)
+    {
+        var director = LevelDirector.Instance;
+        return Networked && director && director.Floor && director.Floor.GetGeneratedDoor(edge) == door;
+    }
+
+    internal void ReadGeneratedDoor(int edge, out bool open, out bool unlocked)
+    {
+        long key = DoorKey(LevelDirector.Instance.GeneratedSerial, edge);
+        open = openDoors.Contains(key);
+        unlocked = unlockedDoors.Contains(key);
+    }
+
+    internal void RequestDoorToggle(int edge, bool expectedOpen) =>
+        ToggleGeneratedDoorServerRpc(LevelDirector.Instance.GeneratedSerial, edge, expectedOpen);
+
+    [ServerRpc(requireOwnership: false)]
+    private void ToggleGeneratedDoorServerRpc(int serial, int edge, bool expectedOpen, RPCInfo info = default)
+    {
+        var director = LevelDirector.Instance;
+        if (!director || !director.Floor || serial != director.GeneratedSerial || LevelFlow.IsTravelling) return;
+        var door = director.Floor.GetGeneratedDoor(edge);
+        if (!door) return;
+        foreach (var player in FindObjectsByType<PlayerController>(FindObjectsSortMode.None))
+        {
+            if (!player.isSpawned || player.owner != info.sender) continue;
+            if (!door.CanReach(player.transform.position)) continue;
+            bool wasLocked = door.IsLocked;
+            if (!door.TryToggle(expectedOpen)) return;
+            PrepareDoorState(serial);
+            long key = DoorKey(serial, edge);
+            if (expectedOpen) openDoors.Remove(key);
+            else if (!openDoors.Contains(key)) openDoors.Add(key);
+            if (wasLocked && !unlockedDoors.Contains(key)) unlockedDoors.Add(key);
+            return;
+        }
+    }
+
+    internal bool UnlockGeneratedDoor(int edge)
+    {
+        if (!isServer || LevelFlow.IsTravelling) return false;
+        var director = LevelDirector.Instance;
+        if (!director || !director.Floor) return false;
+        var door = director.Floor.GetGeneratedDoor(edge);
+        if (!door || !door.IsLocked) return false;
+        int serial = director.GeneratedSerial;
+        PrepareDoorState(serial);
+        long key = DoorKey(serial, edge);
+        if (!unlockedDoors.Contains(key)) unlockedDoors.Add(key);
+        door.SetState(door.IsOpen, true);
+        return true;
+    }
+
+    // Team keys (TeamKeyring)
+
+    internal bool IsNetworked => Networked;
+
+    private static long TeamKeyKey(int serial, string key) => ((long)serial << 32) | TeamKeyring.Hash(key);
+
+    internal bool HasTeamKey(string key)
+    {
+        var director = LevelDirector.Instance;
+        return director && director.GeneratedSerial >= 0 &&
+            teamKeys.Contains(TeamKeyKey(director.GeneratedSerial, key));
+    }
+
+    /// <summary>Server only. Keys belong to the current floor serial, so they are gone on the next floor.</summary>
+    internal bool ServerGrantTeamKey(string key)
+    {
+        if (!isServer || LevelFlow.IsTravelling) return false;
+        var director = LevelDirector.Instance;
+        if (!director || director.GeneratedSerial < 0) return false;
+        int serial = director.GeneratedSerial;
+        if (teamKeySerial != serial)
+        {
+            teamKeys.Clear();
+            teamKeySerial = serial;
+        }
+        long entry = TeamKeyKey(serial, key);
+        if (!teamKeys.Contains(entry)) teamKeys.Add(entry);
+        return true;
+    }
+
+    internal void RequestDoorUnlock(int edge) =>
+        UnlockGeneratedDoorServerRpc(LevelDirector.Instance.GeneratedSerial, edge);
+
+    /// <summary>A player with the team key pressed E at a locked door: unlock (the key is kept) and open it.</summary>
+    [ServerRpc(requireOwnership: false)]
+    private void UnlockGeneratedDoorServerRpc(int serial, int edge, RPCInfo info = default)
+    {
+        var director = LevelDirector.Instance;
+        if (!director || !director.Floor || serial != director.GeneratedSerial || LevelFlow.IsTravelling) return;
+        var door = director.Floor.GetGeneratedDoor(edge);
+        if (!door || !door.IsLocked || !HasTeamKey(door.RequiredKey)) return;
+        foreach (var player in FindObjectsByType<PlayerController>(FindObjectsSortMode.None))
+        {
+            if (!player.isSpawned || player.owner != info.sender) continue;
+            if (!door.CanReach(player.transform.position)) continue;
+            if (!door.TryUnlockWithKey(door.RequiredKey)) return;
+            long key = DoorKey(serial, edge);
+            if (!openDoors.Contains(key)) openDoors.Add(key);
+            door.SetState(true, true);
+            return;
+        }
+    }
+
+    private void PrepareDoorState(int serial)
+    {
+        if (doorSerial == serial) return;
+        openDoors.Clear();
+        unlockedDoors.Clear();
+        doorSerial = serial;
+    }
+
+    internal bool IsRoomActionResolved(int room, int action)
+    {
+        var director = LevelDirector.Instance;
+        return Networked && director &&
+            resolvedRoomActions.Contains(RoomActionKey(director.GeneratedSerial, room, action));
+    }
+
+    private static long RoomActionKey(int serial, int room, int action) =>
+        ((long)serial << 32) | ((long)room << 16) | (uint)action;
+
+    private static TempleRoomAction FindRoomAction(LevelDirector director, int room, int action)
+    {
+        var instance = director.Floor.GetPlacedRoom(room);
+        if (!instance) return null;
+        var actions = instance.GetComponentsInChildren<TempleRoomAction>(true);
+        return action >= 0 && action < actions.Length ? actions[action] : null;
+    }
+
+    [ServerRpc(requireOwnership: false)]
+    private void ResolveRoomActionServerRpc(int serial, int room, int action, RPCInfo info = default)
+    {
+        var director = LevelDirector.Instance;
+        if (!director || serial != director.GeneratedSerial || LevelFlow.IsTravelling) return;
+        var mechanism = FindRoomAction(director, room, action);
+        if (!mechanism || !mechanism.CanResolve) return;
+        foreach (var player in FindObjectsByType<PlayerController>())
+        {
+            if (player.owner != info.sender) continue;
+            Vector3 delta = player.transform.position - mechanism.InteractPoint;
+            if (Mathf.Abs(delta.y) > 3f || new Vector2(delta.x, delta.z).sqrMagnitude > 9f) return;
+            if (roomActionSerial != serial)
+            {
+                resolvedRoomActions.Clear();
+                roomActionSerial = serial;
+            }
+            var key = RoomActionKey(serial, room, action);
+            if (resolvedRoomActions.Contains(key)) return;
+            resolvedRoomActions.Add(key);
+            mechanism.Resolve(authoritative: true);
+            return;
+        }
+    }
 
     [ServerRpc(requireOwnership: false)] private void EnterServerRpc() => ServerStart(LevelFlow.TravelKind.EnterFromHub, LevelFlow.NextLevelToPlay());
     [ServerRpc(requireOwnership: false)] private void ContinueServerRpc() => ServerContinue();

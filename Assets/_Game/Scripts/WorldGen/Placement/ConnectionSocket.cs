@@ -36,7 +36,13 @@ public class ConnectionSocket : MonoBehaviour
     [Tooltip("Whether this socket is currently connected to another room.")]
     [SerializeField] private bool isConnected;
 
-    // Stored here so it survives prefab saves, but managed via RoomShell inspector — not shown directly.
+    [Tooltip("Opt-in upper-level door (e.g. at the top of a stair landing). A socket more than 0.5 m above the room's " +
+             "floor is normally never connected; with this ticked the generator may hang an optional BRANCH room off it, " +
+             "placed with a vertical offset so its floor meets this socket. Never used for the main path or as an entry; " +
+             "sealed like any other socket when unused, so the room must work without it.")]
+    [SerializeField] private bool upperLevel;
+
+    // Stored here so it survives prefab saves, but managed via RoomShell inspector - not shown directly.
     [HideInInspector][SerializeField] private GameObject doorPrefab;
 
     /// <summary>The type tag of this socket.</summary>
@@ -44,6 +50,9 @@ public class ConnectionSocket : MonoBehaviour
 
     /// <summary>Which wall side this socket belongs to.</summary>
     public WallSide Side => wallSide;
+
+    /// <summary>Opt-in upper-level socket (see the field tooltip and GraphGenerator.IsElevated).</summary>
+    public bool UpperLevel => upperLevel;
 
     /// <summary>Updates the wall side. Called by RoomShell when a socket crosses a corner.</summary>
     public void SetWallSide(WallSide side) => wallSide = side;
@@ -57,6 +66,7 @@ public class ConnectionSocket : MonoBehaviour
 
     /// <summary>The door prefab assigned to this socket. Managed via the RoomShell inspector.</summary>
     public GameObject DoorPrefab => doorPrefab;
+    internal Transform PreviewDoor => transform.Find("Door");
 
     /// <summary>
     /// Removes any existing door child and re-spawns the doorPrefab as a child of this socket.
@@ -65,7 +75,7 @@ public class ConnectionSocket : MonoBehaviour
     public void SpawnOrReplaceDoor()
     {
 #if UNITY_EDITOR
-        Transform existing = transform.Find("Door");
+        Transform existing = PreviewDoor;
         if (existing != null)
             UnityEngine.Object.DestroyImmediate(existing.gameObject);
 

@@ -75,6 +75,7 @@ public static class GraphGenerator
     {
         System.Random rng = new System.Random(seed);
         footprintCache.Clear(); // prefabs may have been edited since the last floor (editor)
+        placementCounts.Clear(); // RoomDefinition.MaxInstancesPerFloor counts per floor attempt
         ReliquaryGraph graph = new ReliquaryGraph();
         List<Bounds> placedBounds = new List<Bounds>();
         endPlaced = false;
@@ -95,6 +96,7 @@ public static class GraphGenerator
                 Quaternion rot = ComputeYAxisRotation(ss[0].LocalForward, entryForward);
                 Vector3 pos = entryPosition - rot * ss[0].LocalPosition;
                 GraphNode start = graph.AddNode(config.StartRoom, pos, rot, ss);
+                CountPlacement(config.StartRoom);
                 placedBounds.Add(ComputeWorldBounds(config.StartRoom, pos, rot, config.OverlapMargin));
                 prevNode = start.Id; prevSocket = 0;
             }
@@ -116,6 +118,7 @@ public static class GraphGenerator
                 if (r.Success)
                 {
                     GraphNode end = graph.AddNode(config.EndRoom, r.WorldPosition, r.WorldRotation, es);
+                    CountPlacement(config.EndRoom);
                     placedBounds.Add(r.Bounds);
                     graph.AddEdge(lastNode, lastSocket, end.Id, r.EntrySocketIndex);
                     endPlaced = true;
@@ -201,6 +204,16 @@ public static class GraphGenerator
         {
             GraphNode node = graph.Nodes[i];
 
+            // Opt-in upper-level sockets (ConnectionSocket.UpperLevel, e.g. a stair landing door) are PREFERRED: each
+            // unused one gets a branch attempt with no BranchChance roll, before the normal branch. They are never on
+            // the main path, so the room stays solvable when nothing fits there (the socket is then sealed). A node
+            // without such sockets consumes no rng here, so floors without upper-level sockets are byte-identical.
+            for (int s = 0; s < node.Sockets.Length; s++)
+            {
+                if (node.IsSocketUsed(s) || !IsElevated(node.Sockets[s])) continue;
+                BuildBranch(graph, config, rng, placedBounds, node, s);
+            }
+
             // Check if this node has unused sockets and passes the branch chance
             List<int> unusedSockets = GetUnusedSocketIndices(node);
             if (unusedSockets.Count == 0) continue;
@@ -208,39 +221,50 @@ public static class GraphGenerator
 
             // Pick a random unused socket to branch from
             int branchSocketIdx = unusedSockets[rng.Next(unusedSockets.Count)];
-            SocketData branchSocket = node.Sockets[branchSocketIdx];
+            BuildBranch(graph, config, rng, placedBounds, node, branchSocketIdx);
+        }
+    }
 
-            Vector3 connectionPos = node.WorldPosition + node.WorldRotation * branchSocket.LocalPosition;
-            Vector3 connectionFwd = node.WorldRotation * branchSocket.LocalForward;
+    /// <summary>
+    /// One branch of 1..MaxBranchLength rooms off <paramref name="node"/>'s socket. The first room's (floor-level)
+    /// entry socket is put exactly on that socket, so a socket h metres up places the branch h metres higher; the
+    /// overlap test is 3D (footprint bounds include height), so a raised room cannot sink into one below it.
+    /// </summary>
+    private static void BuildBranch(ReliquaryGraph graph, FloorConfig config, System.Random rng,
+        List<Bounds> placedBounds, GraphNode node, int branchSocketIdx)
+    {
+        SocketData branchSocket = node.Sockets[branchSocketIdx];
 
-            int prevBranchNodeId = node.Id;
-            int prevBranchExitIdx = branchSocketIdx;
+        Vector3 connectionPos = node.WorldPosition + node.WorldRotation * branchSocket.LocalPosition;
+        Vector3 connectionFwd = node.WorldRotation * branchSocket.LocalForward;
 
-            int branchLength = rng.Next(1, config.MaxBranchLength + 1);
+        int prevBranchNodeId = node.Id;
+        int prevBranchExitIdx = branchSocketIdx;
 
-            for (int b = 0; b < branchLength; b++)
-            {
-                bool isLastInBranch = (b == branchLength - 1);
+        int branchLength = rng.Next(1, config.MaxBranchLength + 1);
 
-                PlacementResult result = TryPlaceAnyRoom(
-                    config.RoomPool, connectionPos, connectionFwd,
-                    placedBounds, BoundsIndex(graph, placedBounds, prevBranchNodeId), config.OverlapMargin, rng, isLastInBranch);
+        for (int b = 0; b < branchLength; b++)
+        {
+            bool isLastInBranch = (b == branchLength - 1);
 
-                if (!result.Success) break;
+            PlacementResult result = TryPlaceAnyRoom(
+                config.RoomPool, connectionPos, connectionFwd,
+                placedBounds, BoundsIndex(graph, placedBounds, prevBranchNodeId), config.OverlapMargin, rng, isLastInBranch);
 
-                SocketData[] sockets = SocketData.ExtractFromPrefab(result.Room.RoomPrefab);
-                GraphNode branchNode = graph.AddNode(result.Room, result.WorldPosition, result.WorldRotation, sockets);
-                placedBounds.Add(result.Bounds);
+            if (!result.Success) break;
 
-                graph.AddEdge(prevBranchNodeId, prevBranchExitIdx, branchNode.Id, result.EntrySocketIndex);
+            SocketData[] sockets = SocketData.ExtractFromPrefab(result.Room.RoomPrefab);
+            GraphNode branchNode = graph.AddNode(result.Room, result.WorldPosition, result.WorldRotation, sockets);
+            placedBounds.Add(result.Bounds);
 
-                if (isLastInBranch || result.ExitSocketIndex < 0) break;
+            graph.AddEdge(prevBranchNodeId, prevBranchExitIdx, branchNode.Id, result.EntrySocketIndex);
 
-                connectionPos = result.WorldPosition + result.WorldRotation * sockets[result.ExitSocketIndex].LocalPosition;
-                connectionFwd = result.WorldRotation * sockets[result.ExitSocketIndex].LocalForward;
-                prevBranchNodeId = branchNode.Id;
-                prevBranchExitIdx = result.ExitSocketIndex;
-            }
+            if (isLastInBranch || result.ExitSocketIndex < 0) break;
+
+            connectionPos = result.WorldPosition + result.WorldRotation * sockets[result.ExitSocketIndex].LocalPosition;
+            connectionFwd = result.WorldRotation * sockets[result.ExitSocketIndex].LocalForward;
+            prevBranchNodeId = branchNode.Id;
+            prevBranchExitIdx = result.ExitSocketIndex;
         }
     }
 
@@ -271,25 +295,70 @@ public static class GraphGenerator
         int[] roomOrder = WeightedShuffledIndices(pool, rng);
         int attempts = Mathf.Min(roomOrder.Length, MaxRoomPickAttempts);
 
+        // Rooms whose MaxInstancesPerFloor is reached are deferred (no rng consumed), then tried in the same order
+        // only if nothing else fits. With every cap at 0 nothing is deferred, so the rng sequence is unchanged.
+        List<int> deferred = null;
         for (int r = 0; r < attempts; r++)
         {
             RoomDefinition room = pool[roomOrder[r]];
             if (room == null || room.RoomPrefab == null) continue;
 
-            SocketData[] sockets = SocketData.ExtractFromPrefab(room.RoomPrefab);
-            if (sockets.Length == 0) continue;
+            if (CapReached(room))
+            {
+                (deferred ??= new List<int>()).Add(r);
+                continue;
+            }
 
-            // Non-terminal rooms need at least 2 sockets (entry + exit)
-            if (!isTerminal && sockets.Length < 2) continue;
-
-            PlacementResult result = TryPlaceRoom(
-                room, sockets, connectionPos, connectionFwd,
+            PlacementResult result = TryPlaceCandidate(room, connectionPos, connectionFwd,
                 placedBounds, parentIndex, overlapMargin, rng, isTerminal);
-
             if (result.Success) return result;
         }
 
+        if (deferred != null)
+        {
+            foreach (int r in deferred)
+            {
+                PlacementResult result = TryPlaceCandidate(pool[roomOrder[r]], connectionPos, connectionFwd,
+                    placedBounds, parentIndex, overlapMargin, rng, isTerminal);
+                if (result.Success) return result;
+            }
+        }
+
         return new PlacementResult { Success = false };
+    }
+
+    /// <summary>One pool candidate: socket checks, then TryPlaceRoom; counts the placement on success.</summary>
+    private static PlacementResult TryPlaceCandidate(RoomDefinition room,
+        Vector3 connectionPos, Vector3 connectionFwd,
+        List<Bounds> placedBounds, int parentIndex, float overlapMargin,
+        System.Random rng, bool isTerminal)
+    {
+        SocketData[] sockets = SocketData.ExtractFromPrefab(room.RoomPrefab);
+        if (sockets.Length == 0) return new PlacementResult { Success = false };
+
+        // Non-terminal rooms need at least 2 sockets (entry + exit)
+        if (!isTerminal && sockets.Length < 2) return new PlacementResult { Success = false };
+
+        PlacementResult result = TryPlaceRoom(
+            room, sockets, connectionPos, connectionFwd,
+            placedBounds, parentIndex, overlapMargin, rng, isTerminal);
+        if (result.Success) CountPlacement(room);
+        return result;
+    }
+
+    /// <summary>Copies of each definition placed in the floor being generated (reset per GenerateOnce).</summary>
+    private static readonly Dictionary<RoomDefinition, int> placementCounts = new Dictionary<RoomDefinition, int>();
+
+    private static void CountPlacement(RoomDefinition room)
+    {
+        placementCounts.TryGetValue(room, out int n);
+        placementCounts[room] = n + 1;
+    }
+
+    private static bool CapReached(RoomDefinition room)
+    {
+        int cap = room.MaxInstancesPerFloor;
+        return cap > 0 && placementCounts.TryGetValue(room, out int n) && n >= cap;
     }
 
     /// <summary>
@@ -356,6 +425,13 @@ public static class GraphGenerator
     /// </summary>
     public static bool IsWalkable(SocketData socket) => Mathf.Abs(socket.LocalPosition.y) <= MaxSocketRise;
 
+    /// <summary>
+    /// An opt-in upper-level socket (ConnectionSocket.UpperLevel) above <see cref="MaxSocketRise"/>: only ever a branch
+    /// START from a placed room (the branch room enters through a floor-level socket), never an entry or a main-path
+    /// exit. Unflagged high sockets (edit_samuel_Room's door 13 m up a bare wall) stay unusable.
+    /// </summary>
+    public static bool IsElevated(SocketData socket) => socket.UpperLevel && socket.LocalPosition.y > MaxSocketRise;
+
     /// <summary>Index of a node's bounds in placedBounds (exclusion zones first, then one entry per node in id order).</summary>
     private static int BoundsIndex(ReliquaryGraph graph, List<Bounds> placedBounds, int nodeId)
     {
@@ -404,9 +480,15 @@ public static class GraphGenerator
         {
             bool any = false;
             Matrix4x4 toRoot = prefab.transform.worldToLocalMatrix;
+            var previewDoors = new List<Transform>();
+            foreach (var socket in prefab.GetComponentsInChildren<ConnectionSocket>(true))
+            {
+                var preview = socket.PreviewDoor;
+                if (preview) previewDoors.Add(preview);
+            }
             foreach (MeshFilter mf in prefab.GetComponentsInChildren<MeshFilter>(true))
             {
-                if (mf.sharedMesh == null) continue;
+                if (mf.sharedMesh == null || previewDoors.Exists(mf.transform.IsChildOf)) continue;
                 Bounds mb = mf.sharedMesh.bounds;
                 Matrix4x4 m = toRoot * mf.transform.localToWorldMatrix;
                 for (int i = 0; i < 8; i++)

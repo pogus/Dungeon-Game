@@ -19,6 +19,9 @@ public struct SocketData
     /// <summary>Socket type tag for compatibility matching.</summary>
     public ConnectionSocket.SocketType Type;
 
+    /// <summary>ConnectionSocket.UpperLevel: opt-in upper-level door (see GraphGenerator.IsElevated).</summary>
+    public bool UpperLevel;
+
     /// <summary>Extracts all socket data from a room prefab's ConnectionSocket components.</summary>
     public static SocketData[] ExtractFromPrefab(GameObject prefab)
     {
@@ -38,7 +41,8 @@ public struct SocketData
                 LocalPosition = root.InverseTransformPoint(socket.transform.position),
                 LocalForward = root.InverseTransformDirection(socket.transform.forward),
                 Side = socket.Side,
-                Type = socket.Type
+                Type = socket.Type,
+                UpperLevel = socket.UpperLevel
             };
         }
 

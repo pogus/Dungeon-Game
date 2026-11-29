@@ -290,16 +290,27 @@ public class PlayerController : NetworkBehaviour
         jumpInput.onSentData -= OnJumpSent;
     }
 
+    #if UNITY_EDITOR
+    [SerializeField, HideInInspector] private bool studioLocalPlay;
+    public void EnableStudioLocalPlay() => studioLocalPlay = true;
+    #else
+    private const bool studioLocalPlay = false;
+    #endif
+    private bool HasLocalInput => studioLocalPlay || isOwner;
+    internal bool CanDriveLocalInteractions => HasLocalInput;
+    private bool CanSimulate => HasLocalInput || isServer;
+    private bool studioRun;
+
     private void Update()
     {
         // Runs before every LateUpdate, so CameraFollow already sees this frame's target.
         ApplyVisualPose();
 
-        if (!isOwner) return;
+        if (!HasLocalInput) return;
 
         if (cameraTransform == null && Camera.main != null) cameraTransform = Camera.main.transform;
 
-        if (cameraTransform != null)
+        if (cameraTransform != null && !studioLocalPlay)
         {
             Vector3 f = cameraTransform.forward; f.y = 0; f.Normalize();
             Vector3 r = cameraTransform.right; r.y = 0; r.Normalize();
@@ -316,35 +327,40 @@ public class PlayerController : NetworkBehaviour
             if (Keyboard.current.dKey.isPressed) inp.x += 1;
         }
         if (TestMoveOverride.HasValue) inp = TestMoveOverride.Value;
-        moveInput.value = inp;
         ledgeMoveInput = inp; // SyncInput can reset before the physics step, turning A+Space into Space alone
-        runInput.value = TestMoveOverride.HasValue ? TestRunOverride
+        bool run = TestMoveOverride.HasValue ? TestRunOverride
                        : Keyboard.current != null && Keyboard.current.leftShiftKey.isPressed;
+        if (studioLocalPlay) studioRun = run;
+        else
+        {
+            moveInput.value = inp;
+            runInput.value = run;
+        }
 
         if (TestSuperSprintPressed || (Keyboard.current != null && Keyboard.current.digit1Key.wasPressedThisFrame))
         {
             TestSuperSprintPressed = false;
             superSprintOn = !superSprintOn;
         }
-        superSprintInput.value = superSprintOn; // set every frame: SyncInput resets each tick
+        if (!studioLocalPlay) superSprintInput.value = superSprintOn; // SyncInput resets each tick
 
         if (Keyboard.current != null && Keyboard.current.f2Key.wasPressedThisFrame) showAnimationHud = !showAnimationHud;
         if (Keyboard.current != null && Keyboard.current.f3Key.wasPressedThisFrame) { maxFootLift = 0f; maxLedgeOffset = 0f; }
 
         jumpHeld = TestJumpHeld || (Keyboard.current != null && Keyboard.current.spaceKey.isPressed);
-        jumpHeldInput.value = jumpHeld;
+        if (!studioLocalPlay) jumpHeldInput.value = jumpHeld;
         if (TestDropPressed) { TestDropPressed = false; dropFlag = true; }
-        if (TestJumpPressed && !jumpFlag) { TestJumpPressed = false; jumpFlag = true; jumpInput.value = true; }
+        if (TestJumpPressed && !jumpFlag) { TestJumpPressed = false; jumpFlag = true; if (!studioLocalPlay) jumpInput.value = true; }
         if (Keyboard.current != null && Keyboard.current.spaceKey.wasPressedThisFrame && !jumpFlag)
         {
             jumpFlag = true;
-            jumpInput.value = true;
+            if (!studioLocalPlay) jumpInput.value = true;
         }
     }
 
     private void FixedUpdate()
     {
-        if (!isOwner && !isServer) return;
+        if (!CanSimulate) return;
 
         Simulate();
         RecordFixedPose();
@@ -364,16 +380,16 @@ public class PlayerController : NetworkBehaviour
             // Prevent wall-slide state bleeding into traversal frames
             if (isWallSliding) isWallSliding = false;
 
-            traversalMotor.Tick(isOwner ? ledgeMoveInput : moveInput.value, jumpFlag, dropFlag);
+            traversalMotor.Tick(HasLocalInput ? ledgeMoveInput : moveInput.value, jumpFlag, dropFlag);
             jumpFlag = false;
             dropFlag = false;
             velocity = Vector3.zero;
             return;
         }
 
-        Vector2 ropeInput=isOwner?ledgeMoveInput:moveInput.value;
+        Vector2 ropeInput=HasLocalInput?ledgeMoveInput:moveInput.value;
         Vector3 ropeForward=cameraForward.value;ropeForward.y=0;ropeForward.Normalize();
-        if(isOwner&&cameraTransform){ropeForward=cameraTransform.forward;ropeForward.y=0;ropeForward.Normalize();}
+        if(HasLocalInput&&cameraTransform){ropeForward=cameraTransform.forward;ropeForward.y=0;ropeForward.Normalize();}
         Vector3 ropeDirection=ropeForward*ropeInput.y+Vector3.Cross(Vector3.up,ropeForward)*ropeInput.x;
         Vector3 ropeLaunch=Vector3.zero;
         if(ropeMotor.Tick(ropeInput,ropeDirection,velocity.y,jumpFlag,ref ropeLaunch))
@@ -418,7 +434,7 @@ public class PlayerController : NetworkBehaviour
         CheckGround();
         CheckWall();
         CheckLedge();
-        CheckEdgeWalkOff();
+        CheckEdgeWalkOff(ropeInput);
 
         // Buffer the press: a jump hit just before touching down still fires on landing.
         if (jumpFlag) { jumpBufferTimer = jumpBufferTime; jumpFlag = false; }
@@ -468,7 +484,7 @@ public class PlayerController : NetworkBehaviour
 
         // Only where this machine simulates; remote players are smoothed by NetworkTransform.
         // Skip if something moved the root outside FixedUpdate since the last step.
-        if (interpolateVisuals && isOwner && hasFixedPose && (rootPos - currFixedPos).sqrMagnitude < 1e-6f)
+        if (interpolateVisuals && HasLocalInput && hasFixedPose && (rootPos - currFixedPos).sqrMagnitude < 1e-6f)
         {
             float t = Mathf.Clamp01((Time.time - Time.fixedTime) / Time.fixedDeltaTime);
             drawPos = Vector3.Lerp(prevFixedPos, currFixedPos, t);
@@ -518,7 +534,7 @@ public class PlayerController : NetworkBehaviour
     {
         float target = 0f;
         bool active = false;
-        if (fitModelToLedge && (isOwner || isServer))
+        if (fitModelToLedge && CanSimulate)
         {
             var state = animator.GetCurrentAnimatorStateInfo(0);
             bool climbing = state.IsTag("LedgeClimb");
@@ -801,11 +817,12 @@ public class PlayerController : NetworkBehaviour
         }
     }
 
-    private void CheckEdgeWalkOff()
+    private void CheckEdgeWalkOff(Vector2 input)
     {
-        if (!enableLedgeClimb || !isGrounded || traversalMotor.IsActive || isWallSliding) return;
+        if (!enableLedgeClimb || !isGrounded || traversalMotor.IsActive || isWallSliding
+            || traversalMotor.IsInReleaseCooldown) return;
         if (runInput.value) return;
-        if (moveInput.value.sqrMagnitude < 0.1f) return;
+        if (input.sqrMagnitude < 0.1f) return;
 
         float edgeDist = controller.radius + 0.25f;
         Vector3 ahead = transform.position + transform.forward * edgeDist + Vector3.up * 0.1f;
@@ -820,7 +837,9 @@ public class PlayerController : NetworkBehaviour
         if (!string.IsNullOrEmpty(wallJumpTag) && !edgeWall.collider.CompareTag(wallJumpTag)) return;
 
         if (!Physics.Raycast(transform.position + Vector3.up * 0.15f, Vector3.down,
-                out RaycastHit topSurf, 0.3f, groundMask)) return;
+                out RaycastHit topSurf, 0.3f, groundMask, QueryTriggerInteraction.Ignore)) return;
+        // Walking off a platform can catch its lip. Sliding off a pitched roof should fall.
+        if (topSurf.normal.y < .94f) return;
 
         wallHit = edgeWall;
         wallNormal = edgeWall.normal;
@@ -835,7 +854,7 @@ public class PlayerController : NetworkBehaviour
 
     private void OnAnimatorMove()
     {
-        if (!isOwner && !isServer) return;
+        if (!CanSimulate) return;
         if (traversalMotor.IsActive || (ropeMotor&&ropeMotor.IsActive)) return;
     }
 
@@ -843,7 +862,7 @@ public class PlayerController : NetworkBehaviour
     {
         SteadyHead();
 
-        if (!isOwner && !isServer) return;
+        if (!CanSimulate) return;
 
         float target = traversalMotor.WantsIK ? 1f : 0f;
         ikWeight = Mathf.MoveTowards(ikWeight, target, Time.deltaTime * 8f);
@@ -882,11 +901,13 @@ public class PlayerController : NetworkBehaviour
     // Steers moveVelocity towards the input; ApplyGravity does the actual Move.
     private void HandleMovement()
     {
-        Vector2 input = moveInput.value;
+        Vector2 input = studioLocalPlay ? ledgeMoveInput : moveInput.value;
         Vector3 dir = Vector3.zero;
         if (input.sqrMagnitude >= 0.01f) dir = InputDirection(input);
 
-        float speed = !runInput.value ? walkSpeed : superSprintInput.value ? superSprintSpeed : runSpeed;
+        bool run = studioLocalPlay ? studioRun : runInput.value;
+        bool sprint = studioLocalPlay ? superSprintOn : superSprintInput.value;
+        float speed = !run ? walkSpeed : sprint ? superSprintSpeed : runSpeed;
 
         if (wallJumpLockTimer > 0f)
         {
@@ -918,7 +939,7 @@ public class PlayerController : NetworkBehaviour
         if (useCameraRelativeMovement)
         {
             Vector3 fwd, rgt;
-            if (isOwner && cameraTransform != null)
+            if (HasLocalInput && cameraTransform != null)
             {
                 fwd = cameraTransform.forward; fwd.y = 0; fwd.Normalize();
                 rgt = cameraTransform.right; rgt.y = 0; rgt.Normalize();
@@ -960,7 +981,7 @@ public class PlayerController : NetworkBehaviour
             {
                 float g = gravity;
                 if (velocity.y < 0f) g *= fallGravityMultiplier;
-                else if (jumpCanCut && !(isOwner ? jumpHeld : jumpHeldInput.value)) g *= jumpReleaseGravityMultiplier;
+                else if (jumpCanCut && !(HasLocalInput ? jumpHeld : jumpHeldInput.value)) g *= jumpReleaseGravityMultiplier;
                 velocity.y = Mathf.Max(velocity.y + g * Time.fixedDeltaTime, -maxFallSpeed);
             }
         }
@@ -1003,7 +1024,7 @@ public class PlayerController : NetworkBehaviour
     {
         // NetworkAnimator (owner-auth) carries these to everyone else; writing them on a remote
         // copy would fight the synced values.
-        if (!isOwner) return;
+        if (!HasLocalInput) return;
 
         float speed = moveVelocity.magnitude;
         animator.SetFloat(HashSpeed, speed, 0.05f, Time.deltaTime);

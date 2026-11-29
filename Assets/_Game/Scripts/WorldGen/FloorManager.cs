@@ -43,9 +43,14 @@ public class FloorManager : MonoBehaviour
     private ReliquaryGraph currentGraph;
     private List<GameObject> placedRooms = new List<GameObject>();
     private Transform roomsContainer;
+    private GeneratedRoomDoor[] doors = System.Array.Empty<GeneratedRoomDoor>();
+    public GeneratedRoomDoor GetGeneratedDoor(int edgeIndex) =>
+        edgeIndex >= 0 && edgeIndex < doors.Length ? doors[edgeIndex] : null;
 
     /// <summary>The current generated graph, if any.</summary>
     public ReliquaryGraph CurrentGraph => currentGraph;
+    internal GameObject GetPlacedRoom(int index) =>
+        index >= 0 && index < placedRooms.Count ? placedRooms[index] : null;
 
     /// <summary>Whether a floor is currently generated.</summary>
     public bool HasGeneratedFloor => currentGraph != null && placedRooms.Count > 0;
@@ -123,7 +128,21 @@ public class FloorManager : MonoBehaviour
         }
 
         // Instantiate room prefabs at computed positions
-        placedRooms = RoomPlacer.PlaceRooms(currentGraph, roomsContainer);
+        placedRooms = RoomPlacer.PlaceRooms(currentGraph, roomsContainer, config.SurfaceTheme);
+        foreach (var room in placedRooms)
+        {
+            if (!room) continue;
+            foreach (var socket in room.GetComponentsInChildren<ConnectionSocket>(true))
+            {
+                // The room editor used this child for legacy socket-door previews.
+                var legacyDoor = socket.PreviewDoor;
+                if (legacyDoor) legacyDoor.gameObject.SetActive(false);
+            }
+            foreach (var renderer in room.GetComponentsInChildren<Renderer>(true))
+                if (renderer.name.StartsWith("DoorFrame_", System.StringComparison.Ordinal))
+                    renderer.enabled = false;
+        }
+        PlaceConnectedDoors(config);
 
         for (int i = 0; i < currentGraph.Nodes.Count && i < placedRooms.Count; i++)
         {
@@ -146,6 +165,105 @@ public class FloorManager : MonoBehaviour
     private const float SealHeight = 4.0f;  // DoorHeight
     private const float SealDepth = 0.5f;   // WallThickness
     private static Material sealMaterial;
+
+    private void PlaceConnectedDoors(FloorConfig config)
+    {
+        doors = new GeneratedRoomDoor[currentGraph.Edges.Count];
+        bool[] lockedEdges = ComputeVaultLocks(currentGraph, config, TeamKeyring.VaultKey, out int keySources, out int reachableKeys);
+        LockedVaultDoors = 0;
+        foreach (bool l in lockedEdges) if (l) LockedVaultDoors++;
+        KeySourceRooms = keySources;
+        if (LockedVaultDoors > 0 || keySources > 0)
+            Debug.Log($"[FloorManager] Vault doors locked: {LockedVaultDoors} (vault-key rooms {keySources}, reachable {reachableKeys}).");
+        for (int i = 0; i < doors.Length; i++)
+        {
+            var edge = currentGraph.Edges[i];
+            if (!edge.IsActive) continue;
+            var source = currentGraph.Nodes[edge.SourceNodeId];
+            var target = currentGraph.Nodes[edge.TargetNodeId];
+            Vector3 outward = source.GetSocketWorldForward(edge.SourceSocketIndex);
+            outward.y = 0f;
+            var root = new GameObject($"ConnectedDoor_{i}");
+            root.transform.SetParent(roomsContainer, false);
+            root.transform.SetPositionAndRotation(source.GetSocketWorldPosition(edge.SourceSocketIndex),
+                Quaternion.LookRotation(outward));
+            doors[i] = root.AddComponent<GeneratedRoomDoor>();
+            doors[i].Build(this, i, config.SurfaceTheme, lockedEdges[i] ? TeamKeyring.VaultKey : null);
+        }
+    }
+
+    /// <summary>Locked vault doors on the last generated floor (0 when the floor has no reachable key source).</summary>
+    public int LockedVaultDoors { get; private set; }
+    /// <summary>Rooms on the last generated floor whose prefab holds a <see cref="VaultKeyReward"/> for the vault key.</summary>
+    public int KeySourceRooms { get; private set; }
+
+    /// <summary>
+    /// Which edges get a locked vault door. Pure function of graph + config + room prefabs (same on every machine;
+    /// never touches the generator RNG, so layouts are unchanged). Rule: a dead-end Vault room's door is locked with
+    /// <paramref name="key"/> ONLY when the floor has a room granting that key (VaultKeyReward) reachable from the start
+    /// room without passing a locked door. A vault that itself holds the key is never locked. Otherwise nothing is locked,
+    /// so there is never a door that cannot be opened.
+    /// </summary>
+    public static bool[] ComputeVaultLocks(ReliquaryGraph graph, FloorConfig config, string key,
+        out int keySources, out int reachableKeys)
+    {
+        keySources = reachableKeys = 0;
+        var locked = new bool[graph != null ? graph.Edges.Count : 0];
+        if (graph == null || config == null || !config.LockDeadEndVaults || !config.StartRoom || !config.EndRoom) return locked;
+        int nodeCount = graph.Nodes.Count;
+        var degrees = new int[nodeCount];
+        foreach (var edge in graph.Edges)
+        {
+            if (!edge.IsActive) continue;
+            degrees[edge.SourceNodeId]++;
+            degrees[edge.TargetNodeId]++;
+        }
+        bool IsVaultEnd(GraphNode node) => degrees[node.Id] == 1 && node.Room &&
+            node.Room != config.StartRoom && node.Room != config.EndRoom &&
+            node.Room.RoomTags != null && System.Array.IndexOf(node.Room.RoomTags, RoomTag.Vault) >= 0;
+
+        var holdsKey = new bool[nodeCount];
+        foreach (var node in graph.Nodes)
+            if (node.Room && VaultKeyReward.PrefabGrants(node.Room.RoomPrefab, key)) { holdsKey[node.Id] = true; keySources++; }
+
+        bool any = false;
+        for (int i = 0; i < locked.Length; i++)
+        {
+            var edge = graph.Edges[i];
+            if (!edge.IsActive) continue;
+            var source = graph.Nodes[edge.SourceNodeId];
+            var target = graph.Nodes[edge.TargetNodeId];
+            bool sourceVault = IsVaultEnd(source), targetVault = IsVaultEnd(target);
+            if (!sourceVault && !targetVault) continue;
+            if ((sourceVault && holdsKey[source.Id]) || (targetVault && holdsKey[target.Id])) continue; // key inside: keep open
+            locked[i] = any = true;
+        }
+        if (!any) return locked;
+
+        // Reachability from the start room through unlocked doors only.
+        int start = -1;
+        foreach (var node in graph.Nodes) if (node.Room == config.StartRoom) { start = node.Id; break; }
+        if (start < 0 && nodeCount > 0) start = 0;
+        var seen = new bool[nodeCount];
+        var queue = new Queue<int>();
+        if (start >= 0) { seen[start] = true; queue.Enqueue(start); }
+        while (queue.Count > 0)
+        {
+            int n = queue.Dequeue();
+            if (holdsKey[n]) reachableKeys++;
+            for (int i = 0; i < locked.Length; i++)
+            {
+                var edge = graph.Edges[i];
+                if (!edge.IsActive || locked[i]) continue;
+                int other = edge.SourceNodeId == n ? edge.TargetNodeId : edge.TargetNodeId == n ? edge.SourceNodeId : -1;
+                if (other < 0 || seen[other]) continue;
+                seen[other] = true;
+                queue.Enqueue(other);
+            }
+        }
+        if (reachableKeys == 0) System.Array.Clear(locked, 0, locked.Length);
+        return locked;
+    }
 
     private void SealUnusedSockets()
     {
@@ -172,7 +290,9 @@ public class FloorManager : MonoBehaviour
                 seal.transform.SetPositionAndRotation(pos - fwd.normalized * (SealDepth * 0.5f) + Vector3.up * (SealHeight * 0.5f),
                     Quaternion.LookRotation(fwd.normalized));
                 seal.transform.localScale = new Vector3(SealWidth, SealHeight, SealDepth);
-                if (sealMaterial != null) seal.GetComponent<Renderer>().sharedMaterial = sealMaterial;
+                var theme = ActiveConfig.SurfaceTheme;
+                var wall = theme && theme.wall ? theme.wall : sealMaterial;
+                if (wall) seal.GetComponent<Renderer>().sharedMaterial = wall;
                 sealedCount++;
             }
         }
@@ -191,6 +311,9 @@ public class FloorManager : MonoBehaviour
         }
 
         currentGraph = null;
+        doors = System.Array.Empty<GeneratedRoomDoor>();
+        LockedVaultDoors = KeySourceRooms = 0;
+        TeamKeyring.ResetLocal(); // offline keys belong to the floor (networked ones are keyed by the floor serial)
         placedRooms.Clear();
         StartRoomInstance = null;
         EndRoomInstance = null;

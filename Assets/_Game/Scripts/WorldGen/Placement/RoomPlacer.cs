@@ -13,7 +13,7 @@ public static class RoomPlacer
     /// <param name="graph">The generated graph with room assignments and positions.</param>
     /// <param name="parent">Parent transform for all placed rooms.</param>
     /// <returns>List of instantiated room GameObjects in node order.</returns>
-    public static List<GameObject> PlaceRooms(ReliquaryGraph graph, Transform parent)
+    public static List<GameObject> PlaceRooms(ReliquaryGraph graph, Transform parent, RoomSurfaceTheme theme = null)
     {
         List<GameObject> placed = new List<GameObject>();
 
@@ -36,6 +36,10 @@ public static class RoomPlacer
             );
 
             instance.name = $"Room_{node.Id}_{node.Room.RoomName}";
+            if (theme) theme.Apply(instance);
+            var actions = instance.GetComponentsInChildren<TempleRoomAction>(true);
+            for (int action = 0; action < actions.Length; action++)
+                actions[action].Bind(i, action);
             placed.Add(instance);
         }
 

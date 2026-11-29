@@ -38,7 +38,12 @@ public static class WorldGenAuditV9
             var c = AssetDatabase.LoadAssetAtPath<FloorConfig>($"Assets/_Game/Levels/Level0{i}_FloorConfig.asset");
             if (c != null) configs.Add(c);
         }
+        return RunConfigs(configs, tag, seedsPerLevel, ReportDir);
+    }
 
+    internal static string RunConfigs(IReadOnlyList<FloorConfig> configs, string tag, int seedsPerLevel, string reportDir)
+    {
+        if (EditorApplication.isPlaying) return "stop Play first";
         Scene active = SceneManager.GetActiveScene();
         Scene temp = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
         SceneManager.SetActiveScene(temp); // generated objects are created in the active scene first
@@ -55,9 +60,10 @@ public static class WorldGenAuditV9
         so.ApplyModifiedPropertiesWithoutUndo();
 
         var rows = new StringBuilder();
-        rows.AppendLine("level,seed,rooms,edges,hasEnd,reachable,overlapsConnected,overlapsOther,maxDepth,socketsUsed,socketsSealed,badSockets,wallHoles,detail");
+        rows.AppendLine("level,seed,rooms,edges,hasEnd,reachable,overlapsConnected,overlapsOther,maxDepth,socketsUsed,socketsSealed,badSockets,wallHoles,upperUsed,upperSealed,upperRequired,detail");
         var kinds = new Dictionary<string, int>();
         int floors = 0, overlapC = 0, overlapO = 0, floorsWithOverlap = 0, bad = 0, holes = 0, noEnd = 0, unreachable = 0;
+        int upperUsed = 0, upperSealed = 0, upperRequired = 0, floorsUpperUsed = 0;
         float maxDepth = 0f;
         bool logWas = Debug.unityLogger.logEnabled;
         try
@@ -78,10 +84,13 @@ public static class WorldGenAuditV9
                     bad += r.badSockets; holes += r.wallHoles;
                     if (!r.hasEnd) noEnd++;
                     if (!r.reachable) unreachable++;
+                    upperUsed += r.upperUsed; upperSealed += r.upperSealed; if (r.upperUsed > 0) floorsUpperUsed++;
+                    if (r.reachable && !r.reachableWithoutUpper) upperRequired++;
                     rows.Append(li + 1).Append(',').Append(seed).Append(',').Append(r.rooms).Append(',').Append(r.edges).Append(',')
                         .Append(r.hasEnd).Append(',').Append(r.reachable).Append(',').Append(r.overlapC).Append(',').Append(r.overlapO).Append(',')
                         .Append(F(r.maxDepth)).Append(',').Append(r.used).Append(',').Append(r.sealedN).Append(',').Append(r.badSockets).Append(',')
-                        .Append(r.wallHoles).Append(',').Append(r.detail.Replace(',', ';')).AppendLine();
+                        .Append(r.wallHoles).Append(',').Append(r.upperUsed).Append(',').Append(r.upperSealed).Append(',')
+                        .Append(r.reachable && !r.reachableWithoutUpper).Append(',').Append(r.detail.Replace(',', ';')).AppendLine();
                 }
             }
         }
@@ -103,18 +112,23 @@ public static class WorldGenAuditV9
         sum.AppendLine("wallHolesToVoid," + holes);
         sum.AppendLine("floorsWithoutEndRoom," + noEnd);
         sum.AppendLine("floorsStartNotReachingEnd," + unreachable);
+        sum.AppendLine("upperSocketsUsed," + upperUsed);
+        sum.AppendLine("upperSocketsSealed," + upperSealed);
+        sum.AppendLine("floorsUsingAnUpperSocket," + floorsUpperUsed);
+        sum.AppendLine("floorsWhoseMainPathNeedsAnUpperSocket," + upperRequired);
         foreach (var kv in kinds) sum.AppendLine("pair:" + kv.Key + "," + kv.Value);
-        Directory.CreateDirectory(ReportDir);
-        File.WriteAllText(ReportDir + "/floors_" + tag + ".csv", rows.ToString());
-        File.WriteAllText(ReportDir + "/summary_" + tag + ".csv", sum.ToString());
+        Directory.CreateDirectory(reportDir);
+        File.WriteAllText(reportDir + "/floors_" + tag + ".csv", rows.ToString());
+        File.WriteAllText(reportDir + "/summary_" + tag + ".csv", sum.ToString());
         return $"floors {floors}, with overlap {floorsWithOverlap}, overlap pairs connected {overlapC} other {overlapO}, max depth {F(maxDepth)} m, " +
-               $"bad sockets {bad}, wall holes {holes}, no end {noEnd}, unreachable {unreachable} -> {ReportDir}/summary_{tag}.csv";
+               $"bad sockets {bad}, wall holes {holes}, no end {noEnd}, unreachable {unreachable}, " +
+               $"upper used {upperUsed} sealed {upperSealed} (floors using one {floorsUpperUsed}), main path needs upper {upperRequired} -> {reportDir}/summary_{tag}.csv";
     }
 
     class FloorResult
     {
-        public int rooms, edges, overlapC, overlapO, used, sealedN, badSockets, wallHoles;
-        public bool hasEnd, reachable;
+        public int rooms, edges, overlapC, overlapO, used, sealedN, badSockets, wallHoles, upperUsed, upperSealed;
+        public bool hasEnd, reachable, reachableWithoutUpper;
         public float maxDepth;
         public string detail = "";
     }
@@ -133,6 +147,40 @@ public static class WorldGenAuditV9
         var container = fm.transform.Find("_GeneratedRooms");
         if (g == null || container == null) { res.detail = "no graph"; return res; }
         res.rooms = g.Nodes.Count; res.edges = g.Edges.Count;
+        var doors = container.GetComponentsInChildren<GeneratedRoomDoor>();
+        int activeEdges = 0;
+        for (int i = 0; i < g.Edges.Count; i++)
+        {
+            var edge = g.Edges[i];
+            if (!edge.IsActive) continue;
+            activeEdges++;
+            var door = fm.GetGeneratedDoor(i);
+            Vector3 socket = g.Nodes[edge.SourceNodeId].GetSocketWorldPosition(edge.SourceSocketIndex);
+            var collider = door ? door.GetComponent<BoxCollider>() : null;
+            if (!collider || !collider.enabled || collider.isTrigger ||
+                (door.transform.position - socket).sqrMagnitude > .0001f ||
+                !collider.Raycast(new Ray(socket + Vector3.up - door.transform.forward, door.transform.forward), out _, 2f))
+            {
+                res.badSockets++;
+                res.detail += $"edge {i} has no fitted closed door; ";
+            }
+        }
+        // Multi-level rule: an edge leaves through a floor-level or an opt-in upper-level socket and always ENTERS
+        // its target through a floor-level socket; an unflagged high socket is never connected.
+        foreach (var e in g.Edges)
+        {
+            var ss = g.Nodes[e.SourceNodeId].Sockets[e.SourceSocketIndex];
+            var ts = g.Nodes[e.TargetNodeId].Sockets[e.TargetSocketIndex];
+            if (!GraphGenerator.IsWalkable(ss) && !GraphGenerator.IsElevated(ss)) { res.badSockets++; res.detail += "edge from unflagged high socket; "; }
+            if (!GraphGenerator.IsWalkable(ts)) { res.badSockets++; res.detail += "edge enters through a high socket; "; }
+        }
+        if (doors.Length != activeEdges)
+        {
+            res.badSockets++;
+            res.detail += $"expected {activeEdges} doors, found {doors.Length}; ";
+        }
+        foreach (var door in doors) door.SetAuditOpen();
+        Physics.SyncTransforms();
 
         // Room instances by node id, seals by node id (SealedDoor_{node}_{socket}).
         var roomGo = new Dictionary<int, Transform>();
@@ -189,9 +237,11 @@ public static class WorldGenAuditV9
                 Vector3 p = node.GetSocketWorldPosition(s);
                 Vector3 f = node.GetSocketWorldForward(s); f.y = 0f; f.Normalize();
                 Vector3 inside = p - f * 1.0f + Vector3.up * 1.0f;
+                bool upper = GraphGenerator.IsElevated(node.Sockets[s]);
                 if (partner.TryGetValue(Key(node.Id, s), out long other))
                 {
                     res.used++;
+                    if (upper) res.upperUsed++;
                     var on = g.Nodes[(int)(other >> 20)];
                     int os = (int)(other & 0xFFFFF);
                     Vector3 op = on.GetSocketWorldPosition(os);
@@ -208,6 +258,7 @@ public static class WorldGenAuditV9
                 else
                 {
                     res.sealedN++;
+                    if (upper) res.upperSealed++;
                     bool hit = Physics.Raycast(inside, f, out RaycastHit h, 1.1f, ~0, QueryTriggerInteraction.Ignore);
                     if (!hit) { res.badSockets++; if (res.detail.Length < 600) res.detail += "socket " + node.Room.name + "#" + node.Id + "." + s + " unused and OPEN; "; }
                 }
@@ -222,6 +273,10 @@ public static class WorldGenAuditV9
             if (floor == null) continue;
             Vector3 half = new Vector3(Mathf.Abs(floor.localScale.x), 0f, Mathf.Abs(floor.localScale.z)) * 0.5f;
             Vector3 fc = floor.localPosition; // local to the room
+            var heights = new List<float> { 1.0f };
+            foreach (var sk in node.Sockets)
+                if (GraphGenerator.IsElevated(sk) && !heights.Contains(sk.LocalPosition.y + 1.0f)) heights.Add(sk.LocalPosition.y + 1.0f);
+            foreach (float probeY in heights)
             for (int side = 0; side < 4; side++)
             {
                 Vector3 n = side == 0 ? Vector3.forward : side == 1 ? Vector3.back : side == 2 ? Vector3.right : Vector3.left;
@@ -230,14 +285,14 @@ public static class WorldGenAuditV9
                 float edge = Mathf.Abs(Vector3.Dot(n, half));
                 for (float u = -len * 0.5f + 0.6f; u <= len * 0.5f - 0.6f; u += 0.5f)
                 {
-                    Vector3 lp = new Vector3(fc.x, 0f, fc.z) + n * (edge - 0.8f) + t * u + Vector3.up * 1.0f;
+                    Vector3 lp = new Vector3(fc.x, 0f, fc.z) + n * (edge - 0.8f) + t * u + Vector3.up * probeY;
                     Vector3 wp = room.TransformPoint(lp);
                     Vector3 wd = room.TransformDirection(n);
                     if (Physics.Raycast(wp, wd, out RaycastHit h, 2.0f, ~0, QueryTriggerInteraction.Ignore)) continue;
                     // Open: fine only when it is a connected doorway (floor beyond).
                     if (Physics.Raycast(wp + wd * 1.8f + Vector3.up * 0.2f, Vector3.down, 2.0f, ~0, QueryTriggerInteraction.Ignore)) continue;
                     res.wallHoles++;
-                    if (res.detail.Length < 600) res.detail += "hole " + room.name + " side " + side + " u" + F(u) + "/" + F(len) + "; ";
+                    if (res.detail.Length < 600) res.detail += "hole " + room.name + " y" + F(probeY) + " side " + side + " u" + F(u) + "/" + F(len) + "; ";
                 }
             }
         }
@@ -265,6 +320,21 @@ public static class WorldGenAuditV9
                 }
             }
             res.reachable = seen[end];
+            // Same search with every edge through an upper-level socket removed: the main path must never need one.
+            var seen2 = new bool[g.Nodes.Count];
+            var q2 = new Queue<int>(); q2.Enqueue(start); seen2[start] = true;
+            while (q2.Count > 0)
+            {
+                int c = q2.Dequeue();
+                foreach (var e in g.Edges)
+                {
+                    if (GraphGenerator.IsElevated(g.Nodes[e.SourceNodeId].Sockets[e.SourceSocketIndex]) ||
+                        GraphGenerator.IsElevated(g.Nodes[e.TargetNodeId].Sockets[e.TargetSocketIndex])) continue;
+                    int o = e.SourceNodeId == c ? e.TargetNodeId : e.TargetNodeId == c ? e.SourceNodeId : -1;
+                    if (o >= 0 && !seen2[o]) { seen2[o] = true; q2.Enqueue(o); }
+                }
+            }
+            res.reachableWithoutUpper = seen2[end];
         }
         return res;
     }

@@ -150,10 +150,9 @@ public class RoomCreatorWindow : EditorWindow
             EditorGUILayout.HelpBox("A room needs at least one door.", MessageType.Warning);
 
         EditorGUILayout.HelpBox(
-            "Door prefabs are spawned as children of their socket.\n" +
-            "Design them with the pivot at the base — they sit at the socket position,\n" +
-            "which is the bottom of the opening. Sockets (and their doors) can be moved\n" +
-            "up/down and left/right in the RoomShell editor after creation.",
+            "A generated floor installs one themed door per connected pair of sockets.\n" +
+            "The optional preview prefab sits at the base of the socket for standalone review. " +
+            "Move sockets in the RoomShell editor after creation.",
             MessageType.None);
 
         EditorGUILayout.Space(4);
@@ -166,7 +165,9 @@ public class RoomCreatorWindow : EditorWindow
         if (enabled)
         {
             EditorGUI.indentLevel++;
-            prefab = (GameObject)EditorGUILayout.ObjectField("Door Prefab", prefab, typeof(GameObject), false);
+            prefab = (GameObject)EditorGUILayout.ObjectField(
+                new GUIContent("Preview Door", "Generated floors install one themed door when this socket connects."),
+                prefab, typeof(GameObject), false);
             EditorGUI.indentLevel--;
         }
         else
@@ -208,7 +209,17 @@ public class RoomCreatorWindow : EditorWindow
         EditorGUI.BeginDisabledGroup(!hasName || !hasDoors);
         if (GUILayout.Button("Create Room", GUILayout.Height(36)))
         {
-            CreateRoom();
+            var doors = ResolveDoors();
+            CreateRoomAsset(new RoomSpec
+            {
+                name = roomName, width = customWidth, depth = customDepth, height = roomHeight,
+                north = doors[0], south = doors[1], east = doors[2], west = doors[3],
+                northDoor = doorPrefabNorth, southDoor = doorPrefabSouth,
+                eastDoor = doorPrefabEast, westDoor = doorPrefabWest,
+                tag = primaryTag, difficultyTier = difficultyTier,
+                canRotate = canRotate, canPhase = canPhase, canInvertGravity = canInvertGravity,
+                floorMaterial = floorMaterial, wallMaterial = wallMaterial
+            }, RoomsFolderPath, true);
         }
         EditorGUI.EndDisabledGroup();
     }
@@ -222,6 +233,9 @@ public class RoomCreatorWindow : EditorWindow
         public RoomTag tag;
         public int difficultyTier;
         public Material floorMaterial, wallMaterial;
+        public GameObject northDoor, southDoor, eastDoor, westDoor;
+        public bool canRotate, canPhase, canInvertGravity;
+        public RoomDefinition template;
     }
 
     /// <summary>
@@ -229,6 +243,9 @@ public class RoomCreatorWindow : EditorWindow
     /// Create Room button does. Returns the definition.
     /// </summary>
     public static RoomDefinition CreateRoomAsset(RoomSpec spec)
+        => CreateRoomAsset(spec, RoomsFolderPath);
+
+    public static RoomDefinition CreateRoomAsset(RoomSpec spec, string destination, bool interactive = false)
     {
         var w = CreateInstance<RoomCreatorWindow>();
         try
@@ -242,20 +259,23 @@ public class RoomCreatorWindow : EditorWindow
             w.difficultyTier = spec.difficultyTier;
             w.floorMaterial = spec.floorMaterial;
             w.wallMaterial = spec.wallMaterial;
-            return w.CreateRoom(false);
+            w.doorPrefabNorth = spec.northDoor; w.doorPrefabSouth = spec.southDoor;
+            w.doorPrefabEast = spec.eastDoor; w.doorPrefabWest = spec.westDoor;
+            w.canRotate = spec.canRotate; w.canPhase = spec.canPhase; w.canInvertGravity = spec.canInvertGravity;
+            return w.CreateRoom(destination, interactive, spec.template);
         }
         finally { DestroyImmediate(w); }
     }
 
-    private RoomDefinition CreateRoom(bool interactive = true)
+    private RoomDefinition CreateRoom(string destination, bool interactive, RoomDefinition template)
     {
-        EnsureFolderExists(RoomsFolderPath);
-        string definitionsPath = Path.Combine(RoomsFolderPath, DefinitionSubFolder);
+        EnsureFolderExists(destination);
+        string definitionsPath = destination + "/" + DefinitionSubFolder;
         EnsureFolderExists(definitionsPath);
 
         string safeName = roomName.Replace(" ", "_");
         string prefabName = $"{safeName}_Room";
-        string prefabPath = Path.Combine(RoomsFolderPath, $"{prefabName}.prefab");
+        string prefabPath = destination + $"/{prefabName}.prefab";
 
         if (interactive && File.Exists(prefabPath))
         {
@@ -275,42 +295,51 @@ public class RoomCreatorWindow : EditorWindow
         bool hasWest = doors[3];
 
         // Build room hierarchy
-        GameObject root = new GameObject(prefabName);
+        GameObject root = template
+            ? (GameObject)PrefabUtility.InstantiatePrefab(template.RoomPrefab)
+            : new GameObject(prefabName);
+        root.name = prefabName;
 
-        // Floor
-        GameObject floor = CreateFloor(root.transform);
+        if (template)
+            PrefabUtility.UnpackPrefabInstance(root, PrefabUnpackMode.OutermostRoot, InteractionMode.AutomatedAction);
+        else
+        {
+            CreateFloor(root.transform);
+            GameObject wallsParent = CreateChild(root.transform, "Walls");
+            GameObject socketsParent = CreateChild(root.transform, "Sockets");
 
-        // Walls and sockets
-        GameObject wallsParent = CreateChild(root.transform, "Walls");
-        GameObject socketsParent = CreateChild(root.transform, "Sockets");
+            CreateWall(wallsParent.transform, socketsParent.transform,
+                ConnectionSocket.WallSide.North, hasNorth, doorPrefabNorth);
+            CreateWall(wallsParent.transform, socketsParent.transform,
+                ConnectionSocket.WallSide.South, hasSouth, doorPrefabSouth);
+            CreateWall(wallsParent.transform, socketsParent.transform,
+                ConnectionSocket.WallSide.East, hasEast, doorPrefabEast);
+            CreateWall(wallsParent.transform, socketsParent.transform,
+                ConnectionSocket.WallSide.West, hasWest, doorPrefabWest);
 
-        CreateWall(wallsParent.transform, socketsParent.transform,
-            ConnectionSocket.WallSide.North, hasNorth, doorPrefabNorth);
-        CreateWall(wallsParent.transform, socketsParent.transform,
-            ConnectionSocket.WallSide.South, hasSouth, doorPrefabSouth);
-        CreateWall(wallsParent.transform, socketsParent.transform,
-            ConnectionSocket.WallSide.East, hasEast, doorPrefabEast);
-        CreateWall(wallsParent.transform, socketsParent.transform,
-            ConnectionSocket.WallSide.West, hasWest, doorPrefabWest);
-
-        // Organizer nodes for the designer
-        CreateChild(root.transform, "Props");
-        CreateChild(root.transform, "Hazards");
-        CreateChild(root.transform, "Lighting");
-
-        // Ceiling placeholder
-        CreateCeiling(root.transform);
+            CreateChild(root.transform, "Props");
+            CreateChild(root.transform, "Hazards");
+            CreateChild(root.transform, "Lighting");
+            CreateCeiling(root.transform);
+        }
 
         // Save prefab
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
         DestroyImmediate(root);
 
         // Create RoomDefinition ScriptableObject
-        string definitionAssetPath = Path.Combine(definitionsPath, $"{prefabName}_Def.asset");
+        string definitionAssetPath = definitionsPath + $"/{prefabName}_Def.asset";
         RoomDefinition definition = CreateOrLoadDefinition(definitionAssetPath);
-        SetDefinitionValues(definition, prefab);
+        if (template)
+        {
+            EditorUtility.CopySerialized(template, definition);
+            var copy = new SerializedObject(definition);
+            copy.FindProperty("roomPrefab").objectReferenceValue = prefab;
+            copy.ApplyModifiedPropertiesWithoutUndo();
+        }
+        else SetDefinitionValues(definition, prefab);
         EditorUtility.SetDirty(definition);
-        AssetDatabase.SaveAssets();
+        AssetDatabase.SaveAssetIfDirty(definition);
         AssetDatabase.Refresh();
 
         // Select and ping the new prefab
@@ -320,8 +349,8 @@ public class RoomCreatorWindow : EditorWindow
             EditorGUIUtility.PingObject(prefab);
         }
 
-        int doorCount = CountDoors(doors);
-        Debug.Log($"[RoomCreator] Created '{prefabName}' ({customWidth}x{customDepth}m, " +
+        int doorCount = template ? prefab.GetComponentsInChildren<ConnectionSocket>().Length : CountDoors(doors);
+        Debug.Log($"[RoomCreator] Created '{prefabName}' ({definition.RoomWidth}x{definition.RoomDepth}m, " +
                   $"{doorCount} door(s)) at {prefabPath}");
         Debug.Log($"[RoomCreator] Definition saved at {definitionAssetPath}");
         if (interactive) Debug.Log("[RoomCreator] Open the prefab to start designing the interior.");

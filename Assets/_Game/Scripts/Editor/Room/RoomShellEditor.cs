@@ -126,7 +126,8 @@ public class RoomShellEditor : Editor
             SerializedProperty doorProp = socketSO.FindProperty("doorPrefab");
 
             EditorGUI.BeginChangeCheck();
-            EditorGUILayout.PropertyField(doorProp, new GUIContent("Door Prefab"));
+            EditorGUILayout.PropertyField(doorProp, new GUIContent("Preview Door",
+                "Generated floors install one themed door at the connection."));
             if (EditorGUI.EndChangeCheck())
             {
                 socketSO.ApplyModifiedProperties();

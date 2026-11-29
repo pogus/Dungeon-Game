@@ -10,6 +10,16 @@ public class FloorConfig : ScriptableObject
     [Header("Room Pool")]
     [Tooltip("Available room definitions for this floor. The generator picks from this pool.")]
     [SerializeField] private RoomDefinition[] roomPool;
+    [SerializeField] private RoomSurfaceTheme surfaceTheme;
+    public RoomSurfaceTheme SurfaceTheme => surfaceTheme;
+
+    [Header("Generated Doors")]
+    [Tooltip("Lock doors leading into optional dead-end vaults. Main routes stay accessible.")]
+    [SerializeField] private bool lockDeadEndVaults = true;
+    [Tooltip("Editor Play Mode only. Allow E to unlock generated doors without a key.")]
+    [SerializeField] private bool testUnlockDoors;
+    public bool LockDeadEndVaults => lockDeadEndVaults;
+    internal bool TestUnlockDoors => Application.isEditor && testUnlockDoors;
 
     [Header("Fixed Start / End (level flow)")]
     [Tooltip("Optional fixed first room (the green arrival room). Its single socket becomes the exit into the floor. " +

@@ -47,7 +47,7 @@ public class DoorInteractor : MonoBehaviour
             nextPlayerSearch = Time.unscaledTime + 0.5f;
             player = null;
             foreach (var pc in FindObjectsByType<PlayerController>(FindObjectsSortMode.None))
-                if (pc.isOwner) { player = pc.transform; break; }
+                if (pc.CanDriveLocalInteractions) { player = pc.transform; break; }
         }
 
         // Offline / editor test with no spawned player: measure from the camera.
@@ -61,6 +61,7 @@ public class DoorInteractor : MonoBehaviour
         float bestDist = float.MaxValue;
         foreach (var i in all)
         {
+            if (i is GeneratedRoomDoor door && !door.CanReach(origin)) continue;
             Vector3 to = i.InteractPoint - origin;
             if (Mathf.Abs(to.y) > 3f) continue;
             to.y = 0f;

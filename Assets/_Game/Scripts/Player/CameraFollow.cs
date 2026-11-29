@@ -47,6 +47,7 @@ public class CameraFollow : MonoBehaviour
     private Vector3 positionVelocity;
     private float zoomVelocity;
     private PlayerController player;
+    private Camera viewCamera;
     private float anchorY;        // height the camera wants to follow (dead zone applied)
     private float followY;        // smoothed anchorY - used for BOTH position and look-at
     private float followYVelocity;
@@ -57,6 +58,14 @@ public class CameraFollow : MonoBehaviour
     public void TestSetLook(float yaw, float pitch) { rotationY = yaw; rotationX = pitch; }
 
     private bool snapNext;
+#if UNITY_EDITOR
+    public void ConfigureStudioDistance(float distance)
+    {
+        defaultDistance = distance;
+        minDistance = .35f;
+        lookAtHeight = 0f;
+    }
+#endif
     /// <summary>
     /// Level travel: the next frame places the camera behind the target at once (no smoothing across a 1 km
     /// teleport), looking along <paramref name="yaw"/>.
@@ -72,6 +81,7 @@ public class CameraFollow : MonoBehaviour
 
     private void Start()
     {
+        viewCamera = GetComponent<Camera>();
         currentDistance = defaultDistance;
         targetDistance = defaultDistance;
         
@@ -173,14 +183,10 @@ public class CameraFollow : MonoBehaviour
         // a collider ignores it - the camera briefly clipped through walls.
         Vector3 desiredPosition = lookAtPosition + cameraDirection * currentDistance;
         Vector3 head = target.position + Vector3.up * lookAtHeight;
-        Vector3 toCamera = desiredPosition - head;
-        float clear = CheckCollision(head, toCamera.normalized, toCamera.magnitude);
-        if (clear < toCamera.magnitude) desiredPosition = head + toCamera.normalized * clear;
+        desiredPosition = ConstrainPosition(head, desiredPosition);
         
         // Split into horizontal and vertical components for separate smoothing
         Vector3 currentPos = transform.position;
-        Vector3 targetHorizontal = new Vector3(desiredPosition.x, currentPos.y, desiredPosition.z);
-        Vector3 targetVertical = new Vector3(currentPos.x, desiredPosition.y, currentPos.z);
         
         // Smooth horizontal position (following player)
         Vector3 smoothedHorizontal = Vector3.SmoothDamp(
@@ -191,7 +197,10 @@ public class CameraFollow : MonoBehaviour
         );
         
         // Vertical is already smoothed through followY (verticalSmoothTime + maxVerticalSpeed).
-        transform.position = new Vector3(smoothedHorizontal.x, desiredPosition.y, smoothedHorizontal.z);
+        Vector3 smoothedPosition = new Vector3(smoothedHorizontal.x, desiredPosition.y, smoothedHorizontal.z);
+        Vector3 safePosition = ConstrainPosition(head, smoothedPosition);
+        if (safePosition != smoothedPosition) positionVelocity = Vector3.zero;
+        transform.position = safePosition;
         if (snapNext)
         {
             snapNext = false;
@@ -216,16 +225,25 @@ public class CameraFollow : MonoBehaviour
         followY = Mathf.SmoothDamp(followY, anchorY, ref followYVelocity, verticalSmoothTime, maxVerticalSpeed);
     }
 
-    private float CheckCollision(Vector3 origin, Vector3 direction, float maxDistance)
+    private Vector3 ConstrainPosition(Vector3 origin, Vector3 position)
     {
-        // Perform sphere cast from target to camera position
-        if (Physics.SphereCast(origin, collisionRadius, direction, out RaycastHit hit, maxDistance, collisionLayers, QueryTriggerInteraction.Ignore))
+        Vector3 offset = position - origin;
+        float distance = offset.magnitude;
+        if (distance < .001f) return position;
+        Vector3 direction = offset / distance;
+        float clearance = collisionRadius;
+        if (viewCamera != null)
         {
-            // Return distance minus buffer to avoid clipping
-            return Mathf.Max(minDistance, hit.distance - collisionBuffer);
+            float halfHeight = viewCamera.nearClipPlane * Mathf.Tan(viewCamera.fieldOfView * Mathf.Deg2Rad * .5f);
+            clearance = Mathf.Max(clearance, halfHeight * Mathf.Sqrt(1f + viewCamera.aspect * viewCamera.aspect));
         }
-        
-        return maxDistance;
+
+        if (Physics.SphereCast(origin, clearance, direction, out var hit, distance, collisionLayers, QueryTriggerInteraction.Ignore))
+            distance = Mathf.Max(0f, hit.distance - collisionBuffer);
+        // The sphere can start overlapping a nearby wall even when the pivot itself is clear.
+        if (Physics.Raycast(origin, direction, out hit, distance, collisionLayers, QueryTriggerInteraction.Ignore))
+            distance = Mathf.Max(0f, hit.distance - clearance - collisionBuffer);
+        return origin + direction * distance;
     }
 
     private void FindLocalPlayerTarget()

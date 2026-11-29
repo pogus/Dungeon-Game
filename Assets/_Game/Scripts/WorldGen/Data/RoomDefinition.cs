@@ -47,6 +47,12 @@ public class RoomDefinition : ScriptableObject
     [Range(0.01f, 5f)]
     [SerializeField] private float spawnWeight = 1f;
 
+    [Tooltip("Most copies of this room the generator places in one floor (main path + branches). 0 = unlimited. " +
+             "When the cap is reached the generator tries other rooms first; if none of them fits, it still places this one, " +
+             "so a cap never makes generation fail.")]
+    [Min(0)]
+    [SerializeField] private int maxInstancesPerFloor = 0;
+
     /// <summary>Display name for this room.</summary>
     public string RoomName => roomName;
 
@@ -79,6 +85,9 @@ public class RoomDefinition : ScriptableObject
 
     /// <summary>Relative spawn weight for the generator. Higher = more common.</summary>
     public float SpawnWeight => spawnWeight;
+
+    /// <summary>Soft cap on copies per generated floor; 0 = unlimited. See the field tooltip.</summary>
+    public int MaxInstancesPerFloor => maxInstancesPerFloor;
 }
 
 /// <summary>
