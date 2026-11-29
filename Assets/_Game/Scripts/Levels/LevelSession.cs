@@ -119,7 +119,8 @@ public class LevelSession : NetworkBehaviour
 
     // ── Every machine ──────────────────────────────────────────────────────
 
-    [ObserversRpc] private void BeginTravelObserversRpc(int serial, int kind, int levelIndex, int seed) => LocalBegin(serial, kind, levelIndex, seed);
+    // New observers also need the latest seed and serial to reconstruct the public dungeon scene.
+    [ObserversRpc(bufferLast: true)] private void BeginTravelObserversRpc(int serial, int kind, int levelIndex, int seed) => LocalBegin(serial, kind, levelIndex, seed);
 
     void LocalBegin(int serial, int kind, int levelIndex, int seed)
     {
