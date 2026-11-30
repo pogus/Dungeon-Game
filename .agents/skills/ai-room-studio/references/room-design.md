@@ -1,0 +1,22 @@
+# Shirel room design and play review
+
+## Design the place and the route together
+
+- Give the space a prior function and a present condition. A flood-control court needs an inlet, a channel with visible water or environmental evidence of why it drained, banks and a bridge that actually serves the crossing. Set dressing belongs where people would have used, maintained or abandoned it.
+- Give the route an entrance read, a developed middle and a distinct arrival or payoff. Shape what the player sees by changing elevation, turning the route, framing a distant landmark, or transitioning from shelter to exposure. Size each space to its job. The player should cover meaningful ground in a feature room. Compact cells and connectors can be short when their role calls for it. Estimate route distance and time using the actual movement limits, then record the time and route taken in play.
+- Build up ordinary surfaces as well as the landmark. Ground walls with plinths, rock shelves, cut banks, or connected wall courses. Give ceilings and wall openings a believable silhouette. Tie props, lights, and mechanisms to that architecture. Recheck the entrance and the reverse approach at player camera height. Favor fitted silhouette, junctions, and terrain over extra disconnected props.
+- Use the selected theme for its geometry and lighting character as well as materials. A cave should show continuous shaped rock at the floor edges and a broken or curved profile where appropriate. A dressed temple can have masonry courses and deliberate thresholds. Keep puzzle symbols distinct from decorative wall glyphs.
+- Vary the reason to enter. A traversal space may ask for a commitment and offer a safe recovery. A hazard room can build tension through a legible threat and shelter. A lore location can reward patient observation with a reveal, a meaningful object, and environmental traces. Veilroot is a useful reference for integrated composition, route, and story detail.
+
+## Make the interaction matter
+
+- **Required** means every intended entrance-to-exit progression pair is blocked until the player acts. Trace reachable routes in the unresolved state, then attempt the obvious bypasses with the game player, including around the ends, over the top, below, reverse approaches, and jumps. Test the correct sequence and exit after it resolves. A recovery route should return the player to the decision without bypassing it.
+- **Optional** means the exit is independently reachable and the player obtains a distinct benefit by engaging. Make the saved distance, safe route, access to a cache, view, or lore discovery apparent. Test both routes and the benefit. A bridge over a shallow dry channel with an equally convenient stair route has little reason to exist.
+- Give an action a readable cause, feedback, and consequence. Frame the obstruction and control from the decision point. For visible moving parts capture matched before/after views. For clues and false choices check that the relevant clue is discoverable and retry is immediate. For hazards test warning, failure, and recovery. Keep paired or shared actions playable solo when the brief permits it, and check shared state in the normal multiplayer game where applicable.
+- For a room centered on lore or traversal, use the same review standard for its reveal, route, and arrival. A lever is unnecessary unless it contributes to the place or experience.
+
+## Lessons from the first ten rooms
+
+The old captures and play reports in `Library/RoomStudio` show why technical success alone was insufficient. Floodgate's maintenance route offered a free crossing while the bridge was raised and the watercourse read as dry. The Watcher's Passage and Offering Balance also let players use freely accessible side aisles, so their controls worked mechanically without creating much of a decision. Keeper's Ascent proved its jumps but left the player looking at stairs in a large shell. Echo and the seal rooms had readable mechanisms yet comparatively little architecture connecting the clues, controls, and destinations. Sunwalk's ring and Veilroot's fitted paths point toward a stronger approach. Review the whole experience, including details that have no collider or gate logic.
+
+Retain the exact candidate version and distinguish floor audit, render review, and live observations. Mark an unresolved material issue, weak composition, untested gate requirement, or failed play route as such in the candidate report. Running out of automatic revisions leaves a draft.

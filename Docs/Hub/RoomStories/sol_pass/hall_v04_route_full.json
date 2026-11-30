@@ -1,0 +1,205 @@
+{
+  "job": "bc218f2025874358868c648f4d51414c",
+  "version": "v04",
+  "startFromNorth": false,
+  "stops": [
+    {
+      "point": {
+        "x": 0,
+        "y": 0,
+        "z": -10.9
+      },
+      "capture": "enter"
+    },
+    {
+      "point": {
+        "x": 2.38,
+        "y": 0,
+        "z": -4.9
+      }
+    },
+    {
+      "point": {
+        "x": 2.4,
+        "y": 0,
+        "z": -0.14
+      },
+      "capture": "stair-foot"
+    },
+    {
+      "point": {
+        "x": 2.4,
+        "y": 3.6,
+        "z": 8.49
+      },
+      "capture": "landing"
+    },
+    {
+      "point": {
+        "x": 2.6,
+        "y": 3.6,
+        "z": 9.02
+      },
+      "expectNoPrompt": true,
+      "lookAt": {
+        "x": 2.75,
+        "y": 4.7,
+        "z": 12.64
+      },
+      "capture": "barred"
+    },
+    {
+      "point": {
+        "x": 2.6,
+        "y": 3.6,
+        "z": 10.55
+      },
+      "blockedAfterSeconds": 2.2,
+      "capture": "blocked-walk"
+    },
+    {
+      "point": {
+        "x": 2.6,
+        "y": 3.6,
+        "z": 10.62
+      },
+      "blockedAfterSeconds": 2.65,
+      "jump": true,
+      "capture": "blocked-jump"
+    },
+    {
+      "point": {
+        "x": 2.4,
+        "y": 3.6,
+        "z": 8.48
+      }
+    },
+    {
+      "point": {
+        "x": 2.4,
+        "y": 0,
+        "z": -0.22
+      },
+      "run": true
+    },
+    {
+      "point": {
+        "x": 2.51,
+        "y": 0,
+        "z": -5.4
+      },
+      "run": true
+    },
+    {
+      "point": {
+        "x": 3.35,
+        "y": 0,
+        "z": -5.53
+      }
+    },
+    {
+      "point": {
+        "x": 4.08,
+        "y": 0.95,
+        "z": -5.5
+      },
+      "jump": true,
+      "settleBeforeJump": 0.4,
+      "invoke": "Touch the gold band",
+      "capture": "gold-band"
+    },
+    {
+      "point": {
+        "x": 3.06,
+        "y": 0,
+        "z": -4.98
+      }
+    },
+    {
+      "point": {
+        "x": 2.4,
+        "y": 0,
+        "z": -0.14
+      },
+      "run": true
+    },
+    {
+      "point": {
+        "x": 2.4,
+        "y": 3.6,
+        "z": 8.54
+      },
+      "run": true,
+      "capture": "grille-raised"
+    },
+    {
+      "point": {
+        "x": 2.58,
+        "y": 3.6,
+        "z": 10.35
+      },
+      "capture": "inside"
+    },
+    {
+      "point": {
+        "x": 3.03,
+        "y": 3.6,
+        "z": 11.4
+      },
+      "invoke": "Lift the urn lid",
+      "capture": "kept-face"
+    },
+    {
+      "point": {
+        "x": 2.48,
+        "y": 3.6,
+        "z": 8.58
+      }
+    },
+    {
+      "point": {
+        "x": 2.4,
+        "y": 0,
+        "z": -0.21
+      }
+    },
+    {
+      "point": {
+        "x": 0.1,
+        "y": 0,
+        "z": 0.48
+      }
+    },
+    {
+      "point": {
+        "x": 0.25,
+        "y": 0,
+        "z": 8.7
+      }
+    },
+    {
+      "point": {
+        "x": 0.12,
+        "y": 0,
+        "z": 13.38
+      },
+      "capture": "north-socket"
+    },
+    {
+      "point": {
+        "x": 0.15,
+        "y": 0,
+        "z": 0
+      },
+      "run": true
+    },
+    {
+      "point": {
+        "x": 0,
+        "y": 0,
+        "z": -13.45
+      },
+      "capture": "south-socket"
+    }
+  ]
+}

@@ -1,0 +1,43 @@
+# usage: closure.py <main> <worktree> <seed asset rel path>...  -> prints rel paths (asset + .meta) missing in worktree, recursive by GUID
+import os, re, sys
+main, wt, seeds = sys.argv[1], sys.argv[2], sys.argv[3:]
+G = re.compile(rb"guid: ([0-9a-f]{32})")
+TEXT = {".prefab", ".asset", ".mat", ".unity", ".controller", ".overrideController", ".anim", ".mask", ".physicMaterial",
+        ".lighting", ".playable", ".signal", ".spriteatlas", ".terrainlayer", ".mixer", ".renderTexture", ".cubemap", ".flare", ".brush", ".shadergraph", ".shadersubgraph", ".vfx"}
+
+def metas(root):
+    m = {}
+    for r, ds, fs in os.walk(os.path.join(root, "Assets")):
+        for f in fs:
+            if f.endswith(".meta"):
+                p = os.path.join(r, f)
+                try:
+                    with open(p, "rb") as fh:
+                        mm = G.search(fh.read(4096))
+                    if mm: m[mm.group(1).decode()] = os.path.relpath(p[:-5], root).replace("\\", "/")
+                except OSError: pass
+    return m
+
+mg, wg = metas(main), metas(wt)
+need, seen, queue = [], set(), list(seeds)
+while queue:
+    rel = queue.pop()
+    if rel in seen: continue
+    seen.add(rel)
+    p = os.path.join(main, rel)
+    if os.path.isdir(p): continue
+    refs = set()
+    for f in (p, p + ".meta"):
+        ext = os.path.splitext(rel)[1] if f == p else ".meta"
+        if f == p and ext not in TEXT: continue
+        try:
+            refs |= {g.decode() for g in G.findall(open(f, "rb").read())}
+        except OSError: pass
+    for g in refs:
+        if g in wg or g not in mg: continue
+        r = mg[g]
+        if r not in seen:
+            need.append(r); queue.append(r)
+missing_unknown = 0
+for r in sorted(set(need)):
+    print(r)

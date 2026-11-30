@@ -1,0 +1,334 @@
+// TEST CHECKOUT ONLY (DG_vaultcheck), never committed. Drives the host editor through two vault-key scenarios
+// and the ParrelSync clone through DevCloneRemote file commands. Results: <scratchpad>/vaultmp/results.txt
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using PurrNet;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+[InitializeOnLoad]
+public static class VaultMpRun
+{
+    const string P = "C:/Users/pontu/Desktop/GameDev_repo/DG_vaultcheck";
+    const string Remote = P + "/Library/VaultKeyMp/remote";
+    const string Out = "C:/Users/pontu/AppData/Local/Temp/claude/9519414f725d5b3e/e9061c4d-ae10-47ec-8c69-c8d9865fc649/scratchpad/vaultmp";
+    const string CacheDefPath = "Assets/_Game/Rooms/StudioDrafts/20261128000000000000000000000002/v04/Definitions/Studio_Room_Def.asset";
+    const string T = "Reliquary.EditorTests.VaultKeyMultiplayerTest.";
+    static readonly string[] Order = { "Rope ring ward", "Sealed jar ward", "Floor seal ward", "Open chest" };
+    static readonly Vector3[] Stand = { new Vector3(-7f, 0f, -4f), new Vector3(-7f, 3.45f, 1f), new Vector3(-5.9f, 0f, 4.6f), new Vector3(5f, 0f, 3.5f) };
+    static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
+    static readonly string VLocked = "V:locked=True open=False", VOpen = "V:locked=False open=True", VPadOff = "V:padlockActive=False";
+
+    static int Step { get => SessionState.GetInt("vmp.step", -1); set { SessionState.SetInt("vmp.step", value); SessionState.SetFloat("vmp.t0", Now); } }
+    static float Now => (float)EditorApplication.timeSinceStartup;
+    static float Age => Now - SessionState.GetFloat("vmp.t0", 0f);
+    static string Sc => SessionState.GetString("vmp.sc", "A");
+    static bool busy;
+
+    static VaultMpRun() { if (Step >= 0) EditorApplication.update += Tick; }
+
+    public static void Begin()
+    {
+        Directory.CreateDirectory(Out); Directory.CreateDirectory(Remote);
+        foreach (var f in Directory.GetFiles(Remote)) File.Delete(f);
+        File.WriteAllText(P + "/Library/VaultKeyMp/enabled", "1");
+        File.WriteAllText(Out + "/results.txt", ""); File.WriteAllText(Out + "/run.log", "");
+        SessionState.SetString("vmp.sc", "A"); SessionState.SetInt("vmp.cmd", 1000); SessionState.SetInt("vmp.pending", 0);
+        Log("begin");
+        Step = 0; EditorApplication.update += Tick;
+    }
+
+    // ───────── scenarios ─────────
+    static Func<bool>[] Steps(out int tear)
+    {
+        var s = new List<Func<bool>>();
+        s.Add(() => { SessionState.SetInt("vmp.pi", 0); SessionState.SetInt("vmp.pp", 0);
+            if (SceneManager.GetActiveScene().path != "Assets/_Game/Scenes/Lobby_scene.unity") EditorSceneManager.OpenScene("Assets/_Game/Scenes/Lobby_scene.unity"); return true; });
+        s.Add(() => { EditorApplication.isPlaying = true; return true; });
+        s.Add(() => Until(EditorApplication.isPlaying && LevelSession.LocalPlayer(), 180, "host player spawned", () =>
+            { int port = EditorPrefs.GetInt("Reliquary.DevHostPort", 0); File.WriteAllText(Remote + "/host_port.txt", port.ToString(Inv)); Log("host UDP port " + port); }));
+        s.Add(Clone("call " + T + "SetCloneHostPort"));
+        if (Sc == "A")
+        {
+            s.Add(Clone("play"));
+            s.Add(() => Until(Players() >= 2, 300, "A: both players connected"));
+            s.Add(Wait(3));
+            s.Add(() => { Reliquary.EditorTests.VaultKeyMultiplayerTest.StartFloor(); return true; });
+            s.Add(() => Until(Floor(), 180, "A: host generated floor 1", LogFloor));
+            s.Add(Dump(true, "a1_floor", 120, "A: clone generated the same floor", "generatedSerial=1", "dungeonLoaded=True"));
+            AddApproach(s, "a2");
+            s.Add(Dump(true, "a2_prompt", 10, "A: clone sees locked prompt before key", "needs the vault key", VLocked));
+            s.Add(Clone("interact")); s.Add(Wait(2.5f));
+            s.Add(Dump(false, "a3_denied", 8, "A: host - vault still locked after clone E without key", VLocked, "hasVaultKey=False"));
+            s.Add(Dump(true, "a3_denied", 10, "A: clone - vault still locked after E without key", VLocked, "hasVaultKey=False"));
+            s.Add(Pickup);
+            s.Add(() => Until(KeySettled(), 25, "A: host key + reward settled"));
+            s.Add(Dump(false, "a4_key", 8, "A: host team key + HUD", "hasVaultKey=True", "visibility=1"));
+            s.Add(Dump(true, "a4_key", 30, "A: clone sees team key + HUD", "hasVaultKey=True", "visibility=1"));
+            s.Add(() => { DevCloneRemote.HostRender("a4_key"); return true; }); s.Add(Clone("render a4_key"));
+            AddApproach(s, "a5");
+            s.Add(Dump(true, "a5_prompt", 10, "A: clone sees unlock prompt", "Unlock with the vault key", VLocked));
+            s.Add(Clone("interact")); s.Add(Wait(3));
+            s.Add(Dump(false, "a6_open", 8, "A: host - vault unlocked, open, padlock gone", VOpen, VPadOff));
+            s.Add(Dump(true, "a6_open", 10, "A: clone - vault unlocked, open, padlock gone", VOpen, VPadOff));
+            s.Add(() => { DevCloneRemote.HostRender("a6_open"); return true; }); s.Add(Clone("render a6_open"));
+        }
+        else
+        {
+            s.Add(() => { Reliquary.EditorTests.VaultKeyMultiplayerTest.StartFloor(); return true; });
+            s.Add(() => Until(Floor(), 180, "B: host generated floor 1 alone", LogFloor));
+            s.Add(Pickup);
+            s.Add(() => Until(KeySettled(), 25, "B: host key + reward settled before the clone joins"));
+            s.Add(Dump(false, "b1_key_prejoin", 8, "B: host has key, clone not connected", "hasVaultKey=True", "players=1"));
+            s.Add(Clone("play"));
+            s.Add(() => Until(Players() >= 2, 300, "B: late client connected"));
+            s.Add(Dump(true, "b2_join", 150, "B: late joiner on floor 1 with team key + HUD", "generatedSerial=1", "dungeonLoaded=True", "hasVaultKey=True", "visibility=1"));
+            s.Add(Dump(true, "b2_join_chest", 10, "B: late joiner sees chest resolved", "resolved=True"));
+            s.Add(Clone("render b2_join"));
+            AddApproach(s, "b3");
+            s.Add(Dump(true, "b3_prompt", 10, "B: late joiner sees unlock prompt", "Unlock with the vault key", VLocked));
+            s.Add(Clone("interact")); s.Add(Wait(3));
+            s.Add(Dump(false, "b4_open", 8, "B: host - vault opened by late joiner", VOpen, VPadOff));
+            s.Add(Dump(true, "b4_open", 10, "B: late joiner - vault open", VOpen, VPadOff));
+            s.Add(() => { DevCloneRemote.HostRender("b4_open"); return true; }); s.Add(Clone("render b4_open"));
+        }
+        tear = s.Count;
+        s.Add(Clone("capturelog"));
+        s.Add(() => { File.Copy(Remote + "/clone_log_filtered.txt", Out + "/clone_log_" + Sc + ".txt", true); return true; });
+        s.Add(Clone("stop"));
+        s.Add(() => { EditorApplication.isPlaying = false; return true; });
+        s.Add(() => Until(!EditorApplication.isPlaying, 60, Sc + ": host stopped"));
+        s.Add(Dump(true, Sc.ToLower() + "_stopped", 90, Sc + ": clone stopped", "isPlaying=False"));
+        s.Add(Wait(3));
+        s.Add(() =>
+        {
+            foreach (var f in Directory.GetFiles(Remote, "*_*.*")) if (!f.Contains("cmd_") && !f.Contains("ack_")) File.Copy(f, Out + "/" + Path.GetFileName(f), true);
+            if (Sc == "A") { SessionState.SetString("vmp.sc", "B"); Log("=== scenario B"); Step = 0; return false; }
+            Log("done"); Step = -1; EditorApplication.update -= Tick; File.WriteAllText(Out + "/DONE", "1");
+            EditorApplication.Exit(0); return false;
+        });
+        return s.ToArray();
+    }
+
+    static void AddApproach(List<Func<bool>> s, string tag)
+    {
+        s.Add(() => { var p = VaultFront(3.2f); if (p == null) { Check(tag + ": vault approach found", false, "no locked vault"); Step = 9999; return false; }
+                      SessionState.SetString("vmp.mv", "move " + F(p.Value.x) + " " + F(p.Value.y) + " " + F(p.Value.z)); return true; });
+        s.Add(() => CloneStep(SessionState.GetString("vmp.mv", "")));
+        s.Add(Clone("call " + T + "FaceVault"));
+        s.Add(Clone("call " + T + "WalkToVault"));
+        s.Add(Wait(3.8f));
+    }
+
+    // ───────── tick / plumbing ─────────
+    static void Tick()
+    {
+        if (busy) return; busy = true;
+        try
+        {
+            var steps = Steps(out int tear);
+            int st = Step;
+            if (st < 0) { EditorApplication.update -= Tick; return; }
+            if (st >= 9999) { Log("abort -> teardown"); Step = tear; return; }
+            if (st >= steps.Length) return;
+            if (steps[st]()) Step = st + 1;
+        }
+        catch (Exception e)
+        {
+            var c = e is TargetInvocationException t && t.InnerException != null ? t.InnerException : e;
+            Log("EXC at step " + Step + ": " + c.GetType().Name + ": " + c.Message);
+            Check(Sc + ": step " + Step + " ran", false, c.GetType().Name + ": " + c.Message);
+            Steps(out int tear2);
+            Step = Step < tear2 ? tear2 : Step + 1;
+        }
+        finally { busy = false; }
+    }
+
+    static Func<bool> Wait(float sec) => () => Age >= sec;
+
+    static bool Until(bool ok, float timeout, string name, Action onOk = null)
+    {
+        if (ok) { Check(name, true, $"after {Age:0.0} s"); onOk?.Invoke(); return true; }
+        if (Age > timeout) { Check(name, false, $"timeout {timeout} s"); Step = 9999; }
+        return false;
+    }
+
+    static Func<bool> Clone(string cmd) => () => CloneStep(cmd);
+    static bool CloneStep(string cmd)
+    {
+        int pend = SessionState.GetInt("vmp.pending", 0);
+        if (pend == 0)
+        {
+            int id = SessionState.GetInt("vmp.cmd", 1000) + 1; SessionState.SetInt("vmp.cmd", id);
+            File.WriteAllText(Remote + $"/cmd_{id}.tmp", cmd); File.Move(Remote + $"/cmd_{id}.tmp", Remote + $"/cmd_{id}.txt");
+            SessionState.SetInt("vmp.pending", id); SessionState.SetFloat("vmp.sent", Now); Log("clone> " + cmd); return false;
+        }
+        string a = Poll(60f);
+        if (a == null) return false;
+        if (a.StartsWith("ERROR") || a == "TIMEOUT") Check(Sc + ": clone '" + cmd + "'", false, a);
+        return true;
+    }
+
+    static string Poll(float timeout)
+    {
+        int pend = SessionState.GetInt("vmp.pending", 0);
+        if (pend == 0) return null;
+        string ack = Remote + $"/ack_{pend}.txt";
+        if (File.Exists(ack)) { var r = File.ReadAllText(ack); SessionState.SetInt("vmp.pending", 0); Log("clone< " + r); return r; }
+        if (Now - SessionState.GetFloat("vmp.sent", 0f) > timeout) { SessionState.SetInt("vmp.pending", 0); Log("clone TIMEOUT"); return "TIMEOUT"; }
+        return null;
+    }
+
+    static Func<bool> Dump(bool clone, string label, float timeout, string name, params string[] need) => () =>
+    {
+        string file = Remote + "/" + (clone ? "clone_" : "host_") + label + ".txt";
+        float last = SessionState.GetFloat("vmp.last", -99f);
+        bool fresh = false;
+        if (!clone)
+        {
+            if (Now - last >= 2f) { SessionState.SetFloat("vmp.last", Now); DevCloneRemote.HostDump(label); fresh = true; }
+        }
+        else if (SessionState.GetInt("vmp.pending", 0) == 0)
+        {
+            if (Now - last >= 2f)
+            {
+                SessionState.SetFloat("vmp.last", Now);
+                int id = SessionState.GetInt("vmp.cmd", 1000) + 1; SessionState.SetInt("vmp.cmd", id);
+                File.WriteAllText(Remote + $"/cmd_{id}.tmp", "dump " + label); File.Move(Remote + $"/cmd_{id}.tmp", Remote + $"/cmd_{id}.txt");
+                SessionState.SetInt("vmp.pending", id); SessionState.SetFloat("vmp.sent", Now);
+            }
+        }
+        else fresh = Poll(30f) != null;
+        if (fresh && Has(file, need)) { Check(name, true, label + " after " + Age.ToString("0.0", Inv) + " s"); return true; }
+        if (Age > timeout && SessionState.GetInt("vmp.pending", 0) == 0)
+        {
+            Check(name, false, label + " missing [" + string.Join(" | ", need.Where(n => !Has(file, new[] { n }))) + "]");
+            return true;
+        }
+        return false;
+    };
+
+    static bool Has(string file, string[] need)
+    {
+        if (!File.Exists(file)) return false;
+        var lines = File.ReadAllLines(file);
+        string vault = lines.FirstOrDefault(l => l.StartsWith("door ") && l.Contains("requiredKey=" + TeamKeyring.VaultKey)) ?? "";
+        string all = string.Join("\n", lines);
+        return need.All(n => n.StartsWith("V:") ? vault.Contains(n.Substring(2)) : all.Contains(n));
+    }
+
+    static void Log(string m) => File.AppendAllText(Out + "/run.log", DateTime.Now.ToString("HH:mm:ss") + " [" + Sc + "] " + m + "\n");
+    static void Check(string name, bool ok, string detail)
+    {
+        File.AppendAllText(Out + "/results.txt", (ok ? "PASS | " : "FAIL | ") + name + " | " + detail + "\n");
+        Log((ok ? "PASS " : "FAIL ") + name + " " + detail);
+    }
+    static string F(float v) => v.ToString("R", Inv);
+
+    // ───────── game state ─────────
+    static int Players() => NetworkManager.main ? NetworkManager.main.playerCount : 0;
+    static bool Floor() => LevelDirector.Instance && LevelDirector.Instance.GeneratedSerial == 1 && !LevelFlow.IsTravelling && Object.FindAnyObjectByType<FloorManager>();
+    static bool KeySettled() { var r = Object.FindAnyObjectByType<VaultKeyReward>(); return TeamKeyring.Has(TeamKeyring.VaultKey) && r && r.VisualStage == 2; }
+
+    static void LogFloor()
+    {
+        var fm = Object.FindAnyObjectByType<FloorManager>();
+        var g = fm.CurrentGraph;
+        var t = LevelFlow.Current;
+        var vaults = new List<string>();
+        for (int i = 0; i < g.Edges.Count; i++) { var d = fm.GetGeneratedDoor(i); if (d && d.RequiredKey == TeamKeyring.VaultKey) vaults.Add(d.name + " edge " + i); }
+        Log($"floor level index {t.levelIndex} seed {t.seed} rooms {g.Nodes.Count} lockedVaultDoors {fm.LockedVaultDoors} keyRooms {fm.KeySourceRooms} vault doors [{string.Join(", ", vaults)}] rooms [{string.Join(", ", g.Nodes.Select(n => n.Room.name))}]");
+        Check(Sc + ": floor has exactly one locked vault", vaults.Count == 1, string.Join(", ", vaults));
+    }
+
+    static bool IsVault(RoomDefinition r) => r.RoomTags != null && Array.IndexOf(r.RoomTags, RoomTag.Vault) >= 0;
+
+    static Vector3? VaultFront(float dist)
+    {
+        var fm = Object.FindAnyObjectByType<FloorManager>();
+        var g = fm.CurrentGraph;
+        for (int i = 0; i < g.Edges.Count; i++)
+        {
+            var e = g.Edges[i];
+            if (!e.IsActive) continue;
+            var d = fm.GetGeneratedDoor(i);
+            if (!d || d.RequiredKey != TeamKeyring.VaultKey) continue;
+            bool srcV = IsVault(g.Nodes[e.SourceNodeId].Room);
+            var n = g.Nodes[srcV ? e.TargetNodeId : e.SourceNodeId];
+            int sock = srcV ? e.TargetSocketIndex : e.SourceSocketIndex;
+            var p = n.GetSocketWorldPosition(sock) - n.GetSocketWorldForward(sock) * dist;
+            p.y = d.transform.position.y + .1f;
+            Log("vault approach " + d.name + " from " + n.Room.name + " at " + p.ToString("F2"));
+            return p;
+        }
+        return null;
+    }
+
+    static bool Pickup()
+    {
+        var fm = Object.FindAnyObjectByType<FloorManager>();
+        var def = AssetDatabase.LoadAssetAtPath<RoomDefinition>(CacheDefPath);
+        int cache = -1; foreach (var n in fm.CurrentGraph.Nodes) if (n.Room == def) cache = n.Id;
+        if (cache < 0) { Check(Sc + ": Cache on floor", false, ""); Step = 9999; return false; }
+        var room = ((GameObject)typeof(FloorManager).GetMethod("GetPlacedRoom", BindingFlags.Instance | BindingFlags.NonPublic).Invoke(fm, new object[] { cache })).transform;
+        int i = SessionState.GetInt("vmp.pi", 0), ph = SessionState.GetInt("vmp.pp", 0);
+        if (i >= Order.Length) return true;
+        var action = room.GetComponentsInChildren<TempleRoomAction>(true).First(a => a.name == Order[i]);
+        var player = LevelSession.LocalPlayer();
+        float pt = SessionState.GetFloat("vmp.pt", 0f);
+        switch (ph)
+        {
+            case 0:
+                var p = room.TransformPoint(Stand[i]) + Vector3.up * .05f;
+                var dir = action.InteractPoint - p; dir.y = 0f;
+                float yaw = Quaternion.LookRotation(dir).eulerAngles.y;
+                player.TestTeleport(p, yaw); LevelSession.SnapCamera(yaw); Physics.SyncTransforms();
+                Log("host at " + Order[i] + " stand " + p.ToString("F2"));
+                SessionState.SetInt("vmp.pp", 1); SessionState.SetFloat("vmp.pt", Now); return false;
+            case 1:
+                var cur = Object.FindAnyObjectByType<DoorInteractor>()?.Current;
+                if (ReferenceEquals(cur, action))
+                {
+                    Check(Sc + ": host prompt '" + action.Prompt + "'", true, Order[i]);
+                    DevCloneRemote.HostInteract();
+                    SessionState.SetInt("vmp.pp", 2); SessionState.SetFloat("vmp.pt", Now);
+                }
+                else if (Now - pt > 5f)
+                {
+                    Check(Sc + ": host prompt for " + Order[i], false, "current " + (cur is Component c ? c.name : "none") + "; used direct Interact()");
+                    action.Interact();
+                    SessionState.SetInt("vmp.pp", 2); SessionState.SetFloat("vmp.pt", Now);
+                }
+                return false;
+            default:
+                if (action.Resolved || Now - pt > 10f)
+                {
+                    Check(Sc + ": " + Order[i] + " resolved", action.Resolved, "");
+                    SessionState.SetInt("vmp.pi", i + 1); SessionState.SetInt("vmp.pp", 0);
+                }
+                return false;
+        }
+    }
+}
+
+// batchmode helper for this checkout: compile flag + is the walk seed locked with the copied pool?
+public static class VaultSeedCheck
+{
+    public static void Run()
+    {
+        string o = "C:/Users/pontu/AppData/Local/Temp/claude/9519414f725d5b3e/e9061c4d-ae10-47ec-8c69-c8d9865fc649/scratchpad/vaultmp";
+        Directory.CreateDirectory(o);
+        string s = "scriptCompilationFailed=" + EditorUtility.scriptCompilationFailed + "\n";
+        try { s += "FindLockedFloors(3,2000):\n" + VaultKeyTest.FindLockedFloors(3, 2000) + "\n"; } catch (Exception e) { s += "EXC " + e.Message + "\n"; }
+        try { s += "Structural(2000):\n" + VaultKeyTest.Structural(2000) + "\n"; } catch (Exception e) { s += "EXC " + e.Message + "\n"; }
+        File.WriteAllText(o + "/seedcheck.txt", s);
+        EditorApplication.Exit(0);
+    }
+}

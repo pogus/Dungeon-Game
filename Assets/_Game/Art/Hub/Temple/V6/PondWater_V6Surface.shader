@@ -163,11 +163,17 @@ Shader "Custom/URP/PondWater_V6Surface"
                 float pool = 1.0 - input.vertexAlpha;
                 col = lerp(col, _PoolColor, pool);
                 col.a *= _Opacity;
+                float waterfallFoam = 0;
                 {
                     // O1: soft world-space fade-in of the river's cut end (wobbled so it is never a straight line)
                     float2 A = _FootLine.xy, dl = _FootLine.zw - _FootLine.xy;
                     float side = ((input.positionWS.z - A.y) * dl.x - (input.positionWS.x - A.x) * dl.y) / max(length(dl), 1e-3);
                     float along = dot(input.positionWS.xz, normalize(dl));
+                    float across = dot(input.positionWS.xz - A, normalize(dl)) / max(length(dl), 1e-3);
+                    float footprint = smoothstep(0, 0.18, across) * (1 - smoothstep(0.82, 1, across));
+                    float reach = smoothstep(-18, -2, side) * footprint;
+                    float turbulence = ValueNoise(float2(along * 1.6, (side + _Time.y * 1.1) * 0.44));
+                    waterfallFoam = reach * smoothstep(0.53, 0.86, turbulence) * 0.24;
                     side += (ValueNoise(float2(along * 0.13, 5.3)) - 0.5) * 2.0 * _RiverFade.z;
                     col.a *= smoothstep(_RiverFade.x, _RiverFade.y, side);
                 }
@@ -189,7 +195,7 @@ Shader "Custom/URP/PondWater_V6Surface"
 
                 half4 finalColor = UniversalFragmentPBR(inputData, surfaceData);
                 // Sun-lit PBR turns the pale foam beige (reads as sand); pull it back towards the flat foam colour so it reads white.
-                finalColor.rgb = lerp(finalColor.rgb, _FoamColor.rgb, edgeFoam * 0.7);
+                finalColor.rgb = lerp(finalColor.rgb, _FoamColor.rgb, saturate(edgeFoam * 0.7 + waterfallFoam));
                 finalColor.a = col.a;
                 finalColor.rgb = MixFog(finalColor.rgb, inputData.fogCoord);
                 return finalColor;

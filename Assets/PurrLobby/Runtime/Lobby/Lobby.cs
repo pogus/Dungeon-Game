@@ -13,15 +13,20 @@ namespace PurrLobby {
         public List<LobbyUser> Members;
         public object ServerObject;
 
+        public string GetProperty(string key) =>
+            Properties != null && Properties.TryGetValue(key, out var value) ? value : string.Empty;
+
+        public bool IsLocked => GetProperty("Locked") == "1";
+
         public bool HasChanged(Lobby @new) {
-            if(!IsValid || Name != @new.Name || LobbyId != @new.LobbyId || LobbyCode != @new.LobbyCode || Members.Count != @new.Members.Count || Properties.Count != @new.Properties.Count || ServerObject != @new.ServerObject)
+            if(!IsValid || IsOwner != @new.IsOwner || Name != @new.Name || LobbyId != @new.LobbyId || LobbyCode != @new.LobbyCode || Members.Count != @new.Members.Count || Properties.Count != @new.Properties.Count || ServerObject != @new.ServerObject)
                 return true;
 
             for(int i = 0; i < @new.Members.Count; i++) {
                 var newMember = @new.Members[i];
                 var oldMember = Members[i];
 
-                if(newMember.Id != oldMember.Id || newMember.IsReady != oldMember.IsReady || newMember.DisplayName != oldMember.DisplayName || newMember.Avatar != oldMember.Avatar || newMember.CharacterId != oldMember.CharacterId)
+                if(newMember.Id != oldMember.Id || newMember.IsReady != oldMember.IsReady || newMember.WaitingForPassword != oldMember.WaitingForPassword || newMember.DisplayName != oldMember.DisplayName || newMember.Avatar != oldMember.Avatar || newMember.CharacterId != oldMember.CharacterId)
                     return true;
             }
 

@@ -1,3 +1,4 @@
+#if UNITY_EDITOR // editor-only tool: keep it out of player builds
 using System.Collections.Generic;
 using Unity.Burst;
 using Unity.Collections;
@@ -1314,3 +1315,4 @@ public class GrassPainterWindow : EditorWindow
 #endif
 }
 
+#endif

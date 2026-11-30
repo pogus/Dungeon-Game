@@ -1,0 +1,470 @@
+<title>Shirel Story Rooms, Night Report</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Source+Sans+3:wght@400;600&family=JetBrains+Mono:wght@400&display=swap">
+<style>
+/* Layout: one reading column of field notes; images run full column width, stacked for phone. */
+:root{
+  --bg:#f6f1e8; --panel:#ece4d6; --fg:#2a211a; --muted:#6d5f52; --accent:#a4511f; --line:#d6c9b5;
+  --pass:#2f7a4a; --fail:#b23a2a; --info:#7a6a2f;
+  --display:"Cormorant Garamond",Georgia,serif; --body:"Source Sans 3",system-ui,sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#17120e;--panel:#221a14;--fg:#efe5d6;--muted:#b3a38f;--accent:#e0894c;--line:#3a2f25;--pass:#6cc28a;--fail:#ef7d6b;--info:#d6c06a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#17120e;--panel:#221a14;--fg:#efe5d6;--muted:#b3a38f;--accent:#e0894c;--line:#3a2f25;--pass:#6cc28a;--fail:#ef7d6b;--info:#d6c06a;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.6 var(--body)}
+.wrap{max-width:760px;margin:0 auto;padding-block:28px 60px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:34px}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.15;margin:0}
+h1{font-size:2.4rem}h2{font-size:1.85rem;border-bottom:1px solid var(--line);padding-bottom:6px}h3{font-size:1.3rem;margin-top:6px}
+.eyebrow{font-size:.78rem;letter-spacing:.09em;text-transform:uppercase;color:var(--accent);font-weight:600}
+section{display:flex;flex-direction:column;gap:14px;min-width:0}
+p,ul{margin:0}ul{padding-left:1.2em;display:flex;flex-direction:column;gap:6px}
+figure{margin:0;display:flex;flex-direction:column;gap:6px}
+figure img,video{width:100%;border-radius:6px;display:block;background:var(--panel)}
+figcaption{font-size:.88rem;color:var(--muted)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media (max-width:560px){.pair{grid-template-columns:1fr}}
+.tag{display:inline-block;font:600 .74rem/1 var(--body);letter-spacing:.05em;padding:4px 7px;border-radius:4px;border:1px solid currentColor}
+.pass{color:var(--pass)}.fail{color:var(--fail)}.info{color:var(--info)}
+.results{display:grid;gap:10px}
+.res{background:var(--panel);border-radius:6px;padding:12px 14px;display:flex;flex-direction:column;gap:4px}
+.res b{font-weight:600}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;font-size:.9rem;min-width:520px;width:100%}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--muted);font-size:.8rem;letter-spacing:.04em;text-transform:uppercase}
+code,.path{font-family:var(--mono);font-size:.82rem;word-break:break-all}
+.callout{border-left:3px solid var(--accent);padding:6px 0 6px 14px}
+.decide{background:var(--panel);border-radius:6px;padding:14px 16px}
+</style>
+
+<div class="wrap">
+<header style="display:flex;flex-direction:column;gap:8px">
+  <span class="eyebrow">Dungeon-Game · 28–29 Nov 2026 · updated after your video review</span>
+  <h1>Shirel story rooms: night report</h1>
+  <p>Overnight work on the dungeon's story rooms. The Keeper's Cache was rebuilt three times (v01 → v03), and a new check now catches rooms you can walk around or solve without reading the clue. Nothing went into the live spawn pools. Two local commits were made on request (169fedd, 4e6cc76); nothing is pushed.</p>
+</header>
+
+<section id="vaultmp4e6">
+  <span class="eyebrow">29 Nov, 19:05 · two editors · test checkout only</span>
+  <h2>Vault key on the commit: two-player walk, including a late join</h2>
+  <p>The test ran on a clean checkout of <code>4e6cc76</code>. To get a locked vault, the checkout got a temporary copy of the Level 3 pool and the rooms it needs (55 assets, no scripts). None of that is committed, and your live pools weren't touched. Seed: <b>Level 3, 125377451</b>. With the copied pool, a scan of 2000 seeds finds only this one that locks a vault. Its vault sits one room away from the Keeper's Cache.</p>
+  <div class="results">
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Both players from the start</b></span><span>Without the key the vault says "Locked – needs the vault key" and stays shut on both. The host solves the Cache through its four real prompts and the key appears on both. The second player gets "E – Unlock with the vault key" and the vault opens on both, with the padlock gone.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Late join after the key pickup</b></span><span>The host takes the key alone. The second player joins afterwards and lands on the same floor with the key and its marker already shown and the chest already open. They walk to the vault and unlock it, and it opens for both.</span></div>
+    <div class="res"><span><span class="tag info">OPEN</span> <b>Not run</b></span><span>Real Steam with two accounts; a physical E key press (the test calls the same unlock code); a late join after Continue or Return to Hub.</span></div>
+  </div>
+  <div class="pair">
+    <figure><img src="mpb_join.jpg" alt="Late joiner arrives with the key"><figcaption>The late joiner on arrival: the "Vault key" marker is already shown.</figcaption></figure>
+    <figure><img src="mpb_open.jpg" alt="Late joiner at the open vault"><figcaption>The same player after unlocking: the vault is open and the padlock is gone.</figcaption></figure>
+  </div>
+  <p class="callout">45 checks, 0 failures, 0 compile errors in either editor. <b>Test-only changes:</b> a driver script, plus two path constants pointed at the test checkout, since the committed tooling hardcodes your live project. Details: <code>sol_pass/VAULTKEY_MP.md</code>. Nothing is committed beyond 4e6cc76, and nothing is pushed.</p>
+</section>
+
+<section id="hallv04">
+  <span class="eyebrow">Update · 29 Nov, 18:50 · Codex GPT-6.2-Sol, reviewed by Opus</span>
+  <h2>Hall v04: polish pass, ready for you to play once</h2>
+  <p>v04 is a copy of v03 with the same layout and the same sequence: gold band, grille, casket, face. It isn't in any spawn pool. Codex's checks passed: dressing, no route past the clue, and a real-controller traversal including the stair. All 238 protected file hashes matched, and the console showed 0 errors. I confirmed myself that the pool assets are unchanged.</p>
+
+  <h3>Entrance: v03 vs v04, same camera</h3>
+  <figure><img src="v4_compare_v03_v04_entrance.jpg" alt="v03 and v04 entrance side by side"><figcaption>Left v03, right v04. The keeper is less blown out: its brightness is 2.53× the other keepers', with only 0.7% of its pixels near white. The robe folds show a bit more, but it's still the palest thing in the room. The gold cuff measures 25×29 px at full size. On a phone it's a small gold spot at the keeper's hands. The barred arch at the top of the stair is now warmer, but only slightly.</figcaption></figure>
+
+  <h3>The kept face and the plaque</h3>
+  <div class="pair">
+    <figure><img src="v4_face_closeup.jpg" alt="Stone face"><figcaption>Now grey limestone, not skin tone, with a clear brow, eyes, nose and lips. It reads as a carved face. The chipped edge is hard to see from this angle, and the outline is still a full oval mask. A small skin-coloured block still sits in the casket beside the face; I think it's left over from v03.</figcaption></figure>
+    <figure><img src="v4_plaque.jpg" alt="Plain plaque"><figcaption>The plaque is now a plain slab with no oval. Issue: a lit beam runs diagonally through the top right of the arch. That looks like intersecting geometry.</figcaption></figure>
+  </div>
+
+  <h3>Casket reveal at normal speed</h3>
+  <figure><img src="v4_reveal_sheet.jpg" alt="Reveal sheet"><figcaption>12 frames from the 10.4 s recording at 1.0×, with the real player. Order: touch the band, the grille rises, climb the stair, enter the niche, open the lid, the face rises. No cuts or teleports: the two jumps the detector found are a camera turn at 2 s and the camera squeezing past the niche wall at 7 s, where the wall briefly fills half the frame. The face holds on screen for only about half a second at the end.</figcaption></figure>
+  <video src="v4_casket_reveal.mp4" controls playsinline muted preload="metadata"></video>
+
+  <h3>My verdict</h3>
+  <p class="callout">Better than v03 and fine for your one playthrough. The face and plaque are fixed. The keeper and the arch light improved, but only slightly. Small issues: the beam through the arch, the skin-coloured block in the casket, and the camera squeeze in the narrow niche. Report: <code>sol_pass/HALL_V04.md</code>. Open it in Room Studio: job <code>bc218f20…</code> → v04.</p>
+  <p class="callout"><b>Vault commit <code>4e6cc76</code></b> (local, after <code>169fedd</code>): door system, vault key, tests and Cache v04. Checked from a clean checkout of the commit: 0 compile errors. Structural test over 2000 seeds and floor audit over 600 floors: all zeros. The Play walk could not run there: no committed pool ever locks a vault, because the 16 vault rooms and their pool entries are uncommitted. Your call: commit them, or test with them copied in.</p>
+</section>
+
+<section id="hallv03">
+  <span class="eyebrow">Update · 29 Nov evening · Codex GPT-6.2-Sol</span>
+  <h2>Hall of Missing Faces v03: stair, keeper, carved face</h2>
+  <p class="callout"><b>Vault commit, separate from the Hall:</b> local commit <code>169fedd</code> contains only the late-join fix. The vault key and its editor tests are not in it, because they depend on the door system between rooms, which isn't committed yet. Nothing is pushed.</p>
+  <p>v03 is built from a copy of v02. v01 and v02 match their earlier file hashes, and v03 isn't in any spawn pool. Codex ran out of usage just before its last step. I checked afterwards: Play Mode is stopped, the console has 0 errors, and I released the Unity lock.</p>
+
+  <h3>Entrance: v02 vs v03, same camera</h3>
+  <figure><img src="v3_compare_v02_v03_entrance.jpg" alt="v02 and v03 entrance side by side"><figcaption>Left v02, right v03. Same camera position and angle, player eye height.</figcaption></figure>
+  <div class="pair">
+    <figure><img src="v3_A1_entrance.jpg" alt="A1"><figcaption>Bare layout, first try: the keeper filled 33% of the frame height, but a pier cut through it and hid the stair arch. It failed Codex's sightline check.</figcaption></figure>
+    <figure><img src="v3_A2_entrance.jpg" alt="A2"><figcaption>Bare layout, second try: the keeper moved into the open bay (36% of frame height), and the stair lines up with the barred arch (29% of frame height). It passed, so dressing started.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="v3_B_stair_and_niche.jpg" alt="Barred niche"><figcaption>At the top of the stair: the casket is lit behind the closed grille. That's the reason to go looking.</figcaption></figure>
+    <figure><img src="v3_B_face_interaction_distance.jpg" alt="Carved face"><figcaption>The kept face is now a 3D mask with a brow, nose and lips. It rises 0.47 m when the lid opens.</figcaption></figure>
+  </div>
+
+  <h3>The full discovery in Play Mode</h3>
+  <p>The real player walks in, sees the lit keeper, climbs the stair and finds the grille closed. The player also tried walking and jumping past the closed grille; it held both times. Then the player goes back, touches the gold band, the grille lifts, and the player crosses to the casket, opens it and sees the face.</p>
+  <figure><img src="v3_interaction_sheet.jpg" alt="Interaction sheet"><figcaption>16 frames from the real interaction, 34 s in total.</figcaption></figure>
+  <video src="v3_walkthrough.mp4" controls playsinline muted preload="metadata"></video>
+
+  <h3>What Codex changed (v03 only)</h3>
+  <ul>
+    <li><b>Stair:</b> the old hidden alcove steps are replaced by 14 wide treads, each 0.26 m high, going straight up to a landing 3.6 m above the floor. There's at least 2.6 m of headroom everywhere along it.</li>
+    <li><b>Memorial portal and room:</b> an arched opening on the landing with the grille inside it, and a small memorial room behind it. The grille opens the same way as before.</li>
+    <li><b>The spot where you open the casket</b> is now inside the protected room, because the first route check found you could reach it from the side aisle.</li>
+    <li><b>Gold keeper:</b> scaled 1.72× (v02: 1.27×), moved into the open bay, on a new plinth inside a large arched surround.</li>
+    <li><b>Light on the keeper:</b> deeper broken masonry at the roof opening, branches and leaves, a warm static spotlight and a light shaft. The keeper is 3.25× brighter than the other visible keepers. Nothing pulses or flickers.</li>
+    <li><b>Casket:</b> carved sides, a gold collar, mouldings and chevrons, and a plaque above it with a face-shaped recess.</li>
+    <li><b>Kept as they were:</b> both dungeon connections, all names of the interactive objects, and the order cuff → grille → casket.</li>
+  </ul>
+  <div class="results">
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Idle launch</b></span><span>0 console errors (I checked after Codex stopped). Object-placement check: 0 problems. No way to the casket before the cuff is touched, including from the new landing.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Structural audit</b></span><span>Isolated Level 1, 3 seeds: 0 overlaps, bad doors or wall holes; the floor end is reachable.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Real traversal</b></span><span>The real player passed 24 stops, including climbing the stair, being stopped by the closed grille twice, the cuff, crossing to the casket, the lid, and walking back to both doors. <b>Not tested:</b> a person playing it, and co-op.</span></div>
+  </div>
+  <p class="callout"><b>My review: the layout works now, so no layout redo. It stays a draft for two visual problems.</b>
+  From the entrance you now see a stair going up to a barred arch, and the gold keeper is the biggest and brightest figure. At the top, the casket shows through the bars, so there's a reason to explore. Remaining problems:
+  (1) the keeper is overexposed: it reads as a glowing near-white figure, not sunlit stone, and its folds and the cuff get lost;
+  (2) the face is a smooth skin-coloured oval with shallow features. It does read as a face, but it looks more like a mannequin mask than carved stone. It's also close to the "white egg" you complained about, and the oval plaque above it repeats that shape.
+  Smaller: from the entrance the barred arch looks only faintly lit; the stair sits at the end of the aisle rather than to the side as in the concept; there are few plants; and the shaft is partly hidden behind a pier.
+  Problems 1 and 2 are a material-and-light fix, not a layout change.</p>
+</section>
+
+<section id="sol">
+  <span class="eyebrow">Update · 29 Nov afternoon · Codex GPT-6.2-Sol</span>
+  <h2>Two-player vault key, and the Hall art candidate</h2>
+  <p>Codex ran on <b>GPT-6.2-Sol</b>, the newest Sol model installed (every run log starts with <code>model: gpt-6.2-sol</code>). Codex did the Unity work and testing; I coordinated, held the one-writer lock between runs and checked its evidence. The spawn pools, floor settings and the three fixed rooms have the same file hashes as before. Nothing is committed.</p>
+
+  <h3>Vault key with two players</h3>
+  <p class="callout"><b>Two-player result:</b> all six checks pass on two Unity editors connected over a local network connection, one as host and one as a second player. That's separate from the earlier single-player walkthrough. The first try was blocked because Codex's sandbox stopped the second editor's licence check. I launched the second editor from my side, and Codex controlled it through files.</p>
+  <div class="tbl"><table>
+    <tr><th>Check</th><th>Result</th><th>What both players saw</th></tr>
+    <tr><td>Vault refuses before the key</td><td><span class="tag pass">PASS</span></td><td>The second player tries the vault; it stays locked and closed on both.</td></tr>
+    <tr><td>Host opens the chest</td><td><span class="tag pass">PASS</span></td><td>The key flight, the shared key and the "Vault key" marker on both.</td></tr>
+    <tr><td>Same prompts, padlock</td><td><span class="tag pass">PASS</span></td><td>"Locked – needs the vault key" → "E – Unlock with the vault key" → "E – Close door". The padlock is gone on both.</td></tr>
+    <tr><td>Second player unlocks</td><td><span class="tag pass">PASS</span></td><td>The second player walks up and unlocks; both see the same doors open to the same place.</td></tr>
+    <tr><td>Next floor clears the key</td><td><span class="tag pass">PASS</span></td><td>Key and marker gone on both on the next floor.</td></tr>
+    <tr><td>Late joiner</td><td><span class="tag fail">FAIL</span> → <span class="tag pass">PASS</span></td><td>Bug: a player who joined after the chest opened got the key but stayed in the hub with no floor. Fix (one line, <code>LevelSession.cs:302</code>): the travel message is now resent to late joiners. After the fix the late player arrives on the right floor with the key and can open the vault. "Return to hub" uses the same message, so a late joiner always lands where the group is.</td></tr>
+  </table></div>
+  <div class="pair">
+    <figure><img src="mp_host_key.jpg" alt="Host view with key"><figcaption>Host view: both players at the locked vault, key marker shown.</figcaption></figure>
+    <figure><img src="mp_clone_key.jpg" alt="Second player view with key"><figcaption>Second player's view, same moment.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="mp_host_open.jpg" alt="Host view open"><figcaption>Host view after the second player unlocked it.</figcaption></figure>
+    <figure><img src="mp_clone_open.jpg" alt="Second player view open"><figcaption>Second player's view: the same open vault. The inside renders darker on this editor; I haven't checked why.</figcaption></figure>
+  </div>
+  <p style="color:var(--muted);font-size:.9rem">Still unproven: real Steam with two accounts, a real key press (the tests called the same action E calls), and joining late after Continue or after returning to the hub. Already broken before today: the "level completed" message isn't resent to late joiners, so they wouldn't see which levels are done. A Unity Hub sign-in token was printed in Codex's first run; I redacted the repo copy. Signing out of Unity Hub and back in issues a fresh one.</p>
+
+  <h3>Hall of Missing Faces: art candidate (v02)</h3>
+  <p>A separate candidate built next to the fixed Hall (v01 is unchanged). Codex built the bare architecture first and captured the entrance at player height three times, writing down the biggest difference from your concept each time, before adding materials, light and plants.</p>
+  <figure><img src="ha_old_vs_new.jpg" alt="Old and new entrance side by side"><figcaption>Same camera, player eye height. Left: the fixed Hall (v3). Right: the art candidate.</figcaption></figure>
+  <figure><img src="ha_concept.jpg" alt="Concept"><figcaption>Your concept, the target.</figcaption></figure>
+  <div class="pair">
+    <figure><img src="ha_A1_entrance_blockout.jpg" alt="Blockout A1"><figcaption>A1, bare architecture. Codex's note: the statues sit too small and too far back, and the square supports cut the view.</figcaption></figure>
+    <figure><img src="ha_A2_entrance_blockout.jpg" alt="Blockout A2"><figcaption>A2: keepers 1.2–1.3× bigger and turned toward the entrance, niches brought forward. Next note: black gaps between the ribs make the ceiling look missing.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="ha_A3_entrance_blockout.jpg" alt="Blockout A3"><figcaption>A3: solid barrel vault, wider roof break. Codex judged it a memorial arcade, not a corridor.</figcaption></figure>
+    <figure><img src="ha_B_keeper_in_light.jpg" alt="Keeper in light"><figcaption>Final: the gold-cuff keeper under the roof break, with the sun shaft landing on it.</figcaption></figure>
+  </div>
+  <h3>The discovery in play</h3>
+  <p>The real player touches the gold band, the grille lifts (the inset picture shows it from a second camera, for the recording only), the player climbs to the memorial niche and opens the casket to reveal the kept face.</p>
+  <figure><img src="ha_interaction_sheet.jpg" alt="Interaction frames"><figcaption>16 frames from the actual interaction, with timestamps.</figcaption></figure>
+  <video src="ha_walkthrough.mp4" controls playsinline muted preload="metadata"></video>
+  <div class="pair">
+    <figure><img src="ha_B_memorial_niche.jpg" alt="Memorial niche"><figcaption>The memorial niche: arched recess, two-tier plinth, candles.</figcaption></figure>
+    <figure><img src="ha_B_reliquary_after.jpg" alt="Face revealed"><figcaption>The casket open: the cover swings fully back and the face plate rises.</figcaption></figure>
+  </div>
+
+  <h3>Exactly what Codex changed (v02 only)</h3>
+  <ul>
+    <li><b>Removed</b> the flat roof, the boxy bay vaults, the divider slabs, the square piers and the beams.</li>
+    <li><b>Arcades:</b> two rows of nine piers, 6 m apart, with round side arches spanning 5.3 m. Pale limestone, mossy at the base.</li>
+    <li><b>Ceiling:</b> a high barrel vault, 7.4 m wide with its crown at 9.5 m, crossed by seven stone ribs. Coursed castle stone between limestone ribs.</li>
+    <li><b>Roof break</b> over the gold keeper's bay: broken edge blocks, a sky patch, a warm roof spotlight and a tapered light shaft.</li>
+    <li><b>Keepers:</b> six arched niches. The gold keeper is 2.9 m tall, the others 2.6–2.8 m, turned toward the entrance. When the cuff is touched, the gold keeper warms up over 0.4 s.</li>
+    <li><b>Floor and stair:</b> paving runs across the whole hall; the terrace, stair and alcove got matching stone.</li>
+    <li><b>Lights:</b> eight bronze lantern cages with steady amber light, plus soft fill lights. Nothing flickers.</li>
+    <li><b>Plants:</b> five hanging vines at the roof break and on the pier tops, six ferns resting on the paving. Nothing floats.</li>
+    <li><b>Memorial:</b> a two-tier plinth, a casket with a gold band and five inlays, a cover that swings back 171° instead of standing up, a face plate that rises 15 cm, and an arched recess with candles.</li>
+    <li><b>Kept as they were:</b> the cuff, the grille, both actions (same names and positions), the doorways, and the stone texture on the outer shell.</li>
+  </ul>
+  <div class="results">
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Idle launch</b></span><span>0 console errors. Object-placement check: 0 problems (the first run found 74 floating pieces and 12 overlaps, all fixed). Unsolved-route check: no way into the memorial without solving it.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Structural audit</b></span><span>Isolated Level 1, 3 seeds: 0 overlaps, bad doors or wall holes; the floor end is reachable.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Real traversal</b></span><span>The real player, 23 stops: no prompt at the wrong statue, both E prompts, through the open grille, face revealed, both doors. The first launch stalled at spawn; the retry passed. <b>Not tested:</b> a person playing it, and co-op.</span></div>
+  </div>
+  <p class="callout"><b>My verdict: keep it as a draft.</b> Codex calls it ready, but I don't agree yet. The architecture is the big win: from the entrance it is now an arched memorial arcade, not a corridor. Still missing compared with your concept:
+  (1) from the entrance the single keeper in light doesn't stand out, because the shaft is only visible from the side shot;
+  (2) only two or three statues read from the entrance, and they're small next to the arches;
+  (3) it's grey and cool where the concept is warm and overgrown, and the roof break is a flat blue patch;
+  (4) the casket is still a dark box, and the kept face is a pale flat card;
+  (5) the concept's side stair up to a glowing niche, visible from the entrance, is missing. The memorial is hidden behind the grille.
+  Point (5) is a layout change; the rest is a light and dressing pass on this same layout.</p>
+</section>
+
+<section id="fixes">
+  <span class="eyebrow">Update · Sunday 29 Nov, after your video review</span>
+  <h2>Your video review: what was wrong and what changed</h2>
+  <p>You found obvious bugs that every check had passed: a pull rope that couldn't be pulled, a door to nowhere, meshes snapping together, a gate leaf standing at 90°, stairs to nothing, floating roots, a lantern that did nothing visible, odd statues and a "giant egg". The checks only tested routes and the reviews used still images, so none of these were caught.</p>
+  <p class="callout"><b>Workflow fix first.</b> A new <b>Dressing Audit</b> now runs on every room. It flags floating objects, overlapping or snapping meshes, doors not at a real connection, stairs whose top reaches nothing, and actions with no visible result within 0.5 s. A room that fails it can't be marked ready. The builder now also looks at 16 frames from the walkthrough video before calling a room done. I saved your rules as a standing memory.</p>
+  <div class="tbl"><table>
+    <tr><th>Room</th><th>Before</th><th>After</th><th>Floating</th><th>Overlap</th><th>Fake door</th><th>Stair to nowhere</th><th>No visible result</th></tr>
+    <tr><td>Keeper's Cache</td><td><span class="tag fail">FAIL</span></td><td><span class="tag pass">PASS</span> v04</td><td>4 → 0</td><td>12 → 0</td><td>1 → 0</td><td>0</td><td>8 → 0</td></tr>
+    <tr><td>The Last Way Out</td><td><span class="tag fail">FAIL</span></td><td><span class="tag pass">PASS</span> v4</td><td>14 → 0</td><td>1 → 0</td><td>1 → 0</td><td>1 → 0</td><td>1 → 0</td></tr>
+    <tr><td>Hall of Missing Faces</td><td><span class="tag fail">FAIL</span></td><td><span class="tag pass">PASS</span> v3</td><td>8 → 0</td><td>0</td><td>0</td><td>0</td><td>2 → 0</td></tr>
+  </table></div>
+  <p style="color:var(--muted);font-size:.9rem">What the audit can't catch: roots sunk into a floor (I checked those by eye), whether a door needs two leaves, and taste, such as whether a statue looks good. Those still need your eyes or a reviewer's.</p>
+
+  <h3>Keeper's Cache → v04</h3>
+  <div class="pair">
+    <figure><img src="u_092015.jpg" alt="Rope coil, before"><figcaption>Before (your screenshot): a rope coil that can't really be pulled.</figcaption></figure>
+    <figure><img src="c4_lever_pulled.jpg" alt="Root lever pulled"><figcaption>After: a root lever on a bronze plate. It swings 100° down and stays down.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="u_092128.jpg" alt="Door to nowhere, before"><figcaption>Before: a door to nowhere, sharing space with the shelf.</figcaption></figure>
+    <figure><img src="c4_door.jpg" alt="Door removed"><figcaption>After: the decorative door is gone. Only real connection doors remain.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="u_092303.jpg" alt="Emblem snapping, before"><figcaption>Before: the emblem snapped against the arch above the chest.</figcaption></figure>
+    <figure><img src="c4_entrance_focal.jpg" alt="Emblem clear of arch"><figcaption>After: the emblem is smaller and raised, about 36 cm clear of the arch.</figcaption></figure>
+  </div>
+  <p>The audit also found and fixed a floating crate and rope, jars pushed into the shelves and braces, and the chest's seed pushed into the lid. Shelf goods now sit on the measured board tops.</p>
+  <video src="cache4_walkthrough.mp4" controls playsinline muted preload="metadata"></video>
+
+  <h3>The Last Way Out → v4</h3>
+  <div class="pair">
+    <figure><img src="u_092421.jpg" alt="Single leaf at 90 degrees, before"><figcaption>Before: one leaf standing 90° out in the middle of the doorway.</figcaption></figure>
+    <figure><img src="l4_gate_outer.jpg" alt="Two-leaf gate"><figcaption>After: two leaves hinged at the jambs and opened back against the walls. The "Kiva?" scratches stay.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="u_092534.jpg" alt="Stair to nothing, before"><figcaption>Before: a staircase leading to nothing.</figcaption></figure>
+    <figure><img src="l4_upper_door_walk_2_landing_side_open.jpg" alt="Real upper door open"><figcaption>After: a real door at the top. The generator can now attach a room up there (see below).</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="l4_upper_door_walk_3_upper_side_looking_back.jpg" alt="From the upper room"><figcaption>From the upper room, looking back at the landing.</figcaption></figure>
+    <figure><img src="l4_upper_door_landing_sealed.jpg" alt="Sealed upper door"><figcaption>When no room fits there, the doorway is sealed and reads as plain wall, not a fake door.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="u_092608.jpg" alt="Floating roots, before"><figcaption>Before: roots and debris in the air.</figcaption></figure>
+    <figure><img src="l4_entrance.jpg" alt="Grounded dressing"><figcaption>After: the pier bases are removed, and the ivy, plank, bowl and footprints rest on real surfaces.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="u_092639.jpg" alt="Nothing happens, before"><figcaption>Before: you used the lantern hook and nothing visibly happened.</figcaption></figure>
+    <figure><img src="l4_payoff_after.jpg" alt="Lantern hung, Ro. revealed"><figcaption>After: the lantern moves from the floor to the hook and its flame fades in over 0.4 s. "Ro." (0.6 m tall) shows only in its light.</figcaption></figure>
+  </div>
+  <video src="lwo4_walkthrough.mp4" controls playsinline muted preload="metadata"></video>
+
+  <h3>Hall of Missing Faces → v3</h3>
+  <div class="pair">
+    <figure><img src="u_092800.jpg" alt="Block statue, before"><figcaption>Before: primitive block statues.</figcaption></figure>
+    <figure><img src="h3_statue_closeup.jpg" alt="Library statue"><figcaption>After: a hooded keeper statue from your asset library (Stylized Dungeon pack, Asset Store licence, already owned) with a chisel scar across the face.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="u_092850.jpg" alt="Egg, before"><figcaption>Before: an urn that opened to show a white "egg".</figcaption></figure>
+    <figure><img src="h3_reveal_after.jpg" alt="Kept face in reliquary"><figcaption>After: a stone reliquary whose cover swings open to show a carved face on a stone tablet.</figcaption></figure>
+  </div>
+  <p>The 8 floating pier torches are now flush with the piers, and the two slow actions show their result in 0.35 s.</p>
+  <video src="hall3_walkthrough.mp4" controls playsinline muted preload="metadata"></video>
+
+  <h3>Generator: doors above floor level</h3>
+  <p>To give the stairs a real door, the generator can now connect a raised doorway to a neighbouring room set higher, so the floors meet. Raised doorways only ever lead to side rooms and are never needed to finish a floor; an unused one gets the normal sealed wall. It's opt-in: no room in the live pools uses it yet.</p>
+  <div class="results">
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Idle launch</b></span><span>Compiles, 0 console errors. Existing floors are unchanged: 200 seeds on each of Levels 1–3 give exactly the same layouts as before (600/600).</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Structural audit</b></span><span>Real pools, Levels 1–6 × 200 seeds: 0 overlaps, 0 bad doors, 0 wall holes, 0 unreachable rooms. Test pool with a Last Way Out copy, 200 seeds: the raised door led to a room 86 times and was sealed 64 times, and no floor needed it.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Real traversal</b></span><span>The real player went up the stairs, opened the door, walked into the room above and came back down on generated floors (two seeds in the generator test, one with the real Last Way Out v4).</span></div>
+  </div>
+
+  <h3>Checks after the fixes</h3>
+  <div class="results">
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Idle launch</b></span><span>All three rooms: 0 console errors, Dressing Audit PASS, unsolved-route check PASS.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Structural audit</b></span><span>Isolated Level 1, 3 seeds for each room: placed in every floor, with 0 overlaps, bad doors, wall holes or unreachable rooms.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Real traversal</b></span><span>Cache 20 stops; Last Way Out 22 stops plus a 13-stop fall-and-recover route and the upper-door walk; Hall 23 stops. <b>Not tested:</b> a person playing it, and co-op.</span></div>
+  </div>
+  <p class="callout"><b>My honest verdict:</b> the bugs you listed are fixed, but the rooms aren't great yet. You called them "meh", and I agree. The Hall's statues are real models now, but the reliquary is still built from boxes and its open cover stands upright behind the face like a picture frame. The Last Way Out's daylight slit is flat, and the outline effect still draws lines on light beams. The next quality step is art direction, not bug fixing.</p>
+</section>
+
+<section id="vaultkey">
+  <span class="eyebrow">Update · 29 Nov, your call</span>
+  <h2>Chest reward: the vault key</h2>
+  <p>Your idea: the Keeper's Cache chest gives the key to the locked vault doors. Opening the chest makes a key rise out and fly to the nearest player, and a small "Vault key" marker fades in for the team. The key is shared by everyone, lasts for that floor, and opens every locked vault on it. A locked vault says "Locked – needs the vault key"; with the key, E unlocks it and the padlock shrinks away.</p>
+  <p class="callout"><b>Bug fixed along the way:</b> before this, nothing in the code could open a locked vault. Now a vault only locks when the floor has a key the players can reach without going through a locked vault; otherwise it stays unlocked. The Cache isn't in any pool yet, so in the current game no vault locks at all. Floor layouts are unchanged: 600/600 identical.</p>
+  <div class="pair">
+    <figure><img src="vk_1_locked_prompt.jpg" alt="Locked vault"><figcaption>Locked vault: the prompt shows and the door stays shut.</figcaption></figure>
+    <figure><img src="vk_2_key_rising.jpg" alt="Key rising from chest"><figcaption>The Cache chest opens and the key rises out.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="vk_3_hud_team_key.jpg" alt="Team key marker"><figcaption>The team-key marker fades in at the bottom left.</figcaption></figure>
+    <figure><img src="vk_4_vault_open.jpg" alt="Vault open"><figcaption>Back at the vault: unlocked, opened and walked through.</figcaption></figure>
+  </div>
+  <video src="vaultkey_walkthrough.mp4" controls playsinline muted preload="metadata"></video>
+  <div class="results">
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Idle launch</b></span><span>Compiles with 0 console errors. The Cache's object-placement check still passes.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Structural audit</b></span><span>2000 seeds per level. Real pools: the old rule left 2–5 floors per level with a vault that could never open; now 0. Pool copies with the Cache added: 0 floors locked without a reachable key, 0 keys behind a lock. Layout check: 0 overlaps, bad doors, wall holes or unreachable rooms.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Real traversal</b></span><span>Generated Level 3 floor: the vault stays shut, the player solves the Cache, the key appears, and the player returns, unlocks the vault and walks 2.5 m inside.</span></div>
+    <div class="res"><span><span class="tag info">NOT RUN</span> <b>Two-player test</b></span><span>The key is handled by the server and synced like the rest of the game, but a host + client run hasn't been done, so co-op sync is unproven.</span></div>
+  </div>
+</section>
+<section>
+  <h2>Decisions for you</h2>
+  <div class="decide"><ul>
+    <li><b>Chest reward: decided.</b> It's the vault key (see above).</li>
+    <li><b>Put the rooms in the pools?</b> None are in yet. The latest versions are Cache v04, Last Way Out v4 and Hall v3; the live <code>KeepersCache_Room.prefab</code> is unchanged.</li>
+    <li><b>Walk it yourself.</b> One jump (counter to the shelf top, 1.75 m) is close to the limit, and the game's ambient light is much brighter than in these captures.</li>
+    <li><b>Commit.</b> About 145 changed files, including all the Room Studio code, are not in git yet. <code>Docs/Hub/RoomStories/commit_paths.txt</code> lists tonight's paths.</li>
+  </ul></div>
+</section>
+
+<section>
+  <h2>Who did what</h2>
+  <p><b>Codex Astra</b> (GPT) inspected the rooms in Unity and measured the problems: OfferingBalance can be crossed without solving it (26.5 m clear route), RootboundGate's gate can be walked around, KeepersAscent's "parkour" is a staircase (0.64 m rises against a 2.35 m jump), and IntakeLedger can be solved blind in 6 presses. Astra hit its usage limit at 22:30, so <b>Claude Opus</b> builders took over the Unity work.</p>
+  <p><b>Claude Fable</b> designed all five rooms from your concept art and the lore, wrote the Unity plans for The Last Way Out and the Hall of Missing Faces, and reviewed each Cache build from its screenshots.</p>
+  <p class="callout"><b>Why I fixed the workflow first:</b> every bad room had passed the old checks, because they only test that rooms fit together. One small automatic check fixes that for all rooms at once, so it came first. The Keeper's Cache was then the first room built against it.</p>
+</section>
+
+<section>
+  <h2>The new check: unsolved route</h2>
+  <p>The check simulates the player capsule (1.8 m tall, real jump reach 4.9 m) with every puzzle left unsolved, and asks whether the player can still reach the exit or the reward. It also counts blind presses and flags "parkour" that is really stairs. A failing room can't be marked ready in Room Studio.</p>
+  <p>It ran over 17 rooms: <span class="tag pass">13 PASS</span> <span class="tag fail">4 FAIL</span>. All three known problem rooms were caught.</p>
+  <div class="tbl"><table>
+    <tr><th>Room</th><th>Result</th><th>Why</th></tr>
+    <tr><td>OfferingBalance</td><td class="fail">FAIL</td><td>The far side is reachable with nothing solved (18.3 m).</td></tr>
+    <tr><td>RootboundGate</td><td class="fail">FAIL</td><td>The gate saves 0 m and guards nothing.</td></tr>
+    <tr><td>KeepersAscent</td><td class="fail">FAIL</td><td>Every rise is under 1 m (stairs), and you can walk around it (24.9 m).</td></tr>
+    <tr><td>SplitArchive</td><td class="fail">FAIL</td><td>The far side is reachable unsolved, and pressing all 3 controls solves it blind.</td></tr>
+    <tr><td>IntakeLedger, SealwrightsWorkshop</td><td class="info">PASS, note</td><td>Brute force: wrong presses cost nothing.</td></tr>
+  </table></div>
+  <div class="pair">
+    <figure><img src="p1_OfferingBalance-entrance.jpg" alt="OfferingBalance entrance"><figcaption>OfferingBalance: the crossing doesn't need the puzzle.</figcaption></figure>
+    <figure><img src="p1_KeepersAscent-entrance.jpg" alt="KeepersAscent entrance"><figcaption>KeepersAscent: the climb is a staircase.</figcaption></figure>
+  </div>
+  <p style="color:var(--muted);font-size:.9rem">Full table: <span class="path">Docs/Hub/RoomStories/route_check_all.md</span></p>
+</section>
+
+<section>
+  <h2>Keeper's Cache, rebuilt</h2>
+  <p>Story: the keepers emptied this storeroom when they fled, and sealed the last thing they meant to keep. An emblem over the vault arch maps the three wards. Pull the rope ring, climb the one climbable shelf stack, break the jar seal on the top deck (3.45 m), press the floor seal. Each ward lights one part of the emblem with a slow fade, then the grille rises and the chest opens.</p>
+  <figure><img src="concept_cache.jpg" alt="Concept art"><figcaption>Your concept, the target.</figcaption></figure>
+  <h3>Entrance</h3>
+  <div class="pair">
+    <figure><img src="cache_before_entrance.jpg" alt="Before entrance"><figcaption>Before: an empty brick box.</figcaption></figure>
+    <figure><img src="cache_v03_entrance_focal.jpg" alt="v03 entrance"><figcaption>v03: the path bends toward the lit vault, with a soft daylight shaft.</figcaption></figure>
+  </div>
+  <h3>Main interaction</h3>
+  <div class="pair">
+    <figure><img src="cache_before_interaction.jpg" alt="Before interaction"><figcaption>Before: same camera.</figcaption></figure>
+    <figure><img src="cache_v03_interaction.jpg" alt="v03 interaction"><figcaption>v03: the shelf stack and the sealed jar on the top deck.</figcaption></figure>
+  </div>
+  <h3>Payoff</h3>
+  <div class="pair">
+    <figure><img src="cache_before_payoff.jpg" alt="Before payoff"><figcaption>Before: same camera.</figcaption></figure>
+    <figure><img src="cache_v03_payoff.jpg" alt="v03 payoff"><figcaption>v03: the grille is up and the chest is open in the arch.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="cache_v03_emblem.jpg" alt="Emblem"><figcaption>The emblem over the arch, readable from the aisle. It shows root (rope), leaf (jar) and seed (floor seal).</figcaption></figure>
+    <figure><img src="cache_v03_door.jpg" alt="Door"><figcaption>The banded door, with cloth half over the floor seal.</figcaption></figure>
+  </div>
+  <h3>Walkthrough, played with the real player controller</h3>
+  <video src="cache_walkthrough.mp4" controls playsinline muted preload="metadata"></video>
+  <p style="color:var(--muted);font-size:.9rem">38 s at 1.35× speed. There is one camera cut, and no flashing.</p>
+
+  <h3>How it got there</h3>
+  <ul>
+    <li><b>v01:</b> the mechanics and the new check, built by an Opus builder. Fable's review: the mechanics work, but the emblem hung behind the grille where no one could see it.</li>
+    <li><b>v02:</b> the emblem moved over the arch, with motifs carved at each ward. Real vine leaves came back, the counter got deeper so the jump works every time, and the jar is now readable from the floor.</li>
+    <li><b>v03:</b> composition and light. A darker room with warm lantern pools and a daylight shaft, a cobbled path toward the vault, and shelf clutter.</li>
+  </ul>
+
+  <h3>Test results, kept separate</h3>
+  <div class="results">
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Idle launch</b></span><span>The room builds clean with 0 console errors, and the unsolved-route check passes: the chest can't be reached unsolved, both doors connect, and the jar can only be reached from the top deck.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Structural audit</b></span><span>Isolated Level 1 floor over 3 seeds: the room placed in all 3, with 0 overlaps, 0 bad doors and 0 wall holes. v01 first failed 0/3 because vines stuck out of the footprint; that was fixed.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Real traversal</b></span><span>Scripted input drove PLAYER_master through the main route (all 4 prompts) and back to both doors. Jumping at the grille is blocked, and falling off the shelf then climbing again works. The counter-to-deck jump passed 4/4, and a ledge grab passed 4/4. <b>Failures on the way:</b> in v01 the jump missed 1 of 4 with no pause first (fixed in v02), and one ledge test timed out because the test script held the stick while hanging (a test bug, but a real player could shimmy that way too). <b>Not tested:</b> two-player co-op, and a human at the keyboard.</span></div>
+  </div>
+  <p style="color:var(--muted);font-size:.9rem">Prefab <span class="path">Assets/_Game/Rooms/StudioDrafts/20261128000000000000000000000002/v03/Studio_Room.prefab</span> · definition <span class="path">…/v03/Definitions/Studio_Room_Def.asset</span> · builder <span class="path">Assets/_Game/Scripts/Editor/Room/KeepersCacheCandidateBuilder.cs</span> · full log <span class="path">Docs/Hub/RoomStories/PHASE2_BUILD.md</span></p>
+</section>
+
+<section id="lwo">
+  <h2>The Last Way Out</h2>
+  <p>Fable's plan: a tall gate room that is always open. Someone scratched "Kiva?" fourteen times on the outside face; the inside answers "Ro." with her mark. A canal runs beside the walkway, a stair climbs to a daylight arch blocked by rubble, and there is one optional action, hanging the lantern, which lights the answer. Astra started the build at 02:42 and ran out of Codex quota again at 02:59 (back at 07:42). An Opus builder finished it on top of Astra's first pass.</p>
+  <p class="callout"><b>My verdict:</b> it works and passes every check, but it is <b>still below the Keeper's Cache level</b>. Fable reviewed the second pass and one fix pass followed (v3). The scratches now read as frantic handwriting, and "Ro." stays hidden until you hang the lantern. Next to your concept, though, the room is still too dark and sparse, and the stair up to the daylight arch doesn't sell the way out yet. It needs one more art pass before it goes in a pool.</p>
+  <figure><img src="concept_lwo.jpg" alt="Concept art"><figcaption>Your concept, the target.</figcaption></figure>
+  <div class="pair">
+    <figure><img src="lwo_a_entrance.jpg" alt="Astra first pass entrance"><figcaption>Astra's first pass: entrance.</figcaption></figure>
+    <figure><img src="lwo3_entrance.jpg" alt="v3 entrance"><figcaption>v3: warm gold beam through the gate, lit gate leaf, cool canal lamps.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="lwo3_gate_outer.jpg" alt="Gate outer face"><figcaption>v3 outer face: fourteen scratched "Kiva?" calls crowded around the opening, one left unfinished.</figcaption></figure>
+    <figure><img src="lwo3_payoff.jpg" alt="Inner face with lantern"><figcaption>v3 payoff: hang the lantern and "Ro." appears beside her mark.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="lwo3_gate_inner.jpg" alt="Gate inner face"><figcaption>v3 inner face before the lantern: only her mark shows.</figcaption></figure>
+    <figure><img src="lwo3_stair.jpg" alt="Stair"><figcaption>v3 view up the stair toward the daylight arch.</figcaption></figure>
+  </div>
+  <video src="lwo3_walkthrough.mp4" controls playsinline muted preload="metadata"></video>
+  <div class="results">
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Idle launch</b></span><span>Clean build, 0 console errors. The unsolved-route check passes: the doors connect (28.6 m) and the lantern is reachable. It saves no distance, which is right, because it is a story beat, not a shortcut.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Structural audit</b></span><span>Isolated Level 1, 3 seeds: the room placed in all 3, with 0 overlaps, 0 bad doors, 0 wall holes and 0 unreachable rooms.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Real traversal</b></span><span>Main route, 22 stops: both sides of the gate, the stair, the landing, the lantern and both doors. Fall and recover, 13 stops: into the canal and back out at three points. <b>Failures on the way:</b> a wall lamp's collider blocked the walkway (fixed), and the first video had brightness jumps up to 20/255 in the light beam (now 4.8/255). All three were rerun on v3 and still pass. <b>Not tested:</b> co-op, and a human player.</span></div>
+  </div>
+  <p style="color:var(--muted);font-size:.9rem">Still open: the outline effect draws lines on the light beam and the ivy (it has no layer mask), and the gate carving reads small from the entrance. Prefab <span class="path">Assets/_Game/Rooms/StudioDrafts/96c6f18e52d94b049c1a2b381bee41ce/v01/Studio_Room.prefab</span> · builder <span class="path">Assets/_Game/Scripts/Editor/Room/LastWayOutCandidate.cs</span> · log <span class="path">Docs/Hub/RoomStories/LWO_BUILD.md</span></p>
+</section>
+
+<section id="hall">
+  <h2>Hall of Missing Faces</h2>
+  <p>Six hooded keeper statues stand with their faces chiselled away and glyph bands on their wrists. One has fallen across the aisle. A sunbeam through the roof lights the keeper with the gold band, and the same glyph is carved in gold above the urn alcove's grille. "Touch the gold band" opens the grille; "Lift the urn lid" shows the one face they kept, with a slow warm glow. The wrong statues give no prompt at all, so it can't be solved by pressing everything. Built by an Opus builder from Fable's plan.</p>
+  <p class="callout"><b>My verdict:</b> the mechanics and the clue work, and it passes every check. It is the <b>weakest of the three in looks</b>. Fable reviewed v1 this morning and one fix pass followed (v2). The bay walls are now thin, so the gold keeper can be seen from the entrance and, from its plinth, the grille visibly opens. But the statues and the kept face are crude blocky shapes. This room needs real statue models before it goes in a pool, not more tuning.</p>
+  <figure><img src="concept_hall.jpg" alt="Concept"><figcaption>Your concept, the target.</figcaption></figure>
+  <div class="pair">
+    <figure><img src="hall_final_entrance.jpg" alt="v1 entrance"><figcaption>v1 entrance: the bay walls hid every statue.</figcaption></figure>
+    <figure><img src="hall_v2_entrance.jpg" alt="v2 entrance"><figcaption>v2: the sunlit gold keeper shows on the right. The urn is still hidden by the piers.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="hall_v2_band_before.jpg" alt="Before touching the band"><figcaption>From the gold keeper's plinth, before: the grille, the stair and the gilded glyph.</figcaption></figure>
+    <figure><img src="hall_v2_band_after.jpg" alt="After touching the band"><figcaption>After touching the band: the bars are gone and the urn is lit.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="hall_v2_clue_gold_band.jpg" alt="Gold band"><figcaption>The gold cuff, now with a dark inlay so its glyph reads.</figcaption></figure>
+    <figure><img src="hall_v2_payoff.jpg" alt="Payoff"><figcaption>Payoff: the kept face in the urn. Still crude.</figcaption></figure>
+  </div>
+  <video src="hall2_walkthrough.mp4" controls playsinline muted preload="metadata"></video>
+  <div class="results">
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Idle launch</b></span><span>0 console errors. Unsolved-route check: the payoff can't be reached unsolved, both doors connect, and a blind solve takes 2 presses, which are exactly the 2 correct ones.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Structural audit</b></span><span>Level 1, 3 seeds: placed in all 3, with no overlaps, bad doors or wall holes. The first run failed because two meshes built in code weren't saved as assets; that was fixed.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Real traversal</b></span><span>23 stops with the real player. Trying a wrong statue gives no prompt, both actions resolve, and the backtrack reaches both doors. All three were rerun on v2 and still pass. <b>Not tested:</b> co-op, a human player, or wall-slide and ledge tricks at the grille.</span></div>
+  </div>
+  <p style="color:var(--muted);font-size:.9rem">Prefab <span class="path">Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v01/Studio_Room.prefab</span> · log <span class="path">Docs/Hub/RoomStories/HALL_BUILD.md</span></p>
+</section>
+
+<section>
+  <h2>Not done tonight</h2>
+  <ul>
+    <li>My Claude usage limit ran out at about 04:50, and work resumed at 06:40. Since then: the per-floor cap is done (see Replayability), and the Hall got Fable's review and a fix pass. Still open: one more art pass on The Last Way Out, and real statue models for the Hall.</li>
+    <li>Kivaro Threshold and Oruva Cistern were planned for later (they need new mechanics: call-and-answer and water flow).</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Found along the way</h2>
+  <ul>
+    <li><b>Locked vault doors can't be opened.</b> The generator locks dead-end vaults with a "reliquary-vault-key", but nothing in the game ever calls the unlock, so those doors stay shut for good. I didn't change it; it ties into your reward decision.</li>
+    <li><b>In-game light is brighter than the room captures.</b> The Lobby ambient (sky 0.5/0.64/0.68) will wash out darker rooms like v03 in a real floor.</li>
+    <li><b>Hidden compile errors cancel Play silently.</b> One stray comment did it tonight. This is now in the skill's traps list.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>Replayability</h2>
+  <p>The model: discovery like Spelunky 2, with authored rooms chosen the way Isaac chooses them. Fable's numbers for about 100 launch rooms:</p>
+  <ul>
+    <li><b>About 70 ordinary rooms,</b> with no repeats within a floor.</li>
+    <li><b>About 15 story rooms,</b> at most one per floor, placed on branches, some unlocking only after another has been seen.</li>
+    <li><b>About 10 rare finds,</b> and one key-and-vault pair (which needs the key fix above).</li>
+    <li><b>Branch chance about 0.3</b>, and 2–3 variants per room.</li>
+  </ul>
+  <p>The generator today does only a weighted shuffle. It has no "guaranteed", "prerequisite" or "max per floor" option. The smallest useful change is an opt-in per-room limit on copies per floor (off by default, so nothing changes). <b>Built this morning:</b> <code>maxInstancesPerFloor</code> on each room definition (0 = unlimited, the default). Results: with every cap at 0, 600 of 600 floors (200 seeds × Levels 1–3) came out byte-identical to before. With a cap of 1 on every room, floors with a duplicate room dropped from 209 to 1; that one is the fallback, which never lets a cap fail a floor. The structural audit found 0 failures. No room has a cap set yet; that's your call. Next would be "at most one story room per floor" and prerequisites.</p>
+</section>
+
+<section>
+  <h2>Top improvement before making rooms in bulk</h2>
+  <p class="callout">Make wrong choices cost something. Three rooms still solve by pressing everything (IntakeLedger, SealwrightsWorkshop, SplitArchive), and Room Studio has no way to author a penalty or a reset yet. The new check already counts it; the tools need a way to fix it.</p>
+</section>
+</div>

@@ -1,4 +1,5 @@
 using System.Collections;
+using PurrLobby;
 using PurrNet;
 using PurrNet.Modules;
 using UnityEngine;
@@ -260,13 +261,40 @@ public class LevelSession : NetworkBehaviour
         ServerStart(LevelFlow.TravelKind.ContinueToNext, next);
     }
 
+    private int runSeed;
+
+#if UNITY_EDITOR
+    public static string EditorRunCode { private get; set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetEditorRunCode() => EditorRunCode = null;
+#endif
+
+    private int GetRunSeed()
+    {
+        if (runSeed != 0) return runSeed;
+
+        var holder = FindAnyObjectByType<LobbyDataHolder>();
+        string code = holder != null ? holder.CurrentLobby.GetProperty(RoomCode.RunKey) : null;
+#if UNITY_EDITOR
+        if (holder == null || !holder.CurrentLobby.IsValid)
+            code = EditorRunCode;
+#endif
+        if (!RoomCode.TryNormalize(code, out code))
+            code = RoomCode.RandomCode();
+
+        runSeed = RoomCode.RunSeed(code);
+        Debug.Log("[LevelSession] Run room code: " + code);
+        return runSeed;
+    }
+
     void ServerStart(LevelFlow.TravelKind kind, int levelIndex)
     {
         if (serverBusy) return;
         if (kind == LevelFlow.TravelKind.EnterFromHub && !HubPortalReady) return;
         serverBusy = true;
         serverSerial = Mathf.Max(serverSerial, LevelFlow.Current.serial) + 1;
-        int seed = new System.Random(unchecked(System.Environment.TickCount * 31 + serverSerial)).Next(1, int.MaxValue);
+        int seed = kind == LevelFlow.TravelKind.ReturnToHub ? 0 : RoomCode.FloorSeed(GetRunSeed(), levelIndex);
         if (Networked) BeginTravelObserversRpc(serverSerial, (int)kind, levelIndex, seed);
         else LocalBegin(serverSerial, (int)kind, levelIndex, seed);
         StartCoroutine(ServerSceneWork(kind));

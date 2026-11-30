@@ -1,0 +1,46 @@
+Level 1 seed 1048290 config Assets/_Game/Levels/Level01_FloorConfig.asset theme Temple
+rooms 0:Level_Start_Room_Def, 1:Studio_Room_Def, 2:BrokenFlume_Room_Def, 3:EchoAlcove_Room_Def, 4:Level_End_Room_Def
+Hall node 1: definition Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Definitions/Studio_Room_Def.asset ('The Hall of Missing Faces'), prefab Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Studio_Room.prefab, instance 'Room_1_The Hall of Missing Faces' at (0, -1200, 15) yaw 0
+edge 0: Hall socket 1 local (0, 0, -15) <-> Level_Start_Room_Def (hops from start 0), door ConnectedDoor_0 open False locked False
+edge 1: Hall socket 0 local (0, 0, 15) <-> BrokenFlume_Room_Def (hops from start 2), door ConnectedDoor_1 open False locked False
+actions: Touch the gold band, Lift the urn lid
+start in Level_Start_Room_Def at (0, -1199.9, -4.5)
+door ConnectedDoor_0: prompt 'E - Open door'
+after E: open True
+stop 0 ok at (0, -1199.92, -1.87)
+through ConnectedDoor_0: 2.45 m past the doorway
+stop 1 ok at (0, -1199.88, 2.45)
+stop 2 ok at (0, -1199.88, 3.96)
+stop 3 ok at (2.33, -1199.88, 9.97)
+stop 4 ok at (2.4, -1199.88, 14.71)
+stop 5 ok at (2.4, -1196.32, 23.34)
+no prompt at the barred grille (ok)
+stop 6 ok at (2.58, -1196.32, 23.97)
+blocked check 7: 1.28 m short of (2.6, 3.6, 10.55) (must be > 0.2)
+stop 7 ok at (2.58, -1196.32, 24.27)
+blocked check 8: 1.35 m short of (2.6, 3.6, 10.62) (must be > 0.2)
+stop 8 ok at (2.58, -1196.32, 24.27)
+stop 9 ok at (2.43, -1196.32, 23.62)
+stop 10 ok at (2.4, -1199.88, 14.94)
+stop 11 ok at (2.51, -1199.88, 9.69)
+stop 12 ok at (3.24, -1199.88, 9.36)
+Prompt E - Touch the gold band
+Touch the gold band resolved
+stop 13 ok at (4.08, -1198.82, 9.5)
+stop 14 ok at (3.19, -1199.88, 9.95)
+stop 15 ok at (2.41, -1199.88, 14.75)
+stop 16 ok at (2.4, -1196.32, 23.47)
+stop 17 ok at (2.56, -1196.32, 25.22)
+Prompt E - Lift the urn lid
+Lift the urn lid resolved
+stop 18 ok at (2.99, -1196.32, 26.38)
+stop 19 ok at (2.51, -1196.32, 23.72)
+stop 20 ok at (2.4, -1199.88, 14.92)
+stop 21 ok at (0.23, -1199.88, 15.27)
+stop 22 ok at (0.1, -1199.88, 25.43)
+door ConnectedDoor_1: prompt 'E - Open door'
+after E: open True
+stop 23 ok at (0, -1199.88, 28.11)
+through ConnectedDoor_1: 2.47 m past the doorway
+stop 24 ok at (0, -1199.92, 32.47)
+PASS entry door -> Hall v04 route (grille blocks, gold cuff, grille raised, urn lid) -> exit door -> next room

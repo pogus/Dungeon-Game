@@ -15,13 +15,17 @@ public sealed class PlayerSwimMotor : MonoBehaviour
         Vector3 feet = transform.position;
         if (!SurfaceWaterVolume.FindWaterfall(feet, out float surface, out var downhill)) return false;
 
-        const float currentSpeed = 8f;
-        Vector3 flow = downhill * currentSpeed;
+        bool inPool = SurfaceWaterVolume.Find(feet, out float poolSurface);
+        // The waterfall mesh extends under the pool at the foot. Keep that stretch
+        // swimmable and only use the strong current once the falling sheet rises out of it.
+        float cascade = inPool ? Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.2f, 1.5f, surface - poolSurface)) : 1f;
+        Vector3 flow = downhill * Mathf.Lerp(.8f, 8f, cascade);
         Vector3 steering = Vector3.ClampMagnitude(Vector3.ProjectOnPlane(direction, Vector3.up), 1f);
-        Vector3 step = (flow + steering * 1.5f) * Time.fixedDeltaTime;
+        Vector3 step = (flow + steering * Mathf.Lerp(speed, 1.5f, cascade)) * Time.fixedDeltaTime;
         if (SurfaceWaterVolume.FindWaterfall(feet + step + Vector3.down * .4f, out float nextSurface, out _))
             surface = nextSurface;
-        step.y = Mathf.Clamp(surface - immersion - feet.y, -18f * Time.fixedDeltaTime, 0f);
+        if (inPool) surface = Mathf.Max(surface, poolSurface);
+        step.y = Mathf.Clamp(surface - immersion - feet.y, -18f * Time.fixedDeltaTime, (1f - cascade) * 4f * Time.fixedDeltaTime);
         capsule.Move(step);
         IsActive = true;
         if (animator) animator.SetBool(Swimming, true);

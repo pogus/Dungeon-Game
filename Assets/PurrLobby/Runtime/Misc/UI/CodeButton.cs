@@ -1,6 +1,8 @@
+using System;
 using System.Collections;
 using TMPro;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace PurrLobby
 {
@@ -9,6 +11,23 @@ namespace PurrLobby
         [SerializeField] private TMP_Text codeText;
 
         private string _roomId;
+        private bool roomCodeMode;
+        private Action editCode;
+        private Button button;
+        private string lastCode;
+        private bool wasEditable;
+
+        internal void ShowRoomCode(string code, bool canEdit, Action edit)
+        {
+            if (button == null) button = GetComponent<Button>();
+            if (roomCodeMode && code == lastCode && canEdit == wasEditable) return;
+            roomCodeMode = true;
+            lastCode = code;
+            wasEditable = canEdit;
+            editCode = edit;
+            button.interactable = canEdit;
+            codeText.text = string.IsNullOrEmpty(code) ? string.Empty : "Room Code: " + code + (canEdit ? "  (edit)" : "");
+        }
         private Coroutine _clickEffectCoroutine;
         
         public void Init(string roomId)
@@ -19,6 +38,12 @@ namespace PurrLobby
 
         public void CopyCode()
         {
+            if (roomCodeMode)
+            {
+                if (button.interactable) editCode?.Invoke();
+                return;
+            }
+
             GUIUtility.systemCopyBuffer = _roomId;
             
             if(_clickEffectCoroutine != null)

@@ -1,0 +1,30 @@
+{
+  "job": "bc218f2025874358868c648f4d51414c",
+  "version": "v02",
+  "startFromNorth": false,
+  "stops": [
+    { "point": { "x": 0.0, "y": 0, "z": -9.0 }, "capture": "entrance" },
+    { "point": { "x": 1.2, "y": 0, "z": -3.0 } },
+    { "point": { "x": -3.3, "y": 0, "z": 1.0 } },
+    { "point": { "x": -4.075, "y": 0.95, "z": 2.0 }, "jump": true, "settleBeforeJump": 0.5, "expectNoPrompt": true, "lookAt": { "x": -6.2, "y": 2.45, "z": 2.2 }, "capture": "wrong-statue" },
+    { "point": { "x": -2.6, "y": 0, "z": 1.0 } },
+    { "point": { "x": 2.4, "y": 0, "z": -1.2 } },
+    { "point": { "x": 3.3, "y": 0, "z": -4.6 } },
+    { "point": { "x": 4.075, "y": 0.95, "z": -4.3 }, "jump": true, "settleBeforeJump": 0.5, "invoke": "Touch the gold band", "capture": "gold-band" },
+    { "point": { "x": 2.3, "y": 0, "z": -2.0 } },
+    { "point": { "x": 2.6, "y": 0, "z": 1.8 } },
+    { "point": { "x": 4.6, "y": 1.2, "z": 2.4 } },
+    { "point": { "x": 6.6, "y": 1.2, "z": 3.4 } },
+    { "point": { "x": 6.6, "y": 3.6, "z": 9.45 }, "capture": "stair-head" },
+    { "point": { "x": 6.9, "y": 3.6, "z": 10.4 } },
+    { "point": { "x": 6.3, "y": 3.6, "z": 11.3 }, "invoke": "Lift the urn lid", "capture": "urn" },
+    { "point": { "x": 6.6, "y": 3.6, "z": 9.45 } },
+    { "point": { "x": 6.6, "y": 1.2, "z": 3.4 } },
+    { "point": { "x": 4.6, "y": 1.2, "z": 2.4 } },
+    { "point": { "x": 2.6, "y": 0, "z": 1.8 } },
+    { "point": { "x": 1.0, "y": 0, "z": 8.0 } },
+    { "point": { "x": 0.0, "y": 0, "z": 13.4 }, "capture": "north-socket" },
+    { "point": { "x": 0.5, "y": 0, "z": 0.0 } },
+    { "point": { "x": 0.0, "y": 0, "z": -13.4 }, "capture": "south-socket" }
+  ]
+}

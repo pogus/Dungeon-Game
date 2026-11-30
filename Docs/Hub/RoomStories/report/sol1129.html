@@ -1,0 +1,73 @@
+<section id="sol">
+  <span class="eyebrow">Update · 29 Nov afternoon · Codex GPT-6.2-Sol</span>
+  <h2>Two-player vault key, and the Hall art candidate</h2>
+  <p>Codex ran on <b>GPT-6.2-Sol</b>, the newest Sol model installed (every run log starts with <code>model: gpt-6.2-sol</code>). Codex did the Unity work and testing; I coordinated, held the one-writer lock between runs and checked its evidence. The spawn pools, floor settings and the three fixed rooms have the same file hashes as before. Nothing is committed.</p>
+
+  <h3>Vault key with two players</h3>
+  <p class="callout"><b>Two-player result:</b> all six checks pass on two Unity editors connected over a local network connection, one as host and one as a second player. That's separate from the earlier single-player walkthrough. The first try was blocked because Codex's sandbox stopped the second editor's licence check. I launched the second editor from my side, and Codex controlled it through files.</p>
+  <div class="tbl"><table>
+    <tr><th>Check</th><th>Result</th><th>What both players saw</th></tr>
+    <tr><td>Vault refuses before the key</td><td><span class="tag pass">PASS</span></td><td>The second player tries the vault; it stays locked and closed on both.</td></tr>
+    <tr><td>Host opens the chest</td><td><span class="tag pass">PASS</span></td><td>The key flight, the shared key and the "Vault key" marker on both.</td></tr>
+    <tr><td>Same prompts, padlock</td><td><span class="tag pass">PASS</span></td><td>"Locked – needs the vault key" → "E – Unlock with the vault key" → "E – Close door". The padlock is gone on both.</td></tr>
+    <tr><td>Second player unlocks</td><td><span class="tag pass">PASS</span></td><td>The second player walks up and unlocks; both see the same doors open to the same place.</td></tr>
+    <tr><td>Next floor clears the key</td><td><span class="tag pass">PASS</span></td><td>Key and marker gone on both on the next floor.</td></tr>
+    <tr><td>Late joiner</td><td><span class="tag fail">FAIL</span> → <span class="tag pass">PASS</span></td><td>Bug: a player who joined after the chest opened got the key but stayed in the hub with no floor. Fix (one line, <code>LevelSession.cs:302</code>): the travel message is now resent to late joiners. After the fix the late player arrives on the right floor with the key and can open the vault. "Return to hub" uses the same message, so a late joiner always lands where the group is.</td></tr>
+  </table></div>
+  <div class="pair">
+    <figure><img src="mp_host_key.jpg" alt="Host view with key"><figcaption>Host view: both players at the locked vault, key marker shown.</figcaption></figure>
+    <figure><img src="mp_clone_key.jpg" alt="Second player view with key"><figcaption>Second player's view, same moment.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="mp_host_open.jpg" alt="Host view open"><figcaption>Host view after the second player unlocked it.</figcaption></figure>
+    <figure><img src="mp_clone_open.jpg" alt="Second player view open"><figcaption>Second player's view: the same open vault. The inside renders darker on this editor; I haven't checked why.</figcaption></figure>
+  </div>
+  <p style="color:var(--muted);font-size:.9rem">Still unproven: real Steam with two accounts, a real key press (the tests called the same action E calls), and joining late after Continue or after returning to the hub. Already broken before today: the "level completed" message isn't resent to late joiners, so they wouldn't see which levels are done. A Unity Hub sign-in token was printed in Codex's first run; I redacted the repo copy. Signing out of Unity Hub and back in issues a fresh one.</p>
+
+  <h3>Hall of Missing Faces: art candidate (v02)</h3>
+  <p>A separate candidate built next to the fixed Hall (v01 is unchanged). Codex built the bare architecture first and captured the entrance at player height three times, writing down the biggest difference from your concept each time, before adding materials, light and plants.</p>
+  <figure><img src="ha_old_vs_new.jpg" alt="Old and new entrance side by side"><figcaption>Same camera, player eye height. Left: the fixed Hall (v3). Right: the art candidate.</figcaption></figure>
+  <figure><img src="ha_concept.jpg" alt="Concept"><figcaption>Your concept, the target.</figcaption></figure>
+  <div class="pair">
+    <figure><img src="ha_A1_entrance_blockout.jpg" alt="Blockout A1"><figcaption>A1, bare architecture. Codex's note: the statues sit too small and too far back, and the square supports cut the view.</figcaption></figure>
+    <figure><img src="ha_A2_entrance_blockout.jpg" alt="Blockout A2"><figcaption>A2: keepers 1.2–1.3× bigger and turned toward the entrance, niches brought forward. Next note: black gaps between the ribs make the ceiling look missing.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="ha_A3_entrance_blockout.jpg" alt="Blockout A3"><figcaption>A3: solid barrel vault, wider roof break. Codex judged it a memorial arcade, not a corridor.</figcaption></figure>
+    <figure><img src="ha_B_keeper_in_light.jpg" alt="Keeper in light"><figcaption>Final: the gold-cuff keeper under the roof break, with the sun shaft landing on it.</figcaption></figure>
+  </div>
+  <h3>The discovery in play</h3>
+  <p>The real player touches the gold band, the grille lifts (the inset picture shows it from a second camera, for the recording only), the player climbs to the memorial niche and opens the casket to reveal the kept face.</p>
+  <figure><img src="ha_interaction_sheet.jpg" alt="Interaction frames"><figcaption>16 frames from the actual interaction, with timestamps.</figcaption></figure>
+  <video src="ha_walkthrough.mp4" controls playsinline muted preload="metadata"></video>
+  <div class="pair">
+    <figure><img src="ha_B_memorial_niche.jpg" alt="Memorial niche"><figcaption>The memorial niche: arched recess, two-tier plinth, candles.</figcaption></figure>
+    <figure><img src="ha_B_reliquary_after.jpg" alt="Face revealed"><figcaption>The casket open: the cover swings fully back and the face plate rises.</figcaption></figure>
+  </div>
+
+  <h3>Exactly what Codex changed (v02 only)</h3>
+  <ul>
+    <li><b>Removed</b> the flat roof, the boxy bay vaults, the divider slabs, the square piers and the beams.</li>
+    <li><b>Arcades:</b> two rows of nine piers, 6 m apart, with round side arches spanning 5.3 m. Pale limestone, mossy at the base.</li>
+    <li><b>Ceiling:</b> a high barrel vault, 7.4 m wide with its crown at 9.5 m, crossed by seven stone ribs. Coursed castle stone between limestone ribs.</li>
+    <li><b>Roof break</b> over the gold keeper's bay: broken edge blocks, a sky patch, a warm roof spotlight and a tapered light shaft.</li>
+    <li><b>Keepers:</b> six arched niches. The gold keeper is 2.9 m tall, the others 2.6–2.8 m, turned toward the entrance. When the cuff is touched, the gold keeper warms up over 0.4 s.</li>
+    <li><b>Floor and stair:</b> paving runs across the whole hall; the terrace, stair and alcove got matching stone.</li>
+    <li><b>Lights:</b> eight bronze lantern cages with steady amber light, plus soft fill lights. Nothing flickers.</li>
+    <li><b>Plants:</b> five hanging vines at the roof break and on the pier tops, six ferns resting on the paving. Nothing floats.</li>
+    <li><b>Memorial:</b> a two-tier plinth, a casket with a gold band and five inlays, a cover that swings back 171° instead of standing up, a face plate that rises 15 cm, and an arched recess with candles.</li>
+    <li><b>Kept as they were:</b> the cuff, the grille, both actions (same names and positions), the doorways, and the stone texture on the outer shell.</li>
+  </ul>
+  <div class="results">
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Idle launch</b></span><span>0 console errors. Object-placement check: 0 problems (the first run found 74 floating pieces and 12 overlaps, all fixed). Unsolved-route check: no way into the memorial without solving it.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Structural audit</b></span><span>Isolated Level 1, 3 seeds: 0 overlaps, bad doors or wall holes; the floor end is reachable.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Real traversal</b></span><span>The real player, 23 stops: no prompt at the wrong statue, both E prompts, through the open grille, face revealed, both doors. The first launch stalled at spawn; the retry passed. <b>Not tested:</b> a person playing it, and co-op.</span></div>
+  </div>
+  <p class="callout"><b>My verdict: keep it as a draft.</b> Codex calls it ready, but I don't agree yet. The architecture is the big win: from the entrance it is now an arched memorial arcade, not a corridor. Still missing compared with your concept:
+  (1) from the entrance the single keeper in light doesn't stand out, because the shaft is only visible from the side shot;
+  (2) only two or three statues read from the entrance, and they're small next to the arches;
+  (3) it's grey and cool where the concept is warm and overgrown, and the roof break is a flat blue patch;
+  (4) the casket is still a dark box, and the kept face is a pale flat card;
+  (5) the concept's side stair up to a glowing niche, visible from the entrance, is missing. The memorial is hidden behind the grille.
+  Point (5) is a layout change; the rest is a light and dressing pass on this same layout.</p>
+</section>

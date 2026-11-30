@@ -1,0 +1,45 @@
+PASS | host player spawned | after 20,1 s
+PASS | A: both players connected | after 21,3 s
+PASS | A: host generated floor 1 | after 5,1 s
+PASS | A: floor has exactly one locked vault | ConnectedDoor_6 edge 6
+PASS | A: clone generated the same floor | a1_floor after 0.5 s
+PASS | A: clone sees locked prompt before key | a2_prompt after 0.3 s
+PASS | A: host - vault still locked after clone E without key | a3_denied after 0.0 s
+PASS | A: clone - vault still locked after E without key | a3_denied after 2.1 s
+PASS | A: host prompt 'E - Pull down the root lever' | Rope ring ward
+PASS | A: Rope ring ward resolved | 
+PASS | A: host prompt 'E - Break the jar seal' | Sealed jar ward
+PASS | A: Sealed jar ward resolved | 
+PASS | A: host prompt 'E - Press the floor seal' | Floor seal ward
+PASS | A: Floor seal ward resolved | 
+PASS | A: host prompt 'E - Open cache chest' | Open chest
+PASS | A: Open chest resolved | 
+PASS | A: host key + reward settled | after 3,1 s
+PASS | A: host team key + HUD | a4_key after 2.1 s
+PASS | A: clone sees team key + HUD | a4_key after 2.2 s
+PASS | A: clone sees unlock prompt | a5_prompt after 0.2 s
+PASS | A: host - vault unlocked, open, padlock gone | a6_open after 0.0 s
+PASS | A: clone - vault unlocked, open, padlock gone | a6_open after 2.1 s
+PASS | A: host stopped | after 1,3 s
+PASS | A: clone stopped | a_stopped after 0.5 s
+PASS | host player spawned | after 10,3 s
+PASS | B: host generated floor 1 alone | after 4,6 s
+PASS | B: floor has exactly one locked vault | ConnectedDoor_6 edge 6
+PASS | B: host prompt 'E - Pull down the root lever' | Rope ring ward
+PASS | B: Rope ring ward resolved | 
+PASS | B: host prompt 'E - Break the jar seal' | Sealed jar ward
+PASS | B: Sealed jar ward resolved | 
+PASS | B: host prompt 'E - Press the floor seal' | Floor seal ward
+PASS | B: Floor seal ward resolved | 
+PASS | B: host prompt 'E - Open cache chest' | Open chest
+PASS | B: Open chest resolved | 
+PASS | B: host key + reward settled before the clone joins | after 3,0 s
+PASS | B: host has key, clone not connected | b1_key_prejoin after 0.0 s
+PASS | B: late client connected | after 11,6 s
+PASS | B: late joiner on floor 1 with team key + HUD | b2_join after 6.1 s
+PASS | B: late joiner sees chest resolved | b2_join_chest after 2.1 s
+PASS | B: late joiner sees unlock prompt | b3_prompt after 0.3 s
+PASS | B: host - vault opened by late joiner | b4_open after 0.0 s
+PASS | B: late joiner - vault open | b4_open after 2.1 s
+PASS | B: host stopped | after 1,2 s
+PASS | B: clone stopped | b_stopped after 0.4 s

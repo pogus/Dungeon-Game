@@ -1,0 +1,12 @@
+You are Codex (GPT-6.2-Sol), running Part B of the two-player vault key verification. Repo C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game; main editor open (Unity MCP) = HOST. Read `Docs/Hub/RoomStories/sol_pass/VAULTKEY_MP_A.md` (your Part B plan + remote command list) and `VAULTKEY_MP.md`.
+
+State the coordinator (Claude Opus) set up for you: the ParrelSync clone editor is RUNNING now (launched from the coordinator's shell, licence OK, args `-character guardian`), in Edit Mode, and has compiled DevCloneRemote. Do not launch, kill or relaunch any Unity process. Its log is outside your workspace; use only your `capturelog` command for clone logs. Never print raw Unity logs or command lines; filter and mask.
+
+Run your Part B plan exactly (lock first: `owner: codex-sol; vault key MP part B; since <ISO>`):
+- Verify the clone polls (Edit Mode `dump`), host Play in Lobby_scene, clone `play`, two distinct owners on UDP, StartFloor() with the Level03 copy seed 125377451, matching floor serials.
+- Checks in your order: 4 (denial before pickup), 1 (host opens chest, shared key + HUD on both), 3 (prompts + padlock on both, before/after), 2 (CLIENT unlocks the vault; same opened vault on both), 6 (Continue clears the key on both), then 5 (late join: fresh host session, chest resolved before clone `play`).
+- Paired evidence for every check (host_*.txt/png and clone_*.txt/png) in `Docs/Hub/RoomStories/captures/vaultkey_mp/`, plus the filtered clone log.
+- If you find a reproducible state/sync bug: stop Play on BOTH (clone `stop`), make the minimal fix, recompile (the clone recompiles shared Assets; confirm via a clone `dump` that it is responsive), rerun the affected checks. Record exact code changes (file:line, before/after).
+- If something blocks you, record the precise blocker (step, exact filtered log line) and continue with the remaining checks you can do.
+End state: both editors in Edit Mode (clone `stop`; leave the clone editor running - the coordinator closes it), host console 0 errors, `Library/VaultKeyMp/enabled` removed, remote folder empty, lock `owner: none`. No commit. Append changed paths to `commit_paths.txt`.
+Update `Docs/Hub/RoomStories/sol_pass/VAULTKEY_MP.md` with a new "Two-player run (Part B)" section: each check PASS/FAIL/NOT RUN with paired evidence links, bugs + fixes, what remains unproven (e.g. real Steam transport, real keyboard). Keep the earlier host-only section and the single-player walkthrough clearly separate. Print a 10-line summary.

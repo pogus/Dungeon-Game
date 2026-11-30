@@ -9,7 +9,8 @@ namespace PurrLobby
 
         public override void OnShow()
         {
-            codeButton.Init(lobbyManager.CurrentLobby.LobbyId);
+            if (lobbyManager.RoomCodeProvider == null)
+                codeButton.Init(lobbyManager.CurrentLobby.LobbyId);
         }
     }
 }

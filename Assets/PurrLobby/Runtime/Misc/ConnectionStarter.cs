@@ -218,6 +218,25 @@ namespace PurrLobby
                 return;
             }
 
+            // The admission authenticator is attached only for password rooms. Public rooms (and dev/UDP sessions)
+            // run without one, exactly as before room codes existed.
+            var admission = _networkManager.GetComponent<LobbyAdmissionAuthenticator>();
+            if (_lobbyDataHolder.CurrentLobby.IsLocked)
+            {
+                if (_networkManager.transport.GetType().Name != "SteamTransport" ||
+                    !admission || !admission.isActiveAndEnabled || !admission.CanStart(_lobbyDataHolder))
+                {
+                    PurrLogger.LogError("Locked lobby requires SteamTransport, a LobbyAdmissionAuthenticator on the NetworkManager, and an admission ticket.", this);
+                    return;
+                }
+                _networkManager.authenticator = admission;
+                PurrLogger.Log("Password room: admission authenticator attached.", this);
+            }
+            else if (admission && _networkManager.authenticator == admission)
+            {
+                _networkManager.authenticator = null;
+            }
+
             // Configure transport based on type
             ConfigureTransport();
 
@@ -273,7 +292,8 @@ namespace PurrLobby
                     
                     // Get host ID from Steam lobby owner
                     var lobbyOwnerId = Steamworks.SteamMatchmaking.GetLobbyOwner(new Steamworks.CSteamID(ulong.Parse(lobby.LobbyId)));
-                    hostSteamId = lobbyOwnerId.m_SteamID.ToString();
+                    hostSteamId = _lobbyDataHolder.HostSteamId ??
+                        lobbyOwnerId.m_SteamID.ToString(System.Globalization.CultureInfo.InvariantCulture);
                     PurrLogger.Log($"Steam Lobby Owner ID: {hostSteamId}", this);
                 }
                 

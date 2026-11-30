@@ -1,0 +1,12 @@
+{
+  "role": "optional",
+  "source": "Assets/_Game/Scripts/Editor/Room/HallOfFacesCandidate.cs (Hall of Missing Faces: gold band opens the grille, the urn lid shows the kept face)",
+  "socketsMustConnect": true,
+  "revealPayoff": true,
+  "targets": [
+    { "name": "Urn alcove payoff", "role": "required", "point": { "x": 6.4, "y": 3.65, "z": 11.8 }, "radius": 0.8 },
+    { "name": "Touch the gold band", "action": "Touch the gold band", "role": "optional", "interact": true, "minFootY": 0.9, "point": { "x": 6.21, "y": 2.46, "z": -3.86 }, "radius": 0.5 },
+    { "name": "Lift the urn lid", "action": "Lift the urn lid", "role": "optional", "interact": true, "minFootY": 3.5, "point": { "x": 5.7, "y": 4.9, "z": 11.95 }, "radius": 0.5 }
+  ],
+  "jumpRouteElevations": []
+}

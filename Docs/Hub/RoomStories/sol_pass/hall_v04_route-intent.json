@@ -1,0 +1,54 @@
+{
+  "role": "optional",
+  "source": "Hall of Missing Faces v04 memorial stair and grille",
+  "socketsMustConnect": true,
+  "revealPayoff": true,
+  "targets": [
+    {
+      "name": "Urn alcove payoff",
+      "role": "required",
+      "point": {
+        "x": 2.75,
+        "y": 3.65,
+        "z": 11.45
+      },
+      "radius": 0.72
+    },
+    {
+      "name": "Touch the gold band",
+      "action": "Touch the gold band",
+      "role": "optional",
+      "interact": true,
+      "point": {
+        "x": 5.73,
+        "y": 3.39,
+        "z": -6.5
+      },
+      "radius": 0.5
+    },
+    {
+      "name": "Lift the urn lid",
+      "action": "Lift the urn lid",
+      "role": "optional",
+      "interact": true,
+      "minFootY": 3.5,
+      "point": {
+        "x": 3.85,
+        "y": 4.92,
+        "z": 12.115
+      },
+      "radius": 0.5
+    },
+    {
+      "name": "Barred memorial landing payoff",
+      "role": "payoff",
+      "point": {
+        "x": 2.55,
+        "y": 3.64,
+        "z": 8.62
+      },
+      "radius": 0.5
+    }
+  ],
+  "jumpRouteElevations": []
+}

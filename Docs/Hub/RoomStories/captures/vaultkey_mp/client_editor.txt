@@ -1,0 +1,21 @@
+[CoreBusinessMetrics] System persistent data directory not found: 
+[CoreBusinessMetrics] Unable to configure cache. Connection string was invalid or not specified.
+VBCSCompilerPreWarmer: watching VBCSCompiler (PID 60424)
+VBCSCompilerPreWarmer: pre-warm launched (dotnet PID 52316)
+VBCSCompiler prewarm took 50.74 ms
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.6/staging' branch; Version is '6000.6.5f1 (3ff58d469c8a) revision 4191629'; Using compiler version '194234433'; Build Type 'Release'
+OS: 'Windows 11  (10.0.26200) Core' Language: 'sv' Physical Memory: 65446 MB
+[Licensing::IpcConnector] Connection to channel LicenseClient-pontu refused
+BatchMode: 0, IsHumanControllingUs: 1, StartBugReporterOnCrash: 1, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-11-29T12:43:46Z
+Assertion failed on expression: 'SUCCEEDED(hr)'
+Assertion failed on expression: 'SUCCEEDED(hr)'
+Assertion failed on expression: 'ERROR_SUCCESS == status'
+[Licensing::Module] Successfully launched the LicensingClient (PId: 58992)
+[Licensing::IpcConnector] Connection to channel LicenseClient-pontu refused
+[Licensing::Module] Timed-out after 60.03s, waiting for channel: "LicenseClient-pontu"
+[Licensing::Module] Error: Licensing initialization failed after 74.84s
+[ExitDontLaunchBugReporter] Exiting without the bug reporter. Application will exit with return code 1

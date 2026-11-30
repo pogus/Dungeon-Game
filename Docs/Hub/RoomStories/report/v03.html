@@ -1,0 +1,44 @@
+<section id="hallv03">
+  <span class="eyebrow">Update · 29 Nov evening · Codex GPT-6.2-Sol</span>
+  <h2>Hall of Missing Faces v03: stair, keeper, carved face</h2>
+  <p class="callout"><b>Vault commit, separate from the Hall:</b> local commit <code>169fedd</code> contains only the late-join fix. The vault key and its editor tests are not in it, because they depend on the door system between rooms, which isn't committed yet. Nothing is pushed.</p>
+  <p>v03 is built from a copy of v02. v01 and v02 match their earlier file hashes, and v03 isn't in any spawn pool. Codex ran out of usage just before its last step. I checked afterwards: Play Mode is stopped, the console has 0 errors, and I released the Unity lock.</p>
+
+  <h3>Entrance: v02 vs v03, same camera</h3>
+  <figure><img src="v3_compare_v02_v03_entrance.jpg" alt="v02 and v03 entrance side by side"><figcaption>Left v02, right v03. Same camera position and angle, player eye height.</figcaption></figure>
+  <div class="pair">
+    <figure><img src="v3_A1_entrance.jpg" alt="A1"><figcaption>Bare layout, first try: the keeper filled 33% of the frame height, but a pier cut through it and hid the stair arch. It failed Codex's sightline check.</figcaption></figure>
+    <figure><img src="v3_A2_entrance.jpg" alt="A2"><figcaption>Bare layout, second try: the keeper moved into the open bay (36% of frame height), and the stair lines up with the barred arch (29% of frame height). It passed, so dressing started.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="v3_B_stair_and_niche.jpg" alt="Barred niche"><figcaption>At the top of the stair: the casket is lit behind the closed grille. That's the reason to go looking.</figcaption></figure>
+    <figure><img src="v3_B_face_interaction_distance.jpg" alt="Carved face"><figcaption>The kept face is now a 3D mask with a brow, nose and lips. It rises 0.47 m when the lid opens.</figcaption></figure>
+  </div>
+
+  <h3>The full discovery in Play Mode</h3>
+  <p>The real player walks in, sees the lit keeper, climbs the stair and finds the grille closed. The player also tried walking and jumping past the closed grille; it held both times. Then the player goes back, touches the gold band, the grille lifts, and the player crosses to the casket, opens it and sees the face.</p>
+  <figure><img src="v3_interaction_sheet.jpg" alt="Interaction sheet"><figcaption>16 frames from the real interaction, 34 s in total.</figcaption></figure>
+  <video src="v3_walkthrough.mp4" controls playsinline muted preload="metadata"></video>
+
+  <h3>What Codex changed (v03 only)</h3>
+  <ul>
+    <li><b>Stair:</b> the old hidden alcove steps are replaced by 14 wide treads, each 0.26 m high, going straight up to a landing 3.6 m above the floor. There's at least 2.6 m of headroom everywhere along it.</li>
+    <li><b>Memorial portal and room:</b> an arched opening on the landing with the grille inside it, and a small memorial room behind it. The grille opens the same way as before.</li>
+    <li><b>The spot where you open the casket</b> is now inside the protected room, because the first route check found you could reach it from the side aisle.</li>
+    <li><b>Gold keeper:</b> scaled 1.72× (v02: 1.27×), moved into the open bay, on a new plinth inside a large arched surround.</li>
+    <li><b>Light on the keeper:</b> deeper broken masonry at the roof opening, branches and leaves, a warm static spotlight and a light shaft. The keeper is 3.25× brighter than the other visible keepers. Nothing pulses or flickers.</li>
+    <li><b>Casket:</b> carved sides, a gold collar, mouldings and chevrons, and a plaque above it with a face-shaped recess.</li>
+    <li><b>Kept as they were:</b> both dungeon connections, all names of the interactive objects, and the order cuff → grille → casket.</li>
+  </ul>
+  <div class="results">
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Idle launch</b></span><span>0 console errors (I checked after Codex stopped). Object-placement check: 0 problems. No way to the casket before the cuff is touched, including from the new landing.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Structural audit</b></span><span>Isolated Level 1, 3 seeds: 0 overlaps, bad doors or wall holes; the floor end is reachable.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Real traversal</b></span><span>The real player passed 24 stops, including climbing the stair, being stopped by the closed grille twice, the cuff, crossing to the casket, the lid, and walking back to both doors. <b>Not tested:</b> a person playing it, and co-op.</span></div>
+  </div>
+  <p class="callout"><b>My review: the layout works now, so no layout redo. It stays a draft for two visual problems.</b>
+  From the entrance you now see a stair going up to a barred arch, and the gold keeper is the biggest and brightest figure. At the top, the casket shows through the bars, so there's a reason to explore. Remaining problems:
+  (1) the keeper is overexposed: it reads as a glowing near-white figure, not sunlit stone, and its folds and the cuff get lost;
+  (2) the face is a smooth skin-coloured oval with shallow features. It does read as a face, but it looks more like a mannequin mask than carved stone. It's also close to the "white egg" you complained about, and the oval plaque above it repeats that shape.
+  Smaller: from the entrance the barred arch looks only faintly lit; the stair sits at the end of the aisle rather than to the side as in the concept; there are few plants; and the shaft is partly hidden behind a pier.
+  Problems 1 and 2 are a material-and-light fix, not a layout change.</p>
+</section>

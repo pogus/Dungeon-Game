@@ -63,11 +63,14 @@ namespace PurrLobby
                 return;
             }
 
+            if (lobbyManager != null && lobbyManager.RoomCodeProvider != null && !lobbyManager.HasConfirmedRun)
+                return;
+
             _hasAlreadySwitched = true;
             PurrLogger.Log($"Switching to scene: {nextScene}", this);
             
             // Mark lobby as started to prevent new players from joining
-            if (lobbyManager != null)
+            if (lobbyManager != null && lobbyManager.RoomCodeProvider == null)
             {
                 lobbyManager.SetLobbyStarted();
             }

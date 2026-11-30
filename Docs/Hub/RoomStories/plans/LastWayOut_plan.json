@@ -1,0 +1,4278 @@
+{
+ "title": "The Last Way Out",
+ "concept": "The lower canal gate where the inner temple met the stair to daylight. The tree-carved gate stands wedged open and roped to a bollard; a lantern lies dropped inside it. Footprints crowd out through the gate and up the stair; one set walks back in along the canal.",
+ "focalFeature": "The great wedged gate in a 7 m wall: its outer face is scratched with many calls of Kiva?, its inner face carries one Ro. and her ring-branch mark beside an empty lantern hook.",
+ "gameplay": "Quiet story room. Both sockets connect at floor level through the 3.5 m gate opening, which is always open. Optional: on the inner side, hang the dropped lantern on its hook; it lights the single answer carved beside it. The daylight stair is a dead-end vista whose landing looks back over the gate wall into the inner side.",
+ "routes": [
+  "From the south socket follow the canal walk north, past the single set of returning footprints, to the wedged gate; pass through the opening and continue to the north socket.",
+  "From the north socket the stair to the daylight arch climbs on the left; the outer gate face with its scratched calls faces you; pass through the gate to the south socket.",
+  "Optional: from the gate's inner side, step to the hook east of the opening and hang the lantern; then read the answer and her mark under it.",
+  "Optional vista: climb the 20-step stair to the daylight landing and look back over the gate wall at both sides of the route."
+ ],
+ "elevations": [
+  0,
+  -1.0,
+  6.0
+ ],
+ "designIntent": {
+  "formerUse": "The last gate between the inner temple and the stair to daylight; keepers called Kiva? from the stair and were answered Ro. from the gate.",
+  "arrivalPayoff": "The lantern, lifted onto its hook, lights a single carved Ro. and her ring-branch mark on the inner face; from the daylight landing both faces of the gate and both sets of footprints read together.",
+  "circulation": "Socket to gate 14 m, gate to opposite socket 14 m, about 30 m and 8 s at run speed; optional stair detour 2 x 12 m.",
+  "interactionRole": "optional",
+  "playChecks": [
+   "Enter from the south socket and walk to the north socket through the gate opening without interacting; repeat from north to south.",
+   "From the north (outer) side, stand at the gate opening jamb and at every point within 3 m of the outer face: confirm the 'Hang the lantern' prompt never appears on the outer side (action sits 2.2 m inside the gate).",
+   "From the inner side, take the lantern prompt, hang the lantern, check the lantern rises to the hook without passing through the gate jamb and that the glow appears without flicker.",
+   "Hang the lantern, then walk back out through the gate in both directions: the moved lantern must not block the opening (it ends east of x 1.75).",
+   "Walk into the rope and wedge: confirm neither traps the controller; rope sits west of the opening.",
+   "Step off the canal kerb into the canal at several points: confirm the player can climb back out on the walk side and cannot pass the canal grate under the gate wall.",
+   "Climb the daylight stair to the landing and back; confirm the fallen arch stones are solid and no gap lets the player out of the footprint.",
+   "From the daylight landing try to jump to the gate-wall coping (10 m away, 1 m higher): must be impossible.",
+   "Two players: one on each side of the opening reads their face aloud."
+  ]
+ },
+ "width": 22,
+ "depth": 30,
+ "height": 12,
+ "doors": [
+  "south",
+  "north"
+ ],
+ "hideShell": [
+  "Floor"
+ ],
+ "pieces": [
+  {
+   "name": "Theme Floor walk south",
+   "kind": "block",
+   "position": {
+    "x": -2.25,
+    "y": -0.3,
+    "z": -7.875
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 17.5,
+    "y": 0.6,
+    "z": 14.25
+   }
+  },
+  {
+   "name": "Theme Floor walk north",
+   "kind": "block",
+   "position": {
+    "x": -2.25,
+    "y": -0.3,
+    "z": 7.875
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 17.5,
+    "y": 0.6,
+    "z": 14.25
+   }
+  },
+  {
+   "name": "Theme Floor gate sill",
+   "kind": "block",
+   "position": {
+    "x": 0.0,
+    "y": -0.3,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 0.6,
+    "z": 1.5
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor canal bed",
+   "kind": "block",
+   "position": {
+    "x": 8.75,
+    "y": -1.3,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.5,
+    "y": 0.6,
+    "z": 30
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Canal water",
+   "kind": "block",
+   "position": {
+    "x": 8.75,
+    "y": -0.39,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.5,
+    "y": 0.06,
+    "z": 30
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Still sanctuary water.mat"
+  },
+  {
+   "name": "Theme Wall canal kerb south",
+   "kind": "block",
+   "position": {
+    "x": 6.3,
+    "y": 0.225,
+    "z": -7.875
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.4,
+    "y": 0.45,
+    "z": 14.25
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall canal bank face south",
+   "kind": "block",
+   "position": {
+    "x": 6.3,
+    "y": -0.5,
+    "z": -7.875
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.4,
+    "y": 1.0,
+    "z": 14.25
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall canal kerb north",
+   "kind": "block",
+   "position": {
+    "x": 6.3,
+    "y": 0.225,
+    "z": 7.875
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.4,
+    "y": 0.45,
+    "z": 14.25
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall canal bank face north",
+   "kind": "block",
+   "position": {
+    "x": 6.3,
+    "y": -0.5,
+    "z": 7.875
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.4,
+    "y": 1.0,
+    "z": 14.25
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall gate wall west",
+   "kind": "block",
+   "position": {
+    "x": -6.375,
+    "y": 3.5,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 9.25,
+    "y": 7.0,
+    "z": 1.5
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall gate wall east",
+   "kind": "block",
+   "position": {
+    "x": 4.125,
+    "y": 3.5,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.75,
+    "y": 7.0,
+    "z": 1.5
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall gate wall over canal",
+   "kind": "block",
+   "position": {
+    "x": 8.75,
+    "y": 4.6,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.5,
+    "y": 4.8,
+    "z": 1.5
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall gate lintel",
+   "kind": "block",
+   "position": {
+    "x": 0.0,
+    "y": 6.0,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 2.0,
+    "z": 1.5
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall gate jamb west",
+   "kind": "block",
+   "position": {
+    "x": -1.95,
+    "y": 2.5,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.4,
+    "y": 5.0,
+    "z": 1.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall gate jamb east",
+   "kind": "block",
+   "position": {
+    "x": 1.95,
+    "y": 2.5,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.4,
+    "y": 5.0,
+    "z": 1.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall gate coping",
+   "kind": "block",
+   "position": {
+    "x": -2.25,
+    "y": 7.175,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 17.5,
+    "y": 0.35,
+    "z": 1.9
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall canal arch head",
+   "kind": "block",
+   "position": {
+    "x": 8.75,
+    "y": 2.05,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.5,
+    "y": 0.3,
+    "z": 1.9
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Canal grate bar 0",
+   "kind": "block",
+   "position": {
+    "x": 6.9,
+    "y": 0.45,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 2.9,
+    "z": 0.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Canal grate bar 1",
+   "kind": "block",
+   "position": {
+    "x": 7.6,
+    "y": 0.45,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 2.9,
+    "z": 0.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Canal grate bar 2",
+   "kind": "block",
+   "position": {
+    "x": 8.3,
+    "y": 0.45,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 2.9,
+    "z": 0.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Canal grate bar 3",
+   "kind": "block",
+   "position": {
+    "x": 9.0,
+    "y": 0.45,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 2.9,
+    "z": 0.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Canal grate bar 4",
+   "kind": "block",
+   "position": {
+    "x": 9.7,
+    "y": 0.45,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 2.9,
+    "z": 0.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Canal grate bar 5",
+   "kind": "block",
+   "position": {
+    "x": 10.4,
+    "y": 0.45,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 2.9,
+    "z": 0.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Canal grate rail",
+   "kind": "block",
+   "position": {
+    "x": 8.75,
+    "y": 0.95,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.5,
+    "y": 0.1,
+    "z": 0.16
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Gate leaf",
+   "kind": "block",
+   "position": {
+    "x": -1.9,
+    "y": 2.475,
+    "z": -2.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 4.85,
+    "z": 3.5
+   },
+   "material": "Assets/_Game/Art/Hub/Valley/Materials/VB_BridgeWoodDark.mat"
+  },
+  {
+   "name": "Gate leaf band 0",
+   "kind": "block",
+   "position": {
+    "x": -1.9,
+    "y": 0.8,
+    "z": -2.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.44,
+    "y": 0.18,
+    "z": 3.5
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Gate leaf band 1",
+   "kind": "block",
+   "position": {
+    "x": -1.9,
+    "y": 2.45,
+    "z": -2.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.44,
+    "y": 0.18,
+    "z": 3.5
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Gate leaf band 2",
+   "kind": "block",
+   "position": {
+    "x": -1.9,
+    "y": 4.1,
+    "z": -2.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.44,
+    "y": 0.18,
+    "z": 3.5
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Gate leaf tree emblem outer",
+   "kind": "rune",
+   "position": {
+    "x": -1.66,
+    "y": 2.6,
+    "z": -2.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 1.6,
+    "y": 1.6,
+    "z": 1.6
+   },
+   "glyph": "root_branch",
+   "material": "Assets/_Game/Art/Hub/Kit/PropsD/D_Hub_StoneCarved.mat"
+  },
+  {
+   "name": "Gate leaf tree emblem inner",
+   "kind": "rune",
+   "position": {
+    "x": -2.14,
+    "y": 2.6,
+    "z": -2.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": -90,
+    "z": 0
+   },
+   "size": {
+    "x": 1.6,
+    "y": 1.6,
+    "z": 1.6
+   },
+   "glyph": "root_branch",
+   "material": "Assets/_Game/Art/Hub/Kit/PropsD/D_Hub_StoneCarved.mat"
+  },
+  {
+   "name": "Gate leaf ring",
+   "kind": "block",
+   "position": {
+    "x": -1.64,
+    "y": 1.2,
+    "z": -4.1
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.08,
+    "y": 0.2,
+    "z": 0.2
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Oak wedge",
+   "kind": "block",
+   "position": {
+    "x": -1.62,
+    "y": 0.12,
+    "z": -4.45
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 8
+   },
+   "size": {
+    "x": 0.32,
+    "y": 0.22,
+    "z": 0.9
+   },
+   "material": "Assets/_Game/Art/Hub/Village/Materials/Astra_M_WoodSurface.mat"
+  },
+  {
+   "name": "Rope bollard",
+   "kind": "block",
+   "position": {
+    "x": -6.0,
+    "y": 0.475,
+    "z": -6.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.7,
+    "y": 0.95,
+    "z": 0.7
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Rope bollard cap",
+   "kind": "block",
+   "position": {
+    "x": -6.0,
+    "y": 1.025,
+    "z": -6.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.9,
+    "y": 0.15,
+    "z": 0.9
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Rope to bollard",
+   "kind": "cylinder",
+   "position": {
+    "x": -3.82,
+    "y": 1.025,
+    "z": -5.05
+   },
+   "rotation": {
+    "x": 0,
+    "y": -23.55,
+    "z": 90
+   },
+   "size": {
+    "x": 0.07,
+    "y": 2.384,
+    "z": 0.07
+   },
+   "material": "Assets/_Game/Art/Hub/Kit/NordicH2/NordicVillage/Art/Materials/M_Rope.mat"
+  },
+  {
+   "name": "Rope coil at bollard",
+   "kind": "cylinder",
+   "position": {
+    "x": -6.0,
+    "y": 0.05,
+    "z": -6.9
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.6,
+    "y": 0.05,
+    "z": 0.6
+   },
+   "material": "Assets/_Game/Art/Hub/Kit/NordicH2/NordicVillage/Art/Materials/M_Rope.mat"
+  },
+  {
+   "name": "Lantern hook bracket",
+   "kind": "block",
+   "position": {
+    "x": 2.4,
+    "y": 2.25,
+    "z": -1.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 0.1,
+    "z": 0.5
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Lantern hook drop",
+   "kind": "block",
+   "position": {
+    "x": 2.4,
+    "y": 2.1,
+    "z": -1.23
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.06,
+    "y": 0.3,
+    "z": 0.08
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Dropped lantern frame",
+   "kind": "block",
+   "position": {
+    "x": 1.65,
+    "y": 0.2,
+    "z": -2.3
+   },
+   "rotation": {
+    "x": 0,
+    "y": 25,
+    "z": 88
+   },
+   "size": {
+    "x": 0.32,
+    "y": 0.42,
+    "z": 0.32
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Dropped lantern glass",
+   "kind": "block",
+   "position": {
+    "x": 1.65,
+    "y": 0.2,
+    "z": -2.3
+   },
+   "rotation": {
+    "x": 0,
+    "y": 25,
+    "z": 88
+   },
+   "size": {
+    "x": 0.24,
+    "y": 0.34,
+    "z": 0.24
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Quiet lamp ember.mat"
+  },
+  {
+   "name": "Hung lantern glow",
+   "kind": "point",
+   "position": {
+    "x": 2.4,
+    "y": 1.7,
+    "z": -1.3
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.66,
+    "b": 0.36,
+    "a": 1
+   },
+   "intensity": 5.5,
+   "range": 7
+  },
+  {
+   "name": "Kiva call 0",
+   "kind": "rune",
+   "position": {
+    "x": -5.6,
+    "y": 1.4,
+    "z": 0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": -7
+   },
+   "size": {
+    "x": 0.34,
+    "y": 0.34,
+    "z": 0.34
+   },
+   "glyph": "stave_rise",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Kiva call 1",
+   "kind": "rune",
+   "position": {
+    "x": -4.9,
+    "y": 2.2,
+    "z": 0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.4,
+    "y": 0.4,
+    "z": 0.4
+   },
+   "glyph": "stave_rise",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Kiva call 2",
+   "kind": "rune",
+   "position": {
+    "x": -4.1,
+    "y": 1.1,
+    "z": 0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 7
+   },
+   "size": {
+    "x": 0.46,
+    "y": 0.46,
+    "z": 0.46
+   },
+   "glyph": "stave_rise",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Kiva call 3",
+   "kind": "rune",
+   "position": {
+    "x": -3.4,
+    "y": 1.8,
+    "z": 0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": -1
+   },
+   "size": {
+    "x": 0.34,
+    "y": 0.34,
+    "z": 0.34
+   },
+   "glyph": "stave_rise",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Kiva call 4",
+   "kind": "rune",
+   "position": {
+    "x": -2.9,
+    "y": 2.7,
+    "z": 0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 6
+   },
+   "size": {
+    "x": 0.4,
+    "y": 0.4,
+    "z": 0.4
+   },
+   "glyph": "stave_rise",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Kiva call 5",
+   "kind": "rune",
+   "position": {
+    "x": -6.4,
+    "y": 2.4,
+    "z": 0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": -2
+   },
+   "size": {
+    "x": 0.46,
+    "y": 0.46,
+    "z": 0.46
+   },
+   "glyph": "stave_rise",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Kiva call 6",
+   "kind": "rune",
+   "position": {
+    "x": -5.2,
+    "y": 3.2,
+    "z": 0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 5
+   },
+   "size": {
+    "x": 0.34,
+    "y": 0.34,
+    "z": 0.34
+   },
+   "glyph": "stave_rise",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Kiva call 7",
+   "kind": "rune",
+   "position": {
+    "x": 2.9,
+    "y": 1.3,
+    "z": 0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": -3
+   },
+   "size": {
+    "x": 0.4,
+    "y": 0.4,
+    "z": 0.4
+   },
+   "glyph": "stave_rise",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Kiva call 8",
+   "kind": "rune",
+   "position": {
+    "x": 3.6,
+    "y": 2.1,
+    "z": 0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 4
+   },
+   "size": {
+    "x": 0.46,
+    "y": 0.46,
+    "z": 0.46
+   },
+   "glyph": "stave_rise",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Kiva call 9",
+   "kind": "rune",
+   "position": {
+    "x": 4.3,
+    "y": 1.5,
+    "z": 0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": -4
+   },
+   "size": {
+    "x": 0.34,
+    "y": 0.34,
+    "z": 0.34
+   },
+   "glyph": "stave_rise",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Kiva call 10",
+   "kind": "rune",
+   "position": {
+    "x": 3.2,
+    "y": 3.0,
+    "z": 0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 3
+   },
+   "size": {
+    "x": 0.4,
+    "y": 0.4,
+    "z": 0.4
+   },
+   "glyph": "stave_rise",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Kiva call 11",
+   "kind": "rune",
+   "position": {
+    "x": 5.0,
+    "y": 2.6,
+    "z": 0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": -5
+   },
+   "size": {
+    "x": 0.46,
+    "y": 0.46,
+    "z": 0.46
+   },
+   "glyph": "stave_rise",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Kiva call 12",
+   "kind": "rune",
+   "position": {
+    "x": 4.6,
+    "y": 3.5,
+    "z": 0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 2
+   },
+   "size": {
+    "x": 0.34,
+    "y": 0.34,
+    "z": 0.34
+   },
+   "glyph": "stave_rise",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Kiva call 13",
+   "kind": "rune",
+   "position": {
+    "x": -3.8,
+    "y": 3.6,
+    "z": 0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": -6
+   },
+   "size": {
+    "x": 0.4,
+    "y": 0.4,
+    "z": 0.4
+   },
+   "glyph": "stave_rise",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Ro answer",
+   "kind": "rune",
+   "position": {
+    "x": 3.1,
+    "y": 2.05,
+    "z": -0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.55,
+    "y": 0.55,
+    "z": 0.55
+   },
+   "glyph": "stave_fall_dot",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Her mark under the answer",
+   "kind": "rune",
+   "position": {
+    "x": 3.1,
+    "y": 1.35,
+    "z": -0.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.45,
+    "y": 0.45,
+    "z": 0.45
+   },
+   "glyph": "ring_branch",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 0",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 0.15,
+    "z": 3.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 0.3,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 1",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 0.3,
+    "z": 3.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 0.6,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 2",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 0.45,
+    "z": 4.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 0.9,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 3",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 0.6,
+    "z": 4.4
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 1.2,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 4",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 0.75,
+    "z": 4.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 1.5,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 5",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 0.9,
+    "z": 5.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 1.8,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 6",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 1.05,
+    "z": 5.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 2.1,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 7",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 1.2,
+    "z": 6.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 2.4,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 8",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 1.35,
+    "z": 6.4
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 2.7,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 9",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 1.5,
+    "z": 6.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 3.0,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 10",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 1.65,
+    "z": 7.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 3.3,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 11",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 1.8,
+    "z": 7.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 3.6,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 12",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 1.95,
+    "z": 8.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 3.9,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 13",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 2.1,
+    "z": 8.4
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 4.2,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 14",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 2.25,
+    "z": 8.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 4.5,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 15",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 2.4,
+    "z": 9.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 4.8,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 16",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 2.55,
+    "z": 9.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 5.1,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 17",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 2.7,
+    "z": 10.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 5.4,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 18",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 2.85,
+    "z": 10.4
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 5.7,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight stair 19",
+   "kind": "block",
+   "position": {
+    "x": -9.25,
+    "y": 3.0,
+    "z": 10.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.5,
+    "y": 6.0,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor daylight landing",
+   "kind": "block",
+   "position": {
+    "x": -7.75,
+    "y": 3.0,
+    "z": 13.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 6.5,
+    "y": 6.0,
+    "z": 4.0
+   }
+  },
+  {
+   "name": "Theme Wall stair balustrade",
+   "kind": "block",
+   "position": {
+    "x": -7.35,
+    "y": 0.45,
+    "z": 6.25
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 0.9,
+    "z": 9.5
+   }
+  },
+  {
+   "name": "Theme Wall stair parapet 0",
+   "kind": "block",
+   "position": {
+    "x": -7.35,
+    "y": 0.95,
+    "z": 3.4
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 1.1,
+    "z": 0.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall stair parapet 1",
+   "kind": "block",
+   "position": {
+    "x": -7.35,
+    "y": 1.55,
+    "z": 4.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 1.1,
+    "z": 0.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall stair parapet 2",
+   "kind": "block",
+   "position": {
+    "x": -7.35,
+    "y": 2.15,
+    "z": 5.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 1.1,
+    "z": 0.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall stair parapet 3",
+   "kind": "block",
+   "position": {
+    "x": -7.35,
+    "y": 2.75,
+    "z": 5.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 1.1,
+    "z": 0.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall stair parapet 4",
+   "kind": "block",
+   "position": {
+    "x": -7.35,
+    "y": 3.35,
+    "z": 6.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 1.1,
+    "z": 0.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall stair parapet 5",
+   "kind": "block",
+   "position": {
+    "x": -7.35,
+    "y": 3.95,
+    "z": 7.4
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 1.1,
+    "z": 0.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall stair parapet 6",
+   "kind": "block",
+   "position": {
+    "x": -7.35,
+    "y": 4.55,
+    "z": 8.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 1.1,
+    "z": 0.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall stair parapet 7",
+   "kind": "block",
+   "position": {
+    "x": -7.35,
+    "y": 5.15,
+    "z": 9.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 1.1,
+    "z": 0.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall stair parapet 8",
+   "kind": "block",
+   "position": {
+    "x": -7.35,
+    "y": 5.75,
+    "z": 9.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 1.1,
+    "z": 0.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall stair parapet 9",
+   "kind": "block",
+   "position": {
+    "x": -7.35,
+    "y": 6.35,
+    "z": 10.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 1.1,
+    "z": 0.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall landing parapet",
+   "kind": "block",
+   "position": {
+    "x": -4.65,
+    "y": 6.475,
+    "z": 13.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 0.95,
+    "z": 4.0
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall landing parapet south",
+   "kind": "block",
+   "position": {
+    "x": -6.0,
+    "y": 6.475,
+    "z": 10.85
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.0,
+    "y": 0.95,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall daylight arch jamb south",
+   "kind": "block",
+   "position": {
+    "x": -10.7,
+    "y": 8.3,
+    "z": 11.7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.6,
+    "y": 4.6,
+    "z": 0.6
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall daylight arch jamb north",
+   "kind": "block",
+   "position": {
+    "x": -10.7,
+    "y": 8.3,
+    "z": 14.7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.6,
+    "y": 4.6,
+    "z": 0.6
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall daylight arch head",
+   "kind": "block",
+   "position": {
+    "x": -10.7,
+    "y": 11.0,
+    "z": 13.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.6,
+    "y": 0.8,
+    "z": 3.6
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Daylight beyond",
+   "kind": "block",
+   "position": {
+    "x": -10.96,
+    "y": 8.3,
+    "z": 13.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.08,
+    "y": 4.6,
+    "z": 2.4
+   },
+   "material": "Assets/_Game/Art/Hub/Awakening/Materials/P6_SkyShafts.mat"
+  },
+  {
+   "name": "Fallen arch stone",
+   "kind": "prefab",
+   "position": {
+    "x": -10.2,
+    "y": 6.0,
+    "z": 13.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 35,
+    "z": 0
+   },
+   "size": {
+    "x": 1.6,
+    "y": 1.4,
+    "z": 1.6
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Rocks_02.prefab",
+   "collision": true
+  },
+  {
+   "name": "Daylight roots",
+   "kind": "prefab",
+   "position": {
+    "x": -10.4,
+    "y": 6.0,
+    "z": 12.4
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 0.7,
+    "y": 0.7,
+    "z": 0.7
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Environment/ST_Env_Tree_Roots_01.prefab",
+   "collision": true
+  },
+  {
+   "name": "Daylight spill",
+   "kind": "spot",
+   "position": {
+    "x": -10.0,
+    "y": 10.2,
+    "z": 13.2
+   },
+   "rotation": {
+    "x": 55,
+    "y": 115,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.9,
+    "b": 0.7,
+    "a": 1
+   },
+   "intensity": 22,
+   "range": 26
+  },
+  {
+   "name": "Daylight landing fill",
+   "kind": "point",
+   "position": {
+    "x": -8.5,
+    "y": 8.0,
+    "z": 13.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.9,
+    "b": 0.7,
+    "a": 1
+   },
+   "intensity": 5,
+   "range": 12
+  },
+  {
+   "name": "Daylight shaft 0",
+   "kind": "block",
+   "position": {
+    "x": -7.6,
+    "y": 7.6,
+    "z": 10.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 60,
+    "z": -38
+   },
+   "size": {
+    "x": 1.4,
+    "y": 6.5,
+    "z": 0.05
+   },
+   "material": "Assets/_Game/Art/Hub/Awakening/Materials/P6_SkyShafts.mat"
+  },
+  {
+   "name": "Daylight shaft 1",
+   "kind": "block",
+   "position": {
+    "x": -6.6,
+    "y": 6.6,
+    "z": 9.4
+   },
+   "rotation": {
+    "x": 0,
+    "y": 60,
+    "z": -38
+   },
+   "size": {
+    "x": 0.9,
+    "y": 6.5,
+    "z": 0.05
+   },
+   "material": "Assets/_Game/Art/Hub/Awakening/Materials/P6_SkyShafts.mat"
+  },
+  {
+   "name": "Theme Wall canal pier 0",
+   "kind": "block",
+   "position": {
+    "x": 6.5,
+    "y": 2.6,
+    "z": -11.5
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 5.2,
+    "z": 0.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall canal pier base 0",
+   "kind": "block",
+   "position": {
+    "x": 6.5,
+    "y": 0.65,
+    "z": -11.5
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1.0,
+    "y": 0.4,
+    "z": 1.0
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Canal lamp 0",
+   "kind": "point",
+   "position": {
+    "x": 6.0,
+    "y": 3.0,
+    "z": -11.5
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 0.5,
+    "g": 0.75,
+    "b": 0.8,
+    "a": 1
+   },
+   "intensity": 2.5,
+   "range": 7
+  },
+  {
+   "name": "Theme Wall canal pier 1",
+   "kind": "block",
+   "position": {
+    "x": 6.5,
+    "y": 2.6,
+    "z": -6.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 5.2,
+    "z": 0.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall canal pier base 1",
+   "kind": "block",
+   "position": {
+    "x": 6.5,
+    "y": 0.65,
+    "z": -6.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1.0,
+    "y": 0.4,
+    "z": 1.0
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Canal lamp 1",
+   "kind": "point",
+   "position": {
+    "x": 6.0,
+    "y": 3.0,
+    "z": -6.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 0.5,
+    "g": 0.75,
+    "b": 0.8,
+    "a": 1
+   },
+   "intensity": 2.5,
+   "range": 7
+  },
+  {
+   "name": "Theme Wall canal pier 2",
+   "kind": "block",
+   "position": {
+    "x": 6.5,
+    "y": 2.6,
+    "z": 6.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 5.2,
+    "z": 0.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall canal pier base 2",
+   "kind": "block",
+   "position": {
+    "x": 6.5,
+    "y": 0.65,
+    "z": 6.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1.0,
+    "y": 0.4,
+    "z": 1.0
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Canal lamp 2",
+   "kind": "point",
+   "position": {
+    "x": 6.0,
+    "y": 3.0,
+    "z": 6.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 0.5,
+    "g": 0.75,
+    "b": 0.8,
+    "a": 1
+   },
+   "intensity": 2.5,
+   "range": 7
+  },
+  {
+   "name": "Theme Wall canal pier 3",
+   "kind": "block",
+   "position": {
+    "x": 6.5,
+    "y": 2.6,
+    "z": 11.5
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 5.2,
+    "z": 0.8
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall canal pier base 3",
+   "kind": "block",
+   "position": {
+    "x": 6.5,
+    "y": 0.65,
+    "z": 11.5
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1.0,
+    "y": 0.4,
+    "z": 1.0
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Canal lamp 3",
+   "kind": "point",
+   "position": {
+    "x": 6.0,
+    "y": 3.0,
+    "z": 11.5
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 0.5,
+    "g": 0.75,
+    "b": 0.8,
+    "a": 1
+   },
+   "intensity": 2.5,
+   "range": 7
+  },
+  {
+   "name": "Theme Wall canal arcade beam south",
+   "kind": "block",
+   "position": {
+    "x": 6.5,
+    "y": 5.6,
+    "z": -7.875
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 0.8,
+    "z": 14.25
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall canal arcade beam north",
+   "kind": "block",
+   "position": {
+    "x": 6.5,
+    "y": 5.6,
+    "z": 7.875
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 0.8,
+    "z": 14.25
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Ceiling canal vault south",
+   "kind": "block",
+   "position": {
+    "x": 8.95,
+    "y": 5.8,
+    "z": -7.875
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.1,
+    "y": 0.4,
+    "z": 14.25
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Fractured roof stone.mat"
+  },
+  {
+   "name": "Theme Ceiling canal vault north",
+   "kind": "block",
+   "position": {
+    "x": 8.95,
+    "y": 5.8,
+    "z": 7.875
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.1,
+    "y": 0.4,
+    "z": 14.25
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Fractured roof stone.mat"
+  },
+  {
+   "name": "Theme Wall west plinth south",
+   "kind": "block",
+   "position": {
+    "x": -10.775,
+    "y": 0.35,
+    "z": -7.95
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.45,
+    "y": 0.7,
+    "z": 14.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall west plinth north",
+   "kind": "block",
+   "position": {
+    "x": -10.775,
+    "y": 0.35,
+    "z": 1.95
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.45,
+    "y": 0.7,
+    "z": 2.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall south plinth west",
+   "kind": "block",
+   "position": {
+    "x": -6.3,
+    "y": 0.35,
+    "z": -14.775
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 9.4,
+    "y": 0.7,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall south plinth east",
+   "kind": "block",
+   "position": {
+    "x": 4.05,
+    "y": 0.35,
+    "z": -14.775
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.9,
+    "y": 0.7,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall north plinth mid",
+   "kind": "block",
+   "position": {
+    "x": -3.05,
+    "y": 0.35,
+    "z": 14.775
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.9,
+    "y": 0.7,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall north plinth east",
+   "kind": "block",
+   "position": {
+    "x": 4.05,
+    "y": 0.35,
+    "z": 14.775
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.9,
+    "y": 0.7,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Footprint out 0",
+   "kind": "block",
+   "position": {
+    "x": -0.73,
+    "y": 0.006,
+    "z": 1.4
+   },
+   "rotation": {
+    "x": 0,
+    "y": -40,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 1",
+   "kind": "block",
+   "position": {
+    "x": -0.47,
+    "y": 0.006,
+    "z": 2.02
+   },
+   "rotation": {
+    "x": 0,
+    "y": -40,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 2",
+   "kind": "block",
+   "position": {
+    "x": -0.73,
+    "y": 0.006,
+    "z": 2.64
+   },
+   "rotation": {
+    "x": 0,
+    "y": -40,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 3",
+   "kind": "block",
+   "position": {
+    "x": -0.47,
+    "y": 0.006,
+    "z": 3.26
+   },
+   "rotation": {
+    "x": 0,
+    "y": -40,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 4",
+   "kind": "block",
+   "position": {
+    "x": -0.73,
+    "y": 0.006,
+    "z": 3.88
+   },
+   "rotation": {
+    "x": 0,
+    "y": -40,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 5",
+   "kind": "block",
+   "position": {
+    "x": 0.27,
+    "y": 0.006,
+    "z": 1.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": -46,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 6",
+   "kind": "block",
+   "position": {
+    "x": -0.02,
+    "y": 0.006,
+    "z": 2.22
+   },
+   "rotation": {
+    "x": 0,
+    "y": -46,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 7",
+   "kind": "block",
+   "position": {
+    "x": -0.83,
+    "y": 0.006,
+    "z": 2.84
+   },
+   "rotation": {
+    "x": 0,
+    "y": -46,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 8",
+   "kind": "block",
+   "position": {
+    "x": -1.12,
+    "y": 0.006,
+    "z": 3.46
+   },
+   "rotation": {
+    "x": 0,
+    "y": -46,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 9",
+   "kind": "block",
+   "position": {
+    "x": -1.93,
+    "y": 0.006,
+    "z": 4.08
+   },
+   "rotation": {
+    "x": 0,
+    "y": -46,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 10",
+   "kind": "block",
+   "position": {
+    "x": -1.33,
+    "y": 0.006,
+    "z": 1.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": -52,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 11",
+   "kind": "block",
+   "position": {
+    "x": -1.07,
+    "y": 0.006,
+    "z": 2.42
+   },
+   "rotation": {
+    "x": 0,
+    "y": -52,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 12",
+   "kind": "block",
+   "position": {
+    "x": -1.33,
+    "y": 0.006,
+    "z": 3.04
+   },
+   "rotation": {
+    "x": 0,
+    "y": -52,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 13",
+   "kind": "block",
+   "position": {
+    "x": -1.07,
+    "y": 0.006,
+    "z": 3.66
+   },
+   "rotation": {
+    "x": 0,
+    "y": -52,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 14",
+   "kind": "block",
+   "position": {
+    "x": -1.33,
+    "y": 0.006,
+    "z": 4.28
+   },
+   "rotation": {
+    "x": 0,
+    "y": -52,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 15",
+   "kind": "block",
+   "position": {
+    "x": 0.87,
+    "y": 0.006,
+    "z": 2.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": -58,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 16",
+   "kind": "block",
+   "position": {
+    "x": 0.58,
+    "y": 0.006,
+    "z": 2.62
+   },
+   "rotation": {
+    "x": 0,
+    "y": -58,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 17",
+   "kind": "block",
+   "position": {
+    "x": -0.23,
+    "y": 0.006,
+    "z": 3.24
+   },
+   "rotation": {
+    "x": 0,
+    "y": -58,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 18",
+   "kind": "block",
+   "position": {
+    "x": -0.52,
+    "y": 0.006,
+    "z": 3.86
+   },
+   "rotation": {
+    "x": 0,
+    "y": -58,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint out 19",
+   "kind": "block",
+   "position": {
+    "x": -1.33,
+    "y": 0.006,
+    "z": 4.48
+   },
+   "rotation": {
+    "x": 0,
+    "y": -58,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 0",
+   "kind": "block",
+   "position": {
+    "x": -9.78,
+    "y": 0.306,
+    "z": 3.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 1",
+   "kind": "block",
+   "position": {
+    "x": -8.88,
+    "y": 0.306,
+    "z": 3.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 2",
+   "kind": "block",
+   "position": {
+    "x": -9.42,
+    "y": 0.906,
+    "z": 4.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 3",
+   "kind": "block",
+   "position": {
+    "x": -8.52,
+    "y": 0.906,
+    "z": 4.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 4",
+   "kind": "block",
+   "position": {
+    "x": -9.78,
+    "y": 1.506,
+    "z": 4.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 5",
+   "kind": "block",
+   "position": {
+    "x": -8.88,
+    "y": 1.506,
+    "z": 4.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 6",
+   "kind": "block",
+   "position": {
+    "x": -9.42,
+    "y": 2.106,
+    "z": 5.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 7",
+   "kind": "block",
+   "position": {
+    "x": -8.52,
+    "y": 2.106,
+    "z": 5.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 8",
+   "kind": "block",
+   "position": {
+    "x": -9.78,
+    "y": 2.706,
+    "z": 6.4
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 9",
+   "kind": "block",
+   "position": {
+    "x": -8.88,
+    "y": 2.706,
+    "z": 6.4
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 10",
+   "kind": "block",
+   "position": {
+    "x": -9.42,
+    "y": 3.306,
+    "z": 7.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 11",
+   "kind": "block",
+   "position": {
+    "x": -8.52,
+    "y": 3.306,
+    "z": 7.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 12",
+   "kind": "block",
+   "position": {
+    "x": -9.78,
+    "y": 3.906,
+    "z": 8.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 13",
+   "kind": "block",
+   "position": {
+    "x": -8.88,
+    "y": 3.906,
+    "z": 8.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 14",
+   "kind": "block",
+   "position": {
+    "x": -9.42,
+    "y": 4.506,
+    "z": 8.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 15",
+   "kind": "block",
+   "position": {
+    "x": -8.52,
+    "y": 4.506,
+    "z": 8.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 16",
+   "kind": "block",
+   "position": {
+    "x": -9.78,
+    "y": 5.106,
+    "z": 9.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 17",
+   "kind": "block",
+   "position": {
+    "x": -8.88,
+    "y": 5.106,
+    "z": 9.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 18",
+   "kind": "block",
+   "position": {
+    "x": -9.42,
+    "y": 5.706,
+    "z": 10.4
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint climbing 19",
+   "kind": "block",
+   "position": {
+    "x": -8.52,
+    "y": 5.706,
+    "z": 10.4
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 0",
+   "kind": "block",
+   "position": {
+    "x": 4.76,
+    "y": 0.006,
+    "z": -1.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 1",
+   "kind": "block",
+   "position": {
+    "x": 5.04,
+    "y": 0.006,
+    "z": -2.35
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 2",
+   "kind": "block",
+   "position": {
+    "x": 4.76,
+    "y": 0.006,
+    "z": -3.1
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 3",
+   "kind": "block",
+   "position": {
+    "x": 5.04,
+    "y": 0.006,
+    "z": -3.85
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 4",
+   "kind": "block",
+   "position": {
+    "x": 4.76,
+    "y": 0.006,
+    "z": -4.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 5",
+   "kind": "block",
+   "position": {
+    "x": 5.04,
+    "y": 0.006,
+    "z": -5.35
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 6",
+   "kind": "block",
+   "position": {
+    "x": 4.76,
+    "y": 0.006,
+    "z": -6.1
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 7",
+   "kind": "block",
+   "position": {
+    "x": 5.04,
+    "y": 0.006,
+    "z": -6.85
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 8",
+   "kind": "block",
+   "position": {
+    "x": 4.76,
+    "y": 0.006,
+    "z": -7.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 9",
+   "kind": "block",
+   "position": {
+    "x": 5.04,
+    "y": 0.006,
+    "z": -8.35
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 10",
+   "kind": "block",
+   "position": {
+    "x": 4.76,
+    "y": 0.006,
+    "z": -9.1
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 11",
+   "kind": "block",
+   "position": {
+    "x": 5.04,
+    "y": 0.006,
+    "z": -9.85
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 12",
+   "kind": "block",
+   "position": {
+    "x": 4.76,
+    "y": 0.006,
+    "z": -10.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 13",
+   "kind": "block",
+   "position": {
+    "x": 5.04,
+    "y": 0.006,
+    "z": -11.35
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 14",
+   "kind": "block",
+   "position": {
+    "x": 4.76,
+    "y": 0.006,
+    "z": -12.1
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Footprint going back in 15",
+   "kind": "block",
+   "position": {
+    "x": 5.04,
+    "y": 0.006,
+    "z": -12.85
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 0.13,
+    "y": 0.012,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Wet channel bed.mat"
+  },
+  {
+   "name": "Wall torch 0",
+   "kind": "prefab",
+   "position": {
+    "x": -10.75,
+    "y": 2.3,
+    "z": -9.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Torch_01.prefab"
+  },
+  {
+   "name": "Wall torch light 0",
+   "kind": "point",
+   "position": {
+    "x": -10.3,
+    "y": 2.9,
+    "z": -9.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.66,
+    "b": 0.36,
+    "a": 1
+   },
+   "intensity": 4.5,
+   "range": 8
+  },
+  {
+   "name": "Wall torch 1",
+   "kind": "prefab",
+   "position": {
+    "x": -10.75,
+    "y": 2.3,
+    "z": -3.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Torch_01.prefab"
+  },
+  {
+   "name": "Wall torch light 1",
+   "kind": "point",
+   "position": {
+    "x": -10.3,
+    "y": 2.9,
+    "z": -3.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.66,
+    "b": 0.36,
+    "a": 1
+   },
+   "intensity": 4.5,
+   "range": 8
+  },
+  {
+   "name": "Wall torch 2",
+   "kind": "prefab",
+   "position": {
+    "x": -10.75,
+    "y": 2.3,
+    "z": 6.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Torch_01.prefab"
+  },
+  {
+   "name": "Wall torch light 2",
+   "kind": "point",
+   "position": {
+    "x": -10.3,
+    "y": 2.9,
+    "z": 6.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.66,
+    "b": 0.36,
+    "a": 1
+   },
+   "intensity": 4.5,
+   "range": 8
+  },
+  {
+   "name": "Wall torch 3",
+   "kind": "prefab",
+   "position": {
+    "x": 5.75,
+    "y": 2.3,
+    "z": 9.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": -90,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Torch_01.prefab"
+  },
+  {
+   "name": "Wall torch light 3",
+   "kind": "point",
+   "position": {
+    "x": 5.3,
+    "y": 2.9,
+    "z": 9.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.66,
+    "b": 0.36,
+    "a": 1
+   },
+   "intensity": 4.5,
+   "range": 8
+  },
+  {
+   "name": "Wall vines 0",
+   "kind": "prefab",
+   "position": {
+    "x": -10.9,
+    "y": 4.0,
+    "z": -6.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Vine_Wall_01.prefab"
+  },
+  {
+   "name": "Wall vines 1",
+   "kind": "prefab",
+   "position": {
+    "x": -10.9,
+    "y": 7.5,
+    "z": 9.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Vine_Wall_01.prefab"
+  },
+  {
+   "name": "Wall vines 2",
+   "kind": "prefab",
+   "position": {
+    "x": -3.0,
+    "y": 5.0,
+    "z": 0.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Vine_Wall_01.prefab"
+  },
+  {
+   "name": "Wall vines 3",
+   "kind": "prefab",
+   "position": {
+    "x": 4.0,
+    "y": 5.2,
+    "z": -0.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Vine_Wall_01.prefab"
+  },
+  {
+   "name": "Fern 0",
+   "kind": "prefab",
+   "position": {
+    "x": -9.8,
+    "y": 0,
+    "z": -13.5
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyMini/PolygonGeneric/Prefabs/Environment/SM_Gen_Env_Fern_03.prefab"
+  },
+  {
+   "name": "Fern 1",
+   "kind": "prefab",
+   "position": {
+    "x": 5.4,
+    "y": 0,
+    "z": -12.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 67,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyMini/PolygonGeneric/Prefabs/Environment/SM_Gen_Env_Fern_03.prefab"
+  },
+  {
+   "name": "Fern 2",
+   "kind": "prefab",
+   "position": {
+    "x": -6.8,
+    "y": 0,
+    "z": 2.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 134,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyMini/PolygonGeneric/Prefabs/Environment/SM_Gen_Env_Fern_03.prefab"
+  },
+  {
+   "name": "Fern 3",
+   "kind": "prefab",
+   "position": {
+    "x": 5.3,
+    "y": 0,
+    "z": 13.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 201,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyMini/PolygonGeneric/Prefabs/Environment/SM_Gen_Env_Fern_03.prefab"
+  },
+  {
+   "name": "Fern 4",
+   "kind": "prefab",
+   "position": {
+    "x": -4.0,
+    "y": 0,
+    "z": 13.9
+   },
+   "rotation": {
+    "x": 0,
+    "y": 268,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyMini/PolygonGeneric/Prefabs/Environment/SM_Gen_Env_Fern_03.prefab"
+  },
+  {
+   "name": "Inner side cool fill",
+   "kind": "point",
+   "position": {
+    "x": 0,
+    "y": 8.0,
+    "z": -8.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 0.55,
+    "g": 0.68,
+    "b": 0.85,
+    "a": 1
+   },
+   "intensity": 2.2,
+   "range": 18
+  },
+  {
+   "name": "Outer side warm fill",
+   "kind": "point",
+   "position": {
+    "x": 0,
+    "y": 8.5,
+    "z": 7.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.9,
+    "b": 0.7,
+    "a": 1
+   },
+   "intensity": 2.6,
+   "range": 18
+  }
+ ],
+ "actions": [
+  {
+   "name": "Hang the lantern",
+   "prompt": "Hang the lantern",
+   "position": {
+    "x": 1.9,
+    "y": 1.0,
+    "z": -2.2
+   },
+   "moves": [
+    "Dropped lantern frame",
+    "Dropped lantern glass"
+   ],
+   "pivot": {
+    "x": 1.65,
+    "y": 0.2,
+    "z": -2.3
+   },
+   "travel": {
+    "x": 0.75,
+    "y": 1.82,
+    "z": 1.0
+   },
+   "turn": {
+    "x": 0,
+    "y": 0,
+    "z": -88
+   },
+   "indicator": "Hung lantern glow"
+  }
+ ],
+ "views": [
+  {
+   "name": "Inner entrance (south)",
+   "eye": {
+    "x": 0,
+    "y": 1.6,
+    "z": -14
+   },
+   "target": {
+    "x": 0,
+    "y": 2.4,
+    "z": 0
+   },
+   "fov": 64
+  },
+  {
+   "name": "Outer entrance (north)",
+   "eye": {
+    "x": 0,
+    "y": 1.6,
+    "z": 14
+   },
+   "target": {
+    "x": -3.5,
+    "y": 3.6,
+    "z": 2
+   },
+   "fov": 64
+  },
+  {
+   "name": "Calls on the outer face",
+   "eye": {
+    "x": 0.6,
+    "y": 1.6,
+    "z": 5.2
+   },
+   "target": {
+    "x": 0,
+    "y": 2.6,
+    "z": 0.75
+   },
+   "fov": 64
+  },
+  {
+   "name": "Lantern at the gate",
+   "eye": {
+    "x": 1.2,
+    "y": 1.6,
+    "z": -6.2
+   },
+   "target": {
+    "x": 2.2,
+    "y": 1.4,
+    "z": -1.0
+   },
+   "fov": 64
+  },
+  {
+   "name": "Lantern hung",
+   "eye": {
+    "x": 1.2,
+    "y": 1.6,
+    "z": -6.2
+   },
+   "target": {
+    "x": 2.2,
+    "y": 1.4,
+    "z": -1.0
+   },
+   "fov": 64,
+   "resolvedActions": [
+    "Hang the lantern"
+   ]
+  },
+  {
+   "name": "Daylight landing looks back",
+   "eye": {
+    "x": -6.0,
+    "y": 7.6,
+    "z": 13.6
+   },
+   "target": {
+    "x": 3.0,
+    "y": 0.4,
+    "z": -5.5
+   },
+   "fov": 66
+  },
+  {
+   "name": "Daylight landing looks back, lantern hung",
+   "eye": {
+    "x": -6.0,
+    "y": 7.6,
+    "z": 13.6
+   },
+   "target": {
+    "x": 3.0,
+    "y": 0.4,
+    "z": -5.5
+   },
+   "fov": 66,
+   "resolvedActions": [
+    "Hang the lantern"
+   ]
+  },
+  {
+   "name": "Reverse along the canal",
+   "eye": {
+    "x": 4.8,
+    "y": 1.6,
+    "z": -13.6
+   },
+   "target": {
+    "x": 2.0,
+    "y": 1.6,
+    "z": 0
+   },
+   "fov": 64
+  },
+  {
+   "name": "Through the gate from outside",
+   "eye": {
+    "x": 0.3,
+    "y": 1.6,
+    "z": 4.0
+   },
+   "target": {
+    "x": 0.6,
+    "y": 1.2,
+    "z": -4.5
+   },
+   "fov": 64
+  }
+ ]
+}

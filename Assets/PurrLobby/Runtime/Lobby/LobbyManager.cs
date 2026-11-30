@@ -35,6 +35,12 @@ namespace PurrLobby
 
         public ILobbyProvider CurrentProvider => currentProvider as ILobbyProvider;
 
+        internal IRoomCodeLobbyProvider RoomCodeProvider => _currentProvider as IRoomCodeLobbyProvider;
+        internal bool HasConfirmedRun => _hasInvokedAllReady;
+
+        internal bool IsLocallyAdmitted => RoomCodeProvider?.IsLocallyAdmitted ?? true;
+        internal bool CanReady => _currentLobby.IsValid && _currentLobby.GetProperty("Started") != "True" && IsLocallyAdmitted;
+
         private Lobby _currentLobby
         {
             get
@@ -85,7 +91,14 @@ namespace PurrLobby
             {
                 LeaveLobby(_lobbyDataHolder.CurrentLobby.LobbyId);
                 _lobbyDataHolder.SetCurrentLobby(default);
+                _lobbyDataHolder.ClearAdmission();
             }
+        }
+
+        private void Start()
+        {
+            if (RoomCodeProvider != null && FindAnyObjectByType<MainMenuView>() != null)
+                gameObject.AddComponent<RoomOptionsUI>().Initialize(this);
         }
 
         private void Update()
@@ -139,6 +152,8 @@ namespace PurrLobby
                 InvokeDelayed(() =>
                 {
                     _currentLobby = default;
+                    _lastKnownState = default;
+                    _lobbyDataHolder.ClearAdmission();
                     _isProcessingAllReady = false;
                     _hasInvokedAllReady = false;
                     OnRoomLeft?.Invoke();
@@ -147,11 +162,16 @@ namespace PurrLobby
             _currentProvider.OnLobbyUpdated += room =>
                 InvokeDelayed(() =>
                 {
-                    if (!_lastKnownState.HasChanged(room) ||
-                        room.Members.Count <= 0 ||
-                        !room.IsValid)
+                    if (!room.IsValid || room.Members.Count == 0)
                         return;
 
+                    if (RoomCodeProvider != null)
+                    {
+                        ApplySteamLobby(room);
+                        return;
+                    }
+
+                    if (!_lastKnownState.HasChanged(room)) return;
                     _lastKnownState = room;
                     _currentLobby = room;
                     OnRoomUpdated?.Invoke(room);
@@ -206,16 +226,52 @@ namespace PurrLobby
 
         public void CreateRoom()
         {
-            CreateRoom(createRoomArgs.maxPlayers,
-                createRoomArgs.roomProperties.ToDictionary());
+            CreateRoomWithPassword(null);
+        }
+
+        internal void CreateRoomWithPassword(string password)
+        {
+            CreateRoom(createRoomArgs.maxPlayers, createRoomArgs.roomProperties?.ToDictionary(), password);
+        }
+
+        private void ApplySteamLobby(Lobby lobby)
+        {
+            if (_hasInvokedAllReady) return;
+            bool joined = !_currentLobby.IsValid || _currentLobby.LobbyId != lobby.LobbyId;
+            if (_lastKnownState.HasChanged(lobby))
+            {
+                _lastKnownState = lobby;
+                _currentLobby = lobby;
+                if (joined) OnRoomJoined?.Invoke(lobby);
+                OnRoomUpdated?.Invoke(lobby);
+            }
+
+            bool confirmed = lobby.IsOwner
+                ? lobby.Members.TrueForAll(member => member.WaitingForPassword || member.IsReady) &&
+                  RoomCodeProvider.TryStartRun(_lobbyDataHolder)
+                : RoomCodeProvider.TryJoinStartedRun(_lobbyDataHolder);
+            if (confirmed)
+            {
+                _hasInvokedAllReady = true;
+                OnAllReady?.Invoke();
+            }
         }
 
         public void CreateRoom(int maxPlayers,
-            Dictionary<string, string> roomProperties = null)
+            Dictionary<string, string> roomProperties = null) => CreateRoom(maxPlayers, roomProperties, null);
+
+        private void CreateRoom(int maxPlayers, Dictionary<string, string> roomProperties, string password)
         {
             RunTask(async () =>
             {
                 EnsureProviderSet();
+                if (RoomCodeProvider != null)
+                {
+                    var steamRoom = await RoomCodeProvider.CreateLobbyAsync(maxPlayers, roomProperties, password);
+                    if (steamRoom.IsValid) ApplySteamLobby(steamRoom);
+                    else OnRoomJoinFailed?.Invoke("Couldn't create a Steam lobby.");
+                    return;
+                }
                 var room = await _currentProvider.CreateLobbyAsync(maxPlayers, roomProperties);
                 _currentLobby = room;
                 _hasInvokedAllReady = false;
@@ -229,7 +285,7 @@ namespace PurrLobby
             {
                 EnsureProviderSet();
                 await _currentProvider.LeaveLobbyAsync();
-                OnRoomLeft?.Invoke();
+                if (RoomCodeProvider == null) OnRoomLeft?.Invoke();
             });
         }
 
@@ -245,6 +301,8 @@ namespace PurrLobby
 
         public void JoinLobby(string roomId)
         {
+            if (RoomCodeProvider?.IsJoining == true) return;
+
             if (string.IsNullOrEmpty(roomId))
             {
                 OnRoomJoinFailed?.Invoke("Null or empty room ID.");
@@ -255,6 +313,8 @@ namespace PurrLobby
             {
                 EnsureProviderSet();
                 var room = await _currentProvider.JoinLobbyAsync(roomId);
+
+                if (RoomCodeProvider != null) return;
 
                 if (room.IsValid)
                 {
@@ -321,6 +381,8 @@ namespace PurrLobby
                 PurrLogger.LogError("Current lobby is invalid.");
                 return;
             }
+
+            if (!CanReady) return;
 
             var localUserId = _currentProvider.GetLocalUserIdAsync().Result;
 

@@ -1,0 +1,3429 @@
+{
+ "title": "The Hall of Missing Faces",
+ "concept": "The keepers' hall of remembrance: robed statues in arcade bays, every face chiselled off, a mason's mallet and chisel beside a toppled statue. The wrist bands were left because nobody read them as names. One gold band, in a shaft of sun from a roof breach, matches the mark on a sealed urn up the stair.",
+ "focalFeature": "The sunlit statue in the east bay with its gold ring-branch band, and above it through a grille and a barred window the urn carved with the same ring-branch mark.",
+ "gameplay": "Story discovery. The aisle joins both sockets and is always open. The urn alcove at the top of the east stair is behind a bronze grille. Each statue stands on a 1.2 m plinth behind a balustrade; each band and its plinth face show a different glyph. Only the sunlit statue whose band matches the urn has an action: touching its band lifts the grille. In the alcove, lifting the urn lid reveals the one face that was kept.",
+ "routes": [
+  "South socket up the aisle between the faceless keepers, past the toppled statue and the masons' tools, to the north socket.",
+  "Optional: climb the east stair to the grille and read the urn's band mark; return to the bays, compare the plinth and band marks, and climb onto the sunlit plinth to touch the matching band.",
+  "Optional, after the grille lifts: climb the stair into the alcove, lift the urn lid, and return down the same stair to the aisle."
+ ],
+ "elevations": [
+  0,
+  1.2,
+  3.6
+ ],
+ "designIntent": {
+  "formerUse": "A hall where each keeper was remembered by a statue and a wrist band; their likenesses were kept in urns.",
+  "arrivalPayoff": "The grille lifts from the plinth with the alcove lamp coming up; inside, under the lid, the only intact face in the hall.",
+  "circulation": "Aisle 30 m (7 s run). Optional loop: aisle to stair head 12 m, back to the sunlit plinth 12 m, up into the alcove 14 m, about 45 s with reading.",
+  "interactionRole": "optional",
+  "playChecks": [
+   "Walk socket to socket in both directions with nothing resolved; the toppled statue and rubble must leave a clear 3 m lane.",
+   "Walk the whole aisle hugging both balustrades: no E prompt may appear from the aisle floor (band action is 2.35 m horizontally and about 2.2 m above the nearest aisle floor point; confirm how interact range is measured, and that standing on the 0.95 m balustrade is the intended first step onto the plinth).",
+   "Climb onto each plinth: only the sunlit east bay shows a prompt; no wrong-choice controls exist anywhere.",
+   "Before the band is touched, try to enter the alcove: over the grille from the landing, through the barred window (bars 0.32 m apart, sill 4.5 m above the aisle), by ledge-grabbing the alcove west face, by wall-jumping between the stair rail and the alcove face, and from the top of the sunlit plinth or the statue's head. All must fail.",
+   "Confirm the urn lid has no prompt before the band is touched, including standing on the landing against the grille (lid action is about 2.3 m from the landing behind the grille, so only its prerequisite hides it).",
+   "Touch the band; the grille rises fully into the header and the stair head is clear at 1.8 m height; climb in, lift the lid, see the kept face, return down the stair.",
+   "Drop from the plinth to the aisle and from the alcove stair side: no trap between the balustrade and the plinth.",
+   "Only the stair and plinth tops are walkable extras; check that no torch, vine or bay divider is Climbable."
+  ]
+ },
+ "width": 16,
+ "depth": 30,
+ "height": 10,
+ "doors": [
+  "south",
+  "north"
+ ],
+ "pieces": [
+  {
+   "name": "Theme Wall W pier 0",
+   "kind": "block",
+   "position": {
+    "x": -3.4,
+    "y": 3.1,
+    "z": -13.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 6.2,
+    "z": 1.0
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall W pier base 0",
+   "kind": "block",
+   "position": {
+    "x": -3.4,
+    "y": 0.25,
+    "z": -13.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1.1,
+    "y": 0.5,
+    "z": 1.24
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall W bay divider 0",
+   "kind": "block",
+   "position": {
+    "x": -5.9,
+    "y": 3.1,
+    "z": -13.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.2,
+    "y": 6.2,
+    "z": 0.6
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "W pier torch 0",
+   "kind": "prefab",
+   "position": {
+    "x": -2.95,
+    "y": 2.4,
+    "z": -13
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Torch_01.prefab"
+  },
+  {
+   "name": "W pier light 0",
+   "kind": "point",
+   "position": {
+    "x": -2.5,
+    "y": 3.0,
+    "z": -13
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.66,
+    "b": 0.36,
+    "a": 1
+   },
+   "intensity": 3.2,
+   "range": 7
+  },
+  {
+   "name": "Theme Wall W pier 1",
+   "kind": "block",
+   "position": {
+    "x": -3.4,
+    "y": 3.1,
+    "z": -7.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 6.2,
+    "z": 1.0
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall W pier base 1",
+   "kind": "block",
+   "position": {
+    "x": -3.4,
+    "y": 0.25,
+    "z": -7.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1.1,
+    "y": 0.5,
+    "z": 1.24
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall W bay divider 1",
+   "kind": "block",
+   "position": {
+    "x": -5.9,
+    "y": 3.1,
+    "z": -7.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.2,
+    "y": 6.2,
+    "z": 0.6
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "W pier torch 1",
+   "kind": "prefab",
+   "position": {
+    "x": -2.95,
+    "y": 2.4,
+    "z": -7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Torch_01.prefab"
+  },
+  {
+   "name": "W pier light 1",
+   "kind": "point",
+   "position": {
+    "x": -2.5,
+    "y": 3.0,
+    "z": -7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.66,
+    "b": 0.36,
+    "a": 1
+   },
+   "intensity": 3.2,
+   "range": 7
+  },
+  {
+   "name": "Theme Wall W pier 2",
+   "kind": "block",
+   "position": {
+    "x": -3.4,
+    "y": 3.1,
+    "z": -1.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 6.2,
+    "z": 1.0
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall W pier base 2",
+   "kind": "block",
+   "position": {
+    "x": -3.4,
+    "y": 0.25,
+    "z": -1.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1.1,
+    "y": 0.5,
+    "z": 1.24
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall W bay divider 2",
+   "kind": "block",
+   "position": {
+    "x": -5.9,
+    "y": 3.1,
+    "z": -1.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.2,
+    "y": 6.2,
+    "z": 0.6
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "W pier torch 2",
+   "kind": "prefab",
+   "position": {
+    "x": -2.95,
+    "y": 2.4,
+    "z": -1
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Torch_01.prefab"
+  },
+  {
+   "name": "W pier light 2",
+   "kind": "point",
+   "position": {
+    "x": -2.5,
+    "y": 3.0,
+    "z": -1
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.66,
+    "b": 0.36,
+    "a": 1
+   },
+   "intensity": 3.2,
+   "range": 7
+  },
+  {
+   "name": "Theme Wall W pier 3",
+   "kind": "block",
+   "position": {
+    "x": -3.4,
+    "y": 3.1,
+    "z": 5.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 6.2,
+    "z": 1.0
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall W pier base 3",
+   "kind": "block",
+   "position": {
+    "x": -3.4,
+    "y": 0.25,
+    "z": 5.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1.1,
+    "y": 0.5,
+    "z": 1.24
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall W bay divider 3",
+   "kind": "block",
+   "position": {
+    "x": -5.9,
+    "y": 3.1,
+    "z": 5.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.2,
+    "y": 6.2,
+    "z": 0.6
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "W pier torch 3",
+   "kind": "prefab",
+   "position": {
+    "x": -2.95,
+    "y": 2.4,
+    "z": 5
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Torch_01.prefab"
+  },
+  {
+   "name": "W pier light 3",
+   "kind": "point",
+   "position": {
+    "x": -2.5,
+    "y": 3.0,
+    "z": 5
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.66,
+    "b": 0.36,
+    "a": 1
+   },
+   "intensity": 3.2,
+   "range": 7
+  },
+  {
+   "name": "Theme Wall W pier 4",
+   "kind": "block",
+   "position": {
+    "x": -3.4,
+    "y": 3.1,
+    "z": 11.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 6.2,
+    "z": 1.0
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall W pier base 4",
+   "kind": "block",
+   "position": {
+    "x": -3.4,
+    "y": 0.25,
+    "z": 11.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1.1,
+    "y": 0.5,
+    "z": 1.24
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall W bay divider 4",
+   "kind": "block",
+   "position": {
+    "x": -5.9,
+    "y": 3.1,
+    "z": 11.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.2,
+    "y": 6.2,
+    "z": 0.6
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "W pier torch 4",
+   "kind": "prefab",
+   "position": {
+    "x": -2.95,
+    "y": 2.4,
+    "z": 11
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Torch_01.prefab"
+  },
+  {
+   "name": "W pier light 4",
+   "kind": "point",
+   "position": {
+    "x": -2.5,
+    "y": 3.0,
+    "z": 11
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.66,
+    "b": 0.36,
+    "a": 1
+   },
+   "intensity": 3.2,
+   "range": 7
+  },
+  {
+   "name": "Theme Wall W arcade beam",
+   "kind": "block",
+   "position": {
+    "x": -3.4,
+    "y": 6.6,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 0.8,
+    "z": 30
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Ceiling W bay vault",
+   "kind": "block",
+   "position": {
+    "x": -5.9,
+    "y": 6.4,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.2,
+    "y": 0.4,
+    "z": 30
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Fractured roof stone.mat"
+  },
+  {
+   "name": "Theme Wall E pier 0",
+   "kind": "block",
+   "position": {
+    "x": 3.4,
+    "y": 3.1,
+    "z": -13.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 6.2,
+    "z": 1.0
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall E pier base 0",
+   "kind": "block",
+   "position": {
+    "x": 3.4,
+    "y": 0.25,
+    "z": -13.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1.1,
+    "y": 0.5,
+    "z": 1.24
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall E bay divider 0",
+   "kind": "block",
+   "position": {
+    "x": 5.9,
+    "y": 3.1,
+    "z": -13.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.2,
+    "y": 6.2,
+    "z": 0.6
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "E pier torch 0",
+   "kind": "prefab",
+   "position": {
+    "x": 2.95,
+    "y": 2.4,
+    "z": -13
+   },
+   "rotation": {
+    "x": 0,
+    "y": -90,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Torch_01.prefab"
+  },
+  {
+   "name": "E pier light 0",
+   "kind": "point",
+   "position": {
+    "x": 2.5,
+    "y": 3.0,
+    "z": -13
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.66,
+    "b": 0.36,
+    "a": 1
+   },
+   "intensity": 3.2,
+   "range": 7
+  },
+  {
+   "name": "Theme Wall E pier 1",
+   "kind": "block",
+   "position": {
+    "x": 3.4,
+    "y": 3.1,
+    "z": -7.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 6.2,
+    "z": 1.0
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall E pier base 1",
+   "kind": "block",
+   "position": {
+    "x": 3.4,
+    "y": 0.25,
+    "z": -7.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1.1,
+    "y": 0.5,
+    "z": 1.24
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall E bay divider 1",
+   "kind": "block",
+   "position": {
+    "x": 5.9,
+    "y": 3.1,
+    "z": -7.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.2,
+    "y": 6.2,
+    "z": 0.6
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "E pier torch 1",
+   "kind": "prefab",
+   "position": {
+    "x": 2.95,
+    "y": 2.4,
+    "z": -7
+   },
+   "rotation": {
+    "x": 0,
+    "y": -90,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Torch_01.prefab"
+  },
+  {
+   "name": "E pier light 1",
+   "kind": "point",
+   "position": {
+    "x": 2.5,
+    "y": 3.0,
+    "z": -7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.66,
+    "b": 0.36,
+    "a": 1
+   },
+   "intensity": 3.2,
+   "range": 7
+  },
+  {
+   "name": "Theme Wall E pier 2",
+   "kind": "block",
+   "position": {
+    "x": 3.4,
+    "y": 3.1,
+    "z": -1.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 6.2,
+    "z": 1.0
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall E pier base 2",
+   "kind": "block",
+   "position": {
+    "x": 3.4,
+    "y": 0.25,
+    "z": -1.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1.1,
+    "y": 0.5,
+    "z": 1.24
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall E bay divider 2",
+   "kind": "block",
+   "position": {
+    "x": 5.9,
+    "y": 3.1,
+    "z": -1.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.2,
+    "y": 6.2,
+    "z": 0.6
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "E pier torch 2",
+   "kind": "prefab",
+   "position": {
+    "x": 2.95,
+    "y": 2.4,
+    "z": -1
+   },
+   "rotation": {
+    "x": 0,
+    "y": -90,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Torch_01.prefab"
+  },
+  {
+   "name": "E pier light 2",
+   "kind": "point",
+   "position": {
+    "x": 2.5,
+    "y": 3.0,
+    "z": -1
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.66,
+    "b": 0.36,
+    "a": 1
+   },
+   "intensity": 3.2,
+   "range": 7
+  },
+  {
+   "name": "Theme Wall E arcade beam",
+   "kind": "block",
+   "position": {
+    "x": 3.4,
+    "y": 6.6,
+    "z": -5.75
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.8,
+    "y": 0.8,
+    "z": 18.5
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Ceiling E bay vault",
+   "kind": "block",
+   "position": {
+    "x": 5.9,
+    "y": 6.4,
+    "z": -5.75
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.2,
+    "y": 0.4,
+    "z": 18.5
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Fractured roof stone.mat"
+  },
+  {
+   "name": "Theme Floor plinth W -10",
+   "kind": "block",
+   "position": {
+    "x": -6.125,
+    "y": 0.6,
+    "z": -10.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.65,
+    "y": 1.2,
+    "z": 4.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall balustrade W -10",
+   "kind": "block",
+   "position": {
+    "x": -4.075,
+    "y": 0.475,
+    "z": -10.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.45,
+    "y": 0.95,
+    "z": 4.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Faceless keeper W -10",
+   "kind": "prefab",
+   "position": {
+    "x": -6.5,
+    "y": 1.2,
+    "z": -10
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 1.15,
+    "y": 1.15,
+    "z": 1.15
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Statue_01.prefab",
+   "collision": true
+  },
+  {
+   "name": "Erased face scar W -10",
+   "kind": "block",
+   "position": {
+    "x": -6.03,
+    "y": 3.06,
+    "z": -10.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 0.28,
+    "z": 0.26
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Fractured roof stone.mat"
+  },
+  {
+   "name": "Wrist band W -10",
+   "kind": "cylinder",
+   "position": {
+    "x": -6.08,
+    "y": 2.25,
+    "z": -9.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 90
+   },
+   "size": {
+    "x": 0.2,
+    "y": 0.07,
+    "z": 0.2
+   },
+   "material": "Assets/_Game/Art/Hub/Kit/PropsD/D_Hub_StoneCarved.mat"
+  },
+  {
+   "name": "Band mark W -10",
+   "kind": "rune",
+   "position": {
+    "x": -5.96,
+    "y": 2.25,
+    "z": -9.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 0.16,
+    "y": 0.16,
+    "z": 0.16
+   },
+   "glyph": "comb_alt",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Plinth band mark W -10",
+   "kind": "rune",
+   "position": {
+    "x": -4.28,
+    "y": 0.62,
+    "z": -10
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 0.42,
+    "y": 0.42,
+    "z": 0.42
+   },
+   "glyph": "comb_alt",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Theme Floor plinth W -4",
+   "kind": "block",
+   "position": {
+    "x": -6.125,
+    "y": 0.6,
+    "z": -4.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.65,
+    "y": 1.2,
+    "z": 4.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall balustrade W -4",
+   "kind": "block",
+   "position": {
+    "x": -4.075,
+    "y": 0.475,
+    "z": -4.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.45,
+    "y": 0.95,
+    "z": 4.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Broken statue feet W -4",
+   "kind": "block",
+   "position": {
+    "x": -6.4,
+    "y": 1.425,
+    "z": -4.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1.0,
+    "y": 0.45,
+    "z": 1.0
+   },
+   "material": "Assets/_Game/Art/Hub/Kit/PropsD/D_Hub_StoneCarved.mat"
+  },
+  {
+   "name": "Theme Floor plinth W 2",
+   "kind": "block",
+   "position": {
+    "x": -6.125,
+    "y": 0.6,
+    "z": 2.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.65,
+    "y": 1.2,
+    "z": 4.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall balustrade W 2",
+   "kind": "block",
+   "position": {
+    "x": -4.075,
+    "y": 0.475,
+    "z": 2.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.45,
+    "y": 0.95,
+    "z": 4.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Faceless keeper W 2",
+   "kind": "prefab",
+   "position": {
+    "x": -6.5,
+    "y": 1.2,
+    "z": 2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 1.15,
+    "y": 1.15,
+    "z": 1.15
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Statue_01.prefab",
+   "collision": true
+  },
+  {
+   "name": "Erased face scar W 2",
+   "kind": "block",
+   "position": {
+    "x": -6.03,
+    "y": 3.06,
+    "z": 2.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 0.28,
+    "z": 0.26
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Fractured roof stone.mat"
+  },
+  {
+   "name": "Wrist band W 2",
+   "kind": "cylinder",
+   "position": {
+    "x": -6.08,
+    "y": 2.25,
+    "z": 2.22
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 90
+   },
+   "size": {
+    "x": 0.2,
+    "y": 0.07,
+    "z": 0.2
+   },
+   "material": "Assets/_Game/Art/Hub/Kit/PropsD/D_Hub_StoneCarved.mat"
+  },
+  {
+   "name": "Band mark W 2",
+   "kind": "rune",
+   "position": {
+    "x": -5.96,
+    "y": 2.25,
+    "z": 2.22
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 0.16,
+    "y": 0.16,
+    "z": 0.16
+   },
+   "glyph": "staff_ring",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Plinth band mark W 2",
+   "kind": "rune",
+   "position": {
+    "x": -4.28,
+    "y": 0.62,
+    "z": 2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 0.42,
+    "y": 0.42,
+    "z": 0.42
+   },
+   "glyph": "staff_ring",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Theme Floor plinth W 8",
+   "kind": "block",
+   "position": {
+    "x": -6.125,
+    "y": 0.6,
+    "z": 8.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.65,
+    "y": 1.2,
+    "z": 4.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall balustrade W 8",
+   "kind": "block",
+   "position": {
+    "x": -4.075,
+    "y": 0.475,
+    "z": 8.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.45,
+    "y": 0.95,
+    "z": 4.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Faceless keeper W 8",
+   "kind": "prefab",
+   "position": {
+    "x": -6.5,
+    "y": 1.2,
+    "z": 8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 1.15,
+    "y": 1.15,
+    "z": 1.15
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Statue_01.prefab",
+   "collision": true
+  },
+  {
+   "name": "Erased face scar W 8",
+   "kind": "block",
+   "position": {
+    "x": -6.03,
+    "y": 3.06,
+    "z": 8.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 0.28,
+    "z": 0.26
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Fractured roof stone.mat"
+  },
+  {
+   "name": "Wrist band W 8",
+   "kind": "cylinder",
+   "position": {
+    "x": -6.08,
+    "y": 2.25,
+    "z": 8.22
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 90
+   },
+   "size": {
+    "x": 0.2,
+    "y": 0.07,
+    "z": 0.2
+   },
+   "material": "Assets/_Game/Art/Hub/Kit/PropsD/D_Hub_StoneCarved.mat"
+  },
+  {
+   "name": "Band mark W 8",
+   "kind": "rune",
+   "position": {
+    "x": -5.96,
+    "y": 2.25,
+    "z": 8.22
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 0.16,
+    "y": 0.16,
+    "z": 0.16
+   },
+   "glyph": "thorn",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Plinth band mark W 8",
+   "kind": "rune",
+   "position": {
+    "x": -4.28,
+    "y": 0.62,
+    "z": 8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": 0
+   },
+   "size": {
+    "x": 0.42,
+    "y": 0.42,
+    "z": 0.42
+   },
+   "glyph": "thorn",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Theme Floor plinth E -10",
+   "kind": "block",
+   "position": {
+    "x": 6.125,
+    "y": 0.6,
+    "z": -10.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.65,
+    "y": 1.2,
+    "z": 4.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall balustrade E -10",
+   "kind": "block",
+   "position": {
+    "x": 4.075,
+    "y": 0.475,
+    "z": -10.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.45,
+    "y": 0.95,
+    "z": 4.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Faceless keeper E -10",
+   "kind": "prefab",
+   "position": {
+    "x": 6.5,
+    "y": 1.2,
+    "z": -10
+   },
+   "rotation": {
+    "x": 0,
+    "y": -90,
+    "z": 0
+   },
+   "size": {
+    "x": 1.15,
+    "y": 1.15,
+    "z": 1.15
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Statue_01.prefab",
+   "collision": true
+  },
+  {
+   "name": "Erased face scar E -10",
+   "kind": "block",
+   "position": {
+    "x": 6.03,
+    "y": 3.06,
+    "z": -10.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 0.28,
+    "z": 0.26
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Fractured roof stone.mat"
+  },
+  {
+   "name": "Wrist band E -10",
+   "kind": "cylinder",
+   "position": {
+    "x": 6.08,
+    "y": 2.25,
+    "z": -9.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 90
+   },
+   "size": {
+    "x": 0.2,
+    "y": 0.07,
+    "z": 0.2
+   },
+   "material": "Assets/_Game/Art/Hub/Kit/PropsD/D_Hub_StoneCarved.mat"
+  },
+  {
+   "name": "Band mark E -10",
+   "kind": "rune",
+   "position": {
+    "x": 5.96,
+    "y": 2.25,
+    "z": -9.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": -90,
+    "z": 0
+   },
+   "size": {
+    "x": 0.16,
+    "y": 0.16,
+    "z": 0.16
+   },
+   "glyph": "fork_roots",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Plinth band mark E -10",
+   "kind": "rune",
+   "position": {
+    "x": 4.28,
+    "y": 0.62,
+    "z": -10
+   },
+   "rotation": {
+    "x": 0,
+    "y": -90,
+    "z": 0
+   },
+   "size": {
+    "x": 0.42,
+    "y": 0.42,
+    "z": 0.42
+   },
+   "glyph": "fork_roots",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Theme Floor plinth E -4",
+   "kind": "block",
+   "position": {
+    "x": 6.125,
+    "y": 0.6,
+    "z": -4.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.65,
+    "y": 1.2,
+    "z": 4.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall balustrade E -4",
+   "kind": "block",
+   "position": {
+    "x": 4.075,
+    "y": 0.475,
+    "z": -4.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.45,
+    "y": 0.95,
+    "z": 4.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Faceless keeper E -4",
+   "kind": "prefab",
+   "position": {
+    "x": 6.5,
+    "y": 1.2,
+    "z": -4
+   },
+   "rotation": {
+    "x": 0,
+    "y": -90,
+    "z": 0
+   },
+   "size": {
+    "x": 1.15,
+    "y": 1.15,
+    "z": 1.15
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Statue_01.prefab",
+   "collision": true
+  },
+  {
+   "name": "Erased face scar E -4",
+   "kind": "block",
+   "position": {
+    "x": 6.03,
+    "y": 3.06,
+    "z": -4.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 0.28,
+    "z": 0.26
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Fractured roof stone.mat"
+  },
+  {
+   "name": "Wrist band E -4",
+   "kind": "cylinder",
+   "position": {
+    "x": 6.08,
+    "y": 2.25,
+    "z": -3.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 90
+   },
+   "size": {
+    "x": 0.2,
+    "y": 0.07,
+    "z": 0.2
+   },
+   "material": "Assets/_Game/Art/Hub/Kit/PropsD/D_Hub_StoneCarved.mat"
+  },
+  {
+   "name": "Band mark E -4",
+   "kind": "rune",
+   "position": {
+    "x": 5.96,
+    "y": 2.25,
+    "z": -3.78
+   },
+   "rotation": {
+    "x": 0,
+    "y": -90,
+    "z": 0
+   },
+   "size": {
+    "x": 0.16,
+    "y": 0.16,
+    "z": 0.16
+   },
+   "glyph": "spear",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Plinth band mark E -4",
+   "kind": "rune",
+   "position": {
+    "x": 4.28,
+    "y": 0.62,
+    "z": -4
+   },
+   "rotation": {
+    "x": 0,
+    "y": -90,
+    "z": 0
+   },
+   "size": {
+    "x": 0.42,
+    "y": 0.42,
+    "z": 0.42
+   },
+   "glyph": "spear",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Theme Floor plinth E 2",
+   "kind": "block",
+   "position": {
+    "x": 6.125,
+    "y": 0.6,
+    "z": 2.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.65,
+    "y": 1.2,
+    "z": 4.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall balustrade E 2",
+   "kind": "block",
+   "position": {
+    "x": 4.075,
+    "y": 0.475,
+    "z": 2.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.45,
+    "y": 0.95,
+    "z": 4.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Faceless keeper E 2",
+   "kind": "prefab",
+   "position": {
+    "x": 6.5,
+    "y": 1.2,
+    "z": 2
+   },
+   "rotation": {
+    "x": 0,
+    "y": -90,
+    "z": 0
+   },
+   "size": {
+    "x": 1.15,
+    "y": 1.15,
+    "z": 1.15
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Statue_01.prefab",
+   "collision": true
+  },
+  {
+   "name": "Erased face scar E 2",
+   "kind": "block",
+   "position": {
+    "x": 6.03,
+    "y": 3.06,
+    "z": 2.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 0.28,
+    "z": 0.26
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Fractured roof stone.mat"
+  },
+  {
+   "name": "Wrist band E 2",
+   "kind": "cylinder",
+   "position": {
+    "x": 6.08,
+    "y": 2.25,
+    "z": 2.22
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 90
+   },
+   "size": {
+    "x": 0.2,
+    "y": 0.07,
+    "z": 0.2
+   },
+   "material": "Assets/_Game/Art/Hub/Materials/Hub_Gold.mat"
+  },
+  {
+   "name": "Band mark E 2",
+   "kind": "rune",
+   "position": {
+    "x": 5.96,
+    "y": 2.25,
+    "z": 2.22
+   },
+   "rotation": {
+    "x": 0,
+    "y": -90,
+    "z": 0
+   },
+   "size": {
+    "x": 0.16,
+    "y": 0.16,
+    "z": 0.16
+   },
+   "glyph": "ring_branch",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Plinth band mark E 2",
+   "kind": "rune",
+   "position": {
+    "x": 4.28,
+    "y": 0.62,
+    "z": 2
+   },
+   "rotation": {
+    "x": 0,
+    "y": -90,
+    "z": 0
+   },
+   "size": {
+    "x": 0.42,
+    "y": 0.42,
+    "z": 0.42
+   },
+   "glyph": "ring_branch",
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel weathered rune.mat"
+  },
+  {
+   "name": "Sunbeam on the gold band",
+   "kind": "spot",
+   "position": {
+    "x": 5.6,
+    "y": 9.6,
+    "z": 1.2
+   },
+   "rotation": {
+    "x": 78,
+    "y": 75,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.9,
+    "b": 0.7,
+    "a": 1
+   },
+   "intensity": 26,
+   "range": 14
+  },
+  {
+   "name": "Sunbeam shaft",
+   "kind": "block",
+   "position": {
+    "x": 5.9,
+    "y": 5.5,
+    "z": 1.7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 90,
+    "z": -12
+   },
+   "size": {
+    "x": 1.1,
+    "y": 8.0,
+    "z": 0.05
+   },
+   "material": "Assets/_Game/Art/Hub/Awakening/Materials/P6_SkyShafts.mat"
+  },
+  {
+   "name": "Theme Ceiling roof breach rim",
+   "kind": "block",
+   "position": {
+    "x": 5.9,
+    "y": 9.775,
+    "z": -0.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 3.0,
+    "y": 0.35,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Fractured roof stone.mat"
+  },
+  {
+   "name": "Breach vines",
+   "kind": "prefab",
+   "position": {
+    "x": 6.0,
+    "y": 7.4,
+    "z": 0.3
+   },
+   "rotation": {
+    "x": 0,
+    "y": 180,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Vine_Wall_01.prefab"
+  },
+  {
+   "name": "Theme Floor alcove stair 0",
+   "kind": "block",
+   "position": {
+    "x": 6.675,
+    "y": 0.15,
+    "z": 4.025
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.55,
+    "y": 0.3,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor alcove stair 1",
+   "kind": "block",
+   "position": {
+    "x": 6.675,
+    "y": 0.3,
+    "z": 4.475
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.55,
+    "y": 0.6,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor alcove stair 2",
+   "kind": "block",
+   "position": {
+    "x": 6.675,
+    "y": 0.45,
+    "z": 4.925
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.55,
+    "y": 0.9,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor alcove stair 3",
+   "kind": "block",
+   "position": {
+    "x": 6.675,
+    "y": 0.6,
+    "z": 5.375
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.55,
+    "y": 1.2,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor alcove stair 4",
+   "kind": "block",
+   "position": {
+    "x": 6.675,
+    "y": 0.75,
+    "z": 5.825
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.55,
+    "y": 1.5,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor alcove stair 5",
+   "kind": "block",
+   "position": {
+    "x": 6.675,
+    "y": 0.9,
+    "z": 6.275
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.55,
+    "y": 1.8,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor alcove stair 6",
+   "kind": "block",
+   "position": {
+    "x": 6.675,
+    "y": 1.05,
+    "z": 6.725
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.55,
+    "y": 2.1,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor alcove stair 7",
+   "kind": "block",
+   "position": {
+    "x": 6.675,
+    "y": 1.2,
+    "z": 7.175
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.55,
+    "y": 2.4,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor alcove stair 8",
+   "kind": "block",
+   "position": {
+    "x": 6.675,
+    "y": 1.35,
+    "z": 7.625
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.55,
+    "y": 2.7,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor alcove stair 9",
+   "kind": "block",
+   "position": {
+    "x": 6.675,
+    "y": 1.5,
+    "z": 8.075
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.55,
+    "y": 3.0,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor alcove stair 10",
+   "kind": "block",
+   "position": {
+    "x": 6.675,
+    "y": 1.65,
+    "z": 8.525
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.55,
+    "y": 3.3,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor alcove stair 11",
+   "kind": "block",
+   "position": {
+    "x": 6.675,
+    "y": 1.8,
+    "z": 8.975
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.55,
+    "y": 3.6,
+    "z": 0.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor alcove landing",
+   "kind": "block",
+   "position": {
+    "x": 6.675,
+    "y": 1.8,
+    "z": 9.55
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.55,
+    "y": 3.6,
+    "z": 0.7
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall stair rail",
+   "kind": "block",
+   "position": {
+    "x": 5.25,
+    "y": 0.6,
+    "z": 6.85
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 1.2,
+    "z": 6.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall stair rail rise 0",
+   "kind": "block",
+   "position": {
+    "x": 5.25,
+    "y": 1.55,
+    "z": 4.475
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 0.7,
+    "z": 1.35
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall stair rail rise 1",
+   "kind": "block",
+   "position": {
+    "x": 5.25,
+    "y": 2.0,
+    "z": 5.825
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 1.6,
+    "z": 1.35
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall stair rail rise 2",
+   "kind": "block",
+   "position": {
+    "x": 5.25,
+    "y": 2.45,
+    "z": 7.175
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 2.5,
+    "z": 1.35
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Wall stair rail rise 3",
+   "kind": "block",
+   "position": {
+    "x": 5.25,
+    "y": 2.9,
+    "z": 8.525
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.3,
+    "y": 3.4,
+    "z": 1.35
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Theme Floor urn alcove base",
+   "kind": "block",
+   "position": {
+    "x": 5.675,
+    "y": 1.8,
+    "z": 12.425
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 4.55,
+    "y": 3.6,
+    "z": 5.05
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall alcove west face low",
+   "kind": "block",
+   "position": {
+    "x": 3.2,
+    "y": 2.3,
+    "z": 12.225
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.4,
+    "y": 4.6,
+    "z": 5.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall alcove west face high",
+   "kind": "block",
+   "position": {
+    "x": 3.2,
+    "y": 8.1,
+    "z": 12.225
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.4,
+    "y": 3.8,
+    "z": 5.45
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall alcove west face south pier",
+   "kind": "block",
+   "position": {
+    "x": 3.2,
+    "y": 5.4,
+    "z": 10.55
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.4,
+    "y": 1.6,
+    "z": 2.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall alcove west face north pier",
+   "kind": "block",
+   "position": {
+    "x": 3.2,
+    "y": 5.4,
+    "z": 14.175
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.4,
+    "y": 1.6,
+    "z": 1.55
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall alcove front west",
+   "kind": "block",
+   "position": {
+    "x": 4.05,
+    "y": 6.8,
+    "z": 9.7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.1,
+    "y": 6.4,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall alcove header",
+   "kind": "block",
+   "position": {
+    "x": 6.525,
+    "y": 8.5,
+    "z": 9.7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.85,
+    "y": 3.0,
+    "z": 0.4
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Theme Wall stair side under alcove",
+   "kind": "block",
+   "position": {
+    "x": 4.05,
+    "y": 1.8,
+    "z": 6.85
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.1,
+    "y": 3.6,
+    "z": 6.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Shirel retaining masonry.mat"
+  },
+  {
+   "name": "Urn grille bar 0",
+   "kind": "block",
+   "position": {
+    "x": 5.55,
+    "y": 5.3,
+    "z": 9.7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 3.4,
+    "z": 0.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Urn grille bar 1",
+   "kind": "block",
+   "position": {
+    "x": 5.95,
+    "y": 5.3,
+    "z": 9.7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 3.4,
+    "z": 0.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Urn grille bar 2",
+   "kind": "block",
+   "position": {
+    "x": 6.35,
+    "y": 5.3,
+    "z": 9.7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 3.4,
+    "z": 0.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Urn grille bar 3",
+   "kind": "block",
+   "position": {
+    "x": 6.75,
+    "y": 5.3,
+    "z": 9.7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 3.4,
+    "z": 0.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Urn grille bar 4",
+   "kind": "block",
+   "position": {
+    "x": 7.15,
+    "y": 5.3,
+    "z": 9.7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 3.4,
+    "z": 0.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Urn grille bar 5",
+   "kind": "block",
+   "position": {
+    "x": 7.55,
+    "y": 5.3,
+    "z": 9.7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.1,
+    "y": 3.4,
+    "z": 0.1
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Urn grille rail low",
+   "kind": "block",
+   "position": {
+    "x": 6.525,
+    "y": 4.15,
+    "z": 9.7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.75,
+    "y": 0.1,
+    "z": 0.14
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Urn grille rail high",
+   "kind": "block",
+   "position": {
+    "x": 6.525,
+    "y": 6.65,
+    "z": 9.7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 2.75,
+    "y": 0.1,
+    "z": 0.14
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Alcove window sill",
+   "kind": "block",
+   "position": {
+    "x": 3.125,
+    "y": 4.55,
+    "z": 12.5
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.55,
+    "y": 0.1,
+    "z": 2.0
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Alcove window head",
+   "kind": "block",
+   "position": {
+    "x": 3.125,
+    "y": 6.25,
+    "z": 12.5
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.55,
+    "y": 0.1,
+    "z": 2.0
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Alcove window bar 0",
+   "kind": "block",
+   "position": {
+    "x": 3.0,
+    "y": 5.4,
+    "z": 11.9
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.16,
+    "y": 1.6,
+    "z": 0.08
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Alcove window bar 1",
+   "kind": "block",
+   "position": {
+    "x": 3.0,
+    "y": 5.4,
+    "z": 12.3
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.16,
+    "y": 1.6,
+    "z": 0.08
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Alcove window bar 2",
+   "kind": "block",
+   "position": {
+    "x": 3.0,
+    "y": 5.4,
+    "z": 12.7
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.16,
+    "y": 1.6,
+    "z": 0.08
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Alcove window bar 3",
+   "kind": "block",
+   "position": {
+    "x": 3.0,
+    "y": 5.4,
+    "z": 13.1
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.16,
+    "y": 1.6,
+    "z": 0.08
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Urn pedestal",
+   "kind": "cylinder",
+   "position": {
+    "x": 5.7,
+    "y": 4.05,
+    "z": 12.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.9,
+    "y": 0.45,
+    "z": 0.9
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Dressed stair and arch stone.mat"
+  },
+  {
+   "name": "Keeper's urn",
+   "kind": "prefab",
+   "position": {
+    "x": 5.7,
+    "y": 4.5,
+    "z": 12.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1.6,
+    "y": 1.6,
+    "z": 1.6
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Vase_03.prefab",
+   "collision": true
+  },
+  {
+   "name": "Urn lid",
+   "kind": "cylinder",
+   "position": {
+    "x": 5.7,
+    "y": 5.5,
+    "z": 12.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.55,
+    "y": 0.06,
+    "z": 0.55
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Urn band mark",
+   "kind": "rune",
+   "position": {
+    "x": 5.7,
+    "y": 4.95,
+    "z": 12.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.5,
+    "y": 0.5,
+    "z": 0.5
+   },
+   "glyph": "ring_branch",
+   "material": "Assets/_Game/Art/Hub/Materials/Hub_Gold.mat"
+  },
+  {
+   "name": "Urn band mark window side",
+   "kind": "rune",
+   "position": {
+    "x": 5.15,
+    "y": 4.95,
+    "z": 12.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": -90,
+    "z": 0
+   },
+   "size": {
+    "x": 0.5,
+    "y": 0.5,
+    "z": 0.5
+   },
+   "glyph": "ring_branch",
+   "material": "Assets/_Game/Art/Hub/Materials/Hub_Gold.mat"
+  },
+  {
+   "name": "Kept face",
+   "kind": "sphere",
+   "position": {
+    "x": 5.7,
+    "y": 5.45,
+    "z": 12.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.32,
+    "y": 0.4,
+    "z": 0.34
+   },
+   "material": "Assets/_Game/Art/Hub/Kit/PropsD/D_Hub_StoneCarved.mat"
+  },
+  {
+   "name": "Alcove lamp",
+   "kind": "point",
+   "position": {
+    "x": 6.6,
+    "y": 6.2,
+    "z": 13.8
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.66,
+    "b": 0.36,
+    "a": 1
+   },
+   "intensity": 4.0,
+   "range": 6
+  },
+  {
+   "name": "Alcove offering vase",
+   "kind": "prefab",
+   "position": {
+    "x": 7.4,
+    "y": 3.6,
+    "z": 14.3
+   },
+   "rotation": {
+    "x": 0,
+    "y": 40,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Vase_01.prefab"
+  },
+  {
+   "name": "Toppled keeper",
+   "kind": "prefab",
+   "position": {
+    "x": -1.6,
+    "y": 0.42,
+    "z": -3.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 70,
+    "z": 90
+   },
+   "size": {
+    "x": 1.15,
+    "y": 1.15,
+    "z": 1.15
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Statue_01.prefab",
+   "collision": true
+  },
+  {
+   "name": "Mason's mallet head",
+   "kind": "block",
+   "position": {
+    "x": -0.35,
+    "y": 0.11,
+    "z": -4.9
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 0.4,
+    "y": 0.22,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Hub/Village/Materials/Astra_M_WoodSurface.mat"
+  },
+  {
+   "name": "Mason's mallet haft",
+   "kind": "block",
+   "position": {
+    "x": -0.05,
+    "y": 0.06,
+    "z": -4.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 60,
+    "z": 0
+   },
+   "size": {
+    "x": 0.06,
+    "y": 0.06,
+    "z": 0.6
+   },
+   "material": "Assets/_Game/Art/Hub/Village/Materials/Astra_M_WoodSurface.mat"
+  },
+  {
+   "name": "Mason's chisel",
+   "kind": "block",
+   "position": {
+    "x": 0.4,
+    "y": 0.03,
+    "z": -5.1
+   },
+   "rotation": {
+    "x": 0,
+    "y": 20,
+    "z": 0
+   },
+   "size": {
+    "x": 0.04,
+    "y": 0.04,
+    "z": 0.3
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Blackened bracket bronze.mat"
+  },
+  {
+   "name": "Chipped stone flakes",
+   "kind": "block",
+   "position": {
+    "x": -0.2,
+    "y": 0.02,
+    "z": -4.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 15,
+    "z": 0
+   },
+   "size": {
+    "x": 0.9,
+    "y": 0.03,
+    "z": 0.7
+   },
+   "material": "Assets/_Game/Art/Hub/Kit/PropsD/D_Hub_StoneCarved.mat"
+  },
+  {
+   "name": "Fallen ceiling rubble",
+   "kind": "prefab",
+   "position": {
+    "x": -2.6,
+    "y": 0,
+    "z": -1.4
+   },
+   "rotation": {
+    "x": 0,
+    "y": 110,
+    "z": 0
+   },
+   "size": {
+    "x": 0.9,
+    "y": 0.7,
+    "z": 0.9
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyTemples/Prefabs/Props/ST_Prop_Rocks_02.prefab",
+   "collision": true
+  },
+  {
+   "name": "Theme Floor aisle paving",
+   "kind": "block",
+   "position": {
+    "x": 0.0,
+    "y": 0.02,
+    "z": 0.0
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 5.7,
+    "y": 0.04,
+    "z": 29.2
+   },
+   "material": "Assets/_Game/Art/Environment/Veilroot/Sanctuary/Sunken paving.mat"
+  },
+  {
+   "name": "Fern 0",
+   "kind": "prefab",
+   "position": {
+    "x": -2.6,
+    "y": 0.04,
+    "z": -13.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyMini/PolygonGeneric/Prefabs/Environment/SM_Gen_Env_Fern_03.prefab"
+  },
+  {
+   "name": "Fern 1",
+   "kind": "prefab",
+   "position": {
+    "x": 2.6,
+    "y": 0.04,
+    "z": 13.3
+   },
+   "rotation": {
+    "x": 0,
+    "y": 83,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyMini/PolygonGeneric/Prefabs/Environment/SM_Gen_Env_Fern_03.prefab"
+  },
+  {
+   "name": "Fern 2",
+   "kind": "prefab",
+   "position": {
+    "x": -2.7,
+    "y": 0.04,
+    "z": 9.6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 166,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyMini/PolygonGeneric/Prefabs/Environment/SM_Gen_Env_Fern_03.prefab"
+  },
+  {
+   "name": "Fern 3",
+   "kind": "prefab",
+   "position": {
+    "x": 2.5,
+    "y": 0.04,
+    "z": -8.2
+   },
+   "rotation": {
+    "x": 0,
+    "y": 249,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "asset": "Assets/_Game/Art/Hub/Kit/SyntyMini/PolygonGeneric/Prefabs/Environment/SM_Gen_Env_Fern_03.prefab"
+  },
+  {
+   "name": "Aisle cool fill",
+   "kind": "point",
+   "position": {
+    "x": 0,
+    "y": 8.5,
+    "z": -6
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 0.55,
+    "g": 0.68,
+    "b": 0.85,
+    "a": 1
+   },
+   "intensity": 2.0,
+   "range": 18
+  },
+  {
+   "name": "Aisle warm fill north",
+   "kind": "point",
+   "position": {
+    "x": 0,
+    "y": 7.5,
+    "z": 9
+   },
+   "rotation": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "size": {
+    "x": 1,
+    "y": 1,
+    "z": 1
+   },
+   "color": {
+    "r": 1,
+    "g": 0.66,
+    "b": 0.36,
+    "a": 1
+   },
+   "intensity": 1.6,
+   "range": 14
+  }
+ ],
+ "actions": [
+  {
+   "name": "Touch the gold band",
+   "prompt": "Touch the gold band",
+   "position": {
+    "x": 6.2,
+    "y": 2.25,
+    "z": 2.0
+   },
+   "moves": [
+    "Urn grille bar 0",
+    "Urn grille bar 1",
+    "Urn grille bar 2",
+    "Urn grille bar 3",
+    "Urn grille bar 4",
+    "Urn grille bar 5",
+    "Urn grille rail low",
+    "Urn grille rail high"
+   ],
+   "pivot": {
+    "x": 6.6,
+    "y": 5.3,
+    "z": 9.7
+   },
+   "travel": {
+    "x": 0,
+    "y": 3.25,
+    "z": 0
+   },
+   "turn": {
+    "x": 0,
+    "y": 0,
+    "z": 0
+   },
+   "indicator": "Alcove lamp"
+  },
+  {
+   "name": "Lift the urn lid",
+   "prompt": "Lift the urn lid",
+   "position": {
+    "x": 5.7,
+    "y": 4.9,
+    "z": 11.9
+   },
+   "moves": [
+    "Urn lid"
+   ],
+   "pivot": {
+    "x": 5.7,
+    "y": 5.5,
+    "z": 12.6
+   },
+   "travel": {
+    "x": 0,
+    "y": 0.55,
+    "z": -0.45
+   },
+   "turn": {
+    "x": -35,
+    "y": 0,
+    "z": 0
+   },
+   "prerequisite": "Touch the gold band",
+   "indicator": "Kept face"
+  }
+ ],
+ "views": [
+  {
+   "name": "South entrance",
+   "eye": {
+    "x": 0,
+    "y": 1.6,
+    "z": -14
+   },
+   "target": {
+    "x": 2.2,
+    "y": 2.6,
+    "z": 2.5
+   },
+   "fov": 64
+  },
+  {
+   "name": "North entrance (reverse)",
+   "eye": {
+    "x": 0,
+    "y": 1.6,
+    "z": 14
+   },
+   "target": {
+    "x": -0.5,
+    "y": 1.8,
+    "z": -4
+   },
+   "fov": 64
+  },
+  {
+   "name": "Urn through the window from the aisle",
+   "eye": {
+    "x": 1.0,
+    "y": 1.6,
+    "z": 9.0
+   },
+   "target": {
+    "x": 5.7,
+    "y": 4.9,
+    "z": 12.6
+   },
+   "fov": 64
+  },
+  {
+   "name": "Gold band in the sun",
+   "eye": {
+    "x": 2.4,
+    "y": 1.6,
+    "z": -0.6
+   },
+   "target": {
+    "x": 6.2,
+    "y": 2.3,
+    "z": 2.0
+   },
+   "fov": 64
+  },
+  {
+   "name": "From the plinth to the alcove",
+   "eye": {
+    "x": 5.0,
+    "y": 2.8,
+    "z": 0.4
+   },
+   "target": {
+    "x": 6.6,
+    "y": 4.9,
+    "z": 12.0
+   },
+   "fov": 64
+  },
+  {
+   "name": "From the plinth to the alcove, open",
+   "eye": {
+    "x": 5.0,
+    "y": 2.8,
+    "z": 0.4
+   },
+   "target": {
+    "x": 6.6,
+    "y": 4.9,
+    "z": 12.0
+   },
+   "fov": 64,
+   "resolvedActions": [
+    "Touch the gold band"
+   ]
+  },
+  {
+   "name": "Urn at the stair head",
+   "eye": {
+    "x": 6.6,
+    "y": 5.2,
+    "z": 9.0
+   },
+   "target": {
+    "x": 5.7,
+    "y": 5.0,
+    "z": 12.6
+   },
+   "fov": 64
+  },
+  {
+   "name": "The kept face",
+   "eye": {
+    "x": 6.6,
+    "y": 5.2,
+    "z": 9.0
+   },
+   "target": {
+    "x": 5.7,
+    "y": 5.0,
+    "z": 12.6
+   },
+   "fov": 64,
+   "resolvedActions": [
+    "Touch the gold band",
+    "Lift the urn lid"
+   ]
+  },
+  {
+   "name": "Toppled keeper and the masons' tools",
+   "eye": {
+    "x": 0.8,
+    "y": 1.6,
+    "z": -8.0
+   },
+   "target": {
+    "x": -1.4,
+    "y": 0.4,
+    "z": -3.6
+   },
+   "fov": 64
+  }
+ ]
+}

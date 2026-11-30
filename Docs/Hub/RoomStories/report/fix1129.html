@@ -1,0 +1,80 @@
+<section id="fixes">
+  <span class="eyebrow">Update · Sunday 29 Nov, after your video review</span>
+  <h2>Your video review: what was wrong and what changed</h2>
+  <p>You found obvious bugs that every check had passed: a pull rope that couldn't be pulled, a door to nowhere, meshes snapping together, a gate leaf standing at 90°, stairs to nothing, floating roots, a lantern that did nothing visible, odd statues and a "giant egg". The checks only tested routes and the reviews used still images, so none of these were caught.</p>
+  <p class="callout"><b>Workflow fix first.</b> A new <b>Dressing Audit</b> now runs on every room. It flags floating objects, overlapping or snapping meshes, doors not at a real connection, stairs whose top reaches nothing, and actions with no visible result within 0.5 s. A room that fails it can't be marked ready. The builder now also looks at 16 frames from the walkthrough video before calling a room done. I saved your rules as a standing memory.</p>
+  <div class="tbl"><table>
+    <tr><th>Room</th><th>Before</th><th>After</th><th>Floating</th><th>Overlap</th><th>Fake door</th><th>Stair to nowhere</th><th>No visible result</th></tr>
+    <tr><td>Keeper's Cache</td><td><span class="tag fail">FAIL</span></td><td><span class="tag pass">PASS</span> v04</td><td>4 → 0</td><td>12 → 0</td><td>1 → 0</td><td>0</td><td>8 → 0</td></tr>
+    <tr><td>The Last Way Out</td><td><span class="tag fail">FAIL</span></td><td><span class="tag pass">PASS</span> v4</td><td>14 → 0</td><td>1 → 0</td><td>1 → 0</td><td>1 → 0</td><td>1 → 0</td></tr>
+    <tr><td>Hall of Missing Faces</td><td><span class="tag fail">FAIL</span></td><td><span class="tag pass">PASS</span> v3</td><td>8 → 0</td><td>0</td><td>0</td><td>0</td><td>2 → 0</td></tr>
+  </table></div>
+  <p style="color:var(--muted);font-size:.9rem">What the audit can't catch: roots sunk into a floor (I checked those by eye), whether a door needs two leaves, and taste, such as whether a statue looks good. Those still need your eyes or a reviewer's.</p>
+
+  <h3>Keeper's Cache → v04</h3>
+  <div class="pair">
+    <figure><img src="u_092015.jpg" alt="Rope coil, before"><figcaption>Before (your screenshot): a rope coil that can't really be pulled.</figcaption></figure>
+    <figure><img src="c4_lever_pulled.jpg" alt="Root lever pulled"><figcaption>After: a root lever on a bronze plate. It swings 100° down and stays down.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="u_092128.jpg" alt="Door to nowhere, before"><figcaption>Before: a door to nowhere, sharing space with the shelf.</figcaption></figure>
+    <figure><img src="c4_door.jpg" alt="Door removed"><figcaption>After: the decorative door is gone. Only real connection doors remain.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="u_092303.jpg" alt="Emblem snapping, before"><figcaption>Before: the emblem snapped against the arch above the chest.</figcaption></figure>
+    <figure><img src="c4_entrance_focal.jpg" alt="Emblem clear of arch"><figcaption>After: the emblem is smaller and raised, about 36 cm clear of the arch.</figcaption></figure>
+  </div>
+  <p>The audit also found and fixed a floating crate and rope, jars pushed into the shelves and braces, and the chest's seed pushed into the lid. Shelf goods now sit on the measured board tops.</p>
+  <video src="cache4_walkthrough.mp4" controls playsinline muted preload="metadata"></video>
+
+  <h3>The Last Way Out → v4</h3>
+  <div class="pair">
+    <figure><img src="u_092421.jpg" alt="Single leaf at 90 degrees, before"><figcaption>Before: one leaf standing 90° out in the middle of the doorway.</figcaption></figure>
+    <figure><img src="l4_gate_outer.jpg" alt="Two-leaf gate"><figcaption>After: two leaves hinged at the jambs and opened back against the walls. The "Kiva?" scratches stay.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="u_092534.jpg" alt="Stair to nothing, before"><figcaption>Before: a staircase leading to nothing.</figcaption></figure>
+    <figure><img src="l4_upper_door_walk_2_landing_side_open.jpg" alt="Real upper door open"><figcaption>After: a real door at the top. The generator can now attach a room up there (see below).</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="l4_upper_door_walk_3_upper_side_looking_back.jpg" alt="From the upper room"><figcaption>From the upper room, looking back at the landing.</figcaption></figure>
+    <figure><img src="l4_upper_door_landing_sealed.jpg" alt="Sealed upper door"><figcaption>When no room fits there, the doorway is sealed and reads as plain wall, not a fake door.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="u_092608.jpg" alt="Floating roots, before"><figcaption>Before: roots and debris in the air.</figcaption></figure>
+    <figure><img src="l4_entrance.jpg" alt="Grounded dressing"><figcaption>After: the pier bases are removed, and the ivy, plank, bowl and footprints rest on real surfaces.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="u_092639.jpg" alt="Nothing happens, before"><figcaption>Before: you used the lantern hook and nothing visibly happened.</figcaption></figure>
+    <figure><img src="l4_payoff_after.jpg" alt="Lantern hung, Ro. revealed"><figcaption>After: the lantern moves from the floor to the hook and its flame fades in over 0.4 s. "Ro." (0.6 m tall) shows only in its light.</figcaption></figure>
+  </div>
+  <video src="lwo4_walkthrough.mp4" controls playsinline muted preload="metadata"></video>
+
+  <h3>Hall of Missing Faces → v3</h3>
+  <div class="pair">
+    <figure><img src="u_092800.jpg" alt="Block statue, before"><figcaption>Before: primitive block statues.</figcaption></figure>
+    <figure><img src="h3_statue_closeup.jpg" alt="Library statue"><figcaption>After: a hooded keeper statue from your asset library (Stylized Dungeon pack, Asset Store licence, already owned) with a chisel scar across the face.</figcaption></figure>
+  </div>
+  <div class="pair">
+    <figure><img src="u_092850.jpg" alt="Egg, before"><figcaption>Before: an urn that opened to show a white "egg".</figcaption></figure>
+    <figure><img src="h3_reveal_after.jpg" alt="Kept face in reliquary"><figcaption>After: a stone reliquary whose cover swings open to show a carved face on a stone tablet.</figcaption></figure>
+  </div>
+  <p>The 8 floating pier torches are now flush with the piers, and the two slow actions show their result in 0.35 s.</p>
+  <video src="hall3_walkthrough.mp4" controls playsinline muted preload="metadata"></video>
+
+  <h3>Generator: doors above floor level</h3>
+  <p>To give the stairs a real door, the generator can now connect a raised doorway to a neighbouring room set higher, so the floors meet. Raised doorways only ever lead to side rooms and are never needed to finish a floor; an unused one gets the normal sealed wall. It's opt-in: no room in the live pools uses it yet.</p>
+  <div class="results">
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Idle launch</b></span><span>Compiles, 0 console errors. Existing floors are unchanged: 200 seeds on each of Levels 1–3 give exactly the same layouts as before (600/600).</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Structural audit</b></span><span>Real pools, Levels 1–6 × 200 seeds: 0 overlaps, 0 bad doors, 0 wall holes, 0 unreachable rooms. Test pool with a Last Way Out copy, 200 seeds: the raised door led to a room 86 times and was sealed 64 times, and no floor needed it.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Real traversal</b></span><span>The real player went up the stairs, opened the door, walked into the room above and came back down on generated floors (two seeds in the generator test, one with the real Last Way Out v4).</span></div>
+  </div>
+
+  <h3>Checks after the fixes</h3>
+  <div class="results">
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Idle launch</b></span><span>All three rooms: 0 console errors, Dressing Audit PASS, unsolved-route check PASS.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Structural audit</b></span><span>Isolated Level 1, 3 seeds for each room: placed in every floor, with 0 overlaps, bad doors, wall holes or unreachable rooms.</span></div>
+    <div class="res"><span><span class="tag pass">PASS</span> <b>Real traversal</b></span><span>Cache 20 stops; Last Way Out 22 stops plus a 13-stop fall-and-recover route and the upper-door walk; Hall 23 stops. <b>Not tested:</b> a person playing it, and co-op.</span></div>
+  </div>
+  <p class="callout"><b>My honest verdict:</b> the bugs you listed are fixed, but the rooms aren't great yet. You called them "meh", and I agree. The Hall's statues are real models now, but the reliquary is still built from boxes and its open cover stands upright behind the face like a picture frame. The Last Way Out's daylight slit is flat, and the outline effect still draws lines on light beams. The next quality step is art direction, not bug fixing.</p>
+</section>

@@ -1,0 +1,55 @@
+{
+    "schema": 1,
+    "status": "PASS",
+    "prefab": "Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Studio_Room.prefab",
+    "dependencyHash": "ed9664b69e29230a92940150e2fa723c",
+    "checkerHash": "6235a1191770309076bdad6a5d39d84c",
+    "intentPath": "Library/RoomStudio\\bc218f2025874358868c648f4d51414c\\v03-route-intent.json",
+    "utc": "2026-11-29T15:52:58.4988501Z",
+    "renderers": 450,
+    "props": 349,
+    "floating": 0,
+    "overlaps": 0,
+    "doors": 0,
+    "stairs": 1,
+    "actions": 2,
+    "findings": [
+        {
+            "check": "stair",
+            "severity": "PASS",
+            "a": "stair Studio Design/Memorial masonry/Memorial approach/Stone tread",
+            "b": "target Barred memorial landing payoff",
+            "detail": "top landing (3.6 m up) reaches target Barred memorial landing payoff",
+            "position": {
+                "x": 2.4000000953674316,
+                "y": 3.599609375,
+                "z": 7.664999961853027
+            }
+        },
+        {
+            "check": "action",
+            "severity": "PASS",
+            "a": "Studio Design/Touch the gold band",
+            "b": "",
+            "detail": "Touch the gold band motion moves 2.81 m by 0.5 s; Alcove lamp light on; Resolved cuff inlay fades in; Cuff response light on",
+            "position": {
+                "x": 5.730592727661133,
+                "y": 3.3876953125,
+                "z": -6.501518726348877
+            }
+        },
+        {
+            "check": "action",
+            "severity": "PASS",
+            "a": "Studio Design/Lift the urn lid",
+            "b": "",
+            "detail": "Lift the urn lid motion moves 1.72 m by 0.5 s; Kept face fades in; Kept face light light on",
+            "position": {
+                "x": 3.8499999046325684,
+                "y": 4.919921875,
+                "z": 12.114999771118164
+            }
+        }
+    ],
+    "notes": []
+}

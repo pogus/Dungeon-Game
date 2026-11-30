@@ -1,0 +1,46 @@
+L3 seed 125377451: front room 5_Room_Def (node 2), locked edge 6 to KeepersCache_Room_Def at (0, -1200, 32), Cache node 1 via edge 1; floor locked 1 key rooms 1
+chest check: action at (-7, -1199, 4.5) vs TransformPoint(7,1,3.5) (-7, -1199, 4.5)
+try: prompt 'Locked - needs the vault key' locked True team key False
+after E: open False locked True
+stop 0 reached (0, -1199.92, 30.13)
+push into the locked door: -0.49 m past the socket plane (must be < 0), door open False
+stop 1 reached (0, -1199.92, 31.51)
+stop 2 reached (0, -1199.92, 30.32)
+toggle: prompt 'E - Open door' locked False team key False
+after E: open True locked False
+stop 3 reached (0, -1199.92, 17.16)
+stop 4 reached (0, -1199.92, 14.31)
+stop 5 reached (0, -1199.92, 12.97)
+stop 6 reached (2.35, -1199.92, 11.33)
+stop 7 reached (4.93, -1199.92, 11.3)
+stop 8 reached (6.91, -1199.92, 12.01)
+Prompt E - Pull down the root lever
+stop 9 reached (7.5, -1199.92, 12.29)
+stop 10 reached (5.02, -1199.92, 11.31)
+stop 11 reached (3, -1199.92, 11.29)
+stop 12 reached (2.96, -1199.92, 8.59)
+stop 13 reached (3.03, -1199.92, 7.12)
+stop 14 reached (4.33, -1198.22, 6.99)
+stop 15 reached (5.84, -1196.47, 7)
+Prompt E - Break the jar seal
+stop 16 reached (6.93, -1196.47, 7)
+stop 17 reached (2.87, -1199.92, 7)
+stop 18 reached (2.99, -1199.92, 3.55)
+Prompt E - Press the floor seal
+stop 19 reached (6.39, -1199.92, 3.62)
+stop 20 reached (0.15, -1199.92, 4.76)
+stop 21 reached (-2.88, -1199.92, 4.53)
+Prompt E - Open cache chest
+chest resolved; team key now True
+key rising at (-7, -1198.01, 4.5)
+key reached the player; HUD visibility 1
+stop 22 reached (-5.64, -1199.72, 4.41)
+stop 23 reached (-2.51, -1199.92, 4.5)
+stop 24 reached (-0.02, -1199.92, 11.09)
+stop 25 reached (0, -1199.92, 14.07)
+stop 26 reached (0.02, -1199.92, 17.65)
+open: prompt 'E - Unlock with the vault key' locked True team key True
+after E: open True locked False
+stop 27 reached (0, -1199.92, 30.83)
+walked through: 2.47 m past the socket plane into the vault
+PASS locked prompt -> stays shut -> Cache solved -> key + HUD -> vault opened -> walked through

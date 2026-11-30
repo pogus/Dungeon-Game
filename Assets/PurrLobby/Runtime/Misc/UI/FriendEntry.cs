@@ -23,7 +23,7 @@ namespace PurrLobby
             if(!TryGetComponent(out _button))
                 PurrLogger.LogError($"{nameof(FriendEntry)}: No button found.", this);
             
-            nameText.text = friend.DisplayName;
+            nameText.text = DisplayText.Safe(nameText, friend.DisplayName);
             avatarImage.texture = friend.Avatar;
             _friend = friend;
             _lobbyManager = lobbyManager;

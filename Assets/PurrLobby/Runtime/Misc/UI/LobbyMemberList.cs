@@ -36,7 +36,7 @@ namespace PurrLobby
                 var matchingMember = room.Members.Find(x => x.Id == member.MemberId);
                 if (!string.IsNullOrEmpty(matchingMember.Id))
                 {
-                    member.SetReady(matchingMember.IsReady);
+                    member.SetStatus(matchingMember);
                     member.SetCharacter(matchingMember.CharacterId);
                     member.SetAvatar(matchingMember.Avatar);
                 }

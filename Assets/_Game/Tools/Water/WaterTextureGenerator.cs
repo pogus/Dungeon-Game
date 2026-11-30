@@ -1,3 +1,4 @@
+#if UNITY_EDITOR // editor-only tool: keep it out of player builds
 using UnityEngine;
 using UnityEditor;
 using System.IO;
@@ -150,3 +151,4 @@ public static class WaterTextureGenerator
         importer.SaveAndReimport();
     }
 }
+#endif

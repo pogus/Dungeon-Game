@@ -1,3 +1,4 @@
+#if UNITY_EDITOR // editor-only tool: keep it out of player builds
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
@@ -941,3 +942,4 @@ public class WaterPainterWindow : EditorWindow
         Debug.Log("[Water Painter] Auto-assigned materials from Assets/water/ folder.");
     }
 }
+#endif

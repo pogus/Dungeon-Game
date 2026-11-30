@@ -1,0 +1,13 @@
+scriptCompilationFailed=False
+FindLockedFloors(3,2000):
+L3 seed 125377451 k 1197: locked edge 6 (5_Room_Def <-> KeepersCache_Room_Def), cache node 1, hops cache->door-side room 1, rooms 8, keys 1/1
+
+Structural(2000):
+config | floors | old-rule floors with locked vaults (doors) | new floors with locked vaults (doors) | floors with a key room | locked but no reachable key | key behind a lock | key rooms not on floor-with-lock
+Level01_FloorConfig | 2000 | 0 (0) | 0 (0) | 0 | 0 | 0 | 0
+Level01_VaultKeyCopy (memory) | 2000 | 0 (0) | 0 (0) | 792 | 0 | 0 | 792
+Level02_FloorConfig | 2000 | 0 (0) | 0 (0) | 0 | 0 | 0 | 0
+Level02_VaultKeyCopy (memory) | 2000 | 0 (0) | 0 (0) | 932 | 0 | 0 | 932
+Level03_FloorConfig | 2000 | 5 (5) | 0 (0) | 0 | 0 | 0 | 0
+Level03_VaultKeyCopy (memory) | 2000 | 4 (4) | 1 (1) | 485 | 0 | 0 | 484
+

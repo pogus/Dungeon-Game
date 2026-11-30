@@ -1,0 +1,6 @@
+- Added opt-in ParrelSync file control and matching host helpers. [DevCloneRemote.cs](C:/Users/pontu/Desktop/GameDev_repo/Dungeon-Game/Assets/_Game/Scripts/Editor/Levels/DevCloneRemote.cs)
+- The main Unity editor compiled with **0 errors** and stayed in Edit Mode.
+- The host dump smoke test and all 12 synthetic log-filter cases passed.
+- The remote folder is empty, the fixture flag is off, and the write lock is released. No commit was made.
+- Clone startup and all six multiplayer checks are pending Part B. [Part B handoff](C:/Users/pontu/Desktop/GameDev_repo/Dungeon-Game/Docs/Hub/RoomStories/sol_pass/VAULTKEY_MP_A.md)
+- I recorded the launch and log handling in the project skill. The repo report serves as the handoff because the global handoff directory is outside the writable workspace.

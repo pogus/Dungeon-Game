@@ -9,6 +9,7 @@
 using PurrNet.Logging;
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Threading.Tasks;
 #if STEAMWORKS_NET_PACKAGE && !DISABLESTEAMWORKS
 using Steamworks;
@@ -18,9 +19,9 @@ using UnityEngine.Events;
 
 namespace PurrLobby.Providers
 {
-    public class SteamLobbyProvider : MonoBehaviour
+    public partial class SteamLobbyProvider : MonoBehaviour
 #if STEAMWORKS_NET_PACKAGE && !DISABLESTEAMWORKS
-        , ILobbyProvider
+        , ILobbyProvider, IRoomCodeLobbyProvider
 #endif
     {
         public enum LobbyType
@@ -48,6 +49,7 @@ namespace PurrLobby.Providers
         private Steamworks.CallResult<Steamworks.LobbyMatchList_t> _LobbyMatchList;
 
         private Steamworks.CSteamID _currentLobby = Steamworks.CSteamID.Nil;
+        private CSteamID roomHost;
 
 #pragma warning disable IDE0052 // Remove unread private members
         private Steamworks.Callback<Steamworks.LobbyDataUpdate_t> _lobbyDataUpdateCallback;
@@ -72,10 +74,16 @@ namespace PurrLobby.Providers
             }
         }
 
-        public async Task<Lobby> CreateLobbyAsync(int maxPlayers, Dictionary<string, string> lobbyProperties = null)
+        public Task<Lobby> CreateLobbyAsync(int maxPlayers, Dictionary<string, string> lobbyProperties = null) =>
+            CreateLobbyAsync(maxPlayers, lobbyProperties, null);
+
+        public async Task<Lobby> CreateLobbyAsync(int maxPlayers, Dictionary<string, string> lobbyProperties, string password)
         {
-            if (!IsSteamClientAvailable)
+            if (!IsSteamClientAvailable || IsJoining || _currentLobby != CSteamID.Nil ||
+                (password != null && (password.Length == 0 || password.Length > PasswordLimit)))
                 return default;
+
+            IsJoining = true;
 
             _LobbyCreated ??= Steamworks.CallResult<Steamworks.LobbyCreated_t>.Create();
 
@@ -83,24 +91,27 @@ namespace PurrLobby.Providers
             Steamworks.CSteamID lobbyId = Steamworks.CSteamID.Nil;
             var lobbyName = $"{Steamworks.SteamFriends.GetPersonaName()}'s Lobby";
 
-            var handle = Steamworks.SteamMatchmaking.CreateLobby((Steamworks.ELobbyType)lobbyType, maxPlayers);
+            var handle = SteamMatchmaking.CreateLobby(ELobbyType.k_ELobbyTypePrivate, maxPlayers);
             _LobbyCreated.Set(handle, (result, ioError) =>
             {
                 if(!ioError && result.m_eResult == Steamworks.EResult.k_EResultOK)
                 {
                     lobbyId = new Steamworks.CSteamID(result.m_ulSteamIDLobby);
                     tcs.TrySetResult(true);
-                    Steamworks.SteamMatchmaking.SetLobbyData(lobbyId, "Name", lobbyName);
-                    Steamworks.SteamMatchmaking.SetLobbyData(lobbyId, "Started", "False");
                 }
                 else
                     tcs.TrySetResult(false);
             });
 
-            if (!await tcs.Task)
-                return new Lobby { IsValid = false };
+            bool created = await tcs.Task;
+            IsJoining = false;
+            if (!created)
+                return default;
 
+            ClearAdmission();
             _currentLobby = lobbyId;
+            roomHost = SteamUser.GetSteamID();
+            hostPassword = password;
 
             if (lobbyProperties != null)
             {
@@ -110,17 +121,18 @@ namespace PurrLobby.Providers
                 }
             }
 
-            var localUserId = Steamworks.SteamUser.GetSteamID().m_SteamID.ToString();
-            PurrLogger.Log($"CreateLobby: Created lobby {lobbyId.m_SteamID}, LocalUser={localUserId}, IsOwner=TRUE", this);
+            if (!SteamMatchmaking.SetLobbyData(lobbyId, "Name", lobbyName) ||
+                !SteamMatchmaking.SetLobbyData(lobbyId, "Locked", password != null ? "1" : "0") ||
+                !SteamMatchmaking.SetLobbyData(lobbyId, RoomCode.EditKey, RoomCode.RandomCode()) ||
+                !SteamMatchmaking.SetLobbyData(lobbyId, "Started", "False") ||
+                !SteamMatchmaking.SetLobbyData(lobbyId, ProtocolKey, ProtocolVersion) ||
+                !SteamMatchmaking.SetLobbyType(lobbyId, (ELobbyType)lobbyType))
+            {
+                await LeaveLobbyAsync();
+                return default;
+            }
 
-            return LobbyFactory.Create(
-                lobbyName,
-                lobbyId.m_SteamID.ToString(),
-                maxPlayers,
-                true,
-                GetLobbyUsers(lobbyId),
-                lobbyProperties
-            );
+            return ReadCurrentLobby();
         }
 
         public Task<List<FriendUser>> GetFriendsAsync(LobbyManager.FriendFilter filter)
@@ -163,7 +175,7 @@ namespace PurrLobby.Providers
             if (!IsSteamClientAvailable)
                 return Task.FromResult(new List<LobbyUser>());
 
-            return Task.FromResult(GetLobbyUsers(Steamworks.SteamUser.GetSteamID()));
+            return Task.FromResult(GetLobbyUsers(_currentLobby));
         }
 
         public Task<string> GetLocalUserIdAsync()
@@ -171,7 +183,7 @@ namespace PurrLobby.Providers
             if (!IsSteamClientAvailable)
                 return Task.FromResult(string.Empty);
 
-            return Task.FromResult(Steamworks.SteamUser.GetSteamID().m_SteamID.ToString());
+            return Task.FromResult(Steamworks.SteamUser.GetSteamID().m_SteamID.ToString(CultureInfo.InvariantCulture));
         }
 
         public Task InitializeAsync()
@@ -180,6 +192,8 @@ namespace PurrLobby.Providers
             _lobbyDataUpdateCallback = Steamworks.Callback<Steamworks.LobbyDataUpdate_t>.Create(OnLobbyDataUpdate);
             _lobbyChatUpdateCallback = Steamworks.Callback<Steamworks.LobbyChatUpdate_t>.Create(OnLobbyChatUpdate);
             _gameLobbyJoinRequestedCallback = Steamworks.Callback<Steamworks.GameLobbyJoinRequested_t>.Create(OnGameLobbyJoinRequested);
+
+            admissionRequests = Callback<SteamNetworkingMessagesSessionRequest_t>.Create(AcceptAdmissionSession);
 
             if (handleSteamInit)
                 HandleSteamInit();
@@ -197,23 +211,67 @@ namespace PurrLobby.Providers
                     OnError?.Invoke("SteamAPI initialization failed.");
                     return;
                 }
+#if UNITY_EDITOR
+                TrackEditorSteamInit();
+#endif
                 RunSteamCallbacks();
             }
         }
         
-        private async void RunSteamCallbacks()
+        // Must outlive this provider: it is destroyed with MainMenu, but SteamTransport in Lobby_scene still needs
+        // SteamAPI.RunCallbacks() for its connection-status callbacks (otherwise the client hangs at "Connecting").
+        // One loop per play session; it ends when Play/the app stops.
+        private static bool steamCallbackLoopRunning;
+
+#if UNITY_EDITOR
+        // The editor process outlives Play mode, and so does the native Steam API. Without a shutdown the host's
+        // P2P listen socket from the last Play session stays open and the next host start fails with
+        // "[SteamServer] Failed to create listen socket." (no player spawns). Shut Steam down once Play has
+        // fully ended (every object destroyed), as many times as it was initialised in that session.
+        private static int editorSteamInits;
+
+        private static void TrackEditorSteamInit()
         {
-            var runCallbacks = true;
-            while (runCallbacks)
+            if (editorSteamInits++ == 0)
+                UnityEditor.EditorApplication.playModeStateChanged += ShutdownSteamAfterPlay;
+        }
+
+        private static void ShutdownSteamAfterPlay(UnityEditor.PlayModeStateChange change)
+        {
+            if (change != UnityEditor.PlayModeStateChange.EnteredEditMode)
+                return;
+            UnityEditor.EditorApplication.playModeStateChanged -= ShutdownSteamAfterPlay;
+            for (; editorSteamInits > 0; editorSteamInits--)
             {
-                SteamAPI.RunCallbacks();
-                await Task.Delay(16);
+                try { SteamAPI.Shutdown(); }
+                catch (Exception e) { Debug.LogWarning("[SteamLobbyProvider] Steam shutdown after Play: " + e.Message); }
+            }
+            Debug.Log("[SteamLobbyProvider] Steam shut down after Play (frees the host listen socket).");
+        }
+#endif
+
+        private static async void RunSteamCallbacks()
+        {
+            if (steamCallbackLoopRunning) return;
+            steamCallbackLoopRunning = true;
+            try
+            {
+                while (Application.isPlaying)
+                {
+                    SteamAPI.RunCallbacks();
+                    await Task.Delay(16);
+                }
+            }
+            finally
+            {
+                steamCallbackLoopRunning = false;
             }
         }
 
         public Task InviteFriendAsync(FriendUser user)
         {
-            if (IsSteamClientAvailable && !string.IsNullOrEmpty(user.Id) && ulong.TryParse(user.Id, out var id))
+            if (IsSteamClientAvailable && _currentLobby != CSteamID.Nil && !HasStarted &&
+                ulong.TryParse(user.Id, NumberStyles.None, CultureInfo.InvariantCulture, out var id))
             {
                 var steamID = new Steamworks.CSteamID(id);
                 Steamworks.SteamMatchmaking.InviteUserToLobby(_currentLobby, steamID);
@@ -224,18 +282,27 @@ namespace PurrLobby.Providers
 
         public async Task<Lobby> JoinLobbyAsync(string lobbyId)
         {
-            if (!IsSteamClientAvailable || string.IsNullOrEmpty(lobbyId))
+            if (IsJoining || _currentLobby != CSteamID.Nil)
                 return default;
+            if (!IsSteamClientAvailable ||
+                !ulong.TryParse(lobbyId, NumberStyles.None, CultureInfo.InvariantCulture, out ulong id) ||
+                !new CSteamID(id).IsValid())
+            {
+                OnLobbyJoinFailed?.Invoke("Enter a valid Steam Lobby ID.");
+                return default;
+            }
 
+            IsJoining = true;
+            ClearAdmission();
             _LobbyEnter ??= Steamworks.CallResult<Steamworks.LobbyEnter_t>.Create();
 
             var tcs = new TaskCompletionSource<bool>();
-            var cLobbyId = new Steamworks.CSteamID(ulong.Parse(lobbyId));
+            var cLobbyId = new Steamworks.CSteamID(id);
             var handle = Steamworks.SteamMatchmaking.JoinLobby(cLobbyId);
 
             _LobbyEnter.Set(handle, (result, ioError) =>
             {
-                if (result.m_EChatRoomEnterResponse == (uint)Steamworks.EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess)
+                if (!ioError && result.m_EChatRoomEnterResponse == (uint)Steamworks.EChatRoomEnterResponse.k_EChatRoomEnterResponseSuccess)
                 {
                     _currentLobby = new Steamworks.CSteamID(result.m_ulSteamIDLobby);
                     tcs.TrySetResult(true);
@@ -246,27 +313,31 @@ namespace PurrLobby.Providers
                 }
             });
 
-            if (!await tcs.Task)
+            bool joined = await tcs.Task;
+            IsJoining = false;
+            if (!joined)
             {
                 OnLobbyJoinFailed?.Invoke($"Failed to join lobby {lobbyId}.");
-                return new Lobby { IsValid = false };
+                return default;
             }
 
-            // CRITICAL: Determine ownership by comparing Steam IDs
-            var lobbyOwnerId = Steamworks.SteamMatchmaking.GetLobbyOwner(_currentLobby).m_SteamID.ToString();
-            var localUserId = Steamworks.SteamUser.GetSteamID().m_SteamID.ToString();
-            var isOwner = localUserId == lobbyOwnerId;
-            
-            PurrLogger.Log($"JoinLobby: LocalUser={localUserId}, LobbyOwner={lobbyOwnerId}, IsOwner={isOwner}", this);
+            roomHost = SteamMatchmaking.GetLobbyOwner(_currentLobby);
+            if (HasStarted)
+            {
+                await LeaveLobbyAsync();
+                OnLobbyJoinFailed?.Invoke("The run has already started.");
+                return default;
+            }
 
-            var lobby = LobbyFactory.Create(
-                Steamworks.SteamMatchmaking.GetLobbyData(_currentLobby, "Name"),
-                lobbyId,
-                Steamworks.SteamMatchmaking.GetLobbyMemberLimit(_currentLobby),
-                isOwner,
-                GetLobbyUsers(cLobbyId),
-                GetLobbyProperties(_currentLobby)
-            );
+            if (roomHost == CSteamID.Nil ||
+                SteamMatchmaking.GetLobbyData(_currentLobby, ProtocolKey) != ProtocolVersion)
+            {
+                await LeaveLobbyAsync();
+                OnLobbyJoinFailed?.Invoke("This lobby uses a different version of the game.");
+                return default;
+            }
+
+            var lobby = ReadCurrentLobby();
 
             OnLobbyUpdated?.Invoke(lobby);
             return lobby;
@@ -277,17 +348,21 @@ namespace PurrLobby.Providers
             if (!IsSteamClientAvailable || _currentLobby == Steamworks.CSteamID.Nil) 
                 return Task.CompletedTask;
 
+            if (IsOwner) SteamMatchmaking.SetLobbyJoinable(_currentLobby, false);
             Steamworks.SteamMatchmaking.LeaveLobby(_currentLobby);
-            _currentLobby = default;
+            _currentLobby = CSteamID.Nil;
+            roomHost = CSteamID.Nil;
+            ClearAdmission();
             OnLobbyLeft?.Invoke();
             return Task.CompletedTask;
         }
 
         public Task LeaveLobbyAsync(string lobbyId)
         {
-            if (IsSteamClientAvailable && !string.IsNullOrEmpty(lobbyId) && ulong.TryParse(lobbyId, out var id))
+            if (IsSteamClientAvailable && !string.IsNullOrEmpty(lobbyId) && ulong.TryParse(lobbyId, NumberStyles.None, CultureInfo.InvariantCulture, out var id))
             {
-                var cLobbyId = new Steamworks.CSteamID(ulong.Parse(lobbyId));
+                var cLobbyId = new Steamworks.CSteamID(id);
+                if (cLobbyId == _currentLobby) return LeaveLobbyAsync();
                 Steamworks.SteamMatchmaking.LeaveLobby(cLobbyId);
             }
 
@@ -310,6 +385,7 @@ namespace PurrLobby.Providers
                 }
             }
 
+            SteamMatchmaking.AddRequestLobbyListStringFilter(ProtocolKey, ProtocolVersion, ELobbyComparison.k_ELobbyComparisonEqual);
             Steamworks.SteamMatchmaking.AddRequestLobbyListStringFilter("Started", "False", Steamworks.ELobbyComparison.k_ELobbyComparisonEqual);
             Steamworks.SteamMatchmaking.AddRequestLobbyListResultCountFilter(maxLobbiesToFind);
 
@@ -328,7 +404,7 @@ namespace PurrLobby.Providers
                     {
                         Name = Steamworks.SteamMatchmaking.GetLobbyData(lobbyId, "Name"),
                         IsValid = true,
-                        LobbyId = lobbyId.m_SteamID.ToString(),
+                        LobbyId = lobbyId.m_SteamID.ToString(CultureInfo.InvariantCulture),
                         MaxPlayers = maxPlayers,
                         Properties = lobbyProperties,
                         Members = GetLobbyUsers(lobbyId)
@@ -344,11 +420,14 @@ namespace PurrLobby.Providers
         public Task SetIsReadyAsync(string userId, bool isReady)
         {
             //You can only set the ready state for your own user
-            if (IsSteamClientAvailable && !string.IsNullOrEmpty(userId) && ulong.TryParse(userId, out var id)
-                && Steamworks.SteamUser.GetSteamID().m_SteamID == id)
+            if (IsSteamClientAvailable && !string.IsNullOrEmpty(userId) && ulong.TryParse(userId, NumberStyles.None, CultureInfo.InvariantCulture, out var id)
+                && Steamworks.SteamUser.GetSteamID().m_SteamID == id && _currentLobby != CSteamID.Nil &&
+                !HasStarted && IsAdmitted(_currentLobby, SteamUser.GetSteamID()) &&
+                (IsOwner || SteamMatchmaking.GetLobbyData(_currentLobby, "Locked") != "1" || HasClientTicket))
             {
                 Steamworks.SteamMatchmaking.SetLobbyMemberData(_currentLobby, "IsReady", isReady.ToString());
-                Steamworks.SteamMatchmaking.SetLobbyData(_currentLobby, "UpdateTrigger", DateTime.UtcNow.Ticks.ToString());
+                if (IsOwner)
+                    SteamMatchmaking.SetLobbyData(_currentLobby, "UpdateTrigger", FormatId((ulong)DateTime.UtcNow.Ticks));
             }
 
             return Task.FromResult(Task.CompletedTask);
@@ -359,8 +438,8 @@ namespace PurrLobby.Providers
             if (IsSteamClientAvailable && _currentLobby != Steamworks.CSteamID.Nil)
             {
                 Steamworks.SteamMatchmaking.SetLobbyMemberData(_currentLobby, key, value);
-                // Member data alone doesn't wake every client's lobby view; the trigger does (same as IsReady).
-                Steamworks.SteamMatchmaking.SetLobbyData(_currentLobby, "UpdateTrigger", DateTime.UtcNow.Ticks.ToString());
+                if (IsOwner)
+                    SteamMatchmaking.SetLobbyData(_currentLobby, "UpdateTrigger", FormatId((ulong)DateTime.UtcNow.Ticks));
             }
 
             return Task.FromResult(Task.CompletedTask);
@@ -426,7 +505,21 @@ namespace PurrLobby.Providers
 
         public void Shutdown()
         {
-            //Not needed
+            admissionRequests?.Dispose();
+            admissionRequests = null;
+        }
+
+        private void OnDestroy()
+        {
+            Shutdown();
+            _avatarImageLoadedCallback?.Dispose();
+            _lobbyDataUpdateCallback?.Dispose();
+            _lobbyChatUpdateCallback?.Dispose();
+            _gameLobbyJoinRequestedCallback?.Dispose();
+            _LobbyCreated?.Dispose();
+            _LobbyEnter?.Dispose();
+            _LobbyMatchList?.Dispose();
+            ClearAdmission();
         }
 
         private List<LobbyUser> GetLobbyUsers(Steamworks.CSteamID lobbyId)
@@ -469,9 +562,10 @@ namespace PurrLobby.Providers
 
             return new LobbyUser
             {
-                Id = steamId.m_SteamID.ToString(),
+                Id = steamId.m_SteamID.ToString(CultureInfo.InvariantCulture),
                 DisplayName = displayName,
                 IsReady = isReady,
+                WaitingForPassword = !IsAdmitted(lobbyId, steamId),
                 Avatar = avatar,
                 CharacterId = characterId
             };
@@ -519,7 +613,7 @@ namespace PurrLobby.Providers
 
             return new FriendUser()
             {
-                Id = steamId.m_SteamID.ToString(),
+                Id = steamId.m_SteamID.ToString(CultureInfo.InvariantCulture),
                 DisplayName = displayName,
                 Avatar = avatar
             };
@@ -559,7 +653,7 @@ namespace PurrLobby.Providers
 
             for (int i = 0; i < updatedMembers.Count; i++)
             {
-                if (updatedMembers[i].Id == steamId.m_SteamID.ToString())
+                if (updatedMembers[i].Id == steamId.m_SteamID.ToString(CultureInfo.InvariantCulture))
                 {
                     var updatedUser = updatedMembers[i];
                     updatedUser.Avatar = avatar;
@@ -568,39 +662,24 @@ namespace PurrLobby.Providers
                 }
             }
 
-            var updatedLobby = new Lobby
-            {
-                Name = Steamworks.SteamMatchmaking.GetLobbyData(_currentLobby, "Name"),
-                IsValid = true,
-                LobbyId = _currentLobby.m_SteamID.ToString(),
-                MaxPlayers = Steamworks.SteamMatchmaking.GetLobbyMemberLimit(_currentLobby),
-                Properties = new Dictionary<string, string>(), // Use existing properties if needed
-                Members = updatedMembers
-            };
+            var updatedLobby = ReadCurrentLobby();
+            updatedLobby.Members = updatedMembers;
 
             OnLobbyUpdated?.Invoke(updatedLobby);
         }
 
         private void OnLobbyDataUpdate(Steamworks.LobbyDataUpdate_t callback)
         {
-            if (_currentLobby.m_SteamID != callback.m_ulSteamIDLobby)
+            if (_currentLobby.m_SteamID != callback.m_ulSteamIDLobby || roomHost == CSteamID.Nil)
                 return;
+            if (SteamMatchmaking.GetLobbyOwner(_currentLobby) != roomHost)
+            {
+                _ = LeaveLobbyAsync();
+                return;
+            }
 
-            var ownerId = Steamworks.SteamMatchmaking.GetLobbyOwner(_currentLobby).m_SteamID.ToString();
-            var localId = Steamworks.SteamUser.GetSteamID().m_SteamID.ToString();
-            var isOwner = localId == ownerId;
-
-            var updatedLobbyUsers = GetLobbyUsers(_currentLobby);
-            var updatedLobby = LobbyFactory.Create(
-                Steamworks.SteamMatchmaking.GetLobbyData(_currentLobby, "Name"),
-                _currentLobby.m_SteamID.ToString(),
-                Steamworks.SteamMatchmaking.GetLobbyMemberLimit(_currentLobby),
-                isOwner,
-                updatedLobbyUsers,
-                GetLobbyProperties(_currentLobby)
-            );
-
-            OnLobbyUpdated?.Invoke(updatedLobby);
+            if (callback.m_bSuccess != 0)
+                PublishCurrentLobby();
         }
 
         private Dictionary<string, string> GetLobbyProperties(Steamworks.CSteamID lobbyId)
@@ -637,48 +716,68 @@ namespace PurrLobby.Providers
 
         private void OnLobbyChatUpdate(Steamworks.LobbyChatUpdate_t callback)
         {
-            if (_currentLobby.m_SteamID != callback.m_ulSteamIDLobby)
+            if (_currentLobby.m_SteamID != callback.m_ulSteamIDLobby || roomHost == CSteamID.Nil)
                 return;
+            if (SteamMatchmaking.GetLobbyOwner(_currentLobby) != roomHost)
+            {
+                _ = LeaveLobbyAsync();
+                return;
+            }
 
             var stateChange = (Steamworks.EChatMemberStateChange)callback.m_rgfChatMemberStateChange;
 
-            if (stateChange.HasFlag(Steamworks.EChatMemberStateChange.k_EChatMemberStateChangeEntered))
+            // Rooms can be locked and unlocked while open, so always forget a departed member's admission.
+            if (IsOwner && !stateChange.HasFlag(EChatMemberStateChange.k_EChatMemberStateChangeEntered))
             {
-                //PurrLogger.Log($"User {callback.m_ulSteamIDUserChanged} joined the lobby.");
+                ulong id = callback.m_ulSteamIDUserChanged;
+                tickets.Remove(id);
+                SteamMatchmaking.DeleteLobbyData(_currentLobby, AdmissionKey(id));
             }
 
-            if (stateChange.HasFlag(Steamworks.EChatMemberStateChange.k_EChatMemberStateChangeLeft) ||
-                stateChange.HasFlag(Steamworks.EChatMemberStateChange.k_EChatMemberStateChangeDisconnected))
-            {
-                //PurrLogger.Log($"User {callback.m_ulSteamIDUserChanged} left the lobby.");
-            }
-
-            var ownerId = Steamworks.SteamMatchmaking.GetLobbyOwner(_currentLobby).m_SteamID.ToString();
-            var localId = Steamworks.SteamUser.GetSteamID().m_SteamID.ToString();
-            var isOwner = localId == ownerId;
-
-            var data = Steamworks.SteamMatchmaking.GetLobbyData(_currentLobby, "Name");
-            var properties = GetLobbyProperties(_currentLobby);
-            var updatedLobbyUsers = GetLobbyUsers(_currentLobby);
-
-            var updatedLobby = LobbyFactory.Create(
-                data,
-                _currentLobby.m_SteamID.ToString(),
-                Steamworks.SteamMatchmaking.GetLobbyMemberLimit(_currentLobby),
-                isOwner,
-                updatedLobbyUsers,
-                properties
-            );
-
-            OnLobbyUpdated?.Invoke(updatedLobby);
+            PublishCurrentLobby();
         }
 
         private void OnGameLobbyJoinRequested(Steamworks.GameLobbyJoinRequested_t callback)
         {
             var lobbyId = callback.m_steamIDLobby;
-            //PurrLogger.Log($"Invite accepted. Joining lobby {lobbyId.m_SteamID}");
 
-            _ = JoinLobbyAsync(lobbyId.m_SteamID.ToString());
+            if (_currentLobby == CSteamID.Nil && !IsJoining)
+                _ = JoinLobbyAsync(FormatId(lobbyId.m_SteamID));
+        }
+
+        private Steamworks.CallResult<Steamworks.LobbyMatchList_t> _codeSearch;
+
+        public async Task<string> FindLobbyByCodeAsync(string code)
+        {
+            if (!IsSteamClientAvailable || !RoomCode.TryNormalize(code, out code))
+                return null;
+
+            SteamMatchmaking.AddRequestLobbyListStringFilter(RoomCode.EditKey, code, ELobbyComparison.k_ELobbyComparisonEqual);
+            SteamMatchmaking.AddRequestLobbyListStringFilter(ProtocolKey, ProtocolVersion, ELobbyComparison.k_ELobbyComparisonEqual);
+            SteamMatchmaking.AddRequestLobbyListStringFilter("Started", "False", ELobbyComparison.k_ELobbyComparisonEqual);
+            SteamMatchmaking.AddRequestLobbyListDistanceFilter(ELobbyDistanceFilter.k_ELobbyDistanceFilterWorldwide);
+            SteamMatchmaking.AddRequestLobbyListResultCountFilter(5);
+
+            var tcs = new TaskCompletionSource<string>();
+            _codeSearch ??= Steamworks.CallResult<Steamworks.LobbyMatchList_t>.Create();
+            _codeSearch.Set(SteamMatchmaking.RequestLobbyList(), (result, ioError) =>
+            {
+                string found = null;
+                if (!ioError)
+                {
+                    for (int i = 0; i < (int)result.m_nLobbiesMatching; i++)
+                    {
+                        var id = SteamMatchmaking.GetLobbyByIndex(i);
+                        // Prefer someone else's room; our own lobby only counts when it is the sole match.
+                        if (id != _currentLobby) { found = FormatId(id.m_SteamID); break; }
+                        found ??= FormatId(id.m_SteamID);
+                    }
+                }
+                tcs.TrySetResult(found);
+            });
+
+            var done = await Task.WhenAny(tcs.Task, Task.Delay(8000));
+            return done == tcs.Task ? tcs.Task.Result : null;
         }
 
         public Task SetAllReadyAsync()

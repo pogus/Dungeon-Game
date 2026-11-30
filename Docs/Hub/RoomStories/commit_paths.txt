@@ -1,0 +1,583 @@
+﻿# Phase 2 (route check + Keeper's Cache candidate v01). Not committed; for the user's commit.
+Assets/_Game/Scripts/Editor/Room/UnresolvedRouteCheck.cs
+Assets/_Game/Scripts/Editor/Room/UnresolvedRouteCheck.cs.meta
+Assets/_Game/Scripts/Editor/Room/UnresolvedRouteCheckTests.cs
+Assets/_Game/Scripts/Editor/Room/UnresolvedRouteCheckTests.cs.meta
+Assets/_Game/Scripts/Editor/Room/KeepersCacheCandidateBuilder.cs
+Assets/_Game/Scripts/Editor/Room/KeepersCacheCandidateBuilder.cs.meta
+Assets/_Game/Scripts/Gameplay/IndicatorFade.cs
+Assets/_Game/Scripts/Gameplay/IndicatorFade.cs.meta
+Assets/_Game/Rooms/StudioDrafts/20261128000000000000000000000002.meta
+Assets/_Game/Rooms/StudioDrafts/20261128000000000000000000000002/
+Docs/Hub/RoomStories/route_check_all.md
+Docs/Hub/RoomStories/route-audit-manifest.json
+Docs/Hub/RoomStories/route-audit-progress.txt
+Docs/Hub/RoomStories/phase2-protected-hashes.json
+Docs/Hub/RoomStories/captures/cache/
+Docs/Hub/RoomStories/PHASE2_BUILD.md
+Docs/Hub/RoomStories/commit_paths.txt
+Docs/Hub/UNITY_WRITE_OWNER.txt
+# Evidence outside git (Library/RoomStudio, not tracked): 20261128000000000000000000000002/v01-unresolved-route.{json,md},
+# v01-route-check-main.txt, v01-route-check-bypass.txt, floors_studio.csv, route-v01-*.json; per-room phase2-route-intent.json edits.
+# Keeper's Cache v02 (2026-11-28, Fable review fix pass)
+Assets/_Game/Rooms/StudioDrafts/20261128000000000000000000000002/v02/
+Assets/_Game/Rooms/StudioDrafts/20261128000000000000000000000002/v02.meta
+Assets/_Game/Scripts/Editor/Room/KeepersCacheCandidateBuilder.cs
+Assets/_Game/Scripts/Editor/Room/StudioRouteCheck.cs
+Assets/_Game/Scripts/Editor/Room/StudioWalkthroughRecorder.cs
+Assets/_Game/Scripts/Editor/Room/StudioWalkthroughRecorder.cs.meta
+Docs/Hub/RoomStories/captures/cache/v02_entrance.png
+Docs/Hub/RoomStories/captures/cache/v02_interaction.png
+Docs/Hub/RoomStories/captures/cache/v02_payoff.png
+Docs/Hub/RoomStories/captures/cache/v02_door.png
+Docs/Hub/RoomStories/captures/cache/v02_emblem.png
+Docs/Hub/RoomStories/captures/cache/v02_walkthrough.mp4
+# Evidence outside git (Library/RoomStudio/20261128000000000000000000000002): v02-unresolved-route.{json,md}, v02-checks/floors_studio.csv,
+# v02-route-check-{main,bypass,deck4,deck4-run1,ledge,ledge-try1-FAIL}.txt, route-v02-{main,bypass,deck4,ledge}.json, v02-route-intent.json, v02-*play-*.png.
+# Keeper's Cache v03 (2026-11-29, composition + light pass)
+Assets/_Game/Rooms/StudioDrafts/20261128000000000000000000000002/v03/
+Assets/_Game/Rooms/StudioDrafts/20261128000000000000000000000002/v03.meta
+Assets/_Game/Scripts/Editor/Room/KeepersCacheCandidateBuilder.cs
+Assets/_Game/Scripts/Editor/Room/RoomStudioTools.cs
+Assets/_Game/Scripts/Editor/Room/RoomStudioPlayTest.cs
+Assets/_Game/Scripts/Editor/Room/KeepersCachePlayCapture.cs
+Assets/_Game/Scripts/Editor/Room/KeepersCachePlayCapture.cs.meta
+Docs/Hub/RoomStories/captures/cache/v03_entrance.png
+Docs/Hub/RoomStories/captures/cache/v03_entrance_focal.png
+Docs/Hub/RoomStories/captures/cache/v03_interaction.png
+Docs/Hub/RoomStories/captures/cache/v03_payoff.png
+Docs/Hub/RoomStories/captures/cache/v03_door.png
+Docs/Hub/RoomStories/captures/cache/v03_emblem.png
+Docs/Hub/RoomStories/captures/cache/v03_walkthrough.mp4
+# Evidence outside git (Library/RoomStudio/20261128000000000000000000000002): v03-unresolved-route.json, v03-checks/summary_studio.csv,
+# v03-route-check.txt, route-v03.json, v03-route-intent.json, v03-play-captures.txt.
+# The Last Way Out (candidate, not in pools) - 2026-11-29
+Assets/_Game/Rooms/StudioDrafts/96c6f18e52d94b049c1a2b381bee41ce
+Assets/_Game/Rooms/StudioDrafts/96c6f18e52d94b049c1a2b381bee41ce.meta
+Assets/_Game/Scripts/Editor/Room/LastWayOutCandidate.cs
+Assets/_Game/Scripts/Editor/Room/LastWayOutCandidate.cs.meta
+Assets/_Game/Scripts/Editor/Room/StudioRouteCheck.cs.meta
+Docs/Hub/RoomStories/captures/lwo
+Docs/Hub/RoomStories/LWO_BUILD.md
+Docs/Hub/RoomStories/plans/LastWayOut_plan.json
+Docs/Hub/RoomStories/plans/LastWayOut_build_plan.json
+Docs/Hub/RoomStories/prompts/astra_lwo.md
+Docs/Hub/RoomStories/lwo-job.txt
+Docs/Hub/RoomStories/lwo-protected-hashes.json
+Docs/Hub/RoomStories/logs/astra_lwo_last.md
+Tools/RoomStories/lwo_author.py
+# Evidence outside git (Library/RoomStudio/96c6f18e52d94b049c1a2b381bee41ce): v01-unresolved-route.json, v01-checks/summary_studio.csv,
+# route-main.json + route-main-pass-v2.txt, route-recovery.json + route-recovery-pass-v2.txt, v01-play-captures-v2_txt.
+# LWO v3 (2026-11-29): the StudioDrafts job folder above covers v01/Studio_Room_v2backup.prefab and Generated/LWO3_*; also
+# LastWayOutCandidate.cs, captures/lwo (v3_*.png, v3_walkthrough.mp4), LWO_BUILD.md. Evidence outside git: route-main-pass-v3.txt.
+Assets/_Game/Rooms/StudioDrafts/96c6f18e52d94b049c1a2b381bee41ce/v01/Studio_Room_v2backup.prefab
+Assets/_Game/Rooms/StudioDrafts/96c6f18e52d94b049c1a2b381bee41ce/v01/Studio_Room_v2backup.prefab.meta
+Docs/Hub/RoomStories/captures/lwo/v3_walkthrough.mp4
+# Hall of Missing Faces candidate (2026-11-29), job bc218f2025874358868c648f4d51414c. Evidence outside git: Library/RoomStudio/<job>/ (route-v01.json, v01-route-intent.json, v01-route-check.txt, v01-unresolved-route.json, v01-checks/).
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/
+Assets/_Game/Scripts/Editor/Room/HallOfFacesCandidate.cs
+Assets/_Game/Scripts/Editor/Room/HallOfFacesCandidate.cs.meta
+Assets/_Game/Scripts/Editor/Room/StudioRouteCheck.cs
+Assets/_Game/Scripts/Editor/Room/StudioRouteCheck.cs.meta
+Docs/Hub/RoomStories/captures/hall/
+Docs/Hub/RoomStories/HALL_BUILD.md
+Docs/Hub/RoomStories/hall-job.txt
+Assets/_Game/Scripts/WorldGen/Data/RoomDefinition.cs
+Assets/_Game/Scripts/WorldGen/Graph/GraphGenerator.cs
+Assets/_Game/Scripts/Editor/Levels/MaxInstancesTest.cs
+Assets/_Game/Scripts/Editor/Levels/MaxInstancesTest.cs.meta
+Docs/Hub/RoomStories/MAX_INSTANCES.md
+Docs/Hub/RoomStories/max_instances/
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/
+Docs/Hub/RoomStories/captures/hall/
+Assets/_Game/Scripts/Editor/Room/DressingAudit.cs
+Assets/_Game/Scripts/Editor/Room/DressingAudit.cs.meta
+Assets/_Game/Scripts/Editor/Room/KeepersCacheCandidateBuilder.cs
+Assets/_Game/Scripts/Editor/Room/KeepersCachePlayCapture.cs
+Assets/_Game/Scripts/Editor/Room/RoomStudioWindow.cs
+Assets/_Game/Scripts/Editor/Room/RoomStudioTools.cs
+Assets/_Game/Rooms/StudioDrafts/20261128000000000000000000000002/v04/
+Docs/Hub/RoomStories/dressing_audit_all.md
+Docs/Hub/RoomStories/captures/cache/v04_*
+Assets/_Game/Scripts/WorldGen/Placement/ConnectionSocket.cs
+Assets/_Game/Scripts/WorldGen/Data/SocketData.cs
+Assets/_Game/Scripts/WorldGen/Graph/GraphGenerator.cs
+Assets/_Game/Scripts/Editor/Levels/WorldGenAuditV9.cs
+Assets/_Game/Scripts/Editor/Levels/MultiLevelSocketTest.cs
+Assets/_Game/Scripts/Editor/Levels/MultiLevelSocketTest.cs.meta
+Assets/_Game/Rooms/_Tests/
+Assets/_Game/Rooms/_Tests.meta
+Docs/Hub/RoomStories/MULTILEVEL_SOCKETS.md
+Docs/Hub/RoomStories/multilevel/
+Docs/Hub/RoomStories/max_instances/hashes_ml_before.csv
+Docs/Hub/RoomStories/max_instances/hashes_ml_after.csv
+Docs/Hub/Overnight/reports/V9_rooms/summary_multilevel_realpools.csv
+Docs/Hub/Overnight/reports/V9_rooms/floors_multilevel_realpools.csv
+Assets/_Game/Scripts/Editor/Room/LastWayOutCandidate.cs
+Assets/_Game/Scripts/Editor/Room/DressingAudit.cs
+Assets/_Game/Scripts/Editor/Room/RoomStudioTools.cs
+Assets/_Game/Scripts/Editor/Levels/MultiLevelSocketTest.cs
+Assets/_Game/Rooms/StudioDrafts/96c6f18e52d94b049c1a2b381bee41ce/v01/Studio_Room.prefab
+Assets/_Game/Rooms/StudioDrafts/96c6f18e52d94b049c1a2b381bee41ce/v01/Studio_Room_v3backup.prefab(.meta)
+Assets/_Game/Rooms/StudioDrafts/96c6f18e52d94b049c1a2b381bee41ce/v01/Generated/LWO2_AnswerGroove4.asset(.meta)
+Assets/_Game/Rooms/StudioDrafts/96c6f18e52d94b049c1a2b381bee41ce/v01/Generated/LWO2_AnswerLip4.asset(.meta)
+Assets/_Game/Rooms/StudioDrafts/96c6f18e52d94b049c1a2b381bee41ce/v01/Generated/LWO2_PrintsReturn4.asset(.meta)
+Assets/_Game/Rooms/StudioDrafts/96c6f18e52d94b049c1a2b381bee41ce/v01/Generated/LWO2_Shaft4.asset(.meta)
+Assets/_Game/Rooms/StudioDrafts/96c6f18e52d94b049c1a2b381bee41ce/v01/Generated/LWO4_AnswerLip.mat(.meta)
+Assets/_Game/Rooms/StudioDrafts/96c6f18e52d94b049c1a2b381bee41ce/v01/Generated/LWO4_LanternFlame.mat(.meta)
+Assets/_Game/Rooms/StudioDrafts/96c6f18e52d94b049c1a2b381bee41ce/v01/Generated/LWO4_SlitDaylight.mat(.meta)
+Assets/_Game/Rooms/_Tests/MultiLevel/LWO_UpperDoor_Test.prefab
+Assets/_Game/Rooms/_Tests/MultiLevel/LWO_UpperDoor_Test_Def.asset
+Docs/Hub/RoomStories/captures/lwo/v4_*.png
+Docs/Hub/RoomStories/captures/lwo/v4_walkthrough.mp4
+Docs/Hub/RoomStories/captures/lwo/v4_walkthrough_sheet.jpg
+Docs/Hub/RoomStories/multilevel/walk_105729*
+Docs/Hub/RoomStories/LWO_BUILD.md
+Assets/_Game/Art/Props/HallKeepers.meta
+Assets/_Game/Art/Props/HallKeepers/*
+Assets/_Game/Scripts/Editor/Room/HallOfFacesCandidate.V3.cs*
+Assets/_Game/Scripts/Editor/Room/HallOfFacesCandidate.cs
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v01/Studio_Room.prefab
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v01/Studio_Room_v2backup.prefab*
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v01/Generated/Hall_KeptFaceRelief.asset*
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v01/Generated/Hall_KeptFacePlate.mat*
+Docs/Hub/RoomStories/captures/hall/v3_*.png
+Docs/Hub/RoomStories/captures/hall/v3_walkthrough.mp4
+Docs/Hub/RoomStories/captures/hall/v3_walkthrough_sheet.jpg
+Docs/Hub/RoomStories/HALL_BUILD.md
+# vault key (2026-11-29): Cache v04 chest -> team vault key; locks only when a key is reachable
+Assets/_Game/Scripts/Gameplay/TeamKeyring.cs*
+Assets/_Game/Scripts/Gameplay/VaultKeyReward.cs*
+Assets/_Game/Scripts/UI/VaultKeyHud.cs*
+Assets/_Game/Scripts/Levels/LevelSession.cs
+Assets/_Game/Scripts/WorldGen/Placement/GeneratedRoomDoor.cs
+Assets/_Game/Scripts/WorldGen/FloorManager.cs
+Assets/_Game/Scripts/Editor/Levels/VaultKeyTest.cs*
+Assets/_Game/Rooms/StudioDrafts/20261128000000000000000000000002/v04/Studio_Room.prefab
+Docs/Hub/RoomStories/VAULT_KEY.md
+Docs/Hub/RoomStories/captures/vaultkey/*.png
+Docs/Hub/RoomStories/captures/vaultkey/*.txt
+Docs/Hub/RoomStories/captures/vaultkey/*.csv
+Docs/Hub/RoomStories/captures/vaultkey/vaultkey_walkthrough.mp4
+Docs/Hub/RoomStories/captures/vaultkey/vaultkey_contact_sheet.jpg
+Docs/Hub/RoomStories/max_instances/hashes_vaultkey_after.csv
+Assets/_Game/Scripts/Editor/Levels/VaultKeyMultiplayerTest.cs
+Assets/_Game/Scripts/Editor/Levels/VaultKeyMultiplayerTest.cs.meta
+Docs/Hub/RoomStories/sol_pass/VAULTKEY_MP.md
+Docs/Hub/RoomStories/captures/vaultkey_mp/client_editor.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_launch.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_state.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_retest.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_locked.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_chest_hud.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_vault_open.png
+Assets/_Game/Scripts/Editor/Levels/DevCloneRemote.cs
+Assets/_Game/Scripts/Editor/Levels/DevCloneRemote.cs.meta
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b00_edit.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b00_floor.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b00_port_mismatch.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b00_port_mismatch_log.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b00_recompiled.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b00_udp.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b01_before.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b01_before.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b01_flight.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b01_flight.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b01_settled.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b01_settled.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b02_open.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b02_open.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b02_walk_end.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b02_walk_start.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b03_key.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b03_key.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b04_after.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b04_after.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b04_before.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b04_before.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b05_fixed_chest.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b05_fixed_chest.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b05_fixed_join.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b05_fixed_open.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b05_fixed_open.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b05_fixed_prejoin.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b05_fixed_vault.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b05_fixed_vault.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b05_orig_join.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b05_orig_join.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b05_orig_log.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b05_orig_repeat.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b05_post_patch_edit.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b05_prejoin.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b06_after.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b06_after.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b06_before.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b06_before.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b06_fixed_after.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b06_fixed_after.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b06_fixed_before.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_b99_edit.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/clone_log_filtered.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b00_edit.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b00_floor.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b00_port_mismatch.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b00_udp.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b01_before.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b01_before.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b01_flight.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b01_flight.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b01_settled.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b01_settled.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b02_open.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b02_open.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b02_walk_end.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b02_walk_start.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b03_key.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b03_key.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b04_after.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b04_after.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b04_before.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b04_before.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b05_fixed_chest.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b05_fixed_chest.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b05_fixed_host_status.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b05_fixed_join.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b05_fixed_open.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b05_fixed_open.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b05_fixed_prejoin.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b05_fixed_prejoin.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b05_fixed_vault.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b05_fixed_vault.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b05_orig_join.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b05_orig_join.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b05_orig_repeat.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b05_prejoin.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b05_prejoin.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b06_after.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b06_after.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b06_before.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b06_before.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b06_fixed_after.png
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b06_fixed_after.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b06_fixed_before.txt
+Docs/Hub/RoomStories/captures/vaultkey_mp/host_b99_edit.txt
+
+# Hall of Missing Faces v02 art candidate and verification evidence
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Arcade and niche voussoirs.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Arcade and niche voussoirs.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Arcade upper masonry.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Arcade upper masonry.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Break lip vine.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Break lip vine.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Break pier trailing vine.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Break pier trailing vine.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Broken barrel lip.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Broken barrel lip.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/East approach gallery vault.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/East approach gallery vault.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/East memorial gallery vault.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/East memorial gallery vault.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Far break pier trailing vine.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Far break pier trailing vine.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Fitted lantern metalwork.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Fitted lantern metalwork.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Fractured roof edge.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Fractured roof edge.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall aperture foliage.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall aperture foliage.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall coursed sandstone.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall coursed sandstone.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall fracture stone.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall fracture stone.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall lantern amber glass.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall lantern amber glass.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall limestone.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall limestone.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall mossed limestone.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall mossed limestone.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall roof sky.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall roof sky.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall shade foliage.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall shade foliage.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall stone paving.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall stone paving.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall sun volume.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall sun volume.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall tapered daylight shaft.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall tapered daylight shaft.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall vault flagstone.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Hall vault flagstone.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/High barrel vault.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/High barrel vault.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Lower gallery vaults.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Lower gallery vaults.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Niche recessed backs.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Niche recessed backs.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Reliquary niche arch.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Reliquary niche arch.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Roof break daylight.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Roof break daylight.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Splayed arcade impost.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Splayed arcade impost.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Transverse vault ribs.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/Transverse vault ribs.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/West arcade trailing vine.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/West arcade trailing vine.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/West next pier trailing vine.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Architecture/West next pier trailing vine.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Definitions.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Definitions/Studio_Room_Def.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Definitions/Studio_Room_Def.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Studio_Room.prefab
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/Studio_Room.prefab.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/StudioPlayTest.unity
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v02/StudioPlayTest.unity.meta
+Assets/_Game/Scripts/Editor/Room/HallOfFacesArtCandidate.cs
+Assets/_Game/Scripts/Editor/Room/HallOfFacesArtCandidate.cs.meta
+Assets/_Game/Scripts/Editor/Room/HallOfFacesArtWalkthrough.cs
+Assets/_Game/Scripts/Editor/Room/HallOfFacesArtWalkthrough.cs.meta
+Docs/Hub/RoomStories/captures/hall_art/A1_entrance_blockout.png
+Docs/Hub/RoomStories/captures/hall_art/A2_entrance_blockout.png
+Docs/Hub/RoomStories/captures/hall_art/A3_entrance_blockout.png
+Docs/Hub/RoomStories/captures/hall_art/B_cuff.png
+Docs/Hub/RoomStories/captures/hall_art/B_entrance_final.png
+Docs/Hub/RoomStories/captures/hall_art/B_grille_after.png
+Docs/Hub/RoomStories/captures/hall_art/B_grille_before.png
+Docs/Hub/RoomStories/captures/hall_art/B_keeper_in_light.png
+Docs/Hub/RoomStories/captures/hall_art/B_memorial_niche.png
+Docs/Hub/RoomStories/captures/hall_art/B_overview.png
+Docs/Hub/RoomStories/captures/hall_art/B_reliquary_after.png
+Docs/Hub/RoomStories/captures/hall_art/B_reliquary_before.png
+Docs/Hub/RoomStories/captures/hall_art/interaction_sheet.jpg
+Docs/Hub/RoomStories/captures/hall_art/walkthrough.mp4
+Docs/Hub/RoomStories/sol_pass/A1_capture.log
+Docs/Hub/RoomStories/sol_pass/A2_capture.log
+Docs/Hub/RoomStories/sol_pass/A2_vault_geometry.log
+Docs/Hub/RoomStories/sol_pass/A3_capture.log
+Docs/Hub/RoomStories/sol_pass/B_capture.log
+Docs/Hub/RoomStories/sol_pass/baseline_geometry.log
+Docs/Hub/RoomStories/sol_pass/baseline_hashes.log
+Docs/Hub/RoomStories/sol_pass/baseline_verification.log
+Docs/Hub/RoomStories/sol_pass/dressing_first_fail.md
+Docs/Hub/RoomStories/sol_pass/dressing-audit.json
+Docs/Hub/RoomStories/sol_pass/dressing-audit.md
+Docs/Hub/RoomStories/sol_pass/dressing-audit-reply.json
+Docs/Hub/RoomStories/sol_pass/file_manifest.txt
+Docs/Hub/RoomStories/sol_pass/floors_studio.csv
+Docs/Hub/RoomStories/sol_pass/full-route-retry.log
+Docs/Hub/RoomStories/sol_pass/grille_frame_times.csv
+Docs/Hub/RoomStories/sol_pass/HALL_ART.md
+Docs/Hub/RoomStories/sol_pass/interaction_sheet_frames.csv
+Docs/Hub/RoomStories/sol_pass/object_changes.log
+Docs/Hub/RoomStories/sol_pass/object_inventory.csv
+Docs/Hub/RoomStories/sol_pass/player_traversal.log
+Docs/Hub/RoomStories/sol_pass/route_final.log
+Docs/Hub/RoomStories/sol_pass/route_intent_v02.json
+Docs/Hub/RoomStories/sol_pass/route_take1.log
+Docs/Hub/RoomStories/sol_pass/route_v02.json
+Docs/Hub/RoomStories/sol_pass/route_walkthrough.json
+Docs/Hub/RoomStories/sol_pass/route_walkthrough.log
+Docs/Hub/RoomStories/sol_pass/scope_verification.log
+Docs/Hub/RoomStories/sol_pass/socket_action_comparison.log
+Docs/Hub/RoomStories/sol_pass/stdout_summary.log
+Docs/Hub/RoomStories/sol_pass/studio_registration.log
+Docs/Hub/RoomStories/sol_pass/summary_studio.csv
+Docs/Hub/RoomStories/sol_pass/take1_interaction_sheet.csv
+Docs/Hub/RoomStories/sol_pass/take1_interaction_sheet.jpg
+Docs/Hub/RoomStories/sol_pass/unity_console_errors.json
+Docs/Hub/RoomStories/sol_pass/unity_state.log
+Docs/Hub/RoomStories/sol_pass/unresolved_first.md
+Docs/Hub/RoomStories/sol_pass/unresolved-route.json
+Docs/Hub/RoomStories/sol_pass/unresolved-route.md
+Docs/Hub/RoomStories/sol_pass/unresolved-route-reply.json
+Docs/Hub/RoomStories/sol_pass/validate-reply.json
+Docs/Hub/RoomStories/sol_pass/walkthrough_events.csv
+Docs/Hub/RoomStories/sol_pass/walkthrough_ffprobe.json
+Docs/Hub/RoomStories/sol_pass/walkthrough_luma.log
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Aperture weathered wood.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Aperture weathered wood.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Arcades with rebuilt keeper bay.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Arcades with rebuilt keeper bay.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Carved limestone funerary mask.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Carved limestone funerary mask.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Casket and mask limestone.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Casket and mask limestone.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Connected canopy leaf clusters.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Connected canopy leaf clusters.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Cuff inlay gilt.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Cuff inlay gilt.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Daylight opening backdrop.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Daylight opening backdrop.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Daylit canopy leaves.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Daylit canopy leaves.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Deep outer fracture stones.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Deep outer fracture stones.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Diffused warm daylight.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Diffused warm daylight.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Empty face-shaped recess.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Empty face-shaped recess.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Grille arch.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Grille arch.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Hall v03 daylight volume.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Hall v03 daylight volume.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/HallDaylightVolume.shader
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/HallDaylightVolume.shader.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Honey limestone.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Honey limestone.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Keeper canopy arch.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Keeper canopy arch.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Mossed honey limestone.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Mossed honey limestone.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Pearl canopy daylight.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Pearl canopy daylight.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Pearl daylight.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Pearl daylight.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Raised east gallery approach.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Raised east gallery approach.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Transverse ribs with raised memorial spring.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Transverse ribs with raised memorial spring.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Warm chamber stone.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Warm chamber stone.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Warm-grey mask limestone.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Architecture/Warm-grey mask limestone.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Definitions.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Definitions/Studio_Room_Def.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Definitions/Studio_Room_Def.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Studio_Room.prefab
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/Studio_Room.prefab.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/StudioPlayTest.unity
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v03/StudioPlayTest.unity.meta
+Assets/_Game/Scripts/Editor/Room/HallOfFacesArtCandidate.V03.cs
+Assets/_Game/Scripts/Editor/Room/HallOfFacesArtCandidate.V03.cs.meta
+Assets/_Game/Scripts/Editor/Room/HallOfFacesArtCandidate.V03.Finish.cs
+Assets/_Game/Scripts/Editor/Room/HallOfFacesArtCandidate.V03.Finish.cs.meta
+Assets/_Game/Scripts/Editor/Room/HallOfFacesArtCandidate.V03.Walkthrough.cs
+Assets/_Game/Scripts/Editor/Room/HallOfFacesArtCandidate.V03.Walkthrough.cs.meta
+Assets/_Game/Scripts/Gameplay/HallKeptFaceRise.cs
+Assets/_Game/Scripts/Gameplay/HallKeptFaceRise.cs.meta
+Docs/Hub/RoomStories/captures/hall_v03/A1_entrance.png
+Docs/Hub/RoomStories/captures/hall_v03/A1_entrance_mask.png
+Docs/Hub/RoomStories/captures/hall_v03/A1_stair.png
+Docs/Hub/RoomStories/captures/hall_v03/A2_entrance.png
+Docs/Hub/RoomStories/captures/hall_v03/A2_entrance_mask.png
+Docs/Hub/RoomStories/captures/hall_v03/A2_stair.png
+Docs/Hub/RoomStories/captures/hall_v03/B_casket_closed.png
+Docs/Hub/RoomStories/captures/hall_v03/B_casket_open.png
+Docs/Hub/RoomStories/captures/hall_v03/B_entrance_final.png
+Docs/Hub/RoomStories/captures/hall_v03/B_entrance_mask.png
+Docs/Hub/RoomStories/captures/hall_v03/B_face_interaction_distance.png
+Docs/Hub/RoomStories/captures/hall_v03/B_keeper_in_light.png
+Docs/Hub/RoomStories/captures/hall_v03/B_shaft_visibility.png
+Docs/Hub/RoomStories/captures/hall_v03/B_stair.png
+Docs/Hub/RoomStories/captures/hall_v03/B_stair_and_niche.png
+Docs/Hub/RoomStories/captures/hall_v03/compare_v02_v03_entrance.png
+Docs/Hub/RoomStories/captures/hall_v03/interaction_sheet.jpg
+Docs/Hub/RoomStories/captures/hall_v03/walkthrough.mp4
+Docs/Hub/RoomStories/sol_pass/HALL_V03.md
+Docs/Hub/RoomStories/sol_pass/hall_v03_A1_capture.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_A1_metrics.csv
+Docs/Hub/RoomStories/sol_pass/hall_v03_A2_capture.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_A2_metrics.csv
+Docs/Hub/RoomStories/sol_pass/hall_v03_B_capture.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_B_metrics.csv
+Docs/Hub/RoomStories/sol_pass/hall_v03_camera_turn_review.jpg
+Docs/Hub/RoomStories/sol_pass/hall_v03_capsule.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_closed_grille_controller.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_definition_and_prefab_guids.txt
+Docs/Hub/RoomStories/sol_pass/hall_v03_dressing-audit.json
+Docs/Hub/RoomStories/sol_pass/hall_v03_dressing-audit.md
+Docs/Hub/RoomStories/sol_pass/hall_v03_dressing-closeout.reply.json
+Docs/Hub/RoomStories/sol_pass/hall_v03_file_manifest.txt
+Docs/Hub/RoomStories/sol_pass/hall_v03_floor_summary.csv
+Docs/Hub/RoomStories/sol_pass/hall_v03_floors.csv
+Docs/Hub/RoomStories/sol_pass/hall_v03_grille_frames.csv
+Docs/Hub/RoomStories/sol_pass/hall_v03_hashes_after.txt
+Docs/Hub/RoomStories/sol_pass/hall_v03_hashes_before.txt
+Docs/Hub/RoomStories/sol_pass/hall_v03_headroom.csv
+Docs/Hub/RoomStories/sol_pass/hall_v03_interaction_events.csv
+Docs/Hub/RoomStories/sol_pass/hall_v03_interaction_sheet_frames.csv
+Docs/Hub/RoomStories/sol_pass/hall_v03_level01-closeout.reply.json
+Docs/Hub/RoomStories/sol_pass/hall_v03_object_diff.csv
+Docs/Hub/RoomStories/sol_pass/hall_v03_objects.csv
+Docs/Hub/RoomStories/sol_pass/hall_v03_player_traversal.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_prefab_dependencies.txt
+Docs/Hub/RoomStories/sol_pass/hall_v03_route.json
+Docs/Hub/RoomStories/sol_pass/hall_v03_route_film_first.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_route_final.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_route_first.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_route_walkthrough.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_route-intent.json
+Docs/Hub/RoomStories/sol_pass/hall_v03_scope_verification.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_shaft_visibility.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_sockets_and_actions.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_stdout_summary.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_studio_registration.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_unity_state.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_unresolved-closeout.reply.json
+Docs/Hub/RoomStories/sol_pass/hall_v03_unresolved-route.json
+Docs/Hub/RoomStories/sol_pass/hall_v03_unresolved-route.md
+Docs/Hub/RoomStories/sol_pass/hall_v03_walkthrough_ffprobe.json
+Docs/Hub/RoomStories/sol_pass/hall_v03_walkthrough_luma.log
+Docs/Hub/RoomStories/sol_pass/hall_v03_walkthrough-route.json
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Architecture.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Architecture/Chipped limestone face.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Architecture/Chipped limestone face.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Architecture/Face limestone grain.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Architecture/Face limestone grain.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Architecture/Soft daylight volume.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Architecture/Soft daylight volume.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Architecture/Warm gold cuff.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Architecture/Warm gold cuff.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Architecture/Weathered face limestone.mat
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Architecture/Weathered face limestone.mat.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Definitions.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Definitions/Studio_Room_Def.asset
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Definitions/Studio_Room_Def.asset.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Studio_Room.prefab
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/Studio_Room.prefab.meta
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/StudioPlayTest.unity
+Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v04/StudioPlayTest.unity.meta
+Assets/_Game/Scripts/Editor/Room/HallOfFacesArtCandidate.V04.cs
+Assets/_Game/Scripts/Editor/Room/HallOfFacesArtCandidate.V04.cs.meta
+Assets/_Game/Scripts/Editor/Room/HallOfFacesArtCandidate.V04.Walkthrough.cs
+Assets/_Game/Scripts/Editor/Room/HallOfFacesArtCandidate.V04.Walkthrough.cs.meta
+Docs/Hub/RoomStories/captures/hall_v04/casket_reveal.mp4
+Docs/Hub/RoomStories/captures/hall_v04/compare_v03_v04_entrance.png
+Docs/Hub/RoomStories/captures/hall_v04/entrance.png
+Docs/Hub/RoomStories/captures/hall_v04/face_closeup.png
+Docs/Hub/RoomStories/captures/hall_v04/plaque.png
+Docs/Hub/RoomStories/captures/hall_v04/reveal_sheet.jpg
+Docs/Hub/RoomStories/sol_pass/HALL_V04.md
+Docs/Hub/RoomStories/sol_pass/hall_v04_capture.log
+Docs/Hub/RoomStories/sol_pass/hall_v04_dressing-audit.json
+Docs/Hub/RoomStories/sol_pass/hall_v04_dressing-audit.md
+Docs/Hub/RoomStories/sol_pass/hall_v04_entrance_mask.png
+Docs/Hub/RoomStories/sol_pass/hall_v04_entrance_metrics.csv
+Docs/Hub/RoomStories/sol_pass/hall_v04_entrance_phone.png
+Docs/Hub/RoomStories/sol_pass/hall_v04_file_manifest.txt
+Docs/Hub/RoomStories/sol_pass/hall_v04_grille_frames.csv
+Docs/Hub/RoomStories/sol_pass/hall_v04_hashes_after.txt
+Docs/Hub/RoomStories/sol_pass/hall_v04_hashes_before.txt
+Docs/Hub/RoomStories/sol_pass/hall_v04_interaction_events.csv
+Docs/Hub/RoomStories/sol_pass/hall_v04_reveal_ffprobe.json
+Docs/Hub/RoomStories/sol_pass/hall_v04_reveal_sheet_frames.csv
+Docs/Hub/RoomStories/sol_pass/hall_v04_reveal_timing.log
+Docs/Hub/RoomStories/sol_pass/hall_v04_route_film.json
+Docs/Hub/RoomStories/sol_pass/hall_v04_route_film.log
+Docs/Hub/RoomStories/sol_pass/hall_v04_route_full.json
+Docs/Hub/RoomStories/sol_pass/hall_v04_route_full.log
+Docs/Hub/RoomStories/sol_pass/hall_v04_route-intent.json
+Docs/Hub/RoomStories/sol_pass/hall_v04_scope_verification.log
+Docs/Hub/RoomStories/sol_pass/hall_v04_stdout_summary.log
+Docs/Hub/RoomStories/sol_pass/hall_v04_structure.log
+Docs/Hub/RoomStories/sol_pass/hall_v04_studio_registration.log
+Docs/Hub/RoomStories/sol_pass/hall_v04_traversal_full.log
+Docs/Hub/RoomStories/sol_pass/hall_v04_unity_state.log
+Docs/Hub/RoomStories/sol_pass/hall_v04_unresolved-route.json
+Docs/Hub/RoomStories/sol_pass/hall_v04_unresolved-route.md

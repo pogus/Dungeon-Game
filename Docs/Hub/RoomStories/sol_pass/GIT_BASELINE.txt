@@ -1,0 +1,196 @@
+# git baseline 2026-11-29T13:36:19+01:00
+refine/temple-awakening-v2
+a01300a Fix hub portal timing, mountain collision, and waterfall current
+## status --porcelain
+ M "Assets/TextMesh Pro/Resources/Fonts & Materials/LiberationSans SDF.asset"
+ M Assets/_Game/Art/Hub/Kit/MeadowForest/PNB_Meadow_Forest/Materials/PolygonNatureBiomesMeadow_Mat_01.mat
+ M Assets/_Game/Art/Hub/Temple/V6/PondWater_V6Surface.shader
+ M Assets/_Game/Art/Skybox/Space/spacecustom.mat
+ M "Assets/_Game/Art/UI/TempleMenus/Fonts/Marcellus SDF.asset"
+ M Assets/_Game/Levels/Level01_FloorConfig.asset
+ M Assets/_Game/Levels/Level02_FloorConfig.asset
+ M Assets/_Game/Levels/Level03_FloorConfig.asset
+ M Assets/_Game/Levels/Level04_FloorConfig.asset
+ M Assets/_Game/Levels/Level05_FloorConfig.asset
+ M Assets/_Game/Levels/Level06_FloorConfig.asset
+ M Assets/_Game/Rooms/5_Room.prefab
+ M Assets/_Game/Rooms/First_Room.prefab
+ M Assets/_Game/Rooms/Level_End_Room.prefab
+ M Assets/_Game/Rooms/Level_Start_Room.prefab
+ M Assets/_Game/Rooms/Samuel_Room.prefab
+ M Assets/_Game/Rooms/edit_Room.prefab
+ M Assets/_Game/Rooms/edit_samuel_Room.prefab
+ M Assets/_Game/Rooms/forth_Room.prefab
+ M Assets/_Game/Rooms/test_doors_Room.prefab
+ M Assets/_Game/Rooms/third_Room.prefab
+ M Assets/_Game/Scenes/Lobby_scene.unity
+ M Assets/_Game/Scenes/MainMenu.unity
+ M Assets/_Game/Scripts/Editor/Levels/WorldGenAuditV9.cs
+ M Assets/_Game/Scripts/Editor/Room/RoomShellEditor.cs
+ M Assets/_Game/Scripts/Editor/RoomCreatorWindow.cs
+ M Assets/_Game/Scripts/Gameplay/DoorInteractor.cs
+ M Assets/_Game/Scripts/Levels/LevelSession.cs
+ M Assets/_Game/Scripts/Player/CameraFollow.cs
+ M Assets/_Game/Scripts/Player/PlayerController.cs
+ M Assets/_Game/Scripts/Player/PlayerSwimMotor.cs
+ M Assets/_Game/Scripts/WorldGen/Data/FloorConfig.cs
+ M Assets/_Game/Scripts/WorldGen/Data/RoomDefinition.cs
+ M Assets/_Game/Scripts/WorldGen/Data/SocketData.cs
+ M Assets/_Game/Scripts/WorldGen/FloorManager.cs
+ M Assets/_Game/Scripts/WorldGen/Graph/GraphGenerator.cs
+ M Assets/_Game/Scripts/WorldGen/Placement/ConnectionSocket.cs
+ M Assets/_Game/Scripts/WorldGen/Placement/RoomPlacer.cs
+ M Docs/Hub/UNITY_WRITE_OWNER.txt
+ M ProjectSettings/DynamicsManager.asset
+?? .agents/
+?? Assets/_Game/Art/Environment/ShirelRoomThemes.meta
+?? Assets/_Game/Art/Environment/ShirelRoomThemes/
+?? Assets/_Game/Art/Environment/Veilroot.meta
+?? Assets/_Game/Art/Environment/Veilroot/
+?? Assets/_Game/Art/Props/Doors/Generated.meta
+?? Assets/_Game/Art/Props/Doors/Generated/
+?? Assets/_Game/Art/Props/HallKeepers.meta
+?? Assets/_Game/Art/Props/HallKeepers/
+?? Assets/_Game/Rooms/Archive.meta
+?? Assets/_Game/Rooms/Archive/
+?? Assets/_Game/Rooms/BrokenFlume_Room.prefab
+?? Assets/_Game/Rooms/BrokenFlume_Room.prefab.meta
+?? Assets/_Game/Rooms/Definitions/BrokenFlume_Room_Def.asset
+?? Assets/_Game/Rooms/Definitions/BrokenFlume_Room_Def.asset.meta
+?? Assets/_Game/Rooms/Definitions/EchoAlcove_Room_Def.asset
+?? Assets/_Game/Rooms/Definitions/EchoAlcove_Room_Def.asset.meta
+?? Assets/_Game/Rooms/Definitions/FloodgateCourt_Room_Def.asset
+?? Assets/_Game/Rooms/Definitions/FloodgateCourt_Room_Def.asset.meta
+?? Assets/_Game/Rooms/Definitions/IntakeLedger_Room_Def.asset
+?? Assets/_Game/Rooms/Definitions/IntakeLedger_Room_Def.asset.meta
+?? Assets/_Game/Rooms/Definitions/KeepersAscent_Room_Def.asset
+?? Assets/_Game/Rooms/Definitions/KeepersAscent_Room_Def.asset.meta
+?? Assets/_Game/Rooms/Definitions/KeepersCache_Room_Def.asset
+?? Assets/_Game/Rooms/Definitions/KeepersCache_Room_Def.asset.meta
+?? Assets/_Game/Rooms/Definitions/KivaroChapel_Room_Def.asset
+?? Assets/_Game/Rooms/Definitions/KivaroChapel_Room_Def.asset.meta
+?? Assets/_Game/Rooms/Definitions/OfferingBalance_Room_Def.asset
+?? Assets/_Game/Rooms/Definitions/OfferingBalance_Room_Def.asset.meta
+?? Assets/_Game/Rooms/Definitions/OruvasListeningWell_Room_Def.asset
+?? Assets/_Game/Rooms/Definitions/OruvasListeningWell_Room_Def.asset.meta
+?? Assets/_Game/Rooms/Definitions/RedglassDraught_Room_Def.asset
+?? Assets/_Game/Rooms/Definitions/RedglassDraught_Room_Def.asset.meta
+?? Assets/_Game/Rooms/Definitions/RootboundGate_Room_Def.asset
+?? Assets/_Game/Rooms/Definitions/RootboundGate_Room_Def.asset.meta
+?? Assets/_Game/Rooms/Definitions/SealwrightsWorkshop_Room_Def.asset
+?? Assets/_Game/Rooms/Definitions/SealwrightsWorkshop_Room_Def.asset.meta
+?? Assets/_Game/Rooms/Definitions/SplitArchive_Room_Def.asset
+?? Assets/_Game/Rooms/Definitions/SplitArchive_Room_Def.asset.meta
+?? Assets/_Game/Rooms/Definitions/SunwalkObservatory_Room_Def.asset
+?? Assets/_Game/Rooms/Definitions/SunwalkObservatory_Room_Def.asset.meta
+?? Assets/_Game/Rooms/Definitions/WatchersPassage_Room_Def.asset
+?? Assets/_Game/Rooms/Definitions/WatchersPassage_Room_Def.asset.meta
+?? Assets/_Game/Rooms/EchoAlcove_Room.prefab
+?? Assets/_Game/Rooms/EchoAlcove_Room.prefab.meta
+?? Assets/_Game/Rooms/FloodgateCourt_Room.prefab
+?? Assets/_Game/Rooms/FloodgateCourt_Room.prefab.meta
+?? Assets/_Game/Rooms/IntakeLedger_Room.prefab
+?? Assets/_Game/Rooms/IntakeLedger_Room.prefab.meta
+?? Assets/_Game/Rooms/KeepersAscent_Room.prefab
+?? Assets/_Game/Rooms/KeepersAscent_Room.prefab.meta
+?? Assets/_Game/Rooms/KeepersCache_Room.prefab
+?? Assets/_Game/Rooms/KeepersCache_Room.prefab.meta
+?? Assets/_Game/Rooms/KivaroChapel_Room.prefab
+?? Assets/_Game/Rooms/KivaroChapel_Room.prefab.meta
+?? Assets/_Game/Rooms/OfferingBalance_Room.prefab
+?? Assets/_Game/Rooms/OfferingBalance_Room.prefab.meta
+?? Assets/_Game/Rooms/OruvasListeningWell_Room.prefab
+?? Assets/_Game/Rooms/OruvasListeningWell_Room.prefab.meta
+?? Assets/_Game/Rooms/RedglassDraught_Room.prefab
+?? Assets/_Game/Rooms/RedglassDraught_Room.prefab.meta
+?? Assets/_Game/Rooms/RootboundGate_Room.prefab
+?? Assets/_Game/Rooms/RootboundGate_Room.prefab.meta
+?? Assets/_Game/Rooms/SealwrightsWorkshop_Room.prefab
+?? Assets/_Game/Rooms/SealwrightsWorkshop_Room.prefab.meta
+?? Assets/_Game/Rooms/SplitArchive_Room.prefab
+?? Assets/_Game/Rooms/SplitArchive_Room.prefab.meta
+?? Assets/_Game/Rooms/StudioDrafts.meta
+?? Assets/_Game/Rooms/StudioDrafts/
+?? Assets/_Game/Rooms/SunwalkObservatory_Room.prefab
+?? Assets/_Game/Rooms/SunwalkObservatory_Room.prefab.meta
+?? Assets/_Game/Rooms/WatchersPassage_Room.prefab
+?? Assets/_Game/Rooms/WatchersPassage_Room.prefab.meta
+?? Assets/_Game/Rooms/_Tests.meta
+?? Assets/_Game/Rooms/_Tests/
+?? Assets/_Game/Scripts/Editor/Levels/MaxInstancesTest.cs
+?? Assets/_Game/Scripts/Editor/Levels/MaxInstancesTest.cs.meta
+?? Assets/_Game/Scripts/Editor/Levels/MultiLevelSocketTest.cs
+?? Assets/_Game/Scripts/Editor/Levels/MultiLevelSocketTest.cs.meta
+?? Assets/_Game/Scripts/Editor/Levels/VaultKeyTest.cs
+?? Assets/_Game/Scripts/Editor/Levels/VaultKeyTest.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/CacheOvernightCheck.cs
+?? Assets/_Game/Scripts/Editor/Room/CacheOvernightCheck.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/CacheOvernightPeerCheck.cs
+?? Assets/_Game/Scripts/Editor/Room/CacheOvernightPeerCheck.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/DressingAudit.cs
+?? Assets/_Game/Scripts/Editor/Room/DressingAudit.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/HallOfFacesCandidate.V3.cs
+?? Assets/_Game/Scripts/Editor/Room/HallOfFacesCandidate.V3.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/HallOfFacesCandidate.cs
+?? Assets/_Game/Scripts/Editor/Room/HallOfFacesCandidate.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/KeepersCacheCandidateBuilder.cs
+?? Assets/_Game/Scripts/Editor/Room/KeepersCacheCandidateBuilder.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/KeepersCachePlayCapture.cs
+?? Assets/_Game/Scripts/Editor/Room/KeepersCachePlayCapture.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/LastWayOutCandidate.cs
+?? Assets/_Game/Scripts/Editor/Room/LastWayOutCandidate.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/RoomStudioPlayTest.cs
+?? Assets/_Game/Scripts/Editor/Room/RoomStudioPlayTest.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/RoomStudioTools.cs
+?? Assets/_Game/Scripts/Editor/Room/RoomStudioTools.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/RoomStudioWindow.cs
+?? Assets/_Game/Scripts/Editor/Room/RoomStudioWindow.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/ShirelRoomPoolCheck.cs
+?? Assets/_Game/Scripts/Editor/Room/ShirelRoomPoolCheck.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/ShirelSealPeerCheck.cs
+?? Assets/_Game/Scripts/Editor/Room/ShirelSealPeerCheck.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/ShirelSurfaceThemeSetup.cs
+?? Assets/_Game/Scripts/Editor/Room/ShirelSurfaceThemeSetup.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/StudioJumpMeasurement.cs
+?? Assets/_Game/Scripts/Editor/Room/StudioJumpMeasurement.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/StudioRouteCheck.cs
+?? Assets/_Game/Scripts/Editor/Room/StudioRouteCheck.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/StudioWalkthroughRecorder.cs
+?? Assets/_Game/Scripts/Editor/Room/StudioWalkthroughRecorder.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/SunwalkOvernightCheck.cs
+?? Assets/_Game/Scripts/Editor/Room/SunwalkOvernightCheck.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/UnresolvedRouteCheck.cs
+?? Assets/_Game/Scripts/Editor/Room/UnresolvedRouteCheck.cs.meta
+?? Assets/_Game/Scripts/Editor/Room/UnresolvedRouteCheckTests.cs
+?? Assets/_Game/Scripts/Editor/Room/UnresolvedRouteCheckTests.cs.meta
+?? Assets/_Game/Scripts/Gameplay/IndicatorFade.cs
+?? Assets/_Game/Scripts/Gameplay/IndicatorFade.cs.meta
+?? Assets/_Game/Scripts/Gameplay/RoomStudioWalker.cs
+?? Assets/_Game/Scripts/Gameplay/RoomStudioWalker.cs.meta
+?? Assets/_Game/Scripts/Gameplay/TeamKeyring.cs
+?? Assets/_Game/Scripts/Gameplay/TeamKeyring.cs.meta
+?? Assets/_Game/Scripts/Gameplay/TempleRoomAction.cs
+?? Assets/_Game/Scripts/Gameplay/TempleRoomAction.cs.meta
+?? Assets/_Game/Scripts/Gameplay/VaultKeyReward.cs
+?? Assets/_Game/Scripts/Gameplay/VaultKeyReward.cs.meta
+?? Assets/_Game/Scripts/Gameplay/VeilrootWaterMotion.cs
+?? Assets/_Game/Scripts/Gameplay/VeilrootWaterMotion.cs.meta
+?? Assets/_Game/Scripts/UI/VaultKeyHud.cs
+?? Assets/_Game/Scripts/UI/VaultKeyHud.cs.meta
+?? Assets/_Game/Scripts/WorldGen/Placement/GeneratedRoomDoor.cs
+?? Assets/_Game/Scripts/WorldGen/Placement/GeneratedRoomDoor.cs.meta
+?? Assets/_Game/Scripts/WorldGen/RoomSurfaceTheme.cs
+?? Assets/_Game/Scripts/WorldGen/RoomSurfaceTheme.cs.meta
+?? Assets/_Recovery.meta
+?? Assets/_Recovery/
+?? Docs/Hub/GENERATED_DOORS.md
+?? Docs/Hub/Overnight/SHIREL_FIVE_ROOM_PROGRESS.md
+?? Docs/Hub/Overnight/SHIREL_ROOM_STUDIO_PROGRESS.md
+?? Docs/Hub/Overnight/reports/V9_rooms/floors_connected_doors.csv
+?? Docs/Hub/Overnight/reports/V9_rooms/floors_multilevel_realpools.csv
+?? Docs/Hub/Overnight/reports/V9_rooms/floors_traversal_followup.csv
+?? Docs/Hub/Overnight/reports/V9_rooms/summary_connected_doors.csv
+?? Docs/Hub/Overnight/reports/V9_rooms/summary_multilevel_realpools.csv
+?? Docs/Hub/Overnight/reports/V9_rooms/summary_traversal_followup.csv
+?? Docs/Hub/RoomStories/
+?? Tools/RoomStories/

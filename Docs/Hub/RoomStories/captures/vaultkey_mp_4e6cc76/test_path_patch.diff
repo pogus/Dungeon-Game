@@ -1,0 +1,26 @@
+diff --git a/Assets/_Game/Scripts/Editor/Levels/DevCloneRemote.cs b/Assets/_Game/Scripts/Editor/Levels/DevCloneRemote.cs
+index 1efdb83..ee07f99 100644
+--- a/Assets/_Game/Scripts/Editor/Levels/DevCloneRemote.cs
++++ b/Assets/_Game/Scripts/Editor/Levels/DevCloneRemote.cs
+@@ -17,7 +17,7 @@ using Object = UnityEngine.Object;
+ [InitializeOnLoad]
+ public static class DevCloneRemote
+ {
+-    private const string MainProject = "C:/Users/pontu/Desktop/GameDev_repo/Dungeon-Game";
++    private const string MainProject = "C:/Users/pontu/Desktop/GameDev_repo/DG_vaultcheck"; // TEST CHECKOUT ONLY
+     private const string RemoteSubfolder = "Library/VaultKeyMp/remote";
+     private const string LobbyScene = "Assets/_Game/Scenes/Lobby_scene.unity";
+     private const float PollSeconds = 0.5f;
+diff --git a/Assets/_Game/Scripts/Editor/Levels/VaultKeyMultiplayerTest.cs b/Assets/_Game/Scripts/Editor/Levels/VaultKeyMultiplayerTest.cs
+index 0ae8b79..c431623 100644
+--- a/Assets/_Game/Scripts/Editor/Levels/VaultKeyMultiplayerTest.cs
++++ b/Assets/_Game/Scripts/Editor/Levels/VaultKeyMultiplayerTest.cs
+@@ -19,7 +19,7 @@ namespace Reliquary.EditorTests
+         private const BindingFlags InstanceMembers = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+         private static readonly string Project = Path.GetDirectoryName(Application.dataPath);
+         private static readonly bool Clone = Path.GetFileName(Project).EndsWith("_clone_0", StringComparison.Ordinal);
+-        private static readonly string MainProject = Clone ? Path.GetFullPath(Path.Combine(Project, "../Dungeon-Game")) : Project;
++        private static readonly string MainProject = Clone ? Path.GetFullPath(Path.Combine(Project, "../DG_vaultcheck") /* TEST CHECKOUT ONLY */) : Project;
+         private static bool Enabled => File.Exists(Path.Combine(MainProject, "Library/VaultKeyMp/enabled"));
+ 
+         static VaultKeyMultiplayerTest() => SceneManager.sceneLoaded += SetTestCatalog;
