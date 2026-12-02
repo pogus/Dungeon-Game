@@ -1,0 +1,12 @@
+check,status,milliseconds,samples,local_x,local_y,local_z,detail
+terrain_collision_continuity,PASS,85.440,25189,0.000,0.000,0.000,"No violations"
+controller_slope,PASS,76.562,7130,0.000,0.000,0.000,"Max 20.35°, controller limit 55.0°, radius 0.30 m, step 0.35 m, skin 0.08 m."
+water_bed_and_exits,PASS,30.650,25292,0.000,0.000,0.000,"2/2 exits verified."
+habitat_spawn_ground,PASS,1.548,1,0.000,0.000,0.000,"0 authored markers. CrystalSpawnPoint reused as data."
+natural_object_grounding,PASS,1.115,1,0.000,0.000,0.000,"No declared organic props."
+organic_overlap_zfight,PASS,2.353,1,0.000,0.000,0.000,"0 declared organic groups checked for collider penetration and coplanar visual triangles."
+vegetation_clear_width_headroom,PASS,17.856,1,0.000,0.000,0.000,"0 vegetation groups tested against route prisms at 0.15 m intervals."
+stairs_ramps_bridges_destination,PASS,8.240,598,0.000,0.000,0.000,"No violations"
+roof_backdrop_id_sweep,PASS,9292.151,2182,0.000,0.000,0.000,"109 legal feet, 109 with jump orbits, 2180 views. Max forbidden pixels=0; see mask PNG/CSV."
+route_camera_clipping,PASS,6478.728,11540,0.000,0.000,0.000,"No violations"
+deterministic_bake_hash,PASS,1638.352,2,0.000,0.000,0.000,"saved=79a7bf0999173dcbaefcf30e6c979a703aac9c684cd1983c1e2a68ad2639e0cf first=79a7bf0999173dcbaefcf30e6c979a703aac9c684cd1983c1e2a68ad2639e0cf second=79a7bf0999173dcbaefcf30e6c979a703aac9c684cd1983c1e2a68ad2639e0cf"

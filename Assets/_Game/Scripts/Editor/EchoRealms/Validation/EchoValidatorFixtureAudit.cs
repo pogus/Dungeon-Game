@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -99,6 +99,18 @@ namespace Shirel.EchoRealms.Validation
                 room => room.Find("Ground/North tile").GetComponent<Collider>().enabled = false);
             Save("ford_exit_blocked", false, AtRoom(EchoValidation.WaterCheck, room =>
                 Block(room.Room.transform, "Solid ford wall", new Vector3(5, 1, 0), new Vector3(.18f, 2, 1.8f), null)));
+            // ER-24: followSurface checks each water sample at its own height (stepped streams). The level mode cannot see a
+            // lifted surface, the follow mode must.
+            Save("follow_surface_reference", true, AtRoom(EchoValidation.WaterCheck, room =>
+                { foreach (var w in room.Plan.waters) w.followSurface = true; }));
+            Save("follow_surface_lifted_off_bed", false, AtRoom(EchoValidation.WaterCheck, room =>
+            {
+                foreach (var w in room.Plan.waters) { w.followSurface = true; room.Find(w.surface).position += Vector3.up * .6f; }
+            }));
+            Save("level_mode_blind_to_lifted_surface", true, AtRoom(EchoValidation.WaterCheck, room =>
+            {
+                foreach (var w in room.Plan.waters) { w.followSurface = false; room.Find(w.surface).position += Vector3.up * .6f; }
+            }));
             Control("unsupported_marker", EchoValidation.Markers,
                 room => room.Find("Habitat marker").localPosition += Vector3.up * .35f);
             Control("slabless_perimeter_open", room => EchoValidation.Containment(room, _ => true),

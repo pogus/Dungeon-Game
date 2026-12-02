@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
@@ -146,6 +146,7 @@ internal static class RoomStudioTools
             throw new ArgumentException("Invalid Studio job or candidate identifier.");
         if (id == "echo_studio_fixture") return $"{Drafts}/EchoStudioFixture/{version}";
         if (id == "b4_traditional_replay") return $"{Drafts}/EchoStudioFixture/Traditional/{version}";
+        if (id == "forgotten_grove") return $"{Drafts}/ForgottenGrove/{version}"; // B5a: named Echo job (ER-23)
         if (!Regex.IsMatch(id ?? "", "^[a-f0-9]{32}$"))
             throw new ArgumentException("Invalid Studio job or candidate identifier.");
         return $"{Drafts}/{id}/{version}";

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
@@ -281,7 +281,7 @@ namespace Shirel.EchoRealms.Validation
                         for (int j = 0; j <= steps - i; j++)
                         {
                             var p = a + (b - a) * (i / (float)steps) + (c - a) * (j / (float)steps);
-                            p.y = water.level;
+                            if (!water.followSurface) p.y = water.level;
                             bool bed = room.Support(p, .025f, water.maxDepth + .01f, out var hit);
                             probe.Expect(bed && room.Local(hit.point).y <= p.y + .025f &&
                                 Vector3.Angle(hit.normal, Vector3.up) <= room.Player.Slope, p, "Water has no walkable bed within the declared depth.");

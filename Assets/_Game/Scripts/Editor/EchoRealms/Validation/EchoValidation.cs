@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -37,6 +37,9 @@ namespace Shirel.EchoRealms.Validation
         {
             public string surface;
             public float level, maxDepth = .45f;
+            // B5a: a stepped stream has no single level. When set, each surface sample is checked against its own height;
+            // level still anchors the declared exits (ER-24).
+            public bool followSurface;
             public Vector3[] exits = Array.Empty<Vector3>();
         }
 
@@ -66,6 +69,7 @@ namespace Shirel.EchoRealms.Validation
         public double milliseconds;
         public int samples;
         public Vector3 point;
+        [NonSerialized] internal List<(Vector3 point, string detail)> failures;
     }
 
     internal sealed class EchoProbe
@@ -76,9 +80,13 @@ namespace Shirel.EchoRealms.Validation
         internal string FirstFailure { get; private set; }
         internal string Note;
 
+        // ER-25: every failing sample (capped) so a FAIL can be located, not just its first point. Verdicts are unchanged.
+        internal readonly List<(Vector3 point, string detail)> All = new();
+
         internal void Expect(bool condition, Vector3 point, string detail)
         {
             Samples++;
+            if (!condition && All.Count < 2000) All.Add((point, detail));
             if (condition || Failures++ != 0) return;
             FirstPoint = point;
             FirstFailure = detail;
@@ -218,7 +226,8 @@ namespace Shirel.EchoRealms.Validation
                 check = name, status = probe.Failures == 0 && probe.Samples > 0 ? "PASS" : "FAIL",
                 detail = probe.Failures > 0 ? $"{probe.Failures}/{probe.Samples} violations. {probe.FirstFailure}" :
                     probe.Note ?? (probe.Samples > 0 ? "No violations" : "No samples"),
-                samples = probe.Samples, point = probe.FirstPoint, milliseconds = timer.Elapsed.TotalMilliseconds
+                samples = probe.Samples, point = probe.FirstPoint, milliseconds = timer.Elapsed.TotalMilliseconds,
+                failures = probe.All
             };
         }
 
