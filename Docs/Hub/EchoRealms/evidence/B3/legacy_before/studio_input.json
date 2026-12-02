@@ -1,0 +1,212 @@
+{
+ "job": "20261128000000000000000000000002",
+ "version": "v04",
+ "definition": "",
+ "startFromNorth": false,
+ "stops": [
+  {
+   "point": {
+    "x": 0,
+    "y": 0,
+    "z": -5
+   },
+   "shouldResolve": true,
+   "jump": false,
+   "capture": "entrance"
+  },
+  {
+   "point": {
+    "x": -2.5,
+    "y": 0,
+    "z": -3.3
+   },
+   "shouldResolve": true,
+   "jump": false
+  },
+  {
+   "point": {
+    "x": -5.0,
+    "y": 0,
+    "z": -3.3
+   },
+   "shouldResolve": true,
+   "jump": false
+  },
+  {
+   "point": {
+    "x": -6.9,
+    "y": 0,
+    "z": -4.0
+   },
+   "shouldResolve": true,
+   "jump": false
+  },
+  {
+   "point": {
+    "x": -7.0,
+    "y": 0,
+    "z": -4
+   },
+   "shouldResolve": true,
+   "jump": false,
+   "invoke": "Rope ring ward",
+   "capture": "rope"
+  },
+  {
+   "point": {
+    "x": -5.0,
+    "y": 0,
+    "z": -3.3
+   },
+   "shouldResolve": true,
+   "jump": false
+  },
+  {
+   "point": {
+    "x": -3.0,
+    "y": 0,
+    "z": -3.3
+   },
+   "shouldResolve": true,
+   "jump": false
+  },
+  {
+   "point": {
+    "x": -3.0,
+    "y": 0,
+    "z": -0.5
+   },
+   "shouldResolve": true,
+   "jump": false
+  },
+  {
+   "point": {
+    "x": -3.0,
+    "y": 0,
+    "z": 1
+   },
+   "shouldResolve": true,
+   "jump": false
+  },
+  {
+   "point": {
+    "x": -4.45,
+    "y": 1.7,
+    "z": 1
+   },
+   "shouldResolve": true,
+   "jump": true,
+   "settleBeforeJump": 0.0
+  },
+  {
+   "point": {
+    "x": -6.0,
+    "y": 3.45,
+    "z": 1
+   },
+   "shouldResolve": true,
+   "jump": true,
+   "settleBeforeJump": 0.0,
+   "capture": "deck"
+  },
+  {
+   "point": {
+    "x": -7.0,
+    "y": 3.45,
+    "z": 1
+   },
+   "shouldResolve": true,
+   "jump": false,
+   "invoke": "Sealed jar ward",
+   "capture": "jar"
+  },
+  {
+   "point": {
+    "x": -3.0,
+    "y": 0,
+    "z": 1
+   },
+   "shouldResolve": true,
+   "jump": false
+  },
+  {
+   "point": {
+    "x": -3.0,
+    "y": 0,
+    "z": 4.4
+   },
+   "shouldResolve": true,
+   "jump": false
+  },
+  {
+   "point": {
+    "x": -5.9,
+    "y": 0,
+    "z": 4.6
+   },
+   "shouldResolve": true,
+   "jump": false,
+   "invoke": "Floor seal ward",
+   "capture": "seal"
+  },
+  {
+   "point": {
+    "x": 0,
+    "y": 0,
+    "z": 3.2
+   },
+   "shouldResolve": true,
+   "jump": false
+  },
+  {
+   "point": {
+    "x": 3.0,
+    "y": 0,
+    "z": 3.5
+   },
+   "shouldResolve": true,
+   "jump": false,
+   "capture": "grille-open"
+  },
+  {
+   "point": {
+    "x": 5.0,
+    "y": 0,
+    "z": 3.5
+   },
+   "shouldResolve": true,
+   "jump": false,
+   "invoke": "Open chest",
+   "capture": "payoff"
+  },
+  {
+   "point": {
+    "x": 2.5,
+    "y": 0,
+    "z": 3.5
+   },
+   "shouldResolve": true,
+   "jump": false
+  },
+  {
+   "point": {
+    "x": 0,
+    "y": 0,
+    "z": 6.6
+   },
+   "shouldResolve": true,
+   "jump": false,
+   "capture": "north"
+  },
+  {
+   "point": {
+    "x": 0,
+    "y": 0,
+    "z": -6.6
+   },
+   "shouldResolve": true,
+   "jump": false,
+   "capture": "south"
+  }
+ ]
+}

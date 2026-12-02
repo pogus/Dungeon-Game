@@ -1,0 +1,79 @@
+{
+    "schema": 1,
+    "status": "PASS",
+    "prefab": "Assets/_Game/Rooms/StudioDrafts/EchoValidatorFixtures/Reference.prefab",
+    "dependencyHash": "dfbe531a610cc65643453f22fcce5977",
+    "checkerHash": "79f3dbf3b1864b81962c7b591e44832705d740f24b28abbbb1e8986c343d7e9d",
+    "intentPath": "",
+    "utc": "2026-12-01T02:17:29.6355434Z",
+    "renderers": 28,
+    "props": 3,
+    "floating": 0,
+    "overlaps": 0,
+    "doors": 0,
+    "stairs": 0,
+    "actions": 1,
+    "findings": [
+        {
+            "check": "natural_object_grounding",
+            "severity": "PASS",
+            "a": "Reference",
+            "b": "",
+            "detail": "No violations (0.05 ms)",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "check": "organic_overlap_zfight",
+            "severity": "PASS",
+            "a": "Reference",
+            "b": "",
+            "detail": "3 declared organic groups checked for collider penetration and coplanar visual triangles. (0.05 ms)",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "check": "vegetation_clear_width_headroom",
+            "severity": "PASS",
+            "a": "Reference",
+            "b": "",
+            "detail": "1 vegetation groups tested against route prisms at 0.15 m intervals. (0.73 ms)",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "check": "stairs_ramps_bridges_destination",
+            "severity": "PASS",
+            "a": "Reference",
+            "b": "",
+            "detail": "No violations (0.86 ms)",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            }
+        },
+        {
+            "check": "action",
+            "severity": "PASS",
+            "a": "Raise the alcove gate",
+            "b": "",
+            "detail": "Gate moves 1.95 m by 0.5 s",
+            "position": {
+                "x": -3.75,
+                "y": 1.099609375,
+                "z": 2.859999895095825
+            }
+        }
+    ],
+    "notes": []
+}

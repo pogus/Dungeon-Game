@@ -1,0 +1,391 @@
+{
+    "schema": 1,
+    "status": "FAIL",
+    "prefab": "Assets/_Game/Rooms/StudioDrafts/20261128000000000000000000000002/v03/Studio_Room.prefab",
+    "dependencyHash": "f55af5cb3ff3eafdd9fadc6e3c30519f",
+    "checkerHash": "fa2b42352812051b4ee610777292e284",
+    "intentPath": "Library/RoomStudio/20261128000000000000000000000002/v03-route-intent.json",
+    "utc": "2026-12-01T01:55:53.7985362Z",
+    "renderers": 450,
+    "props": 316,
+    "floating": 4,
+    "overlaps": 12,
+    "doors": 1,
+    "stairs": 2,
+    "actions": 4,
+    "findings": [
+        {
+            "check": "floating",
+            "severity": "FAIL",
+            "a": "Studio Design/Vault alcove/Vault side vine",
+            "b": "",
+            "detail": "2 of 3 loose pieces inside this mesh touch nothing (largest 2.31 m across, 0.99 m above the surface below): flying strands/debris",
+            "position": {
+                "x": 3.8726112842559814,
+                "y": 2.125,
+                "z": 1.0757367610931396
+            }
+        },
+        {
+            "check": "floating",
+            "severity": "FAIL",
+            "a": "Studio Design/Banded door/Banded door iron ring",
+            "b": "",
+            "detail": "no support within 0.05 m below and not wall/ceiling mounted (nearest surface below 0.44 m)",
+            "position": {
+                "x": -8.149999618530273,
+                "y": 1.021484375,
+                "z": 5.949999809265137
+            }
+        },
+        {
+            "check": "floating",
+            "severity": "FAIL",
+            "a": "Studio Design/Storeroom clutter/Store shelf crate/SM_WoodenCrate_LOD0",
+            "b": "",
+            "detail": "no support within 0.05 m below and not wall/ceiling mounted (nearest surface below 0.00 m)",
+            "position": {
+                "x": -5.600104331970215,
+                "y": 1.7998046875,
+                "z": -7.174786567687988
+            }
+        },
+        {
+            "check": "floating",
+            "severity": "FAIL",
+            "a": "Studio Design/Storeroom clutter/Store shelf rope/SM_Rope02_LOD0",
+            "b": "",
+            "detail": "no support within 0.05 m below and not wall/ceiling mounted (nearest surface below 0.00 m)",
+            "position": {
+                "x": 8.210378646850586,
+                "y": 1.7998046875,
+                "z": -1.9532089233398438
+            }
+        },
+        {
+            "check": "overlap",
+            "severity": "FAIL",
+            "a": "Studio Design/Kept seed/Kept seed body",
+            "b": "Studio Design/Chest lid hinge/Chest Lid",
+            "detail": "distinct props share space: 46% of the smaller bounds inside the other, depth 0.12 m",
+            "position": {
+                "x": 7.150000095367432,
+                "y": 1.060546875,
+                "z": 3.5
+            }
+        },
+        {
+            "check": "overlap",
+            "severity": "FAIL",
+            "a": "Studio Design/Vault alcove/Vault arch ring",
+            "b": "Studio Design/Vault alcove/Vault emblem/Emblem medallion",
+            "detail": "wall pieces nearly touch (7.9 cm apart on y): reads as meshes snapping; separate by >= 10 cm or join them",
+            "position": {
+                "x": 3.940000057220459,
+                "y": 3.9755859375,
+                "z": 3.5
+            }
+        },
+        {
+            "check": "overlap",
+            "severity": "FAIL",
+            "a": "Studio Design/Vault alcove/Vault arch keystone",
+            "b": "Studio Design/Vault alcove/Vault emblem/Emblem medallion",
+            "detail": "wall pieces nearly touch (7.0 cm apart on y): reads as meshes snapping; separate by >= 10 cm or join them",
+            "position": {
+                "x": 3.9499998092651367,
+                "y": 4.240234375,
+                "z": 3.5
+            }
+        },
+        {
+            "check": "overlap",
+            "severity": "FAIL",
+            "a": "Studio Design/Storeroom clutter/Store shelf jug",
+            "b": "Studio Design/Stripped stores/Store shelf/SM_Shelf_LOD0",
+            "detail": "distinct props share space: 100% of the smaller bounds inside the other, depth 0.07 m",
+            "position": {
+                "x": -7.296265602111816,
+                "y": 1.228515625,
+                "z": -7.199999809265137
+            }
+        },
+        {
+            "check": "overlap",
+            "severity": "FAIL",
+            "a": "Studio Design/Storeroom clutter/Store shelf jar",
+            "b": "Studio Design/Stripped stores/Store shelf/SM_Shelf_LOD0",
+            "detail": "distinct props share space: 100% of the smaller bounds inside the other, depth 0.08 m",
+            "position": {
+                "x": -5.150001049041748,
+                "y": 0.8232421875,
+                "z": -7.200000762939453
+            }
+        },
+        {
+            "check": "overlap",
+            "severity": "FAIL",
+            "a": "Studio Design/Storeroom clutter/Store shelf jar",
+            "b": "Studio Design/Stripped stores/Store shelf/SM_Shelf_LOD0",
+            "detail": "distinct props share space: 100% of the smaller bounds inside the other, depth 0.07 m",
+            "position": {
+                "x": -8.199999809265137,
+                "y": 1.611328125,
+                "z": -6.350000858306885
+            }
+        },
+        {
+            "check": "overlap",
+            "severity": "FAIL",
+            "a": "Studio Design/Storeroom clutter/Store shelf jar",
+            "b": "Studio Design/Stripped stores/Store shelf/SM_Shelf_LOD0",
+            "detail": "distinct props share space: 100% of the smaller bounds inside the other, depth 0.07 m",
+            "position": {
+                "x": -3.0000009536743164,
+                "y": 1.22265625,
+                "z": 7.19999885559082
+            }
+        },
+        {
+            "check": "overlap",
+            "severity": "FAIL",
+            "a": "Studio Design/Storeroom clutter/Store shelf jug",
+            "b": "Studio Design/Stripped stores/Store shelf/SM_Shelf_LOD0",
+            "detail": "distinct props share space: 98% of the smaller bounds inside the other, depth 0.07 m",
+            "position": {
+                "x": 8.223734855651855,
+                "y": 1.625,
+                "z": -5.5
+            }
+        },
+        {
+            "check": "overlap",
+            "severity": "FAIL",
+            "a": "Studio Design/Storeroom clutter/Store shelf jar",
+            "b": "Studio Design/Stripped stores/Store shelf/SM_Shelf_LOD0",
+            "detail": "distinct props share space: 100% of the smaller bounds inside the other, depth 0.08 m",
+            "position": {
+                "x": 8.219999313354492,
+                "y": 0.8232421875,
+                "z": -3.9500012397766113
+            }
+        },
+        {
+            "check": "overlap",
+            "severity": "FAIL",
+            "a": "Studio Design/Storeroom clutter/Store shelf jar",
+            "b": "Studio Design/Stripped stores/Store shelf/SM_Shelf_LOD0",
+            "detail": "distinct props share space: 100% of the smaller bounds inside the other, depth 0.07 m",
+            "position": {
+                "x": 8.220000267028809,
+                "y": 1.2109375,
+                "z": -1.7000008821487427
+            }
+        },
+        {
+            "check": "overlap",
+            "severity": "FAIL",
+            "a": "Studio Design/Shelf stack upper works/High shelf jar",
+            "b": "Studio Design/Shelf stack upper works/Upper works brace",
+            "detail": "distinct props share space: 37% of the smaller bounds inside the other, depth 0.08 m",
+            "position": {
+                "x": -8.340396881103516,
+                "y": 5.19140625,
+                "z": -0.9500008821487427
+            }
+        },
+        {
+            "check": "overlap",
+            "severity": "FAIL",
+            "a": "Studio Design/Shelf stack upper works/High shelf jar",
+            "b": "Studio Design/Shelf stack upper works/Upper works brace",
+            "detail": "distinct props share space: 36% of the smaller bounds inside the other, depth 0.06 m",
+            "position": {
+                "x": -8.33719253540039,
+                "y": 5.16796875,
+                "z": 2.950000524520874
+            }
+        },
+        {
+            "check": "door",
+            "severity": "FAIL",
+            "a": "Studio Design/Banded door",
+            "b": "",
+            "detail": "door-like mesh not at a ConnectionSocket and not a working gate: a door to nowhere",
+            "position": {
+                "x": -7.793923377990723,
+                "y": 2.798828125,
+                "z": 6.02734375
+            }
+        },
+        {
+            "check": "stair",
+            "severity": "PASS",
+            "a": "climb Studio Design/Keepers shelf stack/Shelf stack upper tier collision",
+            "b": "action Sealed jar ward",
+            "detail": "top landing (3.4 m up) reaches action Sealed jar ward",
+            "position": {
+                "x": -6.949999809265137,
+                "y": 3.44921875,
+                "z": 1.0
+            }
+        },
+        {
+            "check": "stair",
+            "severity": "PASS",
+            "a": "climb Studio Design/Keepers shelf stack/Shelf stack counter collision",
+            "b": "a platform (top 1.7 m) that leads on to an action/socket/payoff",
+            "detail": "top landing (1.7 m up) reaches a platform (top 1.7 m) that leads on to an action/socket/payoff",
+            "position": {
+                "x": -4.610000133514404,
+                "y": 1.69921875,
+                "z": 1.0
+            }
+        },
+        {
+            "check": "action",
+            "severity": "PASS",
+            "a": "Studio Design/Open chest",
+            "b": "",
+            "detail": "Chest lid hinge moves 1.57 m by 0.5 s; (too slow: Kept seed light at 7% by 0.5 s)",
+            "position": {
+                "x": 7.0,
+                "y": 1.0,
+                "z": 3.5
+            }
+        },
+        {
+            "check": "action",
+            "severity": "FAIL",
+            "a": "Studio Design/Open chest",
+            "b": "",
+            "detail": "resolve result fades in too slowly  Kept seed light at 7% by 0.5 s: reach >= 50% within 0.5 s",
+            "position": {
+                "x": 7.0,
+                "y": 1.0,
+                "z": 3.5
+            }
+        },
+        {
+            "check": "action",
+            "severity": "FAIL",
+            "a": "Studio Design/Rope ring peg/Rope ring",
+            "b": "Studio Design/Rope ring ward",
+            "detail": "pull/rope/chain/lever control only travels 0.16 m when used: a real mechanism must visibly move (>= 0.25 m) and stay moved",
+            "position": {
+                "x": -8.300000190734863,
+                "y": 1.5498046875,
+                "z": -4.0
+            }
+        },
+        {
+            "check": "action",
+            "severity": "PASS",
+            "a": "Studio Design/Rope ring ward",
+            "b": "",
+            "detail": "Rope ring moves 0.14 m by 0.5 s; (too slow: Emblem root light at 10% by 0.5 s)",
+            "position": {
+                "x": -8.199999809265137,
+                "y": 1.4501953125,
+                "z": -4.0
+            }
+        },
+        {
+            "check": "action",
+            "severity": "FAIL",
+            "a": "Studio Design/Rope ring ward",
+            "b": "",
+            "detail": "resolve result fades in too slowly  Emblem root light at 10% by 0.5 s: reach >= 50% within 0.5 s",
+            "position": {
+                "x": -8.199999809265137,
+                "y": 1.4501953125,
+                "z": -4.0
+            }
+        },
+        {
+            "check": "action",
+            "severity": "FAIL",
+            "a": "Studio Design/Rope ring peg/Rope ring peg dowel",
+            "b": "Studio Design/Rope ring ward",
+            "detail": "control prop (rope/chain/lever/pull) next to the action does not move when used: fake mechanism",
+            "position": {
+                "x": -8.359999656677246,
+                "y": 1.7197265625,
+                "z": -4.0
+            }
+        },
+        {
+            "check": "action",
+            "severity": "FAIL",
+            "a": "Studio Design/Rope ring peg/Rope ring peg plate",
+            "b": "Studio Design/Rope ring ward",
+            "detail": "control prop (rope/chain/lever/pull) next to the action does not move when used: fake mechanism",
+            "position": {
+                "x": -8.479999542236328,
+                "y": 1.7802734375,
+                "z": -4.0
+            }
+        },
+        {
+            "check": "action",
+            "severity": "FAIL",
+            "a": "Studio Design/Rope ring peg/Rope ring root mark",
+            "b": "Studio Design/Rope ring ward",
+            "detail": "control prop (rope/chain/lever/pull) next to the action does not move when used: fake mechanism",
+            "position": {
+                "x": -8.452500343322754,
+                "y": 1.927734375,
+                "z": -4.0
+            }
+        },
+        {
+            "check": "action",
+            "severity": "PASS",
+            "a": "Studio Design/Sealed jar ward",
+            "b": "",
+            "detail": "Sealed jar wax lid moves 0.26 m by 0.5 s; (too slow: Emblem leaf light at 10% by 0.5 s)",
+            "position": {
+                "x": -8.0,
+                "y": 4.2001953125,
+                "z": 1.0
+            }
+        },
+        {
+            "check": "action",
+            "severity": "FAIL",
+            "a": "Studio Design/Sealed jar ward",
+            "b": "",
+            "detail": "resolve result fades in too slowly  Emblem leaf light at 10% by 0.5 s: reach >= 50% within 0.5 s",
+            "position": {
+                "x": -8.0,
+                "y": 4.2001953125,
+                "z": 1.0
+            }
+        },
+        {
+            "check": "action",
+            "severity": "PASS",
+            "a": "Studio Design/Floor seal ward",
+            "b": "",
+            "detail": "Vault grille moves 3.22 m by 0.5 s; (too slow: Emblem seed light at 10% by 0.5 s); Vault grille bar in line of sight",
+            "position": {
+                "x": -6.900000095367432,
+                "y": 0.2998046875,
+                "z": 5.699999809265137
+            }
+        },
+        {
+            "check": "action",
+            "severity": "FAIL",
+            "a": "Studio Design/Floor seal ward",
+            "b": "",
+            "detail": "resolve result fades in too slowly  Emblem seed light at 10% by 0.5 s: reach >= 50% within 0.5 s",
+            "position": {
+                "x": -6.900000095367432,
+                "y": 0.2998046875,
+                "z": 5.699999809265137
+            }
+        }
+    ],
+    "notes": []
+}

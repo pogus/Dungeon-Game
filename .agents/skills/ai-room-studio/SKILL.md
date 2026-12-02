@@ -33,3 +33,11 @@ For a required reasoning puzzle, give each control immediate visible feedback su
 ## Generated doorway ownership
 
 Build each room boundary as a walkable, clear socket opening. The floor generator places one themed E-operated door per connected pair and seals unused sockets. Keep standalone preview door children under their socket's Door child so the generator can suppress them and exclude them from placement bounds. Internal puzzle gates belong in the room itself. Test the open connector from both approaches. Keep locked vaults optional until their credential can be obtained.
+
+## Room kinds and Echo rooms
+
+A job may set a room kind: Traditional architectural, Outdoor illusion (Echo), Natural cavern, Environmental/biome, Hybrid architectural+natural, or Custom experimental. Kinds and Echo profiles are optional starting layers, never templates; the brief and references drive the room. Compose only the layers the room needs (ground, paths, water, scatter, rock/cliff, ruins, haze, sky/backdrop, light rig, ambience, habitat markers, boundary reveal); a new biome is new data, not new code. Plan fields and the Echo check schema are in [the tool contract](references/tools.md). For a baked room, run bake -> validate (the kind picks architectural or Echo checks) -> capture -> isolated test pool, and walk the route with the real player. Never build or place creatures; habitat markers are data only.
+
+## Ledger
+
+After each room, add each reproducible fault, its fix and the evidence to `Docs/Hub/EchoRealms/LEDGER.md`. A fault that recurs becomes an executable check with a passing case and a deliberate failure, not more text here. Close the entry when the next room passes with the improved tool.

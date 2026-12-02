@@ -8,6 +8,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Shirel.EchoRealms.Validation;
 
 /// <summary>
 /// Dressing Audit: static look-and-logic checks on a room prefab instantiated in an isolated scene.
@@ -49,11 +50,13 @@ public static class DressingAudit
             if (!File.Exists(reportPath) || !AssetDatabase.LoadAssetAtPath<GameObject>(prefab)) return false;
             var r = JsonUtility.FromJson<Report>(File.ReadAllText(reportPath));
             return r != null && r.schema == 1 && r.status == "PASS" && r.prefab == prefab &&
-                r.dependencyHash == AssetDatabase.GetAssetDependencyHash(prefab).ToString() && r.checkerHash == Hash(Script);
+                r.dependencyHash == AssetDatabase.GetAssetDependencyHash(prefab).ToString() && r.checkerHash == CheckerHash(prefab);
         }
         catch { return false; }
     }
     static string Hash(string path) => File.Exists(path) ? Hash128.Compute(File.ReadAllText(path)).ToString() : "";
+    static string CheckerHash(string prefab) => Hash(Script) +
+        (EchoValidation.IsEcho(AssetDatabase.LoadAssetAtPath<GameObject>(prefab)) ? EchoValidation.Revision(prefab) : "");
 
     public static string RunForJob(string job, string version)
     {
@@ -161,7 +164,7 @@ public static class DressingAudit
         var asset = AssetDatabase.LoadAssetAtPath<GameObject>(prefabPath);
         if (!asset) throw new ArgumentException("Missing prefab: " + prefabPath);
         var report = new Report { prefab = prefabPath, utc = DateTime.UtcNow.ToString("o"), intentPath = intentPath,
-            dependencyHash = AssetDatabase.GetAssetDependencyHash(prefabPath).ToString(), checkerHash = Hash(Script) };
+            dependencyHash = AssetDatabase.GetAssetDependencyHash(prefabPath).ToString(), checkerHash = CheckerHash(prefabPath) };
         var active = SceneManager.GetActiveScene();
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
         var autoSync = Physics.autoSyncTransforms;
@@ -173,6 +176,22 @@ public static class DressingAudit
             var sockets = room.GetComponentsInChildren<ConnectionSocket>();
             foreach (var socket in sockets) { var door = socket.transform.Find("Door"); if (door) door.gameObject.SetActive(false); }
             var actions = room.GetComponentsInChildren<TempleRoomAction>(true);
+            if (EchoValidation.IsEcho(room))
+            {
+                var context = EchoValidation.Context(room, null, EchoValidationPlan.Read(prefabPath));
+                var checks = EchoValidation.Dressing(context);
+                report.renderers = room.GetComponentsInChildren<Renderer>().Length;
+                report.props = context.Plan?.props.Length ?? 0;
+                foreach (var check in checks)
+                    Add(report, check.check, check.status, room.name, "", context.World(check.point),
+                        FormattableString.Invariant($"{check.detail} ({check.milliseconds:F2} ms)"));
+                Actions(room, actions, report);
+                report.floating = checks.Count(c => c.check == "natural_object_grounding" && c.status == "FAIL");
+                report.overlaps = checks.Count(c => c.check == "organic_overlap_zfight" && c.status == "FAIL");
+                report.status = report.findings.Any(f => f.severity == "FAIL") ? "FAIL" : "PASS";
+                EchoValidation.WriteChecks(Path.ChangeExtension(output, ".echo.csv"), checks);
+                return Save(report, output);
+            }
             // Indicators are hidden until resolve; audit the starting state for placement, resolve visibility separately.
             var hiddenAtStart = new List<GameObject>();
             foreach (var a in actions)
@@ -216,7 +235,7 @@ public static class DressingAudit
         md.AppendLine("Prefab `" + report.prefab + "`, " + report.utc + ". Renderers " + report.renderers + ", props " + report.props + ".");
         md.AppendLine("Heuristic static audit (isolated scene, temp mesh colliders). It is not a play-test.");
         md.AppendLine();
-        foreach (var check in new[] { "floating", "overlap", "door", "stair", "action" })
+        foreach (var check in new[] { "floating", "overlap", "door", "stair", "action" }.Union(report.findings.Select(f => f.check)))
         {
             var list = report.findings.Where(f => f.check == check).ToList();
             md.AppendLine($"## {check}: {list.Count(f => f.severity == "FAIL")} FAIL, {list.Count(f => f.severity == "WARN")} WARN");
@@ -641,7 +660,18 @@ public static class DressingAudit
         return list;
     }
 
-    static float CoplanarArea(Item A, Item B, Bounds box, out Vector3 at)
+    internal static float EchoCoplanarArea(Renderer a, Renderer b, out Vector3 at)
+    {
+        var aBounds = a.bounds;
+        var bBounds = b.bounds;
+        aBounds.Expand(CoplanarDist * 2);
+        bBounds.Expand(CoplanarDist * 2);
+        var first = new Item { renderer = a, mesh = a.GetComponent<MeshFilter>().sharedMesh };
+        var second = new Item { renderer = b, mesh = b.GetComponent<MeshFilter>().sharedMesh };
+        return CoplanarArea(first, second, Intersection(aBounds, bBounds), out at, checkOcclusion: false);
+    }
+
+    static float CoplanarArea(Item A, Item B, Bounds box, out Vector3 at, bool checkOcclusion = true)
     {
         at = box.center;
         var ta = TrisIn(A, box, 4000); if (ta.Count == 0) return 0;
@@ -668,10 +698,13 @@ public static class DressingAudit
                     float piece = OverlapArea(t, u, out Vector3 centre);
                     if (piece <= 1e-6f) continue;
                     // Hidden when something other than A and B sits right in front of the shared face (e.g. a wall it is pressed against).
-                    int n = Physics.OverlapSphereNonAlloc(centre + t.n * .012f, .015f, buffer, ~0, QueryTriggerInteraction.Ignore);
-                    bool hidden = false;
-                    for (int k = 0; k < n; k++) if (buffer[k] != A.own && buffer[k] != B.own) { hidden = true; break; }
-                    if (hidden) continue;
+                    if (checkOcclusion)
+                    {
+                        int n = Physics.OverlapSphereNonAlloc(centre + t.n * .012f, .015f, buffer, ~0, QueryTriggerInteraction.Ignore);
+                        bool hidden = false;
+                        for (int k = 0; k < n; k++) if (buffer[k] != A.own && buffer[k] != B.own) { hidden = true; break; }
+                        if (hidden) continue;
+                    }
                     area += piece;
                     if (piece > best) { best = piece; at = centre; }
                     if (area > 1f) return area;

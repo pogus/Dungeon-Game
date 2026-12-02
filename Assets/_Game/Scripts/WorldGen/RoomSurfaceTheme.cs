@@ -10,6 +10,18 @@ public sealed class RoomSurfaceTheme : ScriptableObject
     public Material connectedDoorBody, connectedDoorTrim;
     public Material connectedDoorLock;
 
+    public static void ApplyBoundSurface(GameObject room, string path, int slot, Material material)
+    {
+        var target = string.IsNullOrEmpty(path) ? room.transform : room.transform.Find(path);
+        if (!target || !target.TryGetComponent<Renderer>(out var renderer))
+            throw new ArgumentException("Surface binding needs a renderer at '" + path + "'.");
+        var materials = renderer.sharedMaterials;
+        if (slot < 0 || slot >= materials.Length)
+            throw new ArgumentException($"Surface binding '{path}' has no material slot {slot}.");
+        materials[slot] = material;
+        renderer.sharedMaterials = materials;
+    }
+
     public void Apply(GameObject room)
     {
         Paint(room.transform.Find("Walls"), wall);

@@ -1,0 +1,276 @@
+{
+  "title": "B2 Terrain Study",
+  "concept": "A temple threshold opens onto a fitted valley, ford and cave.",
+  "gameplay": "Cross the stream both ways and follow the path through the cave.",
+  "width": 80,
+  "depth": 80,
+  "height": 15,
+  "doors": [
+    "west",
+    "east"
+  ],
+  "hideShell": [
+    "Floor"
+  ],
+  "bakePlan": "Assets/_Game/Art/Environment/EchoRealms/BakeFixture/FixturePlan.asset",
+  "bakeOffset": {
+    "x": -40,
+    "y": -0.57,
+    "z": -40
+  },
+  "hideBaked": [
+    "Fitted geometry/Perimeter"
+  ],
+  "waterOrigins": [
+    {
+      "mesh": "Water_00",
+      "point": {
+        "x": 0,
+        "y": -0.544,
+        "z": 0
+      }
+    }
+  ],
+  "placement": {
+    "min": {
+      "x": -40,
+      "y": -1.05,
+      "z": -40
+    },
+    "max": {
+      "x": 40,
+      "y": 15.3,
+      "z": 40
+    }
+  },
+  "pieces": [
+    {
+      "name": "Projected sky cap",
+      "kind": "block",
+      "position": {
+        "x": 0,
+        "y": 14.93,
+        "z": 0
+      },
+      "rotation": {
+        "x": 0,
+        "y": 0,
+        "z": 0
+      },
+      "size": {
+        "x": 79.9,
+        "y": 0.12,
+        "z": 79.9
+      },
+      "collision": false
+    }
+  ],
+  "surfaces": [
+    {
+      "path": "Studio Design/Projected sky cap",
+      "material": "Assets/_Game/Rooms/StudioDrafts/EchoIsolation/CoolProjection.mat"
+    }
+  ],
+  "views": [
+    {
+      "name": "west approach",
+      "eye": {
+        "x": -36,
+        "y": 1.64,
+        "z": 0
+      },
+      "target": {
+        "x": -6,
+        "y": 0.85,
+        "z": 0
+      },
+      "fov": 66
+    },
+    {
+      "name": "ford",
+      "eye": {
+        "x": -6,
+        "y": 1.7,
+        "z": -0.5
+      },
+      "target": {
+        "x": 3,
+        "y": -0.25,
+        "z": 2.1
+      },
+      "fov": 68
+    },
+    {
+      "name": "fitted cave",
+      "eye": {
+        "x": 11,
+        "y": 1.65,
+        "z": 0
+      },
+      "target": {
+        "x": 22,
+        "y": 1.57,
+        "z": 0
+      },
+      "fov": 68
+    },
+    {
+      "name": "reverse approach",
+      "eye": {
+        "x": 36,
+        "y": 1.64,
+        "z": 0
+      },
+      "target": {
+        "x": 10,
+        "y": 1,
+        "z": 0
+      },
+      "fov": 67
+    }
+  ],
+  "echoChecks": {
+    "hiddenSurfaces": [
+      "Ceiling"
+    ],
+    "routes": [
+      {
+        "name": "West threshold to east threshold via ford and cave",
+        "width": 1.24,
+        "maxGrade": 25,
+        "points": [
+          {
+            "x": -37,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": -28,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": -17,
+            "y": 0.73,
+            "z": -3
+          },
+          {
+            "x": -9,
+            "y": 0.09,
+            "z": -1
+          },
+          {
+            "x": -4,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": -2,
+            "y": -0.24,
+            "z": 0
+          },
+          {
+            "x": 0,
+            "y": -0.8,
+            "z": 0
+          },
+          {
+            "x": 2,
+            "y": -0.24,
+            "z": 0
+          },
+          {
+            "x": 5,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 8,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 28,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 37,
+            "y": 0,
+            "z": 0
+          }
+        ]
+      }
+    ],
+    "seams": [
+      {
+        "name": "West tile border",
+        "width": 0.8,
+        "maxGrade": 25,
+        "points": [
+          {
+            "x": -20,
+            "y": 0.54,
+            "z": -4.5
+          },
+          {
+            "x": -20,
+            "y": 0.55,
+            "z": -2.5
+          },
+          {
+            "x": -20,
+            "y": 0.52,
+            "z": -0.5
+          }
+        ]
+      }
+    ],
+    "waters": [
+      {
+        "surface": "BakedTerrain/Fitted water/Water_00 crossing",
+        "level": -0.544,
+        "maxDepth": 0.34,
+        "exits": [
+          {
+            "x": -5,
+            "y": 0,
+            "z": 0
+          },
+          {
+            "x": 6,
+            "y": 0,
+            "z": 0
+          }
+        ]
+      }
+    ],
+    "habitatMarkers": []
+  },
+  "scatterClearance": [
+    {
+      "min": {
+        "x": -40,
+        "y": -1,
+        "z": -14
+      },
+      "max": {
+        "x": 40,
+        "y": 5,
+        "z": -4
+      }
+    },
+    {
+      "min": {
+        "x": -40,
+        "y": -1,
+        "z": 4
+      },
+      "max": {
+        "x": 40,
+        "y": 5,
+        "z": 14
+      }
+    }
+  ]
+}

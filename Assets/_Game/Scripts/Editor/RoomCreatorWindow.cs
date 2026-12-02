@@ -1,6 +1,7 @@
 using UnityEngine;
 using UnityEditor;
 using System.IO;
+using Shirel.EchoRealms;
 
 /// <summary>
 /// Editor window for creating new room prefabs with a basic shell structure.
@@ -18,6 +19,8 @@ public class RoomCreatorWindow : EditorWindow
 
     // Room settings
     private string roomName = "NewRoom";
+    [SerializeField] private RoomStudioKind roomKind = RoomStudioKind.Traditional;
+    [SerializeField] private EchoRealmProfile echoProfile;
     private RoomSize roomSize = RoomSize.Medium;
     private float customWidth = 16f;
     private float customDepth = 16f;
@@ -83,6 +86,9 @@ public class RoomCreatorWindow : EditorWindow
     {
         EditorGUILayout.LabelField("Identity", EditorStyles.miniBoldLabel);
         roomName = EditorGUILayout.TextField("Room Name", roomName);
+        roomKind = RoomStudioCapabilities.DrawKind(roomKind);
+        echoProfile = (EchoRealmProfile)EditorGUILayout.ObjectField("Echo profile (optional)",
+            echoProfile, typeof(EchoRealmProfile), false);
         EditorGUILayout.Space(4);
     }
 
@@ -218,7 +224,7 @@ public class RoomCreatorWindow : EditorWindow
                 eastDoor = doorPrefabEast, westDoor = doorPrefabWest,
                 tag = primaryTag, difficultyTier = difficultyTier,
                 canRotate = canRotate, canPhase = canPhase, canInvertGravity = canInvertGravity,
-                floorMaterial = floorMaterial, wallMaterial = wallMaterial
+                floorMaterial = floorMaterial, wallMaterial = wallMaterial, kind = roomKind, profile = echoProfile
             }, RoomsFolderPath, true);
         }
         EditorGUI.EndDisabledGroup();
@@ -236,6 +242,8 @@ public class RoomCreatorWindow : EditorWindow
         public GameObject northDoor, southDoor, eastDoor, westDoor;
         public bool canRotate, canPhase, canInvertGravity;
         public RoomDefinition template;
+        public RoomStudioKind kind;
+        public EchoRealmProfile profile;
     }
 
     /// <summary>
@@ -259,6 +267,8 @@ public class RoomCreatorWindow : EditorWindow
             w.difficultyTier = spec.difficultyTier;
             w.floorMaterial = spec.floorMaterial;
             w.wallMaterial = spec.wallMaterial;
+            w.roomKind = spec.kind;
+            w.echoProfile = spec.profile;
             w.doorPrefabNorth = spec.northDoor; w.doorPrefabSouth = spec.southDoor;
             w.doorPrefabEast = spec.eastDoor; w.doorPrefabWest = spec.westDoor;
             w.canRotate = spec.canRotate; w.canPhase = spec.canPhase; w.canInvertGravity = spec.canInvertGravity;
@@ -323,7 +333,14 @@ public class RoomCreatorWindow : EditorWindow
             CreateCeiling(root.transform);
         }
 
-        // Save prefab
+        bool configureKind = roomKind != RoomStudioKind.Unspecified || echoProfile;
+        var kind = roomKind == RoomStudioKind.Unspecified ? RoomStudioKind.Traditional : roomKind;
+        bool echo = RoomStudioCapabilities.UsesEcho(kind) || echoProfile;
+        var envelope = RoomStudioCapabilities.DefaultEnvelope(customWidth, customDepth, roomHeight);
+        if (template && template.TryGetPlacementFootprint(out var authored)) envelope = authored;
+        // Save the optional starter alongside the generated room.
+        if (configureKind)
+            echoProfile = RoomStudioCapabilities.Bind(root, echoProfile, echo, envelope, null, destination, safeName);
         GameObject prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
         DestroyImmediate(root);
 
@@ -338,6 +355,14 @@ public class RoomCreatorWindow : EditorWindow
             copy.ApplyModifiedPropertiesWithoutUndo();
         }
         else SetDefinitionValues(definition, prefab);
+        if (configureKind && echo)
+        {
+            var settings = new SerializedObject(definition);
+            RoomStudioCapabilities.SetEnvelope(settings, envelope);
+            settings.ApplyModifiedPropertiesWithoutUndo();
+        }
+        if (configureKind)
+            RoomStudioCapabilities.Save(kind, System.Array.Empty<RoomStudioLayerSet>(), echoProfile, echo, prefabPath);
         EditorUtility.SetDirty(definition);
         AssetDatabase.SaveAssetIfDirty(definition);
         AssetDatabase.Refresh();

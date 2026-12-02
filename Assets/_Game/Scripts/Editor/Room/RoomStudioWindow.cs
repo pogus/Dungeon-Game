@@ -1,4 +1,5 @@
 using System;
+using Shirel.EchoRealms;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
@@ -13,6 +14,7 @@ public sealed class RoomStudioWindow : EditorWindow
     private const string Script = ".agents/skills/ai-room-studio/scripts/room_studio.py";
     private const string Selected = "Reliquary.RoomStudio.Selected";
     private const string ReadinessErrorLog = "readiness-stderr.log";
+    private const string StartingCapabilities = "\n\n[Room Studio starting capabilities]\n";
     private static readonly string[] ToolNames = { "Room Creator", "Unity", "Asset catalog", "Blender MCP", "Codex" };
     [Serializable] internal class Job
     {
@@ -22,6 +24,10 @@ public sealed class RoomStudioWindow : EditorWindow
         public string pendingBrief;
         public int lastVersion;
         public int themeLevel;
+        public RoomStudioKind roomKind;
+        public string echoProfile;
+        public bool overrideLayerSets;
+        public string[] layerSets = Array.Empty<string>();
         public bool verificationOnly;
         public string[] references = Array.Empty<string>();
         public int revisionBudget = 2;
@@ -56,6 +62,29 @@ public sealed class RoomStudioWindow : EditorWindow
         window.minSize = new Vector2(460, 570);
         window.Show();
         return window;
+    }
+
+    public static RoomStudioWindow OpenJob(string jobId)
+    {
+        if (string.IsNullOrEmpty(jobId) || jobId is "." or ".." || Path.GetFileName(jobId) != jobId)
+            throw new ArgumentException("Invalid Studio job identifier.", nameof(jobId));
+        var window = Open();
+        window.LoadJob(jobId);
+        return window;
+    }
+
+    private void LoadJob(string jobId)
+    {
+        if (!File.Exists(Path.Combine(RoomStudioTools.Jobs, jobId, "job.json")))
+            throw new FileNotFoundException("Studio job is missing: " + jobId);
+        id = jobId;
+        EditorPrefs.SetString(Selected, id);
+        pool = null;
+        scroll = Vector2.zero;
+        uiError = null;
+        Reload();
+        selected = Mathf.Max(0, job.candidates.Length - 1);
+        Repaint();
     }
 
     private void OnEnable()
@@ -93,7 +122,11 @@ public sealed class RoomStudioWindow : EditorWindow
     private void Reload()
     {
         if (File.Exists(JobPath))
+        {
             job = JsonUtility.FromJson<Job>(ReadShared(JobPath));
+            int metadata = job.notes?.IndexOf(StartingCapabilities, StringComparison.Ordinal) ?? -1;
+            if (metadata >= 0) job.notes = job.notes.Substring(0, metadata);
+        }
     }
 
     private static string ReadShared(string path)
@@ -106,7 +139,17 @@ public sealed class RoomStudioWindow : EditorWindow
     private void Save()
     {
         Directory.CreateDirectory(Folder);
-        RoomStudioTools.AtomicWrite(JobPath, JsonUtility.ToJson(job, true));
+        string notes = job.notes;
+        try
+        {
+            if (job.roomKind != RoomStudioKind.Unspecified || !string.IsNullOrEmpty(job.echoProfile) || job.overrideLayerSets)
+                job.notes += StartingCapabilities + $"Room kind: {RoomStudioCapabilities.Labels[(int)job.roomKind]} " +
+                    $"(plan roomKind value {(int)job.roomKind}). Echo profile: {job.echoProfile}. " +
+                    $"Ordered layer sets: {string.Join(", ", job.layerSets ?? Array.Empty<string>())}. " +
+                    "These are optional starting choices. The room brief and reference images drive the design.";
+            RoomStudioTools.AtomicWrite(JobPath, JsonUtility.ToJson(job, true));
+        }
+        finally { job.notes = notes; }
     }
 
     public static int StartRunner(string id, string action, string value = "")
@@ -192,12 +235,7 @@ public sealed class RoomStudioWindow : EditorWindow
                         string.Equals(Path.GetFullPath(Path.GetDirectoryName(Path.GetDirectoryName(path))),
                             Path.GetFullPath(RoomStudioTools.Jobs), StringComparison.OrdinalIgnoreCase))
                     {
-                        id = new DirectoryInfo(Path.GetDirectoryName(path)).Name;
-                        EditorPrefs.SetString(Selected, id);
-                        scroll = Vector2.zero;
-                        uiError = null;
-                        Reload();
-                        selected = Mathf.Max(0, job.candidates.Length - 1);
+                        TryAction(() => LoadJob(new DirectoryInfo(Path.GetDirectoryName(path)).Name));
                     }
                 }
             }
@@ -227,6 +265,13 @@ public sealed class RoomStudioWindow : EditorWindow
             }
             if (!job.verificationOnly)
             {
+                job.roomKind = RoomStudioCapabilities.DrawKind(job.roomKind);
+                var profile = AssetDatabase.LoadAssetAtPath<EchoRealmProfile>(job.echoProfile ?? "");
+                var chosenProfile = (EchoRealmProfile)EditorGUILayout.ObjectField("Echo profile (optional)",
+                    profile, typeof(EchoRealmProfile), false);
+                if (chosenProfile != profile) job.echoProfile = AssetDatabase.GetAssetPath(chosenProfile);
+                job.overrideLayerSets = EditorGUILayout.ToggleLeft("Choose starting layer sets", job.overrideLayerSets);
+                if (job.overrideLayerSets) DrawLayerSets();
                 int theme = EditorGUILayout.Popup("Surface theme", Mathf.Clamp(job.themeLevel, 0, 6),
                     new[] { "Automatic", "1  Jungle Temple", "2  Stone Castle", "3  Red Mineral Cave",
                         "4  Dark Cavern", "5  Mystic Ruins", "6  Divine Sanctuary" });
@@ -304,6 +349,29 @@ public sealed class RoomStudioWindow : EditorWindow
             EditorGUILayout.HelpBox(job.agentToolCheck, MessageType.Info);
         DrawCandidates(running);
         EditorGUILayout.EndScrollView();
+    }
+
+    private void DrawLayerSets()
+    {
+        job.layerSets ??= Array.Empty<string>();
+        for (int i = 0; i < job.layerSets.Length; i++)
+        {
+            using (new EditorGUILayout.HorizontalScope())
+            {
+                var set = AssetDatabase.LoadAssetAtPath<RoomStudioLayerSet>(job.layerSets[i] ?? "");
+                var choice = (RoomStudioLayerSet)EditorGUILayout.ObjectField("Layer set " + (i + 1), set, typeof(RoomStudioLayerSet), false);
+                if (choice != set) job.layerSets[i] = AssetDatabase.GetAssetPath(choice);
+                if (!GUILayout.Button("Remove", GUILayout.Width(65))) continue;
+                job.layerSets = job.layerSets.Where((_, index) => index != i).ToArray();
+                GUI.changed = true;
+                break;
+            }
+        }
+        if (GUILayout.Button("Add Layer Set"))
+        {
+            job.layerSets = job.layerSets.Append("").ToArray();
+            GUI.changed = true;
+        }
     }
 
     private string GenerationBlock(bool running)
@@ -431,7 +499,14 @@ public sealed class RoomStudioWindow : EditorWindow
                     BeginRevision(candidate);
             using (new EditorGUI.DisabledScope(playing))
             {
-                if (string.IsNullOrEmpty(job.sourceRoomGuid))
+                if (EchoValidationFor(definition))
+                {
+                    var isolated = AssetDatabase.LoadAssetAtPath<FloorConfig>(RoomStudioCapabilities.PoolPath(definition.RoomPrefab));
+                    EditorGUILayout.ObjectField("Isolated test pool", isolated, typeof(FloorConfig), false);
+                    if (isolated && GUILayout.Button("Select Test Pool")) Selection.activeObject = isolated;
+                    if (!string.IsNullOrEmpty(job.sourceRoomGuid)) DrawApproval(candidate, definition);
+                }
+                else if (string.IsNullOrEmpty(job.sourceRoomGuid))
                 {
                     if (!pool && job.themeLevel >= 0 && job.themeLevel <= 6)
                         pool = AssetDatabase.LoadAssetAtPath<FloorConfig>($"Assets/_Game/Levels/Level0{Mathf.Max(1, job.themeLevel)}_FloorConfig.asset");
@@ -453,6 +528,9 @@ public sealed class RoomStudioWindow : EditorWindow
             !string.IsNullOrWhiteSpace(candidate.traversal) &&
             (File.Exists(Path.Combine(Folder, candidate.version + "-traversal.txt")) ||
              File.Exists(Path.Combine(Folder, candidate.version + "-route-check.txt")))));
+
+    private static bool EchoValidationFor(RoomDefinition definition) =>
+        Shirel.EchoRealms.Validation.EchoValidation.IsEcho(definition);
 
     private void DrawApproval(Candidate candidate, RoomDefinition definition)
     {

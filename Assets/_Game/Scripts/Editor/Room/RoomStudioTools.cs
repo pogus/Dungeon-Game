@@ -2,6 +2,9 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Text.RegularExpressions;
+using Shirel.EchoRealms;
+using Shirel.EchoRealms.Geometry;
+using Shirel.EchoRealms.Validation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -37,6 +40,35 @@ internal static class RoomStudioTools
         public Piece[] pieces;
         public View[] views;
         public ActionPlan[] actions;
+        public RoomStudioKind roomKind;
+        public RoomStudioCapabilities.ValidationMode validationMode;
+        public string echoProfile, bakePlan;
+        public bool clearEchoProfile, ownsRoomLights;
+        public string[] layerSets, hideBaked;
+        public Vector3 bakeOffset;
+        public Envelope[] scatterClearance;
+        public WaterOrigin[] waterOrigins;
+        public Envelope placement, cameraVolume;
+        public EchoValidationPlan echoChecks;
+        public SurfaceBinding[] surfaces;
+    }
+
+    [Serializable] internal class WaterOrigin
+    {
+        public string mesh;
+        public Vector3 point;
+    }
+
+    [Serializable] internal class Envelope
+    {
+        public Vector3 min, max;
+        public Bounds Bounds => new((min + max) * .5f, max - min);
+    }
+
+    [Serializable] internal class SurfaceBinding
+    {
+        public string path, material;
+        public int slot;
     }
 
     [Serializable] internal class ActionPlan
@@ -110,7 +142,11 @@ internal static class RoomStudioTools
 
     internal static string CandidateFolder(string id, string version)
     {
-        if (!Regex.IsMatch(id ?? "", "^[a-f0-9]{32}$") || !Regex.IsMatch(version ?? "", "^v[0-9]{2,4}$"))
+        if (!Regex.IsMatch(version ?? "", "^v[0-9]{2,4}$"))
+            throw new ArgumentException("Invalid Studio job or candidate identifier.");
+        if (id == "echo_studio_fixture") return $"{Drafts}/EchoStudioFixture/{version}";
+        if (id == "b4_traditional_replay") return $"{Drafts}/EchoStudioFixture/Traditional/{version}";
+        if (!Regex.IsMatch(id ?? "", "^[a-f0-9]{32}$"))
             throw new ArgumentException("Invalid Studio job or candidate identifier.");
         return $"{Drafts}/{id}/{version}";
     }
@@ -172,6 +208,34 @@ internal static class RoomStudioTools
             }
             var plan = request.plan;
             var source = LoadSource(request);
+            var jobPath = Path.Combine(output, "job.json");
+            var job = File.Exists(jobPath) ? JsonUtility.FromJson<RoomStudioWindow.Job>(File.ReadAllText(jobPath)) : null;
+            var sourceAsset = source ? source.RoomPrefab : null;
+            var saved = RoomStudioAuthoring.Read(sourceAsset);
+            var selectedKind = job?.roomKind ?? RoomStudioKind.Unspecified;
+            var kind = plan.roomKind != RoomStudioKind.Unspecified ? plan.roomKind :
+                selectedKind != RoomStudioKind.Unspecified ? selectedKind : RoomStudioCapabilities.KindOf(sourceAsset);
+            if (!Enum.IsDefined(typeof(RoomStudioKind), kind)) throw new ArgumentException("Unknown room kind: " + kind);
+            var layerPaths = plan.layerSets ?? (job?.overrideLayerSets == true ? job.layerSets : null);
+            bool overrideLayers = layerPaths != null;
+            var sets = overrideLayers ? layerPaths.Where(path => !string.IsNullOrEmpty(path))
+                .Select(RoomStudioCapabilities.Load<RoomStudioLayerSet>).ToArray() :
+                saved && saved.layerSets != null ? saved.layerSets : Array.Empty<RoomStudioLayerSet>();
+            var layers = RoomStudioLayerSet.Resolve(sets);
+            var profilePath = string.IsNullOrEmpty(plan.echoProfile) ? job?.echoProfile : plan.echoProfile;
+            var existingBinding = sourceAsset ? sourceAsset.GetComponent<EchoRealmRoom>() : null;
+            var profile = string.IsNullOrEmpty(profilePath) ? (saved ? saved.profile : existingBinding?.Profile) :
+                RoomStudioCapabilities.Load<EchoRealmProfile>(profilePath);
+            profile = RoomStudioCapabilities.ResolveProfile(profile, layers);
+            if (plan.clearEchoProfile) profile = null;
+            bool autoEcho = profile || (sourceAsset && saved && plan.roomKind == RoomStudioKind.Unspecified &&
+                selectedKind == RoomStudioKind.Unspecified ? saved.echoValidation : RoomStudioCapabilities.UsesEcho(kind));
+            bool echo = plan.validationMode switch
+            {
+                RoomStudioCapabilities.ValidationMode.Architectural => false,
+                RoomStudioCapabilities.ValidationMode.Echo => true,
+                _ => autoEcho
+            };
             bool resize = source && !string.IsNullOrWhiteSpace(plan.resizeInstruction) &&
                 (request.brief ?? "").Contains(plan.resizeInstruction, StringComparison.OrdinalIgnoreCase);
             if (resize && !(plan.width >= 5 && plan.width <= 160 && plan.depth >= 5 && plan.depth <= 160 &&
@@ -206,7 +270,18 @@ internal static class RoomStudioTools
             var serialized = new SerializedObject(room);
             serialized.FindProperty("roomName").stringValue = plan.title;
             if (resize) SetSize(serialized, plan.width, plan.depth, plan.height);
+            var inheritedEnvelope = room.TryGetPlacementFootprint(out var authored) && !resize ? authored :
+                RoomStudioCapabilities.DefaultEnvelope(resize ? plan.width : room.RoomWidth,
+                    resize ? plan.depth : room.RoomDepth, resize ? plan.height : room.RoomHeight);
+            var envelope = plan.placement?.Bounds ?? inheritedEnvelope;
+            if (echo) RoomStudioCapabilities.SetEnvelope(serialized, envelope);
+            if (!echo && existingBinding) serialized.FindProperty("usePlacementFootprint").boolValue = false;
             serialized.ApplyModifiedPropertiesWithoutUndo();
+            var checks = plan.echoChecks ?? (sourceAsset ? EchoValidationPlan.Read(AssetDatabase.GetAssetPath(sourceAsset)) : null);
+            var bakeSource = string.IsNullOrEmpty(plan.bakePlan) ? null : RoomStudioCapabilities.Load<EchoBakePlan>(plan.bakePlan);
+            var bakePlan = RoomStudioCapabilities.ComposeBake(bakeSource,
+                !source || overrideLayers || bakeSource ? layers : Array.Empty<RoomStudioLayerSet.Layer>(), folder);
+            var baked = RoomStudioCapabilities.Bake(bakePlan, folder);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             var root = PrefabUtility.LoadPrefabContents(prefab);
             try
@@ -252,10 +327,40 @@ internal static class RoomStudioTools
                 InstallActions(plan.actions, props);
                 var theme = ThemeForLevel(request.themeLevel == 0 && !source ? 1 : request.themeLevel);
                 if (theme) theme.Apply(root);
-                PrefabUtility.SaveAsPrefabAsset(root, prefab, out bool saved);
-                if (!saved) throw new IOException("Could not save candidate prefab.");
+                if (!source && !echo && request.themeLevel == 0)
+                    RestorePriorMaterials(root, plan, job);
+                RoomStudioCapabilities.InstallBake(root, baked, plan.bakeOffset, plan.hideBaked,
+                    plan.waterOrigins, plan.scatterClearance);
+                if (!source || overrideLayers) RoomStudioCapabilities.InstallLayers(root, layers);
+                foreach (var surface in plan.surfaces ?? Array.Empty<SurfaceBinding>())
+                    RoomSurfaceTheme.ApplyBoundSurface(root, surface.path, surface.slot,
+                        RoomStudioCapabilities.Load<Material>(surface.material));
+                if (echo || existingBinding)
+                {
+                    var inheritedVolume = existingBinding ?
+                        new SerializedObject(existingBinding).FindProperty("cameraVolume").boundsValue : envelope;
+                    profile = RoomStudioCapabilities.Bind(root, echo ? profile : null, echo,
+                        plan.cameraVolume?.Bounds ?? inheritedVolume, plan.ownsRoomLights ? true : null, folder);
+                }
+                PrefabUtility.SaveAsPrefabAsset(root, prefab, out bool prefabSaved);
+                if (!prefabSaved) throw new IOException("Could not save candidate prefab.");
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
+            RoomStudioCapabilities.Save(kind, sets, profile, echo, prefab);
+            if (echo)
+            {
+                checks ??= new EchoValidationPlan();
+                if (baked)
+                {
+                    if (string.IsNullOrEmpty(checks.ground)) checks.ground = "BakedTerrain/Ground tiles";
+                    checks.bakePlan = AssetDatabase.GetAssetPath(bakePlan);
+                    checks.bakeManifest = folder + "/Bake/manifest.json";
+                }
+                string path = Path.ChangeExtension(prefab, ".echo-validation.json");
+                AtomicWrite(path, JsonUtility.ToJson(checks, true));
+                AssetDatabase.ImportAsset(path);
+                AssetDatabase.CreateAsset(RoomStudioCapabilities.MakePool(room), RoomStudioCapabilities.PoolPath(room.RoomPrefab));
+            }
             AssetDatabase.SaveAssetIfDirty(room);
             var created = new Reply { prefab = prefab, definition = definition,
                 message = "RoomCreatorWindow.CreateRoomAsset saved the candidate." };
@@ -279,7 +384,7 @@ internal static class RoomStudioTools
                 EditorApplication.update += StartRoute;
                 return new Reply { message = "Studio player route test queued." };
             case "capture":
-                return new Reply { renders = Capture(def.RoomPrefab, request.plan.views, output, request.version, false) };
+                return new Reply { renders = Capture(def.RoomPrefab, request.plan?.views, output, request.version, false) };
             case "validate":
                 return Validate(def, Path.Combine(output, request.version + "-checks"));
             default: throw new ArgumentException("Unknown Unity operation " + request.op);
@@ -289,6 +394,29 @@ internal static class RoomStudioTools
         {
             EditorApplication.update -= StartRoute;
             StudioRouteCheck.BeginFromJob(id, request.version);
+        }
+    }
+
+    private static void RestorePriorMaterials(GameObject room, Plan plan, RoomStudioWindow.Job job)
+    {
+        var prior = job?.candidates?.FirstOrDefault(candidate => candidate.version == job.baseVersion);
+        if (prior == null || string.IsNullOrEmpty(prior.prefab) || !File.Exists(prior.planPath)) return;
+        var previous = AssetDatabase.LoadAssetAtPath<GameObject>(prior.prefab);
+        if (!previous || EchoValidation.IsEcho(previous)) return;
+        var oldPlan = JsonUtility.FromJson<Plan>(File.ReadAllText(prior.planPath));
+        var unchanged = (oldPlan.pieces ?? Array.Empty<Piece>()).Where(old => (plan.pieces ?? Array.Empty<Piece>())
+            .Any(next => old.name == next.name && old.kind == next.kind && old.asset == next.asset &&
+                old.material == next.material && old.glyph == next.glyph)).Select(old => old.name).ToHashSet();
+        foreach (var renderer in room.GetComponentsInChildren<Renderer>(true))
+        {
+            string path = AnimationUtility.CalculateTransformPath(renderer.transform, room.transform);
+            if (path.StartsWith("Studio Design/", StringComparison.Ordinal) && !path.Split('/').Any(unchanged.Contains))
+                continue;
+            var old = previous.transform.Find(path);
+            if (old && old.TryGetComponent<Renderer>(out var priorRenderer) &&
+                renderer.GetType() == priorRenderer.GetType() &&
+                renderer.sharedMaterials.Length == priorRenderer.sharedMaterials.Length)
+                renderer.sharedMaterials = priorRenderer.sharedMaterials;
         }
     }
 
@@ -395,6 +523,10 @@ internal static class RoomStudioTools
         var serialized = new SerializedObject(target);
         serialized.FindProperty("roomPrefab").objectReferenceValue = revision.RoomPrefab;
         SetSize(serialized, revision.RoomWidth, revision.RoomDepth, revision.RoomHeight);
+        if (revision.TryGetPlacementFootprint(out var envelope))
+            RoomStudioCapabilities.SetEnvelope(serialized, envelope);
+        else if (target.TryGetPlacementFootprint(out _))
+            serialized.FindProperty("usePlacementFootprint").boolValue = false;
         serialized.ApplyModifiedProperties();
         AssetDatabase.SaveAssetIfDirty(target);
         return backup;
@@ -513,6 +645,8 @@ internal static class RoomStudioTools
             utility.lights[1].transform.rotation = Quaternion.Euler(RoomViewFill);
             utility.lights[0].intensity = previewAsset ? 1.4f : .55f;
             utility.lights[1].intensity = .32f;
+            if (instance.TryGetComponent<EchoRealmRoom>(out var echo) && echo.OwnsRoomLights)
+                foreach (var light in utility.lights) light.intensity = 0;
             // Optional per-caller lighting/backdrop (e.g. a dark enclosed-room look); defaults above stay unchanged.
             setup?.Invoke(utility, instance);
 
@@ -527,6 +661,7 @@ internal static class RoomStudioTools
                 foreach (var eye in eyes)
                 {
                     camera.transform.SetPositionAndRotation(eye, Quaternion.LookRotation(view.target - eye));
+                    RoomStudioCapabilities.ApplyPreviewSky(camera, instance, eye);
                     utility.BeginStaticPreview(new Rect(0, 0, width, height));
                     if (theme) utility.Render(true);
                     utility.Render(true);
@@ -616,20 +751,11 @@ internal static class RoomStudioTools
         }
         finally { PrefabUtility.UnloadPrefabContents(root); }
 
-        var config = ScriptableObject.CreateInstance<FloorConfig>();
+        bool echo = EchoValidation.IsEcho(definition);
+        var savedPool = echo ? AssetDatabase.LoadAssetAtPath<FloorConfig>(RoomStudioCapabilities.PoolPath(definition.RoomPrefab)) : null;
+        var config = savedPool ? savedPool : RoomStudioCapabilities.MakePool(definition);
         try
         {
-            var existing = AssetDatabase.LoadAssetAtPath<FloorConfig>("Assets/_Game/Levels/Level01_FloorConfig.asset");
-            if (!existing) throw new IOException("Level01 floor configuration is missing.");
-            EditorUtility.CopySerialized(existing, config);
-            var settings = new SerializedObject(config);
-            var pool = settings.FindProperty("roomPool");
-            pool.arraySize = 1;
-            pool.GetArrayElementAtIndex(0).objectReferenceValue = definition;
-            settings.FindProperty("mainPathLength").intValue = 1;
-            settings.FindProperty("branchChance").floatValue = 0;
-            settings.FindProperty("overlapMargin").floatValue = 0;
-            settings.ApplyModifiedPropertiesWithoutUndo();
             var summary = WorldGenAuditV9.RunConfigs(new[] { config }, "studio", 3, output);
             var rows = File.ReadAllLines(Path.Combine(output, "floors_studio.csv")).Skip(1)
                 .Select(row => row.Split(',')).ToArray();
@@ -637,14 +763,31 @@ internal static class RoomStudioTools
             bool pass = problems.Length == 0 && sockets > 0 && coverage == 3 &&
                 rows.All(row => row[4] == "True" && row[5] == "True" &&
                     row[6] == "0" && row[7] == "0" && row[11] == "0" && row[12] == "0");
+            if (echo)
+            {
+                var generated = File.ReadAllLines(Path.Combine(output, "echo_studio.csv")).Skip(1).ToArray();
+                pass &= generated.Length > 0 && generated.All(row => row.Split(',')[4] == "PASS");
+                var checks = EchoValidation.WithRoom(definition, room =>
+                    EchoValidation.Terrain(room).Concat(EchoValidation.Dressing(room))
+                        .Append(RoomStudioCapabilities.SealedSkyline(room, Path.Combine(output, "echo-mask")))
+                        .Append(EchoValidation.CameraPath(room)).ToList());
+                var plan = EchoValidationPlan.Read(AssetDatabase.GetAssetPath(definition.RoomPrefab));
+                if (!string.IsNullOrEmpty(plan?.bakePlan)) checks.Add(EchoValidation.BakeHash(plan));
+                EchoValidation.WriteChecks(Path.Combine(output, "echo-candidate.csv"), checks);
+                pass &= checks.All(check => check.status == "PASS");
+                summary += "\n" + string.Join("\n", checks.Select(check => $"{check.status} {check.check}: {check.detail}"));
+            }
             return new Reply { passed = pass, technical = $"Sockets: {sockets}. {string.Join("\n", problems)}\n" +
                 $"Candidate present in {coverage}/3 audited floors.\n{summary}\nPlayer traversal: use Play Test to record observations." };
         }
-        finally { Object.DestroyImmediate(config); }
+        finally { if (!savedPool) Object.DestroyImmediate(config); }
     }
 
     internal static void AddToPool(RoomDefinition definition, FloorConfig config)
     {
+        if (EchoValidation.IsEcho(definition) &&
+            AssetDatabase.GetAssetPath(config) != RoomStudioCapabilities.PoolPath(definition.RoomPrefab))
+            throw new InvalidOperationException("Use the candidate's isolated Studio test pool for an Echo room.");
         var so = new SerializedObject(config);
         var pool = so.FindProperty("roomPool");
         for (int i = 0; i < pool.arraySize; i++)

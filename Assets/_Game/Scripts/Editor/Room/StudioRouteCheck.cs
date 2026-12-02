@@ -4,6 +4,9 @@ using System.Linq;
 using System.Text;
 using UnityEditor;
 using UnityEngine;
+using System.Collections.Generic;
+using Shirel.EchoRealms;
+using Shirel.EchoRealms.Validation;
 
 [InitializeOnLoad]
 internal static class StudioRouteCheck
@@ -50,8 +53,24 @@ internal static class StudioRouteCheck
             : route.definition;
         var definition = AssetDatabase.LoadAssetAtPath<RoomDefinition>(path);
         if (!definition) throw new IOException("Room for the route check is missing: " + path);
+        if (EchoValidation.IsEcho(definition))
+            PrepareEcho(definition, Path.Combine(RoomStudioTools.Jobs, route.job, route.version + "-echo"));
         SessionState.SetBool(Pending, true);
         RoomStudioPlayTest.Start(definition, route.job, route.version, route.startFromNorth);
+    }
+
+    internal static void PrepareEcho(RoomDefinition definition, string output)
+    {
+        Directory.CreateDirectory(Path.GetDirectoryName(output));
+        var checks = EchoValidation.WithRoom(definition, room =>
+            new[] { EchoValidation.Skyline(room, output + "-mask"), EchoValidation.CameraPath(room) });
+        EchoValidation.WriteChecks(output + "-edit.csv", checks);
+    }
+
+    internal static void ArmExistingScene(string routeJson)
+    {
+        File.WriteAllText(ControlPath, routeJson);
+        SessionState.SetBool(Pending, true);
     }
 
     internal static void BeginFromJob(string job, string version)
@@ -95,6 +114,17 @@ internal static class StudioRouteCheck
         Transform pressFace = null;
         Vector3 restPosition = default;
         var motor = walker.GetComponentInChildren<TraversalMotor>();
+        var echo = UnityEngine.Object.FindAnyObjectByType<EchoRealmRoom>();
+        if (echo && !echo.Profile) echo = null;
+        if (echo && !camera.TryGetComponent<EchoCameraLook>(out _)) camera.gameObject.AddComponent<EchoCameraLook>();
+        var presentation = new List<EchoCheck>();
+        EchoValidation.InteractionWatch interaction = null;
+        var cameraTimer = new System.Diagnostics.Stopwatch();
+        int cameraSamples = 0, lastCameraFrame = -1;
+        Component cameraBlock = null;
+        var echoVisuals = echo ? EchoValidation.CameraVisuals(echo.transform) : null;
+        Vector3 blockedEye = default;
+        string prefix = Path.Combine(output, route.version + "-echo");
         string traversalSeen = "";
         bool hangJumped = false;
         double hangSince = -1;
@@ -109,6 +139,18 @@ internal static class StudioRouteCheck
             PlayerController.TestJumpPressed = false;
             PlayerController.TestJumpHeld = false;
             Application.runInBackground = background;
+            if (echo)
+            {
+                if (interaction != null) presentation.Add(interaction.Write());
+                presentation.Add(new EchoCheck { check = "play_route_camera_clipping",
+                    status = !cameraBlock && cameraSamples > 0 ? "PASS" : "FAIL",
+                    detail = cameraBlock ? "First camera obstruction: " + cameraBlock.name : "No camera obstructions.",
+                    point = blockedEye, samples = cameraSamples, milliseconds = cameraTimer.Elapsed.TotalMilliseconds });
+                EchoValidation.WriteChecks(prefix + "-play.csv", presentation);
+                if (outcome.StartsWith("PASS") && (presentation.Any(check => check.status != "PASS") ||
+                    File.Exists(prefix + "-edit.csv") && File.ReadLines(prefix + "-edit.csv").Skip(1).Any(row => row.Contains(",FAIL,"))))
+                    outcome = "FAIL Echo presentation. See the Edit and Play check tables.";
+            }
             results.AppendLine(outcome);
             File.WriteAllText(Path.Combine(output, route.version + "-route-check.txt"), results.ToString());
             EditorApplication.ExitPlaymode();
@@ -119,6 +161,16 @@ internal static class StudioRouteCheck
             try
             {
                 if (!EditorApplication.isPlaying || !walker) { Finish("FAIL missing Studio player."); return; }
+                if (echo && Time.frameCount != lastCameraFrame)
+                {
+                    lastCameraFrame = Time.frameCount;
+                    cameraTimer.Start();
+                    var hit = EchoValidation.CameraObstruction(camera, echo.transform, echoVisuals);
+                    cameraTimer.Stop();
+                    cameraSamples++;
+                    if (hit && !cameraBlock) { cameraBlock = hit; blockedEye = camera.transform.position; }
+                }
+                interaction?.Poll();
                 double now = EditorApplication.timeSinceStartup;
                 if (now > lastAdvance + 22)
                 {
@@ -224,6 +276,7 @@ internal static class StudioRouteCheck
                             pressFace = faces.GetArrayElementAtIndex(0).objectReferenceValue as Transform;
                             if (pressFace) restPosition = pressFace.localPosition;
                         }
+                        if (echo) interaction = new EchoValidation.InteractionWatch(camera, walker.transform, prefix + "-stop-" + index);
                         interactor.Current.Interact();
                         if (action.Resolved != stop.shouldResolve) { Finish("FAIL unexpected state for " + stop.invoke); return; }
                         if (!string.IsNullOrEmpty(stop.expect) && !action.Prompt.Contains(stop.expect))
@@ -251,6 +304,12 @@ internal static class StudioRouteCheck
                         { Finish("FAIL rune did not return: " + stop.invoke); return; }
                         pressFace = null;
                     }
+                }
+                if (interaction != null)
+                {
+                    if (!interaction.Finished) return;
+                    presentation.Add(interaction.Write());
+                    interaction = null;
                 }
                 if (!string.IsNullOrEmpty(stop.capture)) Capture(camera, output, route.version, index, stop.capture);
                 results.AppendLine($"Stop {index} at {walker.transform.position:F2}" + (traversalSeen != "" ? " traversal " + traversalSeen : ""));

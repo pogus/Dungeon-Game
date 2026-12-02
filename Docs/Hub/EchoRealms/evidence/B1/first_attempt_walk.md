@@ -1,0 +1,2 @@
+System.InvalidOperationException: Walk stage 2 stalled at (-1.17, 0.08, 5.62) (target (-3.20, 0.00, 5.70)).
+  at EchoPlayEvidence.Tick () [0x0008b] in C:\Users\pontu\Desktop\GameDev_repo\Dungeon-Game\Assets\_Game\Scripts\Editor\EchoRealms\Isolation\EchoPlayEvidence.cs:175 

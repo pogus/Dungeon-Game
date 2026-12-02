@@ -473,6 +473,8 @@ public static class GraphGenerator
     /// </summary>
     public static Bounds LocalFootprint(RoomDefinition room)
     {
+        // Authored bounds are definition data. Two definitions may share one prefab with different footprints.
+        if (room.TryGetPlacementFootprint(out Bounds authored)) return authored;
         GameObject prefab = room.RoomPrefab;
         if (prefab != null && footprintCache.TryGetValue(prefab, out Bounds cached)) return cached;
         Bounds b = new Bounds(new Vector3(0f, room.RoomHeight / 2f, 0f), new Vector3(room.RoomWidth, room.RoomHeight, room.RoomDepth));

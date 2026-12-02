@@ -7,6 +7,7 @@ using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using Shirel.EchoRealms.Validation;
 
 /// <summary>Room-local sampled capsule search. Does not certify climbing or multiplayer traversal.</summary>
 public static class UnresolvedRouteCheck
@@ -63,11 +64,13 @@ public static class UnresolvedRouteCheck
             return r != null && r.schema == 1 && r.status == "PASS" && r.prefab == prefab &&
                 r.dependencyHash == AssetDatabase.GetAssetDependencyHash(prefab).ToString() &&
                 r.playerHash == AssetDatabase.GetAssetDependencyHash(Player).ToString() &&
-                r.checkerHash == Hash(Script) && r.intentHash == Hash(r.intentPath) && r.jumpHash == Hash(StudioJumpMeasurement.Output);
+                r.checkerHash == CheckerHash(prefab) && r.intentHash == Hash(r.intentPath) && r.jumpHash == Hash(StudioJumpMeasurement.Output);
         }
         catch { return false; }
     }
     static string Hash(string path) => !string.IsNullOrEmpty(path) && File.Exists(path) ? Hash128.Compute(File.ReadAllText(path)).ToString() : "";
+    static string CheckerHash(string prefab) => Hash(Script) +
+        (EchoValidation.IsEcho(AssetDatabase.LoadAssetAtPath<GameObject>(prefab)) ? EchoValidation.Revision(prefab) : "");
     [Serializable] public class AuditEntry { public string definition, intent, output; }
     [Serializable] public class AuditManifest { public AuditEntry[] entries; }
     [MenuItem("Tools/Reliquary/Rooms/Unresolved Route Check All Story Rooms")]
@@ -111,7 +114,7 @@ public static class UnresolvedRouteCheck
         var report = new Report { prefab = AssetDatabase.GetAssetPath(definition.RoomPrefab), utc = DateTime.UtcNow.ToString("o"), intentPath = intentPath };
         report.dependencyHash = AssetDatabase.GetAssetDependencyHash(report.prefab).ToString();
         report.playerHash = AssetDatabase.GetAssetDependencyHash(Player).ToString();
-        report.checkerHash = Hash(Script); report.intentHash = Hash(intentPath); report.jumpHash = Hash(StudioJumpMeasurement.Output);
+        report.checkerHash = CheckerHash(report.prefab); report.intentHash = Hash(intentPath); report.jumpHash = Hash(StudioJumpMeasurement.Output);
         var intent = File.Exists(intentPath) ? JsonUtility.FromJson<Intent>(File.ReadAllText(intentPath)) : new Intent();
         var jump = File.Exists(StudioJumpMeasurement.Output) ? JsonUtility.FromJson<StudioJumpMeasurement.Measurement>(File.ReadAllText(StudioJumpMeasurement.Output)) : null;
         if (jump == null || jump.playerHash != report.playerHash || jump.reach <= 0)
@@ -119,6 +122,9 @@ public static class UnresolvedRouteCheck
             report.status = "UNKNOWN"; report.findings.Add("Missing or stale PLAYER_master run-jump measurement.");
             return Save(report, output);
         }
+        bool echo = EchoValidation.IsEcho(definition);
+        var plan = echo ? EchoValidationPlan.Read(report.prefab) : null;
+        var bake = echo ? EchoValidation.BakeHash(plan) : null;
         report.jumpReach = jump.reach; report.jumpApex = jump.apex;
         var active = SceneManager.GetActiveScene();
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
@@ -129,6 +135,9 @@ public static class UnresolvedRouteCheck
             // Socket preview doors are suppressed by the generator; internal gates remain active.
             var sockets = room.GetComponentsInChildren<ConnectionSocket>();
             foreach (var socket in sockets) { var door = socket.transform.Find("Door"); if (door) door.gameObject.SetActive(false); }
+            var echoChecks = echo ? EchoValidation.Terrain(
+                EchoValidation.Context(room, definition, plan)).Append(bake).ToList() : null;
+            var routeTimer = echo ? System.Diagnostics.Stopwatch.StartNew() : null;
             var actions = room.GetComponentsInChildren<TempleRoomAction>();
             report.correctControls = actions.Count(a => !new SerializedObject(a).FindProperty("incorrectChoice").boolValue);
             report.incorrectControls = actions.Length - report.correctControls;
@@ -257,6 +266,16 @@ public static class UnresolvedRouteCheck
             if (report.routes.Any(r => r.bypass)) report.findings.Add("FAIL required payoff reachable with every action unresolved.");
             if (intent.role == "required" && !targets.Any(t => t.role == "required"))
             { fail = true; report.findings.Add("Required interaction has no declared protected payoff."); }
+            if (echo)
+            {
+                echoChecks.Add(new EchoCheck { check = "unresolved_route_bypass", status = fail ? "FAIL" : "PASS",
+                    milliseconds = routeTimer.Elapsed.TotalMilliseconds, samples = report.routes.Count,
+                    detail = $"{report.routes.Count(r => r.bypass)} bypasses in {report.routes.Count} route pairs." });
+                EchoValidation.WriteChecks(Path.ChangeExtension(output, ".echo.csv"), echoChecks);
+                foreach (var check in echoChecks)
+                    report.findings.Add(FormattableString.Invariant($"{check.status} {check.check} ({check.milliseconds:F2} ms): {check.detail}"));
+                fail |= echoChecks.Any(c => c.status == "FAIL");
+            }
             report.status = fail ? "FAIL" : intent.role == "unknown" ? "UNKNOWN" : "PASS";
             report.findings.Add("Sampled search: 0.30 m lattice; full 1.8 x 0.3 capsule, 0.35 m steps; supported walk segments at <=0.10 m, measured jump arcs. Climb risks are listed, not simulated. Negative reachability is limited by sampling; real traversal is separate.");
         }

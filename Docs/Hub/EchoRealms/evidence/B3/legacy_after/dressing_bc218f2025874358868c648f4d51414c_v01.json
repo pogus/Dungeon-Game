@@ -1,0 +1,67 @@
+{
+    "schema": 1,
+    "status": "PASS",
+    "prefab": "Assets/_Game/Rooms/StudioDrafts/bc218f2025874358868c648f4d51414c/v01/Studio_Room.prefab",
+    "dependencyHash": "a1c4b0c1edd9f62d902969967e38a719",
+    "checkerHash": "79f3dbf3b1864b81962c7b591e448327",
+    "intentPath": "Library/RoomStudio/bc218f2025874358868c648f4d51414c/v01-route-intent.json",
+    "utc": "2026-12-01T02:17:34.2810891Z",
+    "renderers": 315,
+    "props": 238,
+    "floating": 0,
+    "overlaps": 0,
+    "doors": 0,
+    "stairs": 2,
+    "actions": 2,
+    "findings": [
+        {
+            "check": "stair",
+            "severity": "PASS",
+            "a": "stair Studio Design/Theme Floor E2 step",
+            "b": "a platform (top 1.2 m) that leads on to an action/socket/payoff",
+            "detail": "top landing (0.9 m up) reaches a platform (top 1.2 m) that leads on to an action/socket/payoff",
+            "position": {
+                "x": 4.100000381469727,
+                "y": 0.900390625,
+                "z": 2.0
+            }
+        },
+        {
+            "check": "stair",
+            "severity": "PASS",
+            "a": "stair Studio Design/Theme Floor alcove stair",
+            "b": "target Urn alcove payoff",
+            "detail": "top landing (3.6 m up) reaches target Urn alcove payoff",
+            "position": {
+                "x": 6.675000190734863,
+                "y": 3.599609375,
+                "z": 8.887499809265137
+            }
+        },
+        {
+            "check": "action",
+            "severity": "PASS",
+            "a": "Studio Design/Touch the gold band",
+            "b": "",
+            "detail": "Touch the gold band motion moves 2.81 m by 0.5 s; Alcove lamp light on; Urn grille bar 0 in line of sight",
+            "position": {
+                "x": 6.119999885559082,
+                "y": 2.326171875,
+                "z": -4.235199928283691
+            }
+        },
+        {
+            "check": "action",
+            "severity": "PASS",
+            "a": "Studio Design/Lift the urn lid",
+            "b": "",
+            "detail": "Lift the urn lid motion moves 0.61 m by 0.5 s; Kept face fades in; Kept face tablet fades in; Kept face light light on",
+            "position": {
+                "x": 5.699999809265137,
+                "y": 4.900390625,
+                "z": 11.950000762939453
+            }
+        }
+    ],
+    "notes": []
+}

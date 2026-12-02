@@ -2,6 +2,8 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Text;
+using System.Linq;
+using Shirel.EchoRealms.Validation;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
@@ -62,6 +64,7 @@ public static class WorldGenAuditV9
         var rows = new StringBuilder();
         rows.AppendLine("level,seed,rooms,edges,hasEnd,reachable,overlapsConnected,overlapsOther,maxDepth,socketsUsed,socketsSealed,badSockets,wallHoles,upperUsed,upperSealed,upperRequired,detail");
         var kinds = new Dictionary<string, int>();
+        var echoRows = new List<string>();
         int floors = 0, overlapC = 0, overlapO = 0, floorsWithOverlap = 0, bad = 0, holes = 0, noEnd = 0, unreachable = 0;
         int upperUsed = 0, upperSealed = 0, upperRequired = 0, floorsUpperUsed = 0;
         float maxDepth = 0f;
@@ -77,6 +80,8 @@ public static class WorldGenAuditV9
                     fm.GenerateFloor(configs[li], seed);
                     Physics.SyncTransforms();
                     var r = AuditFloor(fm, kinds);
+                    foreach (var (node, check) in r.echoChecks)
+                        echoRows.Add($"{li + 1},{seed},{node},{EchoValidation.Csv(check)}");
                     floors++;
                     overlapC += r.overlapC; overlapO += r.overlapO;
                     if (r.overlapC + r.overlapO > 0) floorsWithOverlap++;
@@ -120,6 +125,9 @@ public static class WorldGenAuditV9
         Directory.CreateDirectory(reportDir);
         File.WriteAllText(reportDir + "/floors_" + tag + ".csv", rows.ToString());
         File.WriteAllText(reportDir + "/summary_" + tag + ".csv", sum.ToString());
+        if (echoRows.Count > 0)
+            File.WriteAllLines(reportDir + "/echo_" + tag + ".csv",
+                new[] { "level,seed,node," + EchoValidation.CsvHeader }.Concat(echoRows));
         return $"floors {floors}, with overlap {floorsWithOverlap}, overlap pairs connected {overlapC} other {overlapO}, max depth {F(maxDepth)} m, " +
                $"bad sockets {bad}, wall holes {holes}, no end {noEnd}, unreachable {unreachable}, " +
                $"upper used {upperUsed} sealed {upperSealed} (floors using one {floorsUpperUsed}), main path needs upper {upperRequired} -> {reportDir}/summary_{tag}.csv";
@@ -131,6 +139,7 @@ public static class WorldGenAuditV9
         public bool hasEnd, reachable, reachableWithoutUpper;
         public float maxDepth;
         public string detail = "";
+        public readonly List<(int node, EchoCheck check)> echoChecks = new();
     }
 
     static string Kind(string n)
@@ -197,6 +206,7 @@ public static class WorldGenAuditV9
         }
 
         var connected = new Dictionary<long, bool>();
+        var echoNodes = new HashSet<int>(g.Nodes.Where(n => EchoValidation.IsEcho(n.Room)).Select(n => n.Id));
         foreach (var e in g.Edges) { connected[Key(e.SourceNodeId, e.TargetNodeId)] = true; connected[Key(e.TargetNodeId, e.SourceNodeId)] = true; }
 
         // Overlap between rooms.
@@ -205,6 +215,22 @@ public static class WorldGenAuditV9
             for (int b = a + 1; b < ids.Count; b++)
             {
                 bool conn = connected.ContainsKey(Key(ids[a], ids[b]));
+                if (echoNodes.Contains(ids[a]) || echoNodes.Contains(ids[b]))
+                {
+                    var first = g.Nodes[ids[a]];
+                    var second = g.Nodes[ids[b]];
+                    Bounds ea = EchoValidation.PlacementWorldBounds(first.Room, first.WorldPosition, first.WorldRotation);
+                    Bounds eb = EchoValidation.PlacementWorldBounds(second.Room, second.WorldPosition, second.WorldRotation);
+                    Vector3 penetration = Vector3.Min(ea.max, eb.max) - Vector3.Max(ea.min, eb.min);
+                    float depth = Mathf.Min(penetration.x, penetration.y, penetration.z);
+                    if (depth > .001f)
+                    {
+                        if (conn) res.overlapC++; else res.overlapO++;
+                        res.maxDepth = Mathf.Max(res.maxDepth, depth);
+                        res.detail += $"placement envelopes {first.Room.name}/{second.Room.name} overlap by {F(depth)} m; ";
+                    }
+                    continue;
+                }
                 foreach (var ra in rendsByNode[ids[a]])
                     foreach (var rb in rendsByNode[ids[b]])
                     {
@@ -269,6 +295,29 @@ public static class WorldGenAuditV9
         foreach (var node in g.Nodes)
         {
             if (!roomGo.TryGetValue(node.Id, out var room)) continue;
+            if (echoNodes.Contains(node.Id))
+            {
+                var seals = Enumerable.Range(0, node.Sockets.Length)
+                    .Select(i => container.Find($"SealedDoor_{node.Id}_{i}"))
+                    .Where(seal => seal).SelectMany(seal => seal.GetComponentsInChildren<Collider>());
+                var plan = EchoValidationPlan.Read(AssetDatabase.GetAssetPath(node.Room.RoomPrefab));
+                var context = EchoValidation.Context(room.gameObject, node.Room, plan);
+                var socket = EchoValidation.SocketsCheck(context);
+                var bounds = EchoValidation.BoundsCheck(context);
+                var sealedContext = EchoValidation.Context(room.gameObject, node.Room, plan, seals);
+                var containment = EchoValidation.Containment(sealedContext, sk => Enumerable.Range(0, node.Sockets.Length)
+                    .Any(i => partner.ContainsKey(Key(node.Id, i)) &&
+                        (sk.WorldPosition - node.GetSocketWorldPosition(i)).sqrMagnitude <= .0001f));
+                foreach (var check in new[] { socket, bounds, containment })
+                {
+                    res.echoChecks.Add((node.Id, check));
+                    if (check.status == "FAIL" && res.detail.Length < 600)
+                        res.detail += $"Echo node {node.Id} {check.check}: {check.detail}; ";
+                }
+                if (socket.status == "FAIL") res.badSockets++;
+                if (bounds.status == "FAIL" || containment.status == "FAIL") res.wallHoles++;
+                continue;
+            }
             var floor = room.Find("Floor");
             if (floor == null) continue;
             Vector3 half = new Vector3(Mathf.Abs(floor.localScale.x), 0f, Mathf.Abs(floor.localScale.z)) * 0.5f;

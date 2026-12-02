@@ -1,0 +1,6 @@
+check,status,detail
+baseline_git,PASS,ff2d0a9
+changes_outside_B4_file_ownership,PASS,0 paths added to the initial Git status outside B4
+shipped_scenes_live_pools_catalog_build_profiles,PASS,Compared initial and final workspace status against the B4 paths
+agent_skill_source_write,FAIL,Workspace marks .agents read-only. Proposed patch passes git apply --check.
+external_handoff,FAIL,Home handoff directory is outside session writable roots. REPORT.md is the handoff.

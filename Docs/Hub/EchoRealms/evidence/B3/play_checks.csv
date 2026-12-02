@@ -1,0 +1,5 @@
+control,expected,check,status,milliseconds,samples,local_x,local_y,local_z,detail
+room_local_light,PASS,two_room_lighting_isolation,PASS,151.958,4,0.000,0.000,0.000,"A changed pixels=92627, B spill=0, AB/BA differing pixels=0."
+light_spills_to_second_room,FAIL,two_room_lighting_isolation,FAIL,175.806,4,0.000,0.000,0.000,"1/4 violations. B changed in 88372 pixels under A's profile and light change."
+gate_responds,PASS,interaction_visible_response,PASS,1094.072,53,0.000,0.000,0.000,"First visible change 0.019 s (min 36 pixels at >10/255 RGB change); max mean frame luma delta 0.421/255."
+indicator_after_point_four_seconds,FAIL,interaction_visible_response,FAIL,1073.455,56,0.000,0.000,0.000,"First visible change 0.739 s (min 36 pixels at >10/255 RGB change); max mean frame luma delta 0.064/255."

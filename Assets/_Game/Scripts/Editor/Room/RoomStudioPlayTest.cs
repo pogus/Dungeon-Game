@@ -55,8 +55,16 @@ internal static class RoomStudioPlayTest
             RenderSettings.ambientMode = AmbientMode.Flat;
             RenderSettings.ambientLight = RoomStudioTools.RoomViewAmbient;
             RenderSettings.fog = false;
-            AddFill("Studio key", RoomStudioTools.RoomViewKey, .55f);
-            AddFill("Studio fill", RoomStudioTools.RoomViewFill, .32f);
+            if (room.TryGetComponent<Shirel.EchoRealms.EchoRealmRoom>(out var echo) && echo.Profile)
+            {
+                camera.AddComponent<Shirel.EchoRealms.EchoCameraLook>();
+                if (echo.Profile.CameraSky) eye.clearFlags = CameraClearFlags.Skybox;
+            }
+            if (!echo || !echo.OwnsRoomLights)
+            {
+                AddFill("Studio key", RoomStudioTools.RoomViewKey, .55f);
+                AddFill("Studio fill", RoomStudioTools.RoomViewFill, .32f);
+            }
             SceneSetup?.Invoke(room);
             if (!EditorSceneManager.SaveScene(scene, path))
                 throw new InvalidOperationException("Could not save isolated play test.");

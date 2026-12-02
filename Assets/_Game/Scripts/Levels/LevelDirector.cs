@@ -201,6 +201,7 @@ public class LevelDirector : MonoBehaviour
         foreach (Transform room in rooms)
         {
             if (!room.name.StartsWith("Room_")) continue;
+            if (room.TryGetComponent<Shirel.EchoRealms.EchoRealmRoom>(out var echo) && echo.OwnsRoomLights) continue;
             var l = new GameObject("RoomLight").AddComponent<Light>();
             l.transform.SetParent(extras, false);
             l.transform.position = room.position + Vector3.up * 4.2f;

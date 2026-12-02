@@ -1,0 +1,86 @@
+{
+    "job": "b3_echo_fixture",
+    "version": "v01",
+    "stops": [
+        {
+            "point": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -7.400000095367432
+            },
+            "invoke": "",
+            "capture": "south-approach",
+            "shouldResolve": true
+        },
+        {
+            "point": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.44999998807907104
+            },
+            "invoke": "",
+            "capture": "",
+            "shouldResolve": true
+        },
+        {
+            "point": {
+                "x": -3.75,
+                "y": 0.0,
+                "z": 0.44999998807907104
+            },
+            "invoke": "",
+            "capture": "",
+            "shouldResolve": true
+        },
+        {
+            "point": {
+                "x": -3.75,
+                "y": 0.0,
+                "z": 1.649999976158142
+            },
+            "invoke": "Raise the alcove gate",
+            "capture": "gate",
+            "shouldResolve": true
+        },
+        {
+            "point": {
+                "x": -3.75,
+                "y": 0.0,
+                "z": 4.650000095367432
+            },
+            "invoke": "",
+            "capture": "",
+            "shouldResolve": true
+        },
+        {
+            "point": {
+                "x": -3.75,
+                "y": 0.0,
+                "z": 0.4000000059604645
+            },
+            "invoke": "",
+            "capture": "",
+            "shouldResolve": true
+        },
+        {
+            "point": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.4000000059604645
+            },
+            "invoke": "",
+            "capture": "",
+            "shouldResolve": true
+        },
+        {
+            "point": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 7.400000095367432
+            },
+            "invoke": "",
+            "capture": "north-approach",
+            "shouldResolve": true
+        }
+    ]
+}

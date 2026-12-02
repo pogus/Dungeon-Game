@@ -1,0 +1,67 @@
+{
+    "schema": 1,
+    "status": "PASS",
+    "prefab": "Assets/_Game/Rooms/StudioDrafts/96c6f18e52d94b049c1a2b381bee41ce/v01/Studio_Room.prefab",
+    "dependencyHash": "b959705150919d1843e6dd118b3cdc61",
+    "checkerHash": "79f3dbf3b1864b81962c7b591e448327",
+    "intentPath": "Library/RoomStudio/96c6f18e52d94b049c1a2b381bee41ce/v01-route-intent.json",
+    "utc": "2026-12-01T02:17:33.9353047Z",
+    "renderers": 178,
+    "props": 76,
+    "floating": 0,
+    "overlaps": 0,
+    "doors": 2,
+    "stairs": 1,
+    "actions": 1,
+    "findings": [
+        {
+            "check": "door",
+            "severity": "PASS",
+            "a": "Studio Design/LWO4 gate leaf west",
+            "b": "",
+            "detail": "open leaf hinged at Theme Wall gate jamb west of an internal opening (opening clear)",
+            "position": {
+                "x": -2.0351767539978027,
+                "y": 2.4794921875,
+                "z": -1.8024159669876099
+            }
+        },
+        {
+            "check": "door",
+            "severity": "PASS",
+            "a": "Studio Design/LWO4 gate leaf east",
+            "b": "",
+            "detail": "open leaf hinged at Theme Wall gate jamb east of an internal opening (opening clear)",
+            "position": {
+                "x": 2.0351767539978027,
+                "y": 2.4794921875,
+                "z": -1.8024159669876099
+            }
+        },
+        {
+            "check": "stair",
+            "severity": "PASS",
+            "a": "stair Studio Design/Theme Floor daylight stair",
+            "b": "socket Socket_West_Upper",
+            "detail": "top landing (6.0 m up) reaches socket Socket_West_Upper",
+            "position": {
+                "x": -9.25,
+                "y": 6.0,
+                "z": 10.800000190734863
+            }
+        },
+        {
+            "check": "action",
+            "severity": "PASS",
+            "a": "Studio Design/Hang the lantern",
+            "b": "",
+            "detail": "Hang the lantern motion moves 2.47 m by 0.5 s; LWO4 carved answer Ro appears; LWO4 carved answer Ro lip appears; Hung lantern glow light on",
+            "position": {
+                "x": 2.6500000953674316,
+                "y": 1.0,
+                "z": -2.4000000953674316
+            }
+        }
+    ],
+    "notes": []
+}

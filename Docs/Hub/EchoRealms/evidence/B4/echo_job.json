@@ -1,0 +1,35 @@
+﻿{
+    "brief":  "Build an isolated Outdoor illusion Studio candidate with the B2 terrain study. Retain the fitted ford and cave, two temple thresholds, and the same camera views on revisions.",
+    "roomKind":  2,
+    "echoProfile":  "Assets/_Game/Rooms/StudioDrafts/EchoIsolation/WarmLook.asset",
+    "stage":  "v04 validated and captured",
+    "revisionBudget":  0,
+    "candidates":  [
+                       {
+                           "version":  "v04",
+                           "prefab":  "Assets/_Game/Rooms/StudioDrafts/EchoStudioFixture/v04/Studio_Room.prefab",
+                           "definition":  "Assets/_Game/Rooms/StudioDrafts/EchoStudioFixture/v04/Definitions/Studio_Room_Def.asset",
+                           "planPath":  "Library/RoomStudio/echo_studio_fixture/v04-plan.json",
+                           "visual":  "Captured four named views for review.",
+                           "technical":  "Sockets: 2. \nCandidate present in 3/3 audited floors.\nfloors 3, with overlap 0, overlap pairs connected 0 other 0, max depth 0 m, bad sockets 0, wall holes 0, no end 0, unreachable 0, upper used 0 sealed 0 (floors using one 0), main path needs upper 0 -\u003e Library\\RoomStudio\\echo_studio_fixture\\v04-checks/summary_studio.csv\nPASS terrain_collision_continuity: No violations\nPASS controller_slope: Max 16.41Â°, controller limit 55.0Â°, radius 0.30 m, step 0.35 m, skin 0.08 m.\nPASS water_bed_and_exits: 2/2 exits verified.\nPASS habitat_spawn_ground: 0 authored markers. CrystalSpawnPoint reused as data.\nPASS natural_object_grounding: No declared organic props.\nPASS organic_overlap_zfight: 0 declared organic groups checked for collider penetration and coplanar visual triangles.\nPASS vegetation_clear_width_headroom: 0 vegetation groups tested against route prisms at 0.15 m intervals.\nPASS stairs_ramps_bridges_destination: No declared stairs, ramps or bridges.\nPASS roof_backdrop_id_sweep: 132 legal feet, 132 with jump orbits, 2640 views. Max forbidden pixels=0; see mask PNG/CSV.\nPASS route_camera_clipping: No violations\nPASS deterministic_bake_hash: saved=8f7ce7b2e3a08d92682f7515d641cd626e874c9fae4a8e5681e0d26188ed596b first=8f7ce7b2e3a08d92682f7515d641cd626e874c9fae4a8e5681e0d26188ed596b second=8f7ce7b2e3a08d92682f7515d641cd626e874c9fae4a8e5681e0d26188ed596b\nPlayer traversal: use Play Test to record observations.",
+                           "passed":  true,
+                           "needsRevision":  false,
+                           "renders":  [
+                                           "C:\\Users\\pontu\\Desktop\\GameDev_repo\\Dungeon-Game\\Library\\RoomStudio\\echo_studio_fixture\\v04-01-west_approach.png",
+                                           "C:\\Users\\pontu\\Desktop\\GameDev_repo\\Dungeon-Game\\Library\\RoomStudio\\echo_studio_fixture\\v04-02-ford.png",
+                                           "C:\\Users\\pontu\\Desktop\\GameDev_repo\\Dungeon-Game\\Library\\RoomStudio\\echo_studio_fixture\\v04-03-fitted_cave.png",
+                                           "C:\\Users\\pontu\\Desktop\\GameDev_repo\\Dungeon-Game\\Library\\RoomStudio\\echo_studio_fixture\\v04-04-reverse_approach.png"
+                                       ]
+                       }
+                   ],
+    "references":  [
+
+                   ],
+    "overrideLayerSets":  true,
+    "layerSets":  [
+                      "Assets/_Game/Rooms/StudioDrafts/EchoStudioFixture/ValleyStartingLayers.asset",
+                      "Assets/_Game/Rooms/StudioDrafts/EchoStudioFixture/CoolSkyOverride.asset"
+                  ],
+    "baseVersion":  "v04",
+    "lastVersion":  4
+}

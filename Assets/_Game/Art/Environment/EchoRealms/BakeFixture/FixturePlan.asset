@@ -1,0 +1,136 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08755ca8d84b1ca47a512e80e76440a7, type: 3}
+  m_Name: FixturePlan
+  m_EditorClassIdentifier: Assembly-CSharp::Shirel.EchoRealms.Geometry.EchoBakePlan
+  seed: 1201
+  size: {x: 80, y: 80}
+  sampleSpacing: 0.5
+  quadsPerTile: 40
+  heightSource: {fileID: 2800000, guid: 624a6d2bad791844193933421afbfb29, type: 2}
+  elevation: {x: 0, y: 6}
+  scatterMask: {fileID: 2800000, guid: 4b435e3e6c86e8f48940cd32f7454916, type: 2}
+  groundMaterial: {fileID: 2100000, guid: 6b596c452ee9a8943aad9908a0b4436a, type: 2}
+  pathMaterial: {fileID: 2100000, guid: 0da58b09141728a469740e370e842acc, type: 2}
+  bankMaterial: {fileID: 2100000, guid: e578af7bab2e978459681ae52443ea77, type: 2}
+  paths:
+  - knots:
+    - {x: 4, y: 0.57, z: 40}
+    - {x: 12, y: 0.57, z: 40}
+    - {x: 23, y: 1.3, z: 37}
+    - {x: 31, y: 0.66, z: 39}
+    - {x: 36, y: 0.57, z: 40}
+    - {x: 48, y: 0.57, z: 40}
+    - {x: 68, y: 0.57, z: 40}
+    - {x: 76, y: 0.57, z: 40}
+    halfWidth: 3.05
+    gradeBlend: 5
+    noScatterMargin: 0.9
+    maxSlope: 25
+    collars:
+    - floor: {x: 4, y: 0.57, z: 40}
+      yaw: 90
+      halfSize: {x: 2, y: 2.5}
+      blend: 2
+    - floor: {x: 76, y: 0.57, z: 40}
+      yaw: 270
+      halfSize: {x: 2, y: 2.5}
+      blend: 2
+  waters:
+  - spline: {fileID: 2765798354888354474, guid: 747516d147c6f14448fd9086d280303a, type: 3}
+    material: {fileID: 2100000, guid: 252a622a2216e7349bf9e4cf35109f8f, type: 2}
+    depth: 0.23
+    bankBlend: 2.55
+    endBlend: 3
+    noScatterMargin: 0.7
+  scatter:
+  - id: stone
+    instancesPerSquareMetre: 0.0125
+    scale: {x: 0.64, y: 1.15}
+    elevation: {x: 0.5, y: 4.7}
+    maxSlope: 17
+    minimumMask: 0.27
+    clearance: 0.33
+    maxFootError: 0.021
+    variants:
+    - prefab: {fileID: 5675813560018526615, guid: b6146360d96b8aa4b8bb04bf31a849bb, type: 3}
+      baseAnchor: {x: 0, y: 0, z: 0}
+      feet:
+      - {x: 0.39706224, y: 0, z: 0}
+      - {x: 0.22264402, y: 0, z: 0.2791868}
+      - {x: -0.06771305, y: 0, z: 0.29667026}
+      - {x: -0.35237503, y: 0, z: 0.16969481}
+      - {x: -0.3760113, y: 0, z: -0.18107751}
+      - {x: -0.07161713, y: 0, z: -0.31377503}
+      - {x: 0.22521476, y: 0, z: -0.28241023}
+      radius: 0.53
+    - prefab: {fileID: 1396578736982011156, guid: af7190949fef27c4c8f71f7253f805de, type: 3}
+      baseAnchor: {x: 0, y: 0, z: 0}
+      feet:
+      - {x: 0.4632399, y: 0, z: 0}
+      - {x: 0.2880026, y: 0, z: 0.36114386}
+      - {x: -0.08556198, y: 0, z: 0.37487152}
+      - {x: -0.30813357, y: 0, z: 0.14838925}
+      - {x: -0.31211329, y: 0, z: -0.15030584}
+      - {x: -0.093261674, y: 0, z: -0.40860596}
+      - {x: 0.2761035, y: 0, z: -0.34622264}
+      radius: 0.56
+  - id: herb
+    instancesPerSquareMetre: 0.08
+    scale: {x: 0.72, y: 1.36}
+    elevation: {x: 0.3, y: 4}
+    maxSlope: 24
+    minimumMask: 0.38
+    clearance: 0.21
+    maxFootError: 0.018
+    variants:
+    - prefab: {fileID: 4711190082425763480, guid: 36b5345964d249540ab2e50031d9eb91, type: 3}
+      baseAnchor: {x: 0, y: 0, z: 0}
+      feet: []
+      radius: 0.34
+    - prefab: {fileID: 6429409632508639699, guid: 0a31f9fff1ae4e54395d289ab8f65062, type: 3}
+      baseAnchor: {x: 0, y: 0, z: 0}
+      feet: []
+      radius: 0.34
+  fitted:
+  - prefab: {fileID: 2415222778941064058, guid: 2c1135ae618cbd9448900246702f7236, type: 3}
+    position: {x: 55, y: 0, z: 40}
+    euler: {x: 0, y: 0, z: 0}
+  - prefab: {fileID: 3158474799042062442, guid: 49a8da1d21758f64f81424c30e587333, type: 3}
+    position: {x: 0, y: 0, z: 0}
+    euler: {x: 0, y: 0, z: 0}
+  keepOuts:
+  - serializedVersion: 2
+    x: 53
+    y: 35
+    width: 17
+    height: 10
+  - serializedVersion: 2
+    x: 0
+    y: 0
+    width: 1.5
+    height: 80
+  - serializedVersion: 2
+    x: 78.5
+    y: 0
+    width: 1.5
+    height: 80
+  - serializedVersion: 2
+    x: 0
+    y: 0
+    width: 80
+    height: 1.5
+  - serializedVersion: 2
+    x: 0
+    y: 78.5
+    width: 80
+    height: 1.5

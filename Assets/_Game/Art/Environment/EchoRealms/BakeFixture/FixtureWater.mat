@@ -1,0 +1,60 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: FixtureWater
+  m_Shader: {fileID: 4800000, guid: b354efbaf13e60b4aa91af708eb4252b, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 0
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties: 
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _NormalMap:
+        m_Texture: {fileID: 2800000, guid: 401967593b0c2914cadb04d3d0bbd892, type: 3}
+        m_Scale: {x: 10, y: 10}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _CalmFlowMultiplier: 0.35
+    - _CalmFoamMultiplier: 0.25
+    - _EdgeFadeEnd: 0.15
+    - _EdgeFadeStart: 0.02
+    - _FlowSpeed: 0.34
+    - _FoamAmount: 0.22
+    - _FoamScale: 4
+    - _FoamSharpness: 0.4
+    - _FoamSpeed: 0.6
+    - _FresnelPower: 3
+    - _NormalScale: 0.6
+    - _NormalStrength: 0.21
+    - _Opacity: 0.97
+    - _ReverseFlow: 0
+    - _Smoothness: 0.92
+    - _Tiling: 0.6
+    - _TilingX: 2
+    - _TilingY: 0.35
+    - _WaterfallSoftness: 0.18
+    - _WaterfallThreshold: 0.38
+    - _WaveFreq: 3
+    - _WaveHeight: 0.02
+    m_Colors:
+    - _BaseColor: {r: 0.13, g: 0.43, b: 0.49, a: 0.95}
+    - _DeepColor: {r: 0.04, g: 0.11999995, b: 0.37999994, a: 0.92}
+    - _FoamColor: {r: 0.51, g: 0.68, b: 0.65, a: 0.92}
+    - _ShallowColor: {r: 0.24999997, g: 0.65, b: 0.82, a: 0.72}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

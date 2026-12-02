@@ -42,6 +42,21 @@ public class RoomDefinition : ScriptableObject
     [Tooltip("Room height in meters (Y axis).")]
     [SerializeField] private float roomHeight = 6f;
 
+    [Tooltip("Use an authored physical envelope in prefab-root space instead of the legacy mesh union.")]
+    [SerializeField] private bool usePlacementFootprint;
+    [SerializeField] private Bounds placementFootprint;
+
+    public bool TryGetPlacementFootprint(out Bounds footprint)
+    {
+        footprint = placementFootprint;
+        Vector3 size = footprint.size;
+        Vector3 center = footprint.center;
+        return usePlacementFootprint &&
+               size.x > 0f && size.y > 0f && size.z > 0f &&
+               float.IsFinite(size.x) && float.IsFinite(size.y) && float.IsFinite(size.z) &&
+               float.IsFinite(center.x) && float.IsFinite(center.y) && float.IsFinite(center.z);
+    }
+
     [Header("Spawn Weight")]
     [Tooltip("Relative spawn weight. Higher values make this room appear more often. 1 = normal, 0.5 = half as common, 2 = twice as common.")]
     [Range(0.01f, 5f)]

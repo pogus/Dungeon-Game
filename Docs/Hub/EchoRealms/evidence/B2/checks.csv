@@ -1,0 +1,12 @@
+check,result,evidence
+Independent deterministic bakes,PASS,bakes.csv / cross_rebake.csv / hash_and_ground_controls.csv
+Chunk boundaries and capsule collision,PASS,seams.csv / seam_negative_control.csv
+Route grade and flat socket collars,PASS,path_grade.csv / socket_collars.csv / grade_negative_control.csv
+"Scatter contact, placement filters and density",PASS,scatter_rules.csv / scatter_instances.csv / scatter_visible_margin.csv / hash_and_ground_controls.csv
+Connected fitted shoreline and walk-out grade,PASS,water_shore.csv / walk_summary.csv
+Solid fitted cave roof and headroom,PASS,cave_headroom.csv
+Real player round trip and consecutive frame luma,PASS,walk_summary.csv / walk_pose.csv / player_walk.mp4 / walk_video_luma.csv
+Three labelled Play captures,PASS,01_overview_labelled.png / 02_stream_labelled.png / 03_cave_labelled.png
+"Bake time, geometry and memory recorded",PASS,bakes.csv / geometry_memory.csv
+Draft-only assets and protected scope,PASS,scope.csv / commit_paths.txt
+"Editor stopped, zero Console errors and lock released",PASS,editor_state.csv
