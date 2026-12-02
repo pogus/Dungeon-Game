@@ -1,0 +1,12 @@
+check,status,milliseconds,samples,local_x,local_y,local_z,detail
+terrain_collision_continuity,FAIL,95.578,25099,9.521,2.204,20.307,"8/25099 violations. Shrine track to west survey inlet capsule crossing hits Tile_080_080"
+controller_slope,PASS,156.135,7135,0.000,0.000,0.000,"Max 23.98°, controller limit 55.0°, radius 0.30 m, step 0.35 m, skin 0.08 m."
+water_bed_and_exits,FAIL,32.513,25333,14.345,0.946,13.155,"212/25333 violations. Water has no walkable bed within the declared depth."
+habitat_spawn_ground,PASS,2.067,1,0.000,0.000,0.000,"0 authored markers. CrystalSpawnPoint reused as data."
+natural_object_grounding,PASS,1.681,1,0.000,0.000,0.000,"No declared organic props."
+organic_overlap_zfight,PASS,2.230,1,0.000,0.000,0.000,"0 declared organic groups checked for collider penetration and coplanar visual triangles."
+vegetation_clear_width_headroom,PASS,28.475,1,0.000,0.000,0.000,"0 vegetation groups tested against route prisms at 0.15 m intervals."
+stairs_ramps_bridges_destination,PASS,14.055,598,0.000,0.000,0.000,"No violations"
+roof_backdrop_id_sweep,PASS,10202.772,2138,0.000,0.000,0.000,"108 legal feet, 106 with jump orbits, 2136 views. Max forbidden pixels=0; see mask PNG/CSV."
+route_camera_clipping,FAIL,797229.846,11516,-2.600,0.581,-22.106,"152/11516 violations. Main south: collar, meadow fork, ford, spillway approach eye/near-plane intersects Clump_GrassA"
+deterministic_bake_hash,FAIL,3722.044,2,0.000,0.000,0.000,"1/2 violations. saved=8fe935b81ff8e09f60b0d7314aef48341f487c53e7514e4574b9a53e0f3fabc0 first=14d1a547c55e095271aaad7c4d048cde4720bc71106873441852356fcedf38c2 second=14d1a547c55e095271aaad7c4d048cde4720bc71106873441852356fcedf38c2"

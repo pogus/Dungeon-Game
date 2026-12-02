@@ -63,7 +63,9 @@ internal static class StudioRouteCheck
     {
         Directory.CreateDirectory(Path.GetDirectoryName(output));
         var checks = EchoValidation.WithRoom(definition, room =>
-            new[] { EchoValidation.Skyline(room, output + "-mask"), EchoValidation.CameraPath(room) });
+            // The generator seals unused sockets and the neighbour fills used ones; probe that state, as Studio validate does
+            // (B5a: the unsealed probe saw through both open sockets and failed every Echo route).
+            new[] { RoomStudioCapabilities.SealedSkyline(room, output + "-mask"), EchoValidation.CameraPath(room) });
         EchoValidation.WriteChecks(output + "-edit.csv", checks);
     }
 
@@ -91,8 +93,15 @@ internal static class StudioRouteCheck
         return route;
     }
 
+    // Wall clock normally; game time while the walkthrough recorder runs at a fixed capture rate (slow frames then
+    // stretch game time evenly, so the waits and the 22 s stop timeout must count game seconds too).
+    static double Clock() => SessionState.GetInt(StudioWalkthroughRecorder.FixedFpsKey, 0) > 0 && Time.captureFramerate > 0
+        ? Time.unscaledTimeAsDouble : EditorApplication.timeSinceStartup;
+
     private static void Play()
     {
+        int fixedFps = SessionState.GetInt(StudioWalkthroughRecorder.FixedFpsKey, 0);
+        if (fixedFps > 0) Time.captureFramerate = fixedFps;
         var route = Read();
         var output = Path.Combine(RoomStudioTools.Jobs, route.job);
         var walker = UnityEngine.Object.FindAnyObjectByType<RoomStudioWalker>();
@@ -104,7 +113,7 @@ internal static class StudioRouteCheck
         var results = new StringBuilder();
         bool background = Application.runInBackground;
         Application.runInBackground = true;
-        double began = EditorApplication.timeSinceStartup;
+        double began = Clock();
         double waitUntil = began + 0.8;
         double lastAdvance = began;
         int index = 0;
@@ -171,7 +180,7 @@ internal static class StudioRouteCheck
                     if (hit && !cameraBlock) { cameraBlock = hit; blockedEye = camera.transform.position; }
                 }
                 interaction?.Poll();
-                double now = EditorApplication.timeSinceStartup;
+                double now = Clock();
                 if (now > lastAdvance + 22)
                 {
                     Finish("FAIL stop " + index + " timed out at " + walker.transform.position + (traversalSeen != "" ? " traversal " + traversalSeen : ""));

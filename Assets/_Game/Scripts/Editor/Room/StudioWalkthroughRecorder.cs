@@ -12,6 +12,10 @@ using UnityEngine.Experimental.Rendering;
 internal static class StudioWalkthroughRecorder
 {
     const string Key = "Reliquary.StudioWalkthroughRecorder";
+    /// SessionState int: when > 0 the next recording runs with Time.captureFramerate = this value, so every frame is
+    /// recorded at a fixed game-time step however slowly the unfocused editor renders (B5a: ~8 fps wall-clock).
+    /// StudioRouteCheck reads it too and runs its waits on game time. Cleared when the recording stops.
+    internal const string FixedFpsKey = "Reliquary.StudioWalkthroughRecorder.FixedFps";
     const int Width = 1280, Height = 720;
 
     internal static void Arm(string folder) => SessionState.SetString(Key, Path.GetFullPath(folder));
@@ -24,12 +28,14 @@ internal static class StudioWalkthroughRecorder
             var folder = SessionState.GetString(Key, "");
             if (folder == "") return;
             SessionState.EraseString(Key);
-            Record(folder);
+            Record(folder, SessionState.GetInt(FixedFpsKey, 0));
         };
     }
 
-    static void Record(string folder)
+    static void Record(string folder, int fixedFps = 0)
     {
+        if (fixedFps > 0) Time.captureFramerate = fixedFps;
+        float step = fixedFps > 0 ? 1f / fixedFps : 1f / 30f;
         Directory.CreateDirectory(folder);
         // Created inside Play: without DontSave Unity destroys them on exit before Tick releases them (MissingReferenceException).
         var target = new RenderTexture(Width, Height, 24) { hideFlags = HideFlags.DontSave };
@@ -44,12 +50,13 @@ internal static class StudioWalkthroughRecorder
             if (!EditorApplication.isPlaying)
             {
                 EditorApplication.update -= Tick;
+                if (fixedFps > 0) { Time.captureFramerate = 0; SessionState.EraseInt(FixedFpsKey); }
                 Task.WaitAll(writes.ToArray());
                 var list = new StringBuilder();
                 for (int i = 0; i < times.Count; i++)
                 {
                     list.AppendLine($"file 'f{i:D5}.png'");
-                    float d = i + 1 < times.Count ? times[i + 1] - times[i] : 1f / 30f;
+                    float d = i + 1 < times.Count ? times[i + 1] - times[i] : step;
                     list.AppendLine("duration " + d.ToString("0.0000", System.Globalization.CultureInfo.InvariantCulture));
                 }
                 if (times.Count > 0) list.AppendLine($"file 'f{times.Count - 1:D5}.png'");
@@ -60,8 +67,8 @@ internal static class StudioWalkthroughRecorder
                 return;
             }
             var camera = Camera.main;
-            if (!camera || Time.time < next) return;
-            next = Mathf.Max(next + 1f / 30f, Time.time - 1f / 30f);
+            if (!camera || Time.time < next - step * .01f) return;
+            next = Mathf.Max(next + step, Time.time - step);
             var previousTarget = camera.targetTexture;
             var previousActive = RenderTexture.active;
             camera.targetTexture = target;

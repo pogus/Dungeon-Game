@@ -65,6 +65,7 @@ internal static class RoomStudioPlayTest
                 AddFill("Studio key", RoomStudioTools.RoomViewKey, .55f);
                 AddFill("Studio fill", RoomStudioTools.RoomViewFill, .32f);
             }
+            AddNeighbourStubs(room);
             SceneSetup?.Invoke(room);
             if (!EditorSceneManager.SaveScene(scene, path))
                 throw new InvalidOperationException("Could not save isolated play test.");
@@ -91,7 +92,9 @@ internal static class RoomStudioPlayTest
         {
             var inward = Vector3.ProjectOnPlane(-socket.WorldDirection, Vector3.up).normalized;
             if (inward == Vector3.zero) continue;
-            for (float distance = 2; distance <= 5; distance += .5f)
+            // Prefer >= 4 m inside: the follow camera trails ~3.5 m behind the player, so a 2 m spawn started the walk with
+            // the camera outside the doorway looking at the shell (B5a known issue, LEDGER ER-32). Fall back to 2-3.5 m.
+            foreach (float distance in new[] { 4f, 4.5f, 5f, 3.5f, 3f, 2.5f, 2f })
             {
                 var point = socket.WorldPosition + inward * distance;
                 var hit = Physics.RaycastAll(point + Vector3.up * 1.2f, Vector3.down, 2.7f, ~0, QueryTriggerInteraction.Ignore)
@@ -108,6 +111,41 @@ internal static class RoomStudioPlayTest
             }
         }
         throw new InvalidOperationException("No entrance has a clear, walkable spawn. Check floor collision and doorway clearance.");
+    }
+
+    /// Collider-free corridor stubs outside every socket. The player spawns 2-5 m inside a socket and the follow camera
+    /// trails 3.6 m behind, so the first frames used to look out through the doorway into the clear colour (B5a known
+    /// issue 4). In the generated level a neighbour room is there; the stub stands in for it. Outside the room prefab,
+    /// so no room check sees it.
+    internal static GameObject AddNeighbourStubs(GameObject room)
+    {
+        var root = new GameObject("Studio neighbour stubs");
+        SceneManager.MoveGameObjectToScene(root, room.scene);
+        var material = new Material(Shader.Find("Universal Render Pipeline/Lit")) { name = "Studio neighbour stub", color = new Color(.36f, .34f, .31f) };
+        foreach (var socket in room.GetComponentsInChildren<ConnectionSocket>())
+        {
+            var outward = Vector3.ProjectOnPlane(socket.WorldDirection, Vector3.up).normalized;
+            if (outward == Vector3.zero) continue;
+            var stub = new GameObject("Stub " + socket.name).transform;
+            stub.SetParent(root.transform, false);
+            stub.SetPositionAndRotation(socket.WorldPosition, Quaternion.LookRotation(outward));
+            void Slab(Vector3 centre, Vector3 size)
+            {
+                var slab = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                UnityEngine.Object.DestroyImmediate(slab.GetComponent<Collider>());
+                slab.transform.SetParent(stub, false);
+                slab.transform.localPosition = centre;
+                slab.transform.localScale = size;
+                slab.GetComponent<MeshRenderer>().sharedMaterial = material;
+            }
+            const float length = 8, width = 4.2f, height = 4.6f, start = .35f;
+            Slab(new Vector3(0, -.15f, start + length / 2), new Vector3(width, .3f, length));
+            Slab(new Vector3(0, height + .15f, start + length / 2), new Vector3(width, .3f, length));
+            Slab(new Vector3(-width / 2 - .15f, height / 2, start + length / 2), new Vector3(.3f, height + .6f, length));
+            Slab(new Vector3(width / 2 + .15f, height / 2, start + length / 2), new Vector3(.3f, height + .6f, length));
+            Slab(new Vector3(0, height / 2, start + length + .15f), new Vector3(width + .6f, height + .6f, .3f));
+        }
+        return root;
     }
 
     private static void AddFill(string name, Vector3 rotation, float intensity)

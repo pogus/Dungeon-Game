@@ -17,7 +17,7 @@ namespace Shirel.EchoRealms.Grove
     /// B5a Forgotten Grove greybox. Writes the B2 bake sources (height field, paths, stepped stream, fitted rock fins)
     /// and a B4 Studio job + build request; the Studio itself builds, validates and captures the candidate.
     /// Grove coords: X east, Z north, y=0 at both sockets. Bake coords = grove + (40,0,40).
-    public static class ForgottenGroveGreybox
+    public static partial class ForgottenGroveGreybox
     {
         public const string Job = "forgotten_grove";
         public const string Sources = "Assets/_Game/Rooms/StudioDrafts/ForgottenGrove/Greybox";

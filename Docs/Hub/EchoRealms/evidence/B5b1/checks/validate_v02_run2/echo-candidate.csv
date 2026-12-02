@@ -1,0 +1,12 @@
+check,status,milliseconds,samples,local_x,local_y,local_z,detail
+terrain_collision_continuity,PASS,62.080,25084,0.000,0.000,0.000,"No violations"
+controller_slope,PASS,139.663,7135,0.000,0.000,0.000,"Max 22.30°, controller limit 55.0°, radius 0.30 m, step 0.35 m, skin 0.08 m."
+water_bed_and_exits,PASS,40.869,25408,0.000,0.000,0.000,"2/2 exits verified."
+habitat_spawn_ground,PASS,2.509,1,0.000,0.000,0.000,"0 authored markers. CrystalSpawnPoint reused as data."
+natural_object_grounding,PASS,1.605,1,0.000,0.000,0.000,"No declared organic props."
+organic_overlap_zfight,PASS,3.047,1,0.000,0.000,0.000,"0 declared organic groups checked for collider penetration and coplanar visual triangles."
+vegetation_clear_width_headroom,PASS,31.488,1,0.000,0.000,0.000,"0 vegetation groups tested against route prisms at 0.15 m intervals."
+stairs_ramps_bridges_destination,PASS,10.642,598,0.000,0.000,0.000,"No violations"
+roof_backdrop_id_sweep,PASS,9072.870,1998,0.000,0.000,0.000,"104 legal feet, 97 with jump orbits, 1996 views. Max forbidden pixels=0; see mask PNG/CSV."
+route_camera_clipping,FAIL,784672.362,11516,2.828,11.651,36.500,"11/11516 violations. Main north: span landing to north collar eye/near-plane intersects Rim escarpment collision"
+deterministic_bake_hash,PASS,2982.935,2,0.000,0.000,0.000,"saved=d4afbbba9aea38bf5a1d80e266b54956811a8eb765649d07c4fb900e084daa1e first=d4afbbba9aea38bf5a1d80e266b54956811a8eb765649d07c4fb900e084daa1e second=d4afbbba9aea38bf5a1d80e266b54956811a8eb765649d07c4fb900e084daa1e"
