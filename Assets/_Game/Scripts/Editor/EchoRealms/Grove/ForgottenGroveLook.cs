@@ -77,6 +77,10 @@ namespace Shirel.EchoRealms.Grove
         public static string PrepareLook(string version)
         {
             Folders(LookSources); Folders(Mats); Folders(Meshes); Folders(Prefabs);
+            // A Studio build leaves the library meshes marked non-readable in memory (CPU reads then fail even in Edit mode);
+            // reimporting the source models and the derived meshes restores them, so PrepareLook works right after a build.
+            AssetDatabase.ImportAsset(FL, ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate);
+            AssetDatabase.ImportAsset(Meshes, ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate);
             Directory.CreateDirectory(LookEvidence);
             var log = new StringBuilder();
             var mats = LookMaterials();
@@ -220,8 +224,8 @@ namespace Shirel.EchoRealms.Grove
                 m.SetVector("_SunDir", SunDir);
                 m.SetColor("_Zenith", new Color(.27f, .47f, .78f)); m.SetColor("_Mid", new Color(.52f, .70f, .88f));
                 m.SetColor("_Horizon", HazeColor);
-                m.SetColor("_HillNear", new Color(.24f, .36f, .20f)); m.SetColor("_HillFar", new Color(.46f, .56f, .60f));
-                m.SetVector("_HillHeight", new Vector4(.12f, .08f, .18f, .11f));
+                m.SetColor("_HillNear", new Color(.14f, .23f, .20f)); m.SetColor("_HillFar", new Color(.36f, .46f, .52f));
+                m.SetVector("_HillHeight", new Vector4(.10f, .10f, .14f, .12f));
                 m.SetFloat("_Skybox", camera ? 1 : 0); m.SetFloat("_WriteDepth", camera ? 0 : 1); m.SetFloat("_Cull", camera ? 0 : 2);
             }
             Make("GroveProjection", sky, m => Sky(m, false));
@@ -280,7 +284,31 @@ namespace Shirel.EchoRealms.Grove
         static Mesh SaveMesh(Mesh mesh, string path)
         {
             var old = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (old) { old.Clear(); EditorUtility.CopySerialized(mesh, old); Object.DestroyImmediate(mesh); EditorUtility.SetDirty(old); return old; }
+            if (old)
+            {
+                // B5b-1c: copy through the Mesh API. CopySerialized updated the CPU data but kept the old GPU buffers, so a
+                // regenerated mesh with more vertices rendered as holes/garbage until the editor restarted.
+                old.Clear();
+                old.indexFormat = mesh.indexFormat;
+                old.SetVertices(mesh.vertices);
+                if (mesh.normals.Length > 0) old.SetNormals(mesh.normals);
+                if (mesh.tangents.Length > 0) old.SetTangents(mesh.tangents);
+                if (mesh.HasVertexAttribute(VertexAttribute.Color)) { if (mesh.GetVertexAttributeFormat(VertexAttribute.Color) == VertexAttributeFormat.UNorm8) old.SetColors(mesh.colors32); else old.SetColors(mesh.colors); }
+                for (int ch = 0; ch < 4; ch++)
+                {
+                    // Keep each UV channel's dimension (a Vector4 copy widened 2D UVs to 4D on every library mesh).
+                    var attr = VertexAttribute.TexCoord0 + ch;
+                    if (!mesh.HasVertexAttribute(attr)) continue;
+                    int dim = mesh.GetVertexAttributeDimension(attr);
+                    if (dim == 2) { var uv = new List<Vector2>(); mesh.GetUVs(ch, uv); old.SetUVs(ch, uv); }
+                    else if (dim == 3) { var uv = new List<Vector3>(); mesh.GetUVs(ch, uv); old.SetUVs(ch, uv); }
+                    else { var uv = new List<Vector4>(); mesh.GetUVs(ch, uv); old.SetUVs(ch, uv); }
+                }
+                old.subMeshCount = mesh.subMeshCount;
+                for (int sm = 0; sm < mesh.subMeshCount; sm++) old.SetTriangles(mesh.GetTriangles(sm), sm, false);
+                old.RecalculateBounds();
+                Object.DestroyImmediate(mesh); EditorUtility.SetDirty(old); return old;
+            }
             AssetDatabase.CreateAsset(mesh, path);
             return mesh;
         }
@@ -458,17 +486,22 @@ namespace Shirel.EchoRealms.Grove
                 float f = (y - layers[k]) / (layers[k + 1] - layers[k]);
                 float layerOut = .05f * Hash1(seed * 7 + k);
                 float groove = .07f * (1 - Mathf.Sin(Mathf.PI * f));
-                float taper = .30f * SS(.4f, 1f, y / height);
+                // B5b-1c: rounded, eroded shoulder (no box edge at the top).
+                float taper = .46f * Mathf.Pow(SS(.45f, 1f, y / height), 1.4f);
                 float worldY = baseY + y;
                 for (int i = 0; i < segs; i++)
                 {
                     float a = i * Mathf.PI * 2 / segs;
                     float ca = Mathf.Cos(a), sa = Mathf.Sin(a);
                     // Rounded superellipse footprint (n = 4) with face noise per layer.
-                    float sx = Mathf.Sign(ca) * Mathf.Sqrt(Mathf.Abs(ca)), sz = Mathf.Sign(sa) * Mathf.Sqrt(Mathf.Abs(sa));
-                    float noise = .13f * Mathf.PerlinNoise(a * 1.7f + seed * 1.37f, k * .61f + seed * .11f) + .05f * Mathf.PerlinNoise(a * 5.1f + seed, y * .9f);
+                    // Rounder superellipse (n ~ 2.6) with large lobes, so a mass reads as a boulder/buttress, not a box.
+                    float sx = Mathf.Sign(ca) * Mathf.Pow(Mathf.Abs(ca), .77f), sz = Mathf.Sign(sa) * Mathf.Pow(Mathf.Abs(sa), .77f);
+                    float noise = .13f * Mathf.PerlinNoise(a * 1.7f + seed * 1.37f, k * .61f + seed * .11f) + .05f * Mathf.PerlinNoise(a * 5.1f + seed, y * .9f)
+                        + .10f * Mathf.PerlinNoise(a * .95f + seed * 2.9f, 3.7f);
                     float s = Mathf.Clamp(1 - (.04f + noise + groove + taper - layerOut), .45f, .995f);
-                    var local = new Vector3(sx * w * .5f * s, y, sz * l * .5f * s);
+                    // Uneven top: each azimuth loses up to 30% of the upper third (slanted, broken crown).
+                    float dip = height * .30f * Mathf.PerlinNoise(a * .8f + seed * 4.3f, 9.1f) * SS(.66f, 1f, y / height);
+                    var local = new Vector3(sx * w * .5f * s, y - dip, sz * l * .5f * s);
                     mb.V.Add(origin + r * local);
                     float tone = Hash1(seed * 13 + k);
                     var band = Color.Lerp(new Color(.98f, .90f, .76f), new Color(.80f, .76f, .70f), tone);
@@ -496,7 +529,8 @@ namespace Shirel.EchoRealms.Grove
                 for (int i = 0; i < segs; i++)
                 {
                     var p = mb.V[last + i] - origin; var flat = new Vector3(p.x, 0, p.z) * scale;
-                    mb.V.Add(origin + flat + Vector3.up * (height - drop - .1f * Mathf.PerlinNoise(i * .7f + seed, scale * 3)));
+                    float rimY = mb.V[last + i].y - origin.y;
+                    mb.V.Add(origin + flat + Vector3.up * Mathf.Min(height - drop, rimY + .35f * (1 - scale) + .15f) - Vector3.up * .1f * Mathf.PerlinNoise(i * .7f + seed, scale * 3));
                     mb.C.Add(new Color(.62f, .70f, .48f));
                 }
                 for (int i = 0; i < segs; i++)
@@ -510,7 +544,7 @@ namespace Shirel.EchoRealms.Grove
             mb.V.Add(origin + Vector3.up * (height - .02f)); mb.C.Add(new Color(.62f, .70f, .48f));
             for (int i = 0; i < segs; i++) mb.T.AddRange(new[] { prev + i, centre, prev + (i + 1) % segs });
             // Cap rings above were placed at height - drop, below the last side ring: lift the last side ring's taper top instead.
-            for (int i = 0; i < segs; i++) { var p = mb.V[last + i]; mb.V[last + i] = new Vector3(p.x, origin.y + height - .3f, p.z); }
+            for (int i = 0; i < segs; i++) { var p = mb.V[last + i]; mb.V[last + i] = new Vector3(p.x, Mathf.Min(p.y, origin.y + height - .3f), p.z); }
             if (minBase < float.MaxValue)
             {
                 // A lifted mass is seen from below (the doorway): close its underside with a flat soffit facing down.
@@ -578,6 +612,17 @@ namespace Shirel.EchoRealms.Grove
                     StrataMass(rocks, H, $"{s} collar cliff {(xs < 0 ? "west" : "east")}", c, 0, 6.6f, 2.5f, 14.2f + .8f * Hash1(seed), seed++, root.transform, grounding);
                     masses.Add((c, 0, 6.6f, 2.5f));
                 }
+                // B5b-1c: rounded jamb buttresses between the door reveal and the collar cliffs hide the flat .25 m portal
+                // stones (kept behind as the shell seal); box x 1.45-3.05 stays outside the 2.85 m door gap.
+                foreach (int xs in new[] { -1, 1 })
+                {
+                    var jb = new Vector3(xs * 2.25f, 0, side * 38.7f);
+                    StrataMass(rocks, H, $"{s} collar jamb buttress {(xs < 0 ? "west" : "east")}", jb, 0, 1.6f, 1.2f, 9.5f + 1.6f * Hash1(seed), seed++, root.transform, grounding);
+                    masses.Add((jb, 0, 1.6f, 1.2f));
+                }
+                var bend = new Vector3(2.4f * -side, 0, side * 32.4f);
+                StrataMass(rocks, H, $"{s} collar bend boulder", bend, side < 0 ? -28.3f : 151.7f, .9f, 4.4f, 3.4f, seed++, root.transform, grounding);
+                masses.Add((bend, side < 0 ? -28.3f : 151.7f, .9f, 4.4f));
                 // Rock bridge above the door: box from y 4.05, sitting on the two cliff masses (overlaps them by .4 m each side).
                 StrataMass(rocks, H, $"{s} collar rock bridge", new Vector3(0, 0, side * 38.45f), 0, 6.2f, 1.6f, 14.6f, seed++, root.transform, grounding, true, 4.05f);
             }
@@ -632,11 +677,28 @@ namespace Shirel.EchoRealms.Grove
                 if (i > 0) total += Vector3.Distance(pts[^1], p);
                 pts.Add(p); st.Add(total);
             }
-            float TopY(Vector3 p, float s) => Mathf.Min(22f, Mathf.Max(Ground(p) + TopNoise(s), 13.2f + .6f * TopNoise(s)));
+            {
+                // B5b-1c: the superellipse parameter crowds points into the corners and leaves 4-11 m chords along the
+                // middle of each side (straight slab tops; the collision strip even bridged the collar clefts at stride 16).
+                // Resample to a uniform .25 m arc spacing.
+                var even = new List<Vector3>(); var evenS = new List<float>();
+                int k = 0;
+                for (float d = 0; d <= total; d += .25f)
+                {
+                    while (k < st.Count - 2 && st[k + 1] < d) k++;
+                    float f = Mathf.InverseLerp(st[k], st[k + 1], d);
+                    even.Add(Vector3.Lerp(pts[k], pts[k + 1], f)); evenS.Add(d);
+                }
+                even.Add(pts[^1]); evenS.Add(total);
+                pts = even; st = evenS;
+            }
+            // B5b-1c: lower floor + extra knob/notch terms so the rim line rises and falls every few metres (no straight slab).
+            float Knobs(float s) => 2.2f * Mathf.Pow(Mathf.PerlinNoise(s * .13f + 2.2f, 4.4f), 2) * 2.2f - 1.3f * SS(.62f, .8f, Mathf.PerlinNoise(s * .09f + 7.7f, 6.6f));
+            float TopY(Vector3 p, float s) => Mathf.Min(22.5f, Mathf.Max(Ground(p) + TopNoise(s), 11.6f + .78f * TopNoise(s)) + Knobs(s));
             topAt = p =>
             {
                 int best = 0; float bd = float.MaxValue;
-                for (int i = 0; i < pts.Count; i += 4) { float d = (pts[i] - p).sqrMagnitude; if (d < bd) { bd = d; best = i; } }
+                for (int i = 0; i < pts.Count; i += 2) { float d = (pts[i] - p).sqrMagnitude; if (d < bd) { bd = d; best = i; } }
                 return TopY(pts[best], st[best]);
             };
             float Offset(float y, float s)
@@ -672,8 +734,8 @@ namespace Shirel.EchoRealms.Grove
                     {
                         float y = Mathf.Lerp(bottom, top, j / (float)levels);
                         float o = (visual ? Offset(y, s) : .2f) + Bay(s);
-                        float lip = SS(top - 2.5f, top, y);
-                        o += .9f * lip * lip; // the rim rolls back over the lip
+                        float lip = SS(top - 3.4f, top, y);
+                        o += (1.3f + 1.4f * Mathf.PerlinNoise(s * .21f, 2.9f)) * lip * lip; // the rim rolls back over an eroded, rounded lip
                         mb.V.Add(p + Bake + inward * o + Vector3.up * y);
                         mb.C.Add(visual ? Tone(y, s, top) : Color.white);
                     }
@@ -687,13 +749,14 @@ namespace Shirel.EchoRealms.Grove
                 }
             }
             var vis = new MeshBuilder(); var col = new MeshBuilder();
-            Build(vis, 4, 36, true);
-            Build(col, 16, 4, false);
+            Build(vis, 2, 36, true);
+            Build(col, 8, 4, false);
 
             // Canopy clumps along the rim (2-3 overlapping crowns per clump, varied size, sat on the rolled-back lip) and
             // shrubs on random strata ledges. Over each collar cleft the line continues on the collar cliffs / rock bridge.
             var rng = new System.Random(4711);
             var blobs = new List<(Vector3 c, float r, float tone)>();
+            var trunks = new List<(Vector3 b, float rad, float h)>();
             float R() => (float)rng.NextDouble();
             // Measured camera clearance for the rim canopy (RecordOrbitClearance): no clump within 4.5 m of an orbit eye that
             // met Crest woods (clumps after a skipped one draw different random values).
@@ -706,26 +769,32 @@ namespace Shirel.EchoRealms.Grove
                 }
             void AddClump(Vector3 p, Vector3 inward, Vector3 along, float top)
             {
-                int count = 2 + rng.Next(2);
+                // B5b-1c: 3-5 crowns per station (was 2-3), wide size spread, the front crowns straddle and hang over the lip so
+                // the rock edge never shows as a line, and a taller back row behind the rim gives the forest depth.
+                int count = 3 + rng.Next(3);
                 if (crestHoles.Any(h => (h - new Vector2(p.x, p.z)).sqrMagnitude < 20.25f)) return;
                 for (int b = 0; b < count; b++)
                 {
-                    // Mostly mid-size crowns with an occasional emergent; overlapping along the rim so the line never breaks
-                    // into separate puffs.
-                    float r = R() < .12f ? 2.2f + .7f * R() : .95f + 1.1f * R() * R() + .45f * R();
-                    var c = p + inward * (.35f + 1.3f * R()) + along * ((b - (count - 1) * .5f) * (.8f + .5f * R())) + Vector3.up * (top + r * (.05f + .4f * R()) - .55f);
+                    bool back = b >= count - 1 && R() < .7f;
+                    float r = R() < .18f ? 2.3f + 1.0f * R() : .9f + 1.3f * R() * R() + .5f * R();
+                    if (back) r *= 1.25f;
+                    float io = back ? -(.6f + 1.2f * R()) : .2f + 1.9f * R();
+                    float lift = back ? r * (.25f + .45f * R()) + .6f : r * (-.30f + .55f * R()) - .25f;
+                    var c = p + inward * io + along * ((b - (count - 1) * .5f) * (.65f + .45f * R())) + Vector3.up * (top + lift);
                     // Stay inside the room footprint (|x|,|z| <= 39.8) and under the sky cap (25.75 m).
                     float lim = 39.6f - r * 1.15f;
                     c.x = Mathf.Clamp(c.x, -lim, lim); c.z = Mathf.Clamp(c.z, -lim, lim);
                     r = Mathf.Min(r, (25.3f - c.y) / 1.15f);
-                    if (r > .5f) blobs.Add((c, r, R()));
+                    // B5b-1c: the hole test also applies per crown (a neighbour station's overhanging crown reached the orbit).
+                    float tn = r > .5f ? R() : 0; // same RNG sequence as before
+                    if (r > .5f && !crestHoles.Any(h => (h - new Vector2(c.x, c.z)).sqrMagnitude < 20.25f)) blobs.Add((c, r, tn));
                 }
             }
             float next = 0;
             for (int i = 0; i < pts.Count; i++)
             {
                 if (st[i] < next) continue;
-                next = st[i] + 1.1f + 1.0f * R();
+                next = st[i] + .8f + .7f * R();
                 var p = pts[i]; float s = st[i];
                 var inward = new Vector3(-p.x, 0, -p.z).normalized;
                 var along = Vector3.Cross(Vector3.up, inward);
@@ -741,6 +810,17 @@ namespace Shirel.EchoRealms.Grove
                 float top = TopY(p, s);
                 var rim = p + inward * (Bay(s) + .9f);
                 AddClump(rim, inward, along, top);
+                // Visible trunks on the near rim: one in four stations, a dark bole rising from the lip into the crowns.
+                if (R() < .25f && !crestHoles.Any(h => (h - new Vector2(rim.x, rim.z)).sqrMagnitude < 20.25f))
+                    trunks.Add((rim + inward * (.4f + .6f * R()) + Vector3.up * (top - 1.4f), .16f + .1f * R(), 2.6f + 1.4f * R()));
+                // Shrubs hugging the cliff foot (one in three stations): breaks the base line and ties the cliff to the meadow.
+                if (R() < .33f)
+                {
+                    var fb = p + inward * (Bay(s) + .6f + .9f * R());
+                    float fr = .7f + .7f * R();
+                    if (!crestHoles.Any(h => (h - new Vector2(fb.x, fb.z)).sqrMagnitude < 20.25f) && Ground(fb) < top - 3f)
+                        blobs.Add((fb + Vector3.up * (Ground(fb) + fr * .35f), fr, .15f + R() * .5f));
+                }
                 // Ledge shrubs: one in three stations, on a strata step between 2 m above the ground and 3 m under the rim.
                 if (R() < .34f)
                 {
@@ -753,6 +833,7 @@ namespace Shirel.EchoRealms.Grove
                     }
                 }
             }
+            foreach (var (b, rad, h) in trunks) blobs.Add((b, -rad, h)); // trunk records: negative radius, tone = height
             crest = blobs;
             var visMesh = SaveMesh(vis.Build("GroveEscarpment", false), Meshes + "/GroveEscarpment.asset");
             var colMesh = SaveMesh(col.Build("GroveEscarpmentCollision", false), Meshes + "/GroveEscarpmentCollision.asset");
@@ -839,18 +920,42 @@ namespace Shirel.EchoRealms.Grove
             {
                 seed++;
                 int start = mb.V.Count;
-                var dark = Color.Lerp(new Color(.07f, .16f, .05f), new Color(.11f, .19f, .06f), tone);
-                var lit = Color.Lerp(new Color(.30f, .50f, .13f), new Color(.46f, .56f, .17f), tone);
+                if (r < 0)
+                {
+                    // Trunk: 7-sided tapered bole from c up `tone` metres, radius -r, dark bark.
+                    float rad = -r, h = tone;
+                    for (int j = 0; j <= 1; j++)
+                    for (int k = 0; k < 7; k++)
+                    {
+                        float a = k * Mathf.PI * 2 / 7, rr = rad * (j == 0 ? 1.25f : .55f);
+                        mb.V.Add(c + Bake + new Vector3(Mathf.Cos(a) * rr, j * h, Mathf.Sin(a) * rr));
+                        var bc = j == 0 ? new Color(.16f, .12f, .09f) : new Color(.22f, .17f, .12f); bc.a = 1;
+                        mb.C.Add(bc); mb.N.Add(new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a)));
+                    }
+                    for (int k = 0; k < 7; k++)
+                    {
+                        int a0 = start + k, b0 = start + (k + 1) % 7, a1 = a0 + 7, b1 = b0 + 7;
+                        mb.T.AddRange(new[] { a0, a1, b0, b0, a1, b1 });
+                    }
+                    continue;
+                }
+                // B5b-1c: wider darkness spread between crowns so neighbours separate by tone, not by gaps.
+                float shade = Hash1(seed * 97 + 5);
+                var dark = Color.Lerp(new Color(.05f, .12f, .05f), new Color(.10f, .18f, .07f), tone) * (.8f + .3f * shade);
+                var lit = Color.Lerp(new Color(.17f, .32f, .10f), new Color(.30f, .43f, .13f), tone) * (.75f + .35f * shade);
                 for (int i = 0; i < iv.Count; i++)
                 {
                     var d = iv[i];
-                    float n = .82f + .36f * Mathf.PerlinNoise(d.x * 1.7f + seed * 3.1f, d.z * 1.7f + d.y * 1.3f + seed * .7f);
+                    // B5b-1c: lumpier crowns (two noise octaves) so each reads as a mass of foliage, not a smooth puff.
+                    float n = .72f + .40f * Mathf.PerlinNoise(d.x * 1.7f + seed * 3.1f, d.z * 1.7f + d.y * 1.3f + seed * .7f)
+                        + .22f * (Mathf.PerlinNoise(d.x * 4.3f + seed * 1.9f, d.z * 4.3f - d.y * 3.7f + seed) - .5f);
                     var local = new Vector3(d.x * 1.05f, d.y < 0 ? d.y * .55f : d.y * .92f, d.z * 1.05f) * r * n;
                     var w = c + local;
                     w.x = Mathf.Clamp(w.x, -39.8f, 39.8f); w.z = Mathf.Clamp(w.z, -39.8f, 39.8f); w.y = Mathf.Min(w.y, 25.4f);
                     mb.V.Add(w + Bake);
                     float up = Mathf.Clamp01(d.y * .5f + .5f), lambert = Mathf.Clamp01(Vector3.Dot(d, sun) * .6f + .4f);
-                    var col = Color.Lerp(dark, lit, up * .55f + lambert * .45f); col.a = 1;
+                    // Darker overall (the pale tops read as cartoon puffs against the sky); light only on the sunlit upper side.
+                    var col = Color.Lerp(dark, lit, Mathf.Pow(up * .5f + lambert * .5f, 1.6f) * .85f); col.a = 1;
                     mb.C.Add(col);
                     mb.N.Add((d + Vector3.up * .35f).normalized);
                 }
@@ -877,7 +982,7 @@ namespace Shirel.EchoRealms.Grove
                 float zc = side * (39.47f + 35.2f) / 2;
                 Grounded($"{s} collar drystone east", new Vector3(2.25f, 0, zc), 0, .7f, 4.27f, 3.6f, dry);
                 Grounded($"{s} collar drystone west", new Vector3(-2.25f, 0, zc), 0, .7f, 4.27f, 3.6f, dry);
-                Grounded($"{s} collar bend block", new Vector3(2.4f * -side, 0, side * 32.4f), side < 0 ? -28.3f : 151.7f, .9f, 4.4f, 3.4f, rock);
+                // B5b-1c: the collar bend block is now a rounded strata mass in the horizon prefab (same box collider).
                 float pz = side * 39.35f;
                 pieces.Add(Block($"{s} portal stones left", new Vector3(-5.215f, 5.65f, pz), 0, new Vector3(7.57f, 12.3f, .25f), rock));
                 pieces.Add(Block($"{s} portal stones right", new Vector3(5.215f, 5.65f, pz), 0, new Vector3(7.57f, 12.3f, .25f), rock));
@@ -943,7 +1048,7 @@ namespace Shirel.EchoRealms.Grove
                     position = new Vector3(p.x, H(p.x, p.z) - .08f, p.z), rotation = new Vector3(0, ry, 0), size = Vector3.one * sc });
             }
             // Spring rocks where the stream rises (source at 18.4, 22.5).
-            var spring = new[] { (18.1f, 21.5f, 30f, .6f, "Stone2"), (17.2f, 23.4f, 200f, .7f, "Stone3"), (16.4f, 22.5f, 110f, .5f, "Stone2") }; // B5b-1: smaller, off the overlook orbit (B3 camera)
+            var spring = new[] { (18.1f, 21.5f, 30f, .6f, "Stone2"), (17.2f, 23.4f, 200f, .7f, "Stone3"), (19.1f, 21.8f, 110f, .45f, "Stone2") }; // B5b-1c: stone 3 moved off the overlook orbit (was 16.4, 22.5); B5b-1: smaller, off the overlook orbit (B3 camera)
             n = 0;
             foreach (var (x, z, ry, sc, kind) in spring)
                 pieces.Add(new RoomStudioTools.Piece { kind = "prefab", name = $"Spring stone {++n}", asset = Prefabs + "/Stone_" + kind + ".prefab",

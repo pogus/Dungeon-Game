@@ -62,16 +62,18 @@ Shader "Shirel/Echo/Grove Sky"
             }
             // Distant wooded ridge line in view-direction space: rolling ridge (seamless around the azimuth circle) plus a
             // crown line of rounded tree tops of varied height. Returns the elevation (sine) of the ridge top at this azimuth.
+            // B5b-1c: the old version used evenly spaced crown cells, which read as a scalloped fence ring. Now every term is
+            // continuous noise on the azimuth circle (seamless): broad massifs with sharpened peaks, mid shoulders, saddles that
+            // sink below the haze, and a fine irregular tree-top fringe whose amplitude itself varies.
             float Ridge(float2 dir, float phi, float base, float amp, float seed, float crowns, out float tone)
             {
-                float2 c = dir * 2.2;
-                float roll = Fbm(c + seed) * 1.35 - .35;
-                float t = phi * crowns / 6.2831853 + seed * 7.0;
-                float cell = floor(t), f = frac(t) * 2 - 1;
-                float hgt = .45 + .55 * Hash(float2(cell, seed));
-                tone = Hash(float2(cell + 3.1, seed + 1.7));
-                float crown = sqrt(saturate(1 - f * f)) * hgt;
-                return base + amp * roll + amp * .16 * crown;
+                float big = Fbm(dir * 1.6 + seed);
+                float massif = pow(saturate(big * 1.55 - .32), 1.6);
+                float mid = Fbm(dir * 5.3 + seed * 2.1) - .5;
+                float fringeAmp = .25 + .75 * Noise(dir * 9.0 + seed * 3.3);
+                float fringe = (Noise(dir * crowns * .35 + seed) - .5) * .7 + (Noise(dir * crowns * .9 + seed * 1.7) - .5) * .45;
+                tone = Noise(dir * 7.0 + seed * 5.1);
+                return base + amp * (massif * 1.25 - .3 + mid * .45) + amp * .09 * fringe * fringeAmp;
             }
             half4 Frag(Varyings i) : SV_Target
             {

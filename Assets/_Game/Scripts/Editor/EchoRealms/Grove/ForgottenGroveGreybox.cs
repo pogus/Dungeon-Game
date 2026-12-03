@@ -285,7 +285,7 @@ namespace Shirel.EchoRealms.Grove
             {
                 long tris = 0; int renderers = 0;
                 foreach (var f in prefabRoot.GetComponentsInChildren<MeshFilter>(true))
-                    if (f.sharedMesh && f.TryGetComponent<MeshRenderer>(out var mr) && mr.enabled) { renderers++; tris += f.sharedMesh.triangles.Length / 3; }
+                    if (f.sharedMesh && f.TryGetComponent<MeshRenderer>(out var mr) && mr.enabled) { renderers++; for (int sm = 0; sm < f.sharedMesh.subMeshCount; sm++) tris += (long)f.sharedMesh.GetIndexCount(sm) / 3; }
                 int solid = 0, triggers = 0, meshColliders = 0, majorMesh = 0; long collisionTris = 0;
                 foreach (var c in prefabRoot.GetComponentsInChildren<Collider>(true))
                 {
@@ -295,7 +295,7 @@ namespace Shirel.EchoRealms.Grove
                     if (c is MeshCollider m && m.sharedMesh)
                     {
                         meshColliders++;
-                        int t = m.sharedMesh.triangles.Length / 3; collisionTris += t;
+                        int t = 0; for (int sm = 0; sm < m.sharedMesh.subMeshCount; sm++) t += (int)m.sharedMesh.GetIndexCount(sm) / 3; collisionTris += t;
                         if (t >= 200) majorMesh++;
                     }
                     else collisionTris += 12;
@@ -450,9 +450,32 @@ namespace Shirel.EchoRealms.Grove
                 {
                     if (!r.enabled || r.gameObject.scene != c.gameObject.scene || !GeometryUtility.TestPlanesAABB(planes, r.bounds)) continue;
                     if (Vector3.Distance(r.bounds.ClosestPoint(c.transform.position), c.transform.position) > c.farClipPlane) continue;
-                    if (r.TryGetComponent<MeshFilter>(out var mf) && mf.sharedMesh) { visible++; tris += mf.sharedMesh.triangles.Length / 3; }
+                    if (r.TryGetComponent<MeshFilter>(out var mf) && mf.sharedMesh)
+                    {
+                        // GetIndexCount works on non-readable meshes (.triangles logged an error per library tree/stone).
+                        visible++; var m = mf.sharedMesh;
+                        for (int sm = 0; sm < m.subMeshCount; sm++) tris += (long)m.GetIndexCount(sm) / 3;
+                    }
                 }
-                return $"profiler_draws,{draws.CurrentValue},profiler_setpass,{setPass.CurrentValue},profiler_tris,{verts.CurrentValue},frustum_renderers,{visible},frustum_tris,{tris}";
+                long d0 = draws.CurrentValue, s0 = setPass.CurrentValue, tv0 = verts.CurrentValue; // before the timing renders
+                // B5b-1c: CPU cost of rendering this view (median of 15 cam.Render() into a 1920x1080 RT after 3 warm-ups,
+                // wall clock incl. the GPU submit; Edit mode, so it compares rooms rather than predicting Play ms).
+                var rt1080 = RenderTexture.GetTemporary(1920, 1080, 24);
+                var ms = new List<double>();
+                try
+                {
+                    c.targetTexture = rt1080;
+                    for (int i = 0; i < 18; i++)
+                    {
+                        double t0 = EditorApplication.timeSinceStartup;
+                        c.Render(); GL.Flush();
+                        if (i >= 3) ms.Add((EditorApplication.timeSinceStartup - t0) * 1000);
+                    }
+                }
+                finally { c.targetTexture = null; RenderTexture.ReleaseTemporary(rt1080); }
+                ms.Sort();
+                string renderMs = ms[ms.Count / 2].ToString("0.00", System.Globalization.CultureInfo.InvariantCulture);
+                return $"profiler_draws,{d0},profiler_setpass,{s0},profiler_tris,{tv0},frustum_renderers,{visible},frustum_tris,{tris},render_ms_1080p_median,{renderMs}";
             }
         }
 

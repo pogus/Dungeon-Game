@@ -45,7 +45,9 @@ namespace Shirel.EchoRealms.Grove
         {
             var def = AssetDatabase.LoadAssetAtPath<RoomDefinition>($"Assets/_Game/Rooms/StudioDrafts/ForgottenGrove/{version}/Definitions/Studio_Room_Def.asset");
             var result = EchoValidation.WithRoom(def, room => EchoValidation.CameraPath(room));
-            var file = LookSources + "/orbit_clearance.txt";
+            // B5b-1c: new scatter points go to the post-build list (deactivation), not the scatter mask, so the scatter RNG
+            // sequence and every other instance stay where they are.
+            var file = ClearancePostFile;
             var known = File.Exists(file) ? File.ReadAllLines(file).ToList() : new List<string>();
             int added = 0;
             if (result.failures != null)

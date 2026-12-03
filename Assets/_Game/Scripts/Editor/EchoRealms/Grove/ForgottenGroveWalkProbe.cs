@@ -39,7 +39,7 @@ namespace Shirel.EchoRealms.Grove
         static void Record(string path, string pose)
         {
             var inv = CultureInfo.InvariantCulture;
-            var rows = new StringBuilder("t,frame,x,y,z,grounded,groundAngle,groundCollider,camX,camY,camZ,drawCalls,setPassCalls,renderTextures,triangles\n");
+            var rows = new StringBuilder("t,frame,x,y,z,grounded,groundAngle,groundCollider,camX,camY,camZ,drawCalls,setPassCalls,renderTextures,triangles,frameMs,cpuMainMs,gpuMs\n");
             EditorApplication.update += Tick;
 
             void Tick()
@@ -70,8 +70,20 @@ namespace Shirel.EchoRealms.Grove
                     .Append(cc.isGrounded).Append(',').Append(angle.ToString("0.00", inv)).Append(',').Append(under).Append(',')
                     .Append(cam.x.ToString("0.000", inv)).Append(',').Append(cam.y.ToString("0.000", inv)).Append(',').Append(cam.z.ToString("0.000", inv)).Append(',')
                     .Append(UnityStats.drawCalls).Append(',').Append(UnityStats.setPassCalls).Append(',')
-                    .Append(UnityStats.renderTextureCount).Append(',').Append(UnityStats.triangles).Append('\n');
+                    .Append(UnityStats.renderTextureCount).Append(',').Append(UnityStats.triangles).Append(',')
+                    // B5b-1c: frame cost in ms. FrameTimingManager gives CPU main-thread and GPU time where the platform reports
+                    // them (GPU is often 0 in the editor); frameMs is the unscaled delta as a fallback.
+                    .Append((Time.unscaledDeltaTime * 1000f).ToString("0.00", inv)).Append(',')
+                    .Append(Timing(true).ToString("0.00", inv)).Append(',').Append(Timing(false).ToString("0.00", inv)).Append('\n');
             }
+        }
+
+        static readonly FrameTiming[] timings = new FrameTiming[1];
+        static double Timing(bool cpu)
+        {
+            FrameTimingManager.CaptureFrameTimings();
+            if (FrameTimingManager.GetLatestTimings(1, timings) < 1) return -1;
+            return cpu ? timings[0].cpuMainThreadFrameTime : timings[0].gpuFrameTime;
         }
 
         static void HoldCamera(Camera camera, Transform player, string pose)
