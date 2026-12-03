@@ -95,8 +95,10 @@ internal static class StudioRouteCheck
 
     // Wall clock normally; game time while the walkthrough recorder runs at a fixed capture rate (slow frames then
     // stretch game time evenly, so the waits and the 22 s stop timeout must count game seconds too).
+    // B5b-1d (ER-37): counted in frames, not Time.unscaledTime. The first Play frames of a heavy room took 48-97 s of wall
+    // clock and unscaledTime carried that jump, so stop 0 "timed out" after 2 frames although the player never got a frame.
     static double Clock() => SessionState.GetInt(StudioWalkthroughRecorder.FixedFpsKey, 0) > 0 && Time.captureFramerate > 0
-        ? Time.unscaledTimeAsDouble : EditorApplication.timeSinceStartup;
+        ? Time.frameCount / (double)Time.captureFramerate : EditorApplication.timeSinceStartup;
 
     private static void Play()
     {

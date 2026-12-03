@@ -125,6 +125,45 @@ MonoBehaviour:
     endBlend: 2
     noScatterMargin: 0.6
   scatter:
+  - id: glowlilies
+    instancesPerSquareMetre: 0.008
+    scale: {x: 0.9, y: 1.1}
+    elevation: {x: -100, y: 100}
+    maxSlope: 18
+    minimumMask: 0.9
+    clearance: 0.1
+    maxFootError: 0.1
+    variants:
+    - prefab: {fileID: 106257008112659520, guid: 6631fddfd33efac40a912526ba1ba6b6, type: 3}
+      baseAnchor: {x: 0, y: 0, z: 0}
+      feet: []
+      radius: 0.7
+  - id: flowerbeds
+    instancesPerSquareMetre: 0.07
+    scale: {x: 0.85, y: 1.1}
+    elevation: {x: -100, y: 100}
+    maxSlope: 18
+    minimumMask: 0.9
+    clearance: 0.05
+    maxFootError: 0.1
+    variants:
+    - prefab: {fileID: 3383316484219687800, guid: d47628378be6e3d49a3c17ef1573fe9f, type: 3}
+      baseAnchor: {x: 0, y: 0, z: 0}
+      feet: []
+      radius: 0.75
+  - id: understory
+    instancesPerSquareMetre: 0.06
+    scale: {x: 0.8, y: 1.1}
+    elevation: {x: -100, y: 100}
+    maxSlope: 36
+    minimumMask: 0.9
+    clearance: 0.05
+    maxFootError: 0.1
+    variants:
+    - prefab: {fileID: 8092699258177322931, guid: 6a1b034c56859f141b5a8a295af614a6, type: 3}
+      baseAnchor: {x: 0, y: 0, z: 0}
+      feet: []
+      radius: 0.7
   - id: grass
     instancesPerSquareMetre: 0.1
     scale: {x: 0.85, y: 1.25}

@@ -53,7 +53,8 @@ namespace Shirel.EchoRealms.Grove
                         // Instance root = direct child of a rule group (cell/rule/instance).
                         var inst = t; while (inst.parent && inst.parent.parent != cell) inst = inst.parent;
                         var local = root.transform.InverseTransformPoint(inst.position);
-                        if (holes.Any(h => (h - new Vector2(local.x, local.z)).sqrMagnitude < 2.25f))
+                        // B5b-1d: 2.1 m (was 1.5): bed/understory clumps spread their plants up to ~1.9 m from the instance root.
+                        if (holes.Any(h => (h - new Vector2(local.x, local.z)).sqrMagnitude < 4.41f))
                         {
                             if (inst.gameObject.activeSelf) { inst.gameObject.SetActive(false); cleared++; }
                             continue;

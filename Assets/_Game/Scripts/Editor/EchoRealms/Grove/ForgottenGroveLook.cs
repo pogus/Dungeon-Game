@@ -63,7 +63,9 @@ namespace Shirel.EchoRealms.Grove
         static readonly Vector4[] Stream2 =
         {
             new(18.4f,2.55f,22.5f,.9f), new(17.3f,2.3f,19,.9f), new(16.2f,2.05f,15.6f,1.05f), new(14.4f,1.95f,14.4f,1.3f),
-            new(12.2f,.35f,13.5f,1.4f), // B5b-1: the steep 13.55 knot made the bed under the fall unwalkable (B3 water check) new(8.5f,.2f,12.4f,1.4f), new(3.5f,.05f,10,1.4f), new(-1.5f,-.1f,6.5f,1.5f),
+            new(12.2f,.35f,13.5f,1.4f), new(8.5f,.2f,12.4f,1.4f), new(3.5f,.05f,10,1.4f), new(-1.5f,-.1f,6.5f,1.5f),
+            // B5b-1: the steep 13.55 knot made the bed under the fall unwalkable (B3 water check). B5b-1d: that comment used to sit
+            // mid-line and swallowed the three knots after it (the stream ran a straight chord from the pool to x -4.8).
             new(-4.8f,-.2f,2,1.7f), new(-5,-.3f,-2.5f,2.0f), new(-1,-.42f,-7,2.2f), new(3,-.55f,-12,1.8f),
             new(9,-.68f,-18,1.6f), new(16,-.8f,-23.5f,1.6f), new(23,-.9f,-28,1.6f), new(24.6f,-.92f,-29.0f,1.5f)
         };
@@ -212,6 +214,7 @@ namespace Shirel.EchoRealms.Grove
             Make("RidgeNear", lit, m => { Surface(m, Texture2D.whiteTexture, 1, Color.white, .42f); m.SetFloat("_VertexColor", 1); m.SetFloat("_Haze", 0f); m.SetFloat("_Cull", 0); });
             Make("StoneProp", lit, m => { Surface(m, T("Stone.png"), 1.35f, Color.white, .1f); });
             Make("Plants", lit, m => { Surface(m, T("Plant.tga"), 1.15f, Color.white, .15f); m.SetFloat("_Cutoff", .42f); m.SetFloat("_Cull", 0); m.SetFloat("_Translucency", .45f); m.SetFloat("_VertexColor", .35f); });
+            Make("PlantsGlow", lit, m => { Surface(m, T("Plant.tga"), 2.3f, new Color(1f, .80f, .48f), .02f); m.SetFloat("_Cutoff", .42f); m.SetFloat("_Cull", 0); m.SetFloat("_Translucency", .95f); m.SetFloat("_VertexColor", .1f); });
             foreach (var (name, leaves, bark, tint) in TreeLooks())
             {
                 Make("Leaves_" + name, lit, m => { Surface(m, T(leaves), 1.2f, tint, .22f); m.SetFloat("_Cutoff", .45f); m.SetFloat("_Cull", 0); m.SetFloat("_Translucency", .5f); m.SetFloat("_VertexColor", .55f); });
@@ -386,6 +389,13 @@ namespace Shirel.EchoRealms.Grove
             var flowersB = Clump("FlowersB", new[] { ("/Plants/Flower6.fbx", 1f), ("/Plants/Flower8.fbx", 1f), ("/Plants/Flower9.fbx", .8f), ("/Plants/Grass2.fbx", 1.2f) }, 7, .7f, 22, "Plants");
             var ferns = Clump("Ferns", new[] { ("/Plants/Fern2.fbx", 1f), ("/Plants/Fern3.fbx", 1f), ("/Plants/Plant1.fbx", .5f) }, 4, .55f, 31, "Plants");
             var bush = Clump("Bush", new[] { ("/Plants/Bush1.fbx", 1f), ("/Plants/Fern3.fbx", .6f) }, 3, .45f, 41, "Plants");
+            // B5b-1d: flower beds (dense mixed flowers), path/bank understory, and a few warm "lantern" flower clumps as the
+            // glowing accent (static albedo lift on the Grove Lit shader: no emission animation, nothing can flicker).
+            var bed = Clump("FlowerBed", new[] { ("/Plants/Flower1.fbx", 1f), ("/Plants/Flower2.fbx", 1f), ("/Plants/Flower5.fbx", .8f), ("/Plants/Flower6.fbx", 1f),
+                ("/Plants/Flower8.fbx", .8f), ("/Plants/Flower9.fbx", .8f), ("/Plants/Grass3.fbx", .7f) }, 8, .55f, 23, "Plants");
+            var under = Clump("Understory", new[] { ("/Plants/Fern2.fbx", 1f), ("/Plants/Fern3.fbx", 1f), ("/Plants/Plant1.fbx", .6f), ("/Plants/Plant2.fbx", .5f),
+                ("/Plants/Bush1.fbx", .35f), ("/Plants/Grass1.fbx", .6f) }, 5, .5f, 32, "Plants");
+            var glow = Clump("GlowLilies", new[] { ("/Plants/Flower2.fbx", 1f), ("/Plants/Flower8.fbx", 1f) }, 5, .45f, 51, "PlantsGlow");
             var stones = new[] { "Stone1", "Stone2", "Stone3" }.Select(s =>
             {
                 var mesh = BakeModel(FL + "/Rocks/" + s + ".fbx", "Prop_" + s, out _, out _);
@@ -397,6 +407,14 @@ namespace Shirel.EchoRealms.Grove
             }).ToArray();
             return new[]
             {
+                // B5b-1d: the baker reserves discs across rules in order, so the path/bank beds go first (after grass
+                // they found only 15 free spots); grass then fills around them.
+                new EchoScatterRule { id = "glowlilies", instancesPerSquareMetre = .008f, scale = new Vector2(.9f, 1.1f), maxSlope = 18, minimumMask = .9f, clearance = .1f, maxFootError = .1f,
+                    variants = new[] { V(glow, .7f) } },
+                new EchoScatterRule { id = "flowerbeds", instancesPerSquareMetre = .07f, scale = new Vector2(.85f, 1.1f), maxSlope = 18, minimumMask = .9f, clearance = .05f, maxFootError = .1f,
+                    variants = new[] { V(bed, .75f) } },
+                new EchoScatterRule { id = "understory", instancesPerSquareMetre = .06f, scale = new Vector2(.8f, 1.1f), maxSlope = 36, minimumMask = .9f, clearance = .05f, maxFootError = .1f,
+                    variants = new[] { V(under, .7f) } },
                 new EchoScatterRule { id = "grass", instancesPerSquareMetre = .10f, // B5b-1: .16 gave 331 renderers (draw budget)
                     scale = new Vector2(.85f, 1.25f), maxSlope = 30, minimumMask = .15f, clearance = .05f, maxFootError = .06f,
                     variants = new[] { V(grassA, 1.0f), V(grassB, .95f) } },
@@ -438,12 +456,39 @@ namespace Shirel.EchoRealms.Grove
                 float gx = (x + .5f) / size * 80 - 40, gz = (z + .5f) / size * 80 - 40;
                 float e = Mathf.Min(40 - Mathf.Abs(gx), 40 - Mathf.Abs(gz));
                 float v = SS(2.5f, 6.5f, e) * (.45f + .75f * Mathf.PerlinNoise(gx * .11f + 3, gz * .11f + 9));
+                // B5b-1d (refs 01/02/05): denser understory in a band beside the paths (1.9-4.5 m from the centre line; the bake
+                // still keeps the path clear width) and along the stream banks, plus flower beds in open meadow drifts. Only these
+                // reach the .9 mask the understory/flower-bed rules need; the B5b-1 rules (minimum .1-.55) are unchanged.
+                var g = new Vector2(gx, gz);
+                float band = 0;
+                foreach (var poly in new[] { MainSouth2, MainNorth2, ShrineTrack2, OverlookLoop })
+                    band = Mathf.Max(band, SS(1.9f, 2.4f, PolyDistance(poly, g)) * SS(4.5f, 3.4f, PolyDistance(poly, g)));
+                for (int k = 0; k + 1 < Stream2.Length; k++)
+                {
+                    var a = new Vector2(Stream2[k].x, Stream2[k].z); var b = new Vector2(Stream2[k + 1].x, Stream2[k + 1].z);
+                    float d = SegmentDistance(a, b, g), w = Mathf.Lerp(Stream2[k].w, Stream2[k + 1].w, .5f);
+                    band = Mathf.Max(band, SS(w + .5f, w + 1.0f, d) * SS(w + 3.2f, w + 2.2f, d));
+                }
+                float bed = SS(.62f, .72f, Mathf.PerlinNoise(gx * .19f + 41, gz * .19f + 17)) * SS(8, 10, e);
+                v = Mathf.Max(v, SS(2.5f, 6.5f, e) * Mathf.Max(band, bed) * 1.0f);
                 foreach (var r in B5b2Spots) if (r.Contains(new Vector2(gx, gz))) v = 0;
                 foreach (var h in holes) if ((h - new Vector2(gx, gz)).sqrMagnitude < 4.2f) v = 0; // 2.05 m: a clump reaches ~0.9 m past its root
                 px[z * size + x] = new Color(Mathf.Clamp01(v), 0, 0, 1);
             }
             tex.SetPixels(px); tex.Apply(); EditorUtility.SetDirty(tex);
             return tex;
+        }
+
+        static float SegmentDistance(Vector2 a, Vector2 b, Vector2 p)
+        {
+            var ab = b - a; float t = ab.sqrMagnitude < 1e-6f ? 0 : Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+            return Vector2.Distance(p, a + ab * t);
+        }
+        static float PolyDistance(Vector3[] line, Vector2 p)
+        {
+            float d = float.MaxValue;
+            for (int i = 0; i + 1 < line.Length; i++) d = Mathf.Min(d, SegmentDistance(new Vector2(line[i].x, line[i].z), new Vector2(line[i + 1].x, line[i + 1].z), p));
+            return d;
         }
 
         // ---------------------------------------------------------------- horizon: strata rock masses + two ridge layers
@@ -465,7 +510,7 @@ namespace Shirel.EchoRealms.Grove
         /// A strata rock mass inscribed in the oriented box (w x l, base sunk .45 m under the lowest ground, top as given).
         /// Every vertex stays inside the box so the box collider bounds the visible rock (camera clipping rule).
         static void StrataMass(MeshBuilder mb, Func<float, float, float> H, string name, Vector3 c, float yaw, float w, float l, float top,
-            int seed, Transform parent, List<string> grounding, bool collider = true, float minBase = float.MaxValue)
+            int seed, Transform parent, List<string> grounding, bool collider = true, float minBase = float.MaxValue, float crown = .30f, float shoulder = .46f)
         {
             var (lo, hi) = Footprint(H, c, yaw, w, l);
             // minBase lifts a spanning mass (the collar rock bridge) off the ground: its base is minBase, never the ground under it.
@@ -487,7 +532,7 @@ namespace Shirel.EchoRealms.Grove
                 float layerOut = .05f * Hash1(seed * 7 + k);
                 float groove = .07f * (1 - Mathf.Sin(Mathf.PI * f));
                 // B5b-1c: rounded, eroded shoulder (no box edge at the top).
-                float taper = .46f * Mathf.Pow(SS(.45f, 1f, y / height), 1.4f);
+                float taper = shoulder * Mathf.Pow(SS(.45f, 1f, y / height), 1.4f);
                 float worldY = baseY + y;
                 for (int i = 0; i < segs; i++)
                 {
@@ -500,7 +545,7 @@ namespace Shirel.EchoRealms.Grove
                         + .10f * Mathf.PerlinNoise(a * .95f + seed * 2.9f, 3.7f);
                     float s = Mathf.Clamp(1 - (.04f + noise + groove + taper - layerOut), .45f, .995f);
                     // Uneven top: each azimuth loses up to 30% of the upper third (slanted, broken crown).
-                    float dip = height * .30f * Mathf.PerlinNoise(a * .8f + seed * 4.3f, 9.1f) * SS(.66f, 1f, y / height);
+                    float dip = height * crown * Mathf.PerlinNoise(a * .8f + seed * 4.3f, 9.1f) * SS(.66f, 1f, y / height);
                     var local = new Vector3(sx * w * .5f * s, y - dip, sz * l * .5f * s);
                     mb.V.Add(origin + r * local);
                     float tone = Hash1(seed * 13 + k);
@@ -609,7 +654,9 @@ namespace Shirel.EchoRealms.Grove
                 foreach (int xs in new[] { -1, 1 })
                 {
                     var c = new Vector3(xs * 6.2f, 0, zc);
-                    StrataMass(rocks, H, $"{s} collar cliff {(xs < 0 ? "west" : "east")}", c, 0, 6.6f, 2.5f, 14.2f + .8f * Hash1(seed), seed++, root.transform, grounding);
+                    // B5b-1d review (f2-03): five narrow tapered tops with deep notches read as a picket fence; the collar masses now share
+                    // one low, rounded crown (shallow dip, gentle shoulder) and step down outward, so they read as one eroded rock.
+                    StrataMass(rocks, H, $"{s} collar cliff {(xs < 0 ? "west" : "east")}", c, 0, 6.6f, 2.5f, 13.9f + .3f * Hash1(seed), seed++, root.transform, grounding, true, float.MaxValue, .07f, .30f);
                     masses.Add((c, 0, 6.6f, 2.5f));
                 }
                 // B5b-1c: rounded jamb buttresses between the door reveal and the collar cliffs hide the flat .25 m portal
@@ -617,14 +664,17 @@ namespace Shirel.EchoRealms.Grove
                 foreach (int xs in new[] { -1, 1 })
                 {
                     var jb = new Vector3(xs * 2.25f, 0, side * 38.7f);
-                    StrataMass(rocks, H, $"{s} collar jamb buttress {(xs < 0 ? "west" : "east")}", jb, 0, 1.6f, 1.2f, 9.5f + 1.6f * Hash1(seed), seed++, root.transform, grounding);
+                    StrataMass(rocks, H, $"{s} collar jamb buttress {(xs < 0 ? "west" : "east")}", jb, 0, 1.6f, 1.2f, 8.6f + .8f * Hash1(seed), seed++, root.transform, grounding, true, float.MaxValue, .06f, .40f);
                     masses.Add((jb, 0, 1.6f, 1.2f));
                 }
                 var bend = new Vector3(2.4f * -side, 0, side * 32.4f);
                 StrataMass(rocks, H, $"{s} collar bend boulder", bend, side < 0 ? -28.3f : 151.7f, .9f, 4.4f, 3.4f, seed++, root.transform, grounding);
                 masses.Add((bend, side < 0 ? -28.3f : 151.7f, .9f, 4.4f));
                 // Rock bridge above the door: box from y 4.05, sitting on the two cliff masses (overlaps them by .4 m each side).
-                StrataMass(rocks, H, $"{s} collar rock bridge", new Vector3(0, 0, side * 38.45f), 0, 6.2f, 1.6f, 14.6f, seed++, root.transform, grounding, true, 4.05f);
+                StrataMass(rocks, H, $"{s} collar rock bridge", new Vector3(0, 0, side * 38.45f), 0, 6.2f, 1.6f, 14.6f, seed++, root.transform, grounding, true, 4.05f, .05f, .22f);
+                // B5b-1d: a low saddle of the same rock right behind the collar (spans the whole cleft above the doorway height
+                // like the bridge) so the gaps between cliff, bridge and cliff read as one eroded mass, not separate pickets.
+                StrataMass(rocks, H, $"{s} collar saddle", new Vector3(0, 0, side * 39.0f), 0, 19f, .9f, 13.6f, seed++, root.transform, grounding, false, 4.05f, .06f, .14f);
             }
             var rockMesh = SaveMesh(rocks.Build("GroveRockMasses", false), Meshes + "/GroveRockMasses.asset");
             Renderer("Rock mass surfaces", rockMesh, mats["RockStrata"]);
@@ -694,7 +744,30 @@ namespace Shirel.EchoRealms.Grove
             }
             // B5b-1c: lower floor + extra knob/notch terms so the rim line rises and falls every few metres (no straight slab).
             float Knobs(float s) => 2.2f * Mathf.Pow(Mathf.PerlinNoise(s * .13f + 2.2f, 4.4f), 2) * 2.2f - 1.3f * SS(.62f, .8f, Mathf.PerlinNoise(s * .09f + 7.7f, 6.6f));
-            float TopY(Vector3 p, float s) => Mathf.Min(22.5f, Mathf.Max(Ground(p) + TopNoise(s), 11.6f + .78f * TopNoise(s)) + Knobs(s));
+            var crestHoles = new List<Vector2>();
+            if (System.IO.File.Exists(LookSources + "/crest_clearance.txt"))
+                foreach (var line in System.IO.File.ReadAllLines(LookSources + "/crest_clearance.txt"))
+                {
+                    var f = line.Split(',');
+                    if (f.Length == 2) crestHoles.Add(new Vector2(float.Parse(f[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(f[1], System.Globalization.CultureInfo.InvariantCulture)));
+                }
+            // B5b-1d review (f2-03): where measured camera clearance keeps the rim canopy away (crest holes) the bare rim read as a
+            // tall straight slab. There the rim is lowered by up to 2.2 m and rolls back over a deeper, rounder lip.
+            float Bare(Vector3 p)
+            {
+                float b = 0;
+                foreach (var h in crestHoles) b = Mathf.Max(b, SS(7.5f, 4f, Vector2.Distance(h, new Vector2(p.x, p.z))));
+                return b;
+            }
+            // B5b-1d: next to the collar clefts the rim steps down to the collar crown (~14 m) over 7 m, so the escarpment end no
+            // longer stands as a sheer slab above the rounded collar.
+            float Cleft(Vector3 p) => SS(gap + 7f, gap + .5f, Mathf.Abs(p.x)) * SS(half - 7f, half - 1.5f, Mathf.Abs(p.z));
+            float TopY(Vector3 p, float s)
+            {
+                float t = Mathf.Min(22.5f, Mathf.Max(Ground(p) + TopNoise(s), 11.6f + .78f * TopNoise(s)) + Knobs(s))
+                    - Bare(p) * (1.2f + 1.0f * Mathf.PerlinNoise(s * .17f + 3.1f, 5.5f));
+                return Mathf.Lerp(t, Mathf.Min(t, 13.4f + 1.2f * Mathf.PerlinNoise(s * .21f, 7.7f)), Cleft(p));
+            }
             topAt = p =>
             {
                 int best = 0; float bd = float.MaxValue;
@@ -728,14 +801,16 @@ namespace Shirel.EchoRealms.Grove
                     var p = pts[i]; float s = st[i];
                     if (Mathf.Abs(p.x) < gap && Mathf.Abs(p.z) > half - 2) { prev = -1; continue; }
                     var inward = new Vector3(-p.x, 0, -p.z).normalized;
-                    float bottom = Ground(p) - 2f, top = TopY(p, s);
+                    float bottom = Ground(p) - 2f, top = TopY(p, s), lipDepth = 3.4f;
                     int start = mb.V.Count;
                     for (int j = 0; j <= levels; j++)
                     {
                         float y = Mathf.Lerp(bottom, top, j / (float)levels);
                         float o = (visual ? Offset(y, s) : .2f) + Bay(s);
-                        float lip = SS(top - 3.4f, top, y);
-                        o += (1.3f + 1.4f * Mathf.PerlinNoise(s * .21f, 2.9f)) * lip * lip; // the rim rolls back over an eroded, rounded lip
+                        float lip = SS(top - lipDepth, top, y);
+                        // The rim rolls back over an eroded, rounded lip. (B5b-1d tried a deeper lip on the bare rim: it pushed the
+                        // face into the overlook-loop camera orbit, 4 violations; the bare rim is only lowered now.)
+                        o += (1.3f + 1.4f * Mathf.PerlinNoise(s * .21f, 2.9f)) * lip * lip;
                         mb.V.Add(p + Bake + inward * o + Vector3.up * y);
                         mb.C.Add(visual ? Tone(y, s, top) : Color.white);
                     }
@@ -760,13 +835,6 @@ namespace Shirel.EchoRealms.Grove
             float R() => (float)rng.NextDouble();
             // Measured camera clearance for the rim canopy (RecordOrbitClearance): no clump within 4.5 m of an orbit eye that
             // met Crest woods (clumps after a skipped one draw different random values).
-            var crestHoles = new List<Vector2>();
-            if (System.IO.File.Exists(LookSources + "/crest_clearance.txt"))
-                foreach (var line in System.IO.File.ReadAllLines(LookSources + "/crest_clearance.txt"))
-                {
-                    var f = line.Split(',');
-                    if (f.Length == 2) crestHoles.Add(new Vector2(float.Parse(f[0], System.Globalization.CultureInfo.InvariantCulture), float.Parse(f[1], System.Globalization.CultureInfo.InvariantCulture)));
-                }
             void AddClump(Vector3 p, Vector3 inward, Vector3 along, float top)
             {
                 // B5b-1c: 3-5 crowns per station (was 2-3), wide size spread, the front crowns straddle and hang over the lip so
@@ -832,6 +900,27 @@ namespace Shirel.EchoRealms.Grove
                         blobs.Add((c, .45f + .45f * R(), R() * .6f));
                     }
                 }
+            }
+            // B5b-1d: low scrub crowns sitting ON the bare rim, set back behind the lip (away from the route side), so the
+            // lowered rim still ends in a soft canopy line against the sky. Own RNG: the canopy sequence above is unchanged.
+            var scrubRng = new System.Random(9127);
+            float S() => (float)scrubRng.NextDouble();
+            for (float d = 0; d < st[^1]; d += 1.1f + .6f * S())
+            {
+                int i = Mathf.Clamp(st.BinarySearch(d) is var bi && bi < 0 ? ~bi : bi, 0, pts.Count - 1);
+                var p = pts[i]; float s = st[i];
+                if (Mathf.Abs(p.x) < gap && Mathf.Abs(p.z) > half - 2) continue;
+                if (Bare(p) < .35f) continue;
+                var inward = new Vector3(-p.x, 0, -p.z).normalized;
+                // Set just behind the lip (outward, toward the footprint edge), so the crowns show over the rim line while staying
+                // away from the camera clearance points measured on the room side.
+                float r = 1.0f + .6f * S();
+                var c = p - inward * (.3f + .6f * S()) + Vector3.up * (TopY(p, s) + r * (.1f + .2f * S()));
+                float lim = 39.6f - r * 1.15f;
+                c.x = Mathf.Clamp(c.x, -lim, lim); c.z = Mathf.Clamp(c.z, -lim, lim);
+                // Keep the crown 2.4 m clear of every measured camera clearance point.
+                if (crestHoles.Any(h => (h - new Vector2(c.x, c.z)).magnitude - r < 2.4f)) continue;
+                blobs.Add((c, r, .2f + .5f * S()));
             }
             foreach (var (b, rad, h) in trunks) blobs.Add((b, -rad, h)); // trunk records: negative radius, tone = height
             crest = blobs;
