@@ -115,6 +115,17 @@ namespace Shirel.EchoRealms.Grotto
             ("pool", new Vector3(4, 2.2f, -7), new Vector3(-6, -.7f, 4)),
             ("crystal_light", new Vector3(7, 1.8f, -8), new Vector3(15, 2.6f, -15)),
             ("reveal_seam", new Vector3(-22.2f, 1.7f, 20.8f), new Vector3(-24.6f, 1.2f, 16.4f)),
+            // B7a2: the first frame a player sees through the south door (eye in the doorway, looking up the room).
+            ("hero_door", new Vector3(0, 1.75f, -31.2f), new Vector3(-4.5f, 3.4f, 4f)),
+        };
+
+        // B7a2 sun-leak fixture: a Lobby-like sun (mask Default, soft shadows) added at runtime in the play-test scene only.
+        // Each pose renders sun OFF, sun ON, and sun ON with the hull's shadow-only twins hidden (positive control).
+        public static readonly (string name, Vector3 player, Vector3 eye)[] SunPoses =
+        {
+            ("pool_shore", new Vector3(3.5f, 0, 2f), new Vector3(7.5f, 2.6f, -2.5f)),
+            ("south_slope", new Vector3(4f, 0, -17f), new Vector3(8f, 2.6f, -22f)),
+            ("north_landing", new Vector3(1f, 0, 23f), new Vector3(4.5f, 2.6f, 18f)),
         };
 
         // ------------------------------------------------------------ Play runner
@@ -205,6 +216,10 @@ namespace Shirel.EchoRealms.Grotto
             float stepStart = 0, stuckSince = 0, yaw = 0;
             Vector3 lastPos = default;
             var route = mode.StartsWith("walk") ? Route(mode) : null;
+            Color32[] lastPixels = null;
+            Light sun = null; Renderer[] twins = null;
+            var sunPx = new Color32[3][];
+            var sunCsv = new StringBuilder("pose,variant,mean_luma,mean_abs_diff_vs_off,pixels_diff_gt8\n");
             if (!walker || !cam || !follow) { Finish($"FAIL setup walker {walker} cam {cam} follow {follow}"); return; }
             if (mode == "walk-ns") { walker.TestTeleport(new Vector3(0, .1f, 28.5f), 180); log.AppendLine("teleported to the north landing"); }
             yaw = walker.transform.eulerAngles.y;
@@ -227,6 +242,7 @@ namespace Shirel.EchoRealms.Grotto
                 tex.ReadPixels(new Rect(0, 0, 960, 540), 0, 0); tex.Apply(); RenderTexture.active = act;
                 var px = tex.GetPixels32(); double sum = 0;
                 foreach (var c in px) sum += .2126 * c.r + .7152 * c.g + .0722 * c.b;
+                lastPixels = px;
                 File.WriteAllBytes(Path.Combine(outFolder, name + ".png"), tex.EncodeToPNG());
                 Object.DestroyImmediate(tex); rt.Release(); Object.DestroyImmediate(rt);
                 log.AppendLine($"{T():0.00}s capture {name} mean luma {(sum / px.Length).ToString("0.0", Inv)} cam {cam.transform.position.ToString("F2")}");
@@ -266,6 +282,63 @@ namespace Shirel.EchoRealms.Grotto
                         cam.transform.SetPositionAndRotation(view.eye, Quaternion.LookRotation(view.target - view.eye));
                         cam.fieldOfView = 66;
                         if (settle % 4 == 3) Capture("shot_" + view.name);
+                        settle++;
+                        return;
+                    }
+                    if (mode == "sunleak")
+                    {
+                        if (t < 2f) return;
+                        if (!sun)
+                        {
+                            var go = new GameObject("B7a2 fixture sun (runtime only)") { hideFlags = HideFlags.DontSave };
+                            sun = go.AddComponent<Light>();
+                            sun.type = LightType.Directional; sun.intensity = 1.6f; sun.color = new Color(1f, .93f, .78f);
+                            sun.shadows = LightShadows.Soft; sun.renderingLayerMask = 1;
+                            go.transform.rotation = Quaternion.Euler(50, 330, 0);
+                            twins = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Exclude).Where(r => r.name.StartsWith("Hull shadow")).ToArray();
+                            log.AppendLine($"fixture sun added (Lobby values: 1.6, rot 50/330, mask Default, soft shadows); {twins.Length} hull shadow twins");
+                        }
+                        follow.enabled = false;
+                        // per pose: 30 frames settle after the teleport, then 3 variants x 6 frames
+                        const int per = 30 + 18;
+                        int pose = settle / per, k = settle % per;
+                        if (pose >= SunPoses.Length)
+                        {
+                            sun.enabled = false;
+                            foreach (var r in twins) r.forceRenderingOff = false;
+                            File.WriteAllText(Path.Combine(outFolder, "sunleak.csv"), sunCsv.ToString());
+                            Finish("DONE sunleak " + SunPoses.Length + " poses");
+                            return;
+                        }
+                        var sp = SunPoses[pose];
+                        if (k == 0)
+                        {
+                            var o = new Vector3(sp.player.x, 40, sp.player.z);
+                            float gy = Physics.Raycast(o, Vector3.down, out var gh, 80, ~0, QueryTriggerInteraction.Ignore) ? gh.point.y : 0;
+                            walker.TestTeleport(new Vector3(sp.player.x, gy + .1f, sp.player.z), 0);
+                        }
+                        var look = walker.transform.position + Vector3.up * 1.1f;
+                        cam.transform.SetPositionAndRotation(sp.eye, Quaternion.LookRotation(look - sp.eye));
+                        cam.fieldOfView = 50;
+                        if (k >= 30)
+                        {
+                            int variant = (k - 30) / 6, sub = (k - 30) % 6;
+                            sun.enabled = variant > 0;
+                            foreach (var r in twins) r.forceRenderingOff = variant == 2;
+                            if (sub == 5)
+                            {
+                                string vn = variant == 0 ? "sun_off" : variant == 1 ? "sun_on" : "sun_on_no_twins_control";
+                                Capture($"sunleak_{sp.name}_{vn}");
+                                sunPx[variant] = lastPixels;
+                                double mean = 0, diff = 0; int big = 0;
+                                for (int i = 0; i < lastPixels.Length; i++)
+                                {
+                                    var c = lastPixels[i]; double l = .2126 * c.r + .7152 * c.g + .0722 * c.b; mean += l;
+                                    if (variant > 0) { var b = sunPx[0][i]; double d = System.Math.Abs(l - (.2126 * b.r + .7152 * b.g + .0722 * b.b)); diff += d; if (d > 8) big++; }
+                                }
+                                sunCsv.AppendLine($"{sp.name},{vn},{(mean / lastPixels.Length).ToString("0.00", Inv)},{(diff / lastPixels.Length).ToString("0.000", Inv)},{big}");
+                            }
+                        }
                         settle++;
                         return;
                     }

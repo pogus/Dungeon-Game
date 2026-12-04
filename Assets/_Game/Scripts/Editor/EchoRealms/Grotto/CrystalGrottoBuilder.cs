@@ -28,7 +28,7 @@ namespace Shirel.EchoRealms.Grotto
         public const string Mats = Art + "/Materials";
         public const string Tex = Art + "/Textures";
         public const string Profile = Sources + "/GrottoLook.asset";
-        public const string Evidence = "Docs/Hub/EchoRealms/evidence/B7a";
+        public const string Evidence = "Docs/Hub/EchoRealms/evidence/B7a2";
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         static readonly Vector3 Bake = new(27.5f, 0, 32.5f);
 
@@ -181,21 +181,74 @@ namespace Shirel.EchoRealms.Grotto
 
         static Dictionary<string, Material> Materials()
         {
+            // B7a2 palette: indigo/violet shadows, turquoise/cyan crystal light, one amber counter-accent.
+            // The URP asset has HDR off (shared, not changed), so emission clips at 1 and bloom barely fires:
+            // glow is sold by saturated emission, the point lights on the rock and soft additive halo/haze cards.
             var strataTex = Texture("StrataAlbedo", 256, 512, StrataPixel);
             var floorTex = Texture("FloorNoise", 256, 256, FloorPixel);
+            var groundTex = Texture("GroundPaint", 1024, 1210, GroundPixel, 1024);
+            var glowTex = Texture("GroundGlow", 512, 605, GlowPixel, 512);
             var d = new Dictionary<string, Material>
             {
-                ["Strata"] = Lit("GrottoStrata", new Color(.95f, .95f, .95f), .36f, strataTex, Vector2.one),
-                ["Floor"] = Lit("GrottoFloor", new Color(.42f, .4f, .38f), .3f, floorTex, new Vector2(55 / 6f, 65 / 6f)),
-                ["Path"] = Lit("GrottoPath", new Color(.56f, .53f, .48f), .22f, floorTex, new Vector2(55 / 4f, 65 / 4f)),
-                ["Bank"] = Lit("GrottoBank", new Color(.5f, .72f, .68f), .55f, floorTex, new Vector2(55 / 5f, 65 / 5f)),
+                ["Strata"] = Lit("GrottoStrata", Color.white, .3f, strataTex, Vector2.one),
+                ["Rock"] = Lit("GrottoRock", new Color(1.05f, 1.05f, 1.1f), .28f, strataTex, new Vector2(1, 1 / 3f)),
+                ["Ground"] = Ground("GrottoGround", groundTex, glowTex),
                 ["Ashlar"] = Lit("GrottoAshlar", new Color(.74f, .67f, .55f), .14f, floorTex, new Vector2(.5f, .5f)),
-                ["Crystal"] = Lit("GrottoCrystal", new Color(.32f, .86f, .86f), .86f, null, Vector2.one, new Color(.22f, 1.05f, 1f) * 1.7f),
-                ["CrystalViolet"] = Lit("GrottoCrystalViolet", new Color(.62f, .52f, .92f), .86f, null, Vector2.one, new Color(.62f, .42f, 1.2f) * 1.5f),
+                ["Crystal"] = Lit("GrottoCrystal", new Color(.3f, .86f, .84f), .86f, null, Vector2.one, new Color(.25f, 1f, .92f)),
+                ["CrystalCool"] = Lit("GrottoCrystalCool", new Color(.26f, .55f, .78f), .86f, null, Vector2.one, new Color(.16f, .55f, .8f)),
+                ["CrystalHero"] = Lit("GrottoCrystalHero", new Color(.62f, .97f, 1f), .9f, null, Vector2.one, new Color(.62f, 1f, 1f)),
+                ["CrystalAmber"] = Lit("GrottoCrystalAmber", new Color(1f, .7f, .36f), .86f, null, Vector2.one, new Color(1f, .62f, .26f)),
+                ["CrystalViolet"] = Lit("GrottoCrystalViolet", new Color(.62f, .52f, .92f), .86f, null, Vector2.one, new Color(.66f, .44f, 1f)),
+                ["Shaft"] = Additive("GrottoShaft", Texture("ShaftFade", 64, 128, ShaftPixel), new Color(1f, .7f, .36f, .045f), 2.5f, 9f),
+                ["Haze"] = Additive("GrottoHaze", Texture("HazeSoft", 128, 128, HazePixel), new Color(.25f, .7f, .72f, .16f), 2.5f, 9f),
+                ["HazeViolet"] = Additive("GrottoHazeViolet", AssetDatabase.LoadAssetAtPath<Texture2D>($"{Tex}/HazeSoft.png"), new Color(.42f, .3f, .8f, .14f), 2.5f, 9f),
             };
+            d["Floor"] = d["Path"] = d["Bank"] = d["Ground"];
             d["Water"] = WaterMaterial();
             AssetDatabase.SaveAssets();
+            // v07: run URP's own Lit keyword/blend setup NOW (it reorders _EMISSION, sets _SrcBlend 1 on the water). Otherwise
+            // the Studio build hashes the raw files, its Refresh reimports them, URP validation normalizes them in memory, a
+            // later SaveAssets writes that version and deterministic_bake_hash fails (saved != rebuilt). A forced
+            // ImportAsset here did NOT reproduce it; this call matches the normalized file byte for byte.
+            foreach (var m in d.Values.Distinct())
+                if (m.shader && m.shader.name == "Universal Render Pipeline/Lit")
+                {
+                    BaseShaderGUI.SetMaterialKeywords(m, UnityEditor.Rendering.Universal.ShaderGUI.LitGUI.SetMaterialKeywords, null);
+                    EditorUtility.SetDirty(m);
+                }
+            AssetDatabase.SaveAssets();
             return d;
+        }
+
+        /// One room-wide painted ground for all three terrain submeshes (tile UV0 = bake xz / plan size), so the
+        /// grid-stepped submesh borders vanish and the painted organic shore, rims, lichen and pool-bed glow decide the look.
+        static Material Ground(string name, Texture2D albedo, Texture2D glow)
+        {
+            var m = Lit(name, Color.white, .85f, albedo, Vector2.one, Color.white);
+            m.SetTexture("_EmissionMap", glow);
+            m.SetFloat("_SmoothnessTextureChannel", 1);
+            m.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        /// Additive Particles/Unlit with camera fading (skill trap: a plane on the follow camera's path washes the screen).
+        static Material Additive(string name, Texture2D tex, Color color, float near, float far)
+        {
+            string path = $"{Mats}/{name}.mat";
+            var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!m) { m = new Material(sh) { name = name }; AssetDatabase.CreateAsset(m, path); }
+            m.shader = sh;
+            m.SetTexture("_BaseMap", tex);
+            m.SetColor("_BaseColor", color); m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 2);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.One); m.SetFloat("_ZWrite", 0); m.SetFloat("_Cull", 0);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)RenderQueue.Transparent; m.SetOverrideTag("RenderType", "Transparent");
+            m.SetFloat("_CameraFadingEnabled", 1); m.SetFloat("_CameraNearFadeDistance", near); m.SetFloat("_CameraFarFadeDistance", far);
+            m.SetVector("_CameraFadeParams", new Vector4(near, 1f / (far - near), 0, 0)); m.EnableKeyword("_FADING_ON");
+            m.SetShaderPassEnabled("ShadowCaster", false);
+            EditorUtility.SetDirty(m);
+            return m;
         }
 
         static Material Lit(string name, Color color, float smooth, Texture2D tex, Vector2 tiling, Color? emission = null)
@@ -208,13 +261,18 @@ namespace Shirel.EchoRealms.Grotto
             m.SetColor("_BaseColor", color);
             m.SetFloat("_Smoothness", smooth);
             m.SetFloat("_Metallic", 0);
+            // v06: an enclosed cave must not mirror the global skybox (wet ground, water and crystals read milky grey-white).
+            m.SetFloat("_EnvironmentReflections", 0); m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             m.SetTexture("_BaseMap", tex);
             m.SetTextureScale("_BaseMap", tiling);
             if (emission.HasValue)
             {
                 m.EnableKeyword("_EMISSION");
                 m.SetColor("_EmissionColor", emission.Value);
-                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.None;
+                // v08: NOT None. URP's keyword validation (BaseShaderGUI.SetMaterialKeywords, also run on every material
+                // reimport) strips _EMISSION when the GI flags are None, so every crystal, the pool bed and the ground
+                // glow silently lost their emission after the first save.
+                m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
             }
             else { m.DisableKeyword("_EMISSION"); m.SetColor("_EmissionColor", Color.black); }
             EditorUtility.SetDirty(m);
@@ -223,7 +281,7 @@ namespace Shirel.EchoRealms.Grotto
 
         static Material WaterMaterial()
         {
-            var m = Lit("GrottoWater", new Color(.12f, .78f, .74f, .62f), .95f, null, Vector2.one, new Color(.02f, .16f, .15f));
+            var m = Lit("GrottoWater", new Color(.06f, .55f, .56f, .66f), .9f, null, Vector2.one, new Color(.03f, .3f, .3f));
             m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0);
             m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
             m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One); m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha);
@@ -248,28 +306,140 @@ namespace Shirel.EchoRealms.Grotto
         }
         static float Fbm(float u, float v, int seed) => .5f * TileNoise(u, v, 8, seed) + .3f * TileNoise(u, v, 16, seed + 1) + .2f * TileNoise(u, v, 32, seed + 2);
 
-        static readonly Color[] StrataPalette =
+        // ---- B7a2 strata: one warped layer coordinate shared by the hull geometry (ledges) and the texture (bands).
+        // yl = height + a tilt across the room + broad undulation; layers 0.5..1.6 m thick from yl -3.2 to 22.
+        public const float StrataV0 = -3.2f, StrataSpan = 24f;   // hull v = (yl - V0) / Span, non-repeating so hue can follow height
+        static readonly List<float> LayerTops = BuildLayers();
+        static List<float> BuildLayers()
         {
-            new(.24f,.23f,.24f), new(.34f,.29f,.24f), new(.42f,.37f,.3f), new(.3f,.3f,.31f), new(.2f,.21f,.23f), new(.38f,.33f,.27f)
-        };
-        // v covers 8 m of height: layers of 0.35..1.1 m with thin pale partings; damp vertical streaks darken.
+            var r = new System.Random(4242); var t = new List<float>(); float y = StrataV0;
+            while (y < 22) { y += .5f + 1.1f * (float)r.NextDouble(); t.Add(y); }
+            return t;
+        }
+        /// Position inside the layer (0 bottom .. 1 top) and the layer index.
+        static float LayerF(float yl, out int idx)
+        {
+            int i = 0; while (i < LayerTops.Count - 1 && yl > LayerTops[i]) i++;
+            float bot = i == 0 ? StrataV0 : LayerTops[i - 1];
+            idx = i; return Mathf.Clamp01((yl - bot) / (LayerTops[i] - bot));
+        }
+        public static float Yl(float x, float y, float z) =>
+            y + .055f * x + .035f * z + 1.2f * (Mathf.PerlinNoise(x * .07f + 31, z * .07f + 11) - .5f) + .45f * (Mathf.PerlinNoise(x * .23f + 5, z * .23f + 19) - .5f);
+
+        static readonly Color SWet = new(.2f, .36f, .4f), SGrey = new(.33f, .35f, .47f), SViolet = new(.42f, .32f, .58f), SIndigo = new(.19f, .16f, .34f);
+        // v covers 24 m of warped height: teal where wet at the foot, blue-grey, violet, deep indigo in the vault.
+        // Each layer has a pale lit lip on top (the ledge face) and a dark undercut at its base.
         static Color StrataPixel(float u, float v)
         {
-            var rng = new System.Random(77);
-            float y = 0; int layer = 0; float top = 0;
-            var tops = new List<float>();
-            while (y < 1) { y += (.35f + .75f * (float)rng.NextDouble()) / 8f; tops.Add(Mathf.Min(1, y)); }
-            for (layer = 0; layer < tops.Count && v > tops[layer]; layer++) { }
-            top = tops[Mathf.Min(layer, tops.Count - 1)];
-            var c = StrataPalette[layer % StrataPalette.Length];
-            float wobble = (TileNoise(u, v, 16, 5) - .5f) * .012f;
-            if (Mathf.Abs(v - top + wobble) < .006f) c = new Color(.55f, .52f, .46f);
-            float grain = Fbm(u * 2, v, 9);
-            float streak = Mathf.Pow(TileNoise(u, 0, 32, 13), 3) * (.6f + .4f * TileNoise(u, v, 4, 17));
-            c *= .78f + .4f * grain;
-            c *= 1 - .45f * streak;
+            float yl = StrataV0 + v * StrataSpan + (TileNoise(u, v, 16, 5) - .5f) * .14f;
+            float f = LayerF(yl, out int idx);
+            var c = Color.Lerp(SWet, SGrey, SS(-1.5f, 1.5f, yl));
+            c = Color.Lerp(c, SViolet, SS(2f, 6.5f, yl));
+            c = Color.Lerp(c, SIndigo, SS(8.5f, 14f, yl));
+            c *= .78f + .42f * Hash(idx, 7, 3);
+            c.r *= .9f + .2f * Hash(idx, 2, 5); c.b *= .92f + .16f * Hash(idx, 4, 9);
+            c = Color.Lerp(c, c * 1.55f + new Color(.06f, .08f, .1f), SS(.84f, .97f, f));
+            c *= Mathf.Lerp(.5f, 1f, SS(0f, .18f, f));
+            float grain = Fbm(u * 2, v * 3, 9);
+            float streak = Mathf.Pow(TileNoise(u, 0, 32, 13), 3) * (.6f + .4f * TileNoise(u, v, 4, 17)) * (1 - SS(4, 9, yl));
+            c *= .8f + .38f * grain;
+            c *= 1 - .4f * streak;
             c.a = 1;
             return c;
+        }
+
+        // ---- B7a2 ground paint (room-wide, world x/z from the tile UV).
+        static readonly Vector2 HeroPos = new(-15f, 7f);
+        static readonly Vector2[] Submerged = { new(-6f, -2.5f), new(-5f, 5f), new(-7.8f, 1.5f), new(-4.8f, -5.5f) };
+        static readonly Color GlowCyan = new(.12f, .42f, .44f), GlowTeal = new(.08f, .4f, .34f), GlowHero = new(.2f, .5f, .55f),
+            GlowLilac = new(.24f, .16f, .42f), GlowCool = new(.1f, .24f, .42f), GlowAmber = new(.46f, .28f, .1f);
+        static readonly (float x, float y, float r, float w, Color c)[] GlowSpots =
+        {
+            (-15f, 7f, 7.5f, 1f, GlowHero), (-19.6f, 3.6f, 4f, .6f, GlowHero), (-12f, 11.6f, 3.5f, .5f, GlowHero),
+            (14.5f, -14.5f, 4.5f, .7f, GlowCyan), (17.6f, 4f, 4.5f, .7f, GlowTeal), (-14.8f, -19f, 4f, .7f, GlowLilac),
+            (-11.5f, -7.5f, 3.5f, .6f, GlowCyan), (10f, 14.5f, 3.5f, .6f, GlowTeal), (-13.5f, 25.5f, 3.5f, .5f, GlowCool),
+            (17.8f, -24.5f, 3.5f, .6f, GlowCool), (-20.5f, -3f, 4f, .6f, GlowTeal), (7f, -25.5f, 3f, .5f, GlowCool),
+            (-9f, -19.5f, 3f, .5f, GlowCool), (7.5f, -19f, 3f, .5f, GlowCool), (12.6f, 17.4f, 3f, .5f, GlowCyan),
+            (21f, -9f, 3.5f, .6f, GlowAmber), (12.2f, -1.5f, 3f, .7f, GlowAmber), (16.6f, 23f, 2.5f, .5f, GlowAmber),
+        };
+        static float PoolSD(float x, float z)
+        {
+            float best = float.MaxValue; var p = new Vector2(x, z);
+            for (int i = 0; i < Pool.Length - 1; i++)
+            {
+                Vector2 a = new(Pool[i].x, Pool[i].z), b = new(Pool[i + 1].x, Pool[i + 1].z), ab = b - a;
+                float t = Mathf.Clamp01(Vector2.Dot(p - a, ab) / ab.sqrMagnitude);
+                best = Mathf.Min(best, Vector2.Distance(p, a + ab * t) - Mathf.Lerp(Pool[i].w, Pool[i + 1].w, t));
+            }
+            return best;
+        }
+        static float RouteDist(float x, float z)
+        {
+            var p = new Vector2(x, z); float best = float.MaxValue;
+            foreach (var band in new[] { Main, Reveal, SpurA, SpurC })
+                for (int i = 1; i < band.Length; i++) best = Mathf.Min(best, SegDist(p, band[i - 1], band[i]));
+            return best;
+        }
+        static void GroundSample(float u, float v, out Color albedo, out Color emit)
+        {
+            float x = u * 55 - 27.5f, z = v * 65 - 32.5f;
+            float n = Fbm(u * 4, v * 4, 21), q = Q(x, z), rd = RouteDist(x, z);
+            var c = new Color(.36f, .33f, .45f) * (.76f + .36f * n);
+            if (TileNoise(u * 20, v * 20, 64, 31) > .8f) c *= 1.12f;
+            // v06: broad slabs (indigo vs blue-grey) and meandering dark cracks, so the floor stops reading as one grey plane.
+            float slab = Fbm(u * 2.2f + 7, v * 2.2f, 91);
+            c = Color.Lerp(c, new Color(.22f, .2f, .36f) * (.8f + .4f * n), SS(.52f, .66f, slab) * .7f);
+            c = Color.Lerp(c, new Color(.3f, .36f, .46f) * (.85f + .3f * n), SS(.42f, .3f, slab) * .5f);
+            float crack = 1 - SS(.006f, .02f, Mathf.Abs(Fbm(u * 3.1f, v * 3.1f, 57) - .5f));
+            c *= 1 - .3f * crack;
+            c *= Mathf.Lerp(1, .78f, SS(.8f, .96f, q));
+            float wear = 1 - SS(.6f, 1.7f, rd + (n - .5f) * .8f);
+            c = Color.Lerp(c, new Color(.47f, .44f, .52f) * (.85f + .3f * n), wear * .55f);
+            float sd = PoolSD(x, z) + (Fbm(u * 6, v * 6, 44) - .5f) * .9f;
+            float wet = 1 - SS(.2f, 3.4f, sd);
+            c = Color.Lerp(c, c * .5f + new Color(.03f, .08f, .11f), wet);
+            float smooth = Mathf.Lerp(.16f, .8f, wet);
+            float rim = 0;
+            foreach (var r in new[] { .75f, 1.7f, 2.8f, 4.0f })
+            {
+                if (sd > r - .5f && sd < r) { c *= .9f; smooth = Mathf.Max(smooth, .6f); }          // little terrace basin behind each rim
+                rim = Mathf.Max(rim, 1 - SS(.05f, .12f, Mathf.Abs(sd - r)));
+            }
+            rim *= SS(5.2f, 4.4f, sd);
+            c = Color.Lerp(c, new Color(.62f, .72f, .72f) * (.9f + .2f * n), rim * .8f);
+            float bed = SS(0f, -.7f, sd);
+            c = Color.Lerp(c, new Color(.2f, .55f, .56f) * (.8f + .3f * n), bed);
+            float lich = SS(.56f, .7f, Fbm(u * 7 + 3, v * 7, 61)) * Mathf.Max(Mathf.Max(SS(.6f, .84f, q), .55f), 1 - SS(4f, 8.5f, Vector2.Distance(new Vector2(x, z), HeroPos)))
+                         * SS(1.6f, 2.6f, rd) * SS(.5f, 1.5f, sd);
+            c = Color.Lerp(c, new Color(.24f, .5f, .38f), lich * .8f);
+            c.a = Mathf.Lerp(smooth, .3f, rim * .7f);
+            albedo = c;
+            var e = new Color(.04f, .36f, .34f) * (.7f + .5f * n) * bed;
+            foreach (var s in Submerged) { float d2 = (new Vector2(x, z) - s).sqrMagnitude; e += new Color(.25f, .85f, .8f) * Mathf.Exp(-d2 / 1.6f) * bed; }
+            e += new Color(.02f, .08f, .07f) * rim + new Color(.1f, .48f, .32f) * lich * (.7f + .3f * Fbm(u * 15, v * 15, 71));
+            if (Hash(Mathf.FloorToInt(x * 9), Mathf.FloorToInt(z * 9), 77) > .993f && rd > 1.8f && sd > .5f) e += new Color(.3f, .9f, 1f) * .8f;
+            // v08: painted crystal-light pools on the ground (the real point lights reach 6-9 m in a 55 x 65 m room, so most
+            // of the floor stayed near-black). Soft Gaussian falloff, static: no flicker.
+            foreach (var g in GlowSpots)
+            {
+                float d2 = (new Vector2(x, z) - new Vector2(g.x, g.y)).sqrMagnitude;
+                e += g.c * (g.w * Mathf.Exp(-d2 / (g.r * g.r)) * (.85f + .3f * n));
+            }
+            e.a = 1;
+            emit = e;
+        }
+        static Color GroundPixel(float u, float v) { GroundSample(u, v, out var a, out _); return a; }
+        static Color GlowPixel(float u, float v) { GroundSample(u, v, out _, out var e); return e; }
+        static Color ShaftPixel(float u, float v)
+        {
+            float a = (.55f + .45f * TileNoise(u, 0, 8, 3)) * SS(0f, .3f, v) * (1 - SS(.8f, 1f, v));
+            return new Color(a, a, a, a);
+        }
+        static Color HazePixel(float u, float v)
+        {
+            float r = new Vector2((u - .5f) * 2, (v - .5f) * 2).magnitude;
+            float a = Mathf.Pow(1 - SS(.15f, 1f, r), 1.6f) * (.7f + .3f * TileNoise(u, v, 4, 8));
+            return new Color(a, a, a, a);
         }
         static Color FloorPixel(float u, float v)
         {
@@ -278,7 +448,7 @@ namespace Shirel.EchoRealms.Grotto
             return new Color(g, g * .98f, g * .95f, 1);
         }
 
-        static Texture2D Texture(string name, int w, int h, Func<float, float, Color> pixel)
+        static Texture2D Texture(string name, int w, int h, Func<float, float, Color> pixel, int maxSize = 512)
         {
             string path = $"{Tex}/{name}.png";
             var t = new Texture2D(w, h, TextureFormat.RGBA32, false);
@@ -288,8 +458,9 @@ namespace Shirel.EchoRealms.Grotto
             File.WriteAllBytes(path, t.EncodeToPNG());
             Object.DestroyImmediate(t);
             AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
-            if (AssetImporter.GetAtPath(path) is TextureImporter ti && (ti.wrapMode != TextureWrapMode.Repeat || ti.maxTextureSize != 512))
-            { ti.wrapMode = TextureWrapMode.Repeat; ti.maxTextureSize = 512; ti.SaveAndReimport(); }
+            var wrap = maxSize > 512 || name.StartsWith("Ground") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
+            if (AssetImporter.GetAtPath(path) is TextureImporter ti && (ti.wrapMode != wrap || ti.maxTextureSize != maxSize))
+            { ti.wrapMode = wrap; ti.maxTextureSize = maxSize; ti.SaveAndReimport(); }
             return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
@@ -300,9 +471,10 @@ namespace Shirel.EchoRealms.Grotto
             var so = new SerializedObject(p);
             so.FindProperty("cameraSky").objectReferenceValue = null;   // enclosed cave: no sky material, nothing to pop
             so.FindProperty("overrideAmbient").boolValue = true;
-            so.FindProperty("ambientSky").colorValue = new Color(.07f, .11f, .12f);
-            so.FindProperty("ambientEquator").colorValue = new Color(.05f, .075f, .08f);
-            so.FindProperty("ambientGround").colorValue = new Color(.03f, .04f, .04f);
+            // B7a2: indigo shadows (#1b1636 / #2c2350 family), a hint of teal from above.
+            so.FindProperty("ambientSky").colorValue = new Color(.17f, .17f, .32f);
+            so.FindProperty("ambientEquator").colorValue = new Color(.13f, .11f, .24f);
+            so.FindProperty("ambientGround").colorValue = new Color(.08f, .07f, .14f);
             so.FindProperty("overrideFog").boolValue = false;
             so.FindProperty("fadeSeconds").floatValue = .8f;
             so.ApplyModifiedPropertiesWithoutUndo();
@@ -369,10 +541,13 @@ namespace Shirel.EchoRealms.Grotto
         static float Inward(float x, float y, float z, float qv)
         {
             float n = .5f * (Mathf.PerlinNoise(x * .11f + 3, y * .13f + 7) + Mathf.PerlinNoise(z * .11f + 17, y * .13f + 5));
-            n = Mathf.Clamp01((n - .3f) / .55f) * .75f;
-            int layer = Mathf.FloorToInt((y + 2.9f) / .9f);
-            float recess = .38f * Hash(layer, 3, 41) * (.55f + .45f * Mathf.PerlinNoise(x * .05f + layer, z * .05f));
-            float d = Mathf.Clamp(n + recess, 0, 1.2f) * DoorKeep(x, z) * BayKeep(x, z);
+            n = Mathf.Clamp01((n - .3f) / .55f) * .65f;
+            // B7a2 ledges: inside each warped layer the wall leans out towards the layer top, then steps back at the next
+            // layer's base, so every band ends in an up-facing lip that catches the crystal light (sawtooth profile).
+            float f = LayerF(Yl(x, y, z), out int layer);
+            float depth = (.22f + .42f * Hash(layer, 3, 41)) * (.6f + .4f * Mathf.PerlinNoise(x * .05f + layer, z * .05f));
+            float recess = depth * Mathf.Pow(1 - f, 1.4f);
+            float d = Mathf.Clamp(n + recess, 0, 1.25f) * DoorKeep(x, z) * BayKeep(x, z);
             return d * qv * qv;
         }
         public static float VaultY(float x, float z) { float q = Q(x, z); return q >= 1 ? WallTop : WallTop + VaultRise * Mathf.Sqrt(1 - q * q); }
@@ -381,8 +556,8 @@ namespace Shirel.EchoRealms.Grotto
         {
             const int M = 360, sectors = 8;
             var ys = new List<float>(); var qs = new List<float>();
-            for (float y = HullBottom; y < WallTop - .01f; y += .35f) { ys.Add(y); qs.Add(1); }
-            const int vaultRings = 26;
+            for (float y = HullBottom; y < WallTop - .01f; y += .2f) { ys.Add(y); qs.Add(1); }
+            const int vaultRings = 34;
             for (int k = 0; k <= vaultRings; k++) { float phi = Mathf.PI / 2 * k / vaultRings; ys.Add(WallTop + VaultRise * Mathf.Sin(phi)); qs.Add(k == vaultRings ? 0 : Mathf.Cos(phi)); }
             int R = ys.Count;
             var pos = new Vector3[R, M + 1]; var uv = new Vector2[R, M + 1]; var nrm = new Vector3[R, M + 1];
@@ -401,7 +576,7 @@ namespace Shirel.EchoRealms.Grotto
                 float d = len > .01f ? Inward(p.x, ys[i], p.y, qs[i]) : 0;
                 if (len > .01f) p *= 1 - Mathf.Min(d, len * .5f) / len;
                 pos[i, j] = new Vector3(p.x, ys[i], p.y);
-                uv[i, j] = new Vector2(arc[j] / 8f, ys[i] / 8f);
+                uv[i, j] = new Vector2(arc[j] / 8f, (Yl(p.x, ys[i], p.y) - StrataV0) / StrataSpan);
             }
             for (int j = 0; j < R; j++) pos[j, M] = pos[j, 0];
             // Faces: wound to face the cave (towards a point inside), hole at each door, area-weighted normals on the full grid.
@@ -426,12 +601,16 @@ namespace Shirel.EchoRealms.Grotto
             {
                 int j0 = s * per, j1 = j0 + per, cols = per + 1;
                 var v = new List<Vector3>(); var u = new List<Vector2>(); var nn = new List<Vector3>(); var tri = new List<int>();
-                for (int i = 0; i < R; i++) for (int j = j0; j <= j1; j++) { v.Add(pos[i, j]); u.Add(uv[i, j]); nn.Add(nrm[i, j].sqrMagnitude > 0 ? nrm[i, j].normalized : Vector3.up); }
+                // B7a2: flat-shaded quads (own 4 vertices, one face normal) so the ledge lips read as crisp lit faces (toon look).
                 for (int i = 0; i < R - 1; i++)
                 for (int j = j0; j < j1; j++)
                 {
                     if (!keep[i, j]) continue;
-                    int a = i * cols + (j - j0), b = a + 1, c = a + cols, d = c + 1;
+                    int a = v.Count, b = a + 1, c = a + 2, d = a + 3;
+                    var fn = Vector3.Cross(pos[i + 1, j] - pos[i, j], pos[i, j + 1] - pos[i, j]) + Vector3.Cross(pos[i, j + 1] - pos[i + 1, j + 1], pos[i + 1, j] - pos[i + 1, j + 1]);
+                    if (flip[i, j]) fn = -fn;
+                    fn = fn.sqrMagnitude > 0 ? fn.normalized : Vector3.up;
+                    foreach (var (ii, jj) in new[] { (i, j), (i, j + 1), (i + 1, j), (i + 1, j + 1) }) { v.Add(pos[ii, jj]); u.Add(uv[ii, jj]); nn.Add(fn); }
                     // Cross(p10 - p00, p01 - p00): a -> c -> b; flipped when it faces away from the cave.
                     if (!flip[i, j]) { tri.AddRange(new[] { a, c, b, b, c, d }); }
                     else { tri.AddRange(new[] { a, b, c, b, d, c }); }
@@ -484,11 +663,13 @@ namespace Shirel.EchoRealms.Grotto
         static RoomStudioTools.Piece Prefab(string name, string model, Vector3 position, Vector3 rot, Vector3 scale, string material) => new()
             { kind = "prefab", name = name, asset = Model(model), position = position, rotation = rot, size = scale, material = material, collision = true };
         static RoomStudioTools.Piece Point(string name, Vector3 position, Color color, float intensity, float range) => new()
-            { kind = "point", name = name, position = position, color = color, intensity = intensity, range = range };
+            { kind = "point", name = name, position = position, color = color, intensity = intensity * LightGain, range = range };
+        const float LightGain = 1.4f;   // v06: the v05 room read under-lit (mean luma 23-34/255 at the B7a poses)
 
         static void Pieces(List<RoomStudioTools.Piece> pieces, Func<float, float, float> H, Dictionary<string, Material> m, StringBuilder log)
         {
             string strata = MatPath("GrottoStrata"), crystal = MatPath("GrottoCrystal"), violet = MatPath("GrottoCrystalViolet"), ashlar = MatPath("GrottoAshlar");
+            string rock = MatPath("GrottoRock"), cool = MatPath("GrottoCrystalCool"), heroM = MatPath("GrottoCrystalHero"), amber = MatPath("GrottoCrystalAmber");
             var cyan = new Color(.36f, .95f, 1f); var teal = new Color(.3f, .92f, .78f); var lilac = new Color(.66f, .52f, 1f);
             var rng = new System.Random(1207);
             float Yaw() => (float)rng.NextDouble() * 360f;
@@ -507,49 +688,128 @@ namespace Shirel.EchoRealms.Grotto
                 pieces.Add(Block($"Door rock west {tag}", new Vector3(-2.61125f, 2.7f, zc), 0, new Vector3(2.3775f, 7.4f, 1.5f), strata));
                 pieces.Add(Block($"Door rock east {tag}", new Vector3(2.61125f, 2.7f, zc), 0, new Vector3(2.3775f, 7.4f, 1.5f), strata));
                 pieces.Add(Block($"Door rock head {tag}", new Vector3(0, 5.16f, zc), 0, new Vector3(2.845f, 2.48f, 1.5f), strata));
-                foreach (var sx in new[] { -1f, 1f })
-                {
-                    float x = sx * 4.6f, z = sz * 29.4f;
-                    pieces.Add(Prefab($"Strata door boulder {tag}{(sx < 0 ? "W" : "E")}", "Strata_Boulder", new Vector3(x, Ground(x, z, 1.2f), z),
-                        new Vector3(0, sx * 20 + (sz > 0 ? 180 : 0), 0), new Vector3(.62f, .9f, .62f), strata));
-                }
+                // B7a2: a rough rock arch (inner clear ~5.3 m wide, ~5.3 m high) replaces the two door boulders, so the first
+                // frame through either door has a dark foreground frame, the lit cave in the middle and the vault behind.
+                float za = sz * 26.6f;   // v06: 3 m into the room so it frames the first view instead of hanging overhead
+                pieces.Add(Prefab($"Rock arch {tag}", "Rock_Arch", new Vector3(0, H(0, za) - .05f, za), new Vector3(0, sz > 0 ? 180 : 0, 0), Vector3.one, rock));
             }
 
             // Vault ribs (Blender, fitted to this hull at RibZ).
             string[] ribs = { "Vault_Rib_S", "Vault_Rib_M", "Vault_Rib_N" };
-            for (int i = 0; i < 3; i++) pieces.Add(Prefab($"Vault rib {"SMN"[i]}", ribs[i], new Vector3(0, 0, RibZ[i]), Vector3.zero, Vector3.one, strata));
+            for (int i = 0; i < 3; i++) pieces.Add(Prefab($"Vault rib {"SMN"[i]}", ribs[i], new Vector3(0, 0, RibZ[i]), Vector3.zero, Vector3.one, rock));
 
             // Strata rocks along the walls and the seam bay.
             var rocks = new (string model, float x, float z, float s)[]
             {
                 ("Strata_Cheek", -22.0f, 13.4f, 1f), ("Strata_Boulder", -21.5f, -18f, 1f), ("Strata_Boulder", 22.5f, 18f, 1.1f),
                 ("Strata_Boulder", -8f, -27.5f, .9f), ("Strata_Boulder", 10f, 27.5f, .9f), ("Strata_Cheek", 22.8f, -22f, .9f),
-                ("Strata_Shelf", 12.6f, -4f, .9f), ("Strata_Shelf", -14.6f, 7f, .8f), ("Strata_Boulder", -18f, 27.5f, .8f),
+                ("Strata_Shelf", 12.6f, -4f, .9f), ("Strata_Boulder", -18f, 27.5f, .8f),   // B7a2: the west shelf (-14.6, 7) gave way to the hero
                 ("Strata_Cheek", 23.5f, 4f, .85f), ("Strata_Shelf", -12f, -22f, .9f),
             };
             int ri = 0;
             foreach (var r in rocks)
             {
                 float yaw = r.model == "Strata_Cheek" && r.x < -20 ? 0 : Yaw();
-                pieces.Add(Prefab($"Strata rock {++ri:D2}", r.model, new Vector3(r.x, Ground(r.x, r.z, 1.5f * r.s), r.z), new Vector3(0, yaw, 0), Vector3.one * r.s, strata));
+                pieces.Add(Prefab($"Strata rock {++ri:D2}", r.model, new Vector3(r.x, Ground(r.x, r.z, 1.5f * r.s), r.z), new Vector3(0, yaw, 0), Vector3.one * r.s, rock));
             }
 
             // Crystal clusters (the light sources).
-            var floor = new (string model, float x, float z, float s, bool v)[]
+            // B7a2: grouped clusters in three sizes (L/M fans and spires, small), cool and dim by the doors, brighter towards
+            // the hero; a few amber ones as the warm counter-accent. Material keys: c cool, n normal, h hero, v violet, a amber.
+            var floor = new (string model, float x, float z, float s, char k)[]
             {
-                ("Crystal_Spire", 15f, -15f, 1.15f, false), ("Crystal_Spire", 17f, 3f, 1f, false), ("Crystal_Spire", -15f, -20f, .95f, true),
-                ("Crystal_Fan", -12f, -8.5f, 1.1f, false), ("Crystal_Fan", 9.5f, 14f, 1f, false), ("Crystal_Fan", -14f, 26f, 1f, false),
-                ("Crystal_Fan", 18f, -25f, 1.1f, false), ("Crystal_Fan", -20.5f, -5f, 1.2f, false), ("Crystal_Fan", 7f, -26.5f, .9f, false),
-                ("Crystal_Fan", 20f, 12f, .9f, true),
-                ("Crystal_Small", -11f, -2f, 1f, false), ("Crystal_Small", -11.5f, 6f, 1.2f, false), ("Crystal_Small", -9f, -7.5f, .9f, false),
-                ("Crystal_Small", -1.5f, 9.3f, .8f, false), ("Crystal_Small", -6f, 11.6f, 1f, false), ("Crystal_Small", 9f, -4.5f, 1f, false),
-                ("Crystal_Small", -3.5f, -20f, 1.1f, false), ("Crystal_Small", -8f, 22.5f, 1f, true), ("Crystal_Small", 14.5f, -27f, 1f, false),
-                ("Crystal_Small", -18f, -13f, 1.2f, false), ("Crystal_Small", 13f, 9f, 1f, false), ("Crystal_Small", -23.2f, 16.5f, .7f, false),
+                // east shelf group
+                ("Crystal_Spire", 15f, -15f, 1.15f, 'n'), ("Crystal_Cluster_M", 17.2f, -12.6f, 1f, 'n'), ("Crystal_Small", 13f, -17.6f, 1f, 'n'),
+                // south-east, by the door: cool
+                ("Crystal_Fan", 18f, -25f, 1.1f, 'c'), ("Crystal_Small", 14.5f, -27f, 1f, 'c'), ("Crystal_Fan", 7f, -26.5f, .9f, 'c'), ("Crystal_Cluster_M", 20.6f, -21.2f, 1f, 'c'),
+                // south-west
+                ("Crystal_Spire", -15f, -20f, .95f, 'v'), ("Crystal_Cluster_M", -17.6f, -17.2f, .9f, 'c'), ("Crystal_Small", -18f, -13f, 1.2f, 'c'), ("Crystal_Small", -3.5f, -20f, 1.1f, 'c'),
+                // v06: two cool mid-ground clusters just inside the arch, so the first frame has glow near the door too
+                ("Crystal_Cluster_M", -9f, -19.5f, 1f, 'c'), ("Crystal_Cluster_M", 7.5f, -19f, .9f, 'c'),
+                // west shore of the pool
+                ("Crystal_Fan", -12f, -8.5f, 1.1f, 'n'), ("Crystal_Small", -9f, -7.5f, .9f, 'n'), ("Crystal_Small", -11f, -2f, 1f, 'n'),
+                // west wall
+                ("Crystal_Fan", -20.5f, -5f, 1.2f, 'n'), ("Crystal_Cluster_L", -21.6f, -1.2f, .85f, 'n'),
+                // hero group (the hero itself is placed below)
+                ("Crystal_Cluster_L", -19.6f, 3.6f, 1f, 'h'), ("Crystal_Cluster_M", -11.8f, 11.6f, .9f, 'h'), ("Crystal_Small", -11.4f, 3.8f, 1.1f, 'h'),
+                ("Crystal_Small", -17.8f, 11.8f, 1.1f, 'h'), ("Crystal_Cluster_M", -20.4f, 9.4f, .8f, 'h'),
+                // east spire group
+                ("Crystal_Spire", 17f, 3f, 1f, 'n'), ("Crystal_Cluster_L", 19.6f, 6.6f, .9f, 'n'), ("Crystal_Small", 9f, -4.5f, 1f, 'n'), ("Crystal_Small", 13f, 9f, 1f, 'n'),
+                // north-east
+                ("Crystal_Fan", 9.5f, 14f, 1f, 'n'), ("Crystal_Fan", 20f, 12f, .9f, 'v'), ("Crystal_Cluster_M", 12.6f, 17.4f, 1f, 'n'),
+                // pool north end, north-west
+                ("Crystal_Small", -1.5f, 9.3f, .8f, 'n'), ("Crystal_Small", -6f, 11.6f, 1f, 'n'),
+                ("Crystal_Fan", -14f, 26f, 1f, 'c'), ("Crystal_Small", -8f, 22.5f, 1f, 'v'), ("Crystal_Cluster_M", -11f, 28.4f, .8f, 'c'),
+                // seam bay (unchanged: part of the seam screen)
+                ("Crystal_Small", -23.2f, 16.5f, .7f, 'n'),
+                // amber accents
+                ("Crystal_Cluster_M", 21.2f, -9f, .9f, 'a'), ("Crystal_Small", 16.6f, 23f, 1.1f, 'a'), ("Crystal_Small", -21.6f, -9.6f, 1f, 'a'),
             };
+            string Mat(char k) => k == 'c' ? cool : k == 'h' ? heroM : k == 'v' ? violet : k == 'a' ? amber : crystal;
             int ci = 0;
             foreach (var c in floor)
                 pieces.Add(Prefab($"Crystal {c.model.Substring(8).ToLowerInvariant()} {++ci:D2}", c.model, new Vector3(c.x, Ground(c.x, c.z, .8f * c.s), c.z),
-                    new Vector3(0, Yaw(), 0), Vector3.one * c.s, c.v ? violet : crystal));
+                    new Vector3(0, Yaw(), 0), Vector3.one * c.s, Mat(c.k)));
+
+            // B7a2 focal point: a 10 m crystal formation on a layered plinth west of the pool, lighting the west wall.
+            float hg = Ground(HeroPos.x, HeroPos.y, 3.4f);
+            pieces.Add(Prefab("Hero plinth", "Hero_Plinth", new Vector3(HeroPos.x, hg, HeroPos.y), new Vector3(0, 20, 0), Vector3.one, rock));
+            pieces.Add(Prefab("Crystal hero", "Crystal_Hero", new Vector3(HeroPos.x, hg + .2f, HeroPos.y), new Vector3(0, 35, 0), Vector3.one, heroM));
+
+            // Floor-to-vault columns framing the view from the south door, and free stalagmites (solid, collision on).
+            foreach (var (x, z, yaw) in new[] { (-17f, -9f, 30f), (11.5f, -20.5f, 200f), (16f, 9.5f, 110f) })   // v06: west column off the door-to-hero sightline
+            {
+                float g = Ground(x, z, 1.4f), top = VaultY(x, z) + .6f;
+                pieces.Add(Prefab($"Rock column {pieces.Count(p => p.name.StartsWith("Rock column")) + 1}", "Rock_Column", new Vector3(x, g, z), new Vector3(0, yaw, 0), new Vector3(1, (top - g) / 10.45f, 1), rock));
+            }
+            foreach (var (model, x, z, s) in new[] { ("Stalagmite_A", -16.5f, -26f, 1.1f), ("Stalagmite_B", -6.8f, -15.4f, 1f), ("Stalagmite_A", -22.4f, 5.4f, .9f), ("Stalagmite_B", 19.4f, 16.2f, 1.1f), ("Stalagmite_B", 18.6f, -17.4f, .9f) })
+                pieces.Add(Prefab($"Stalagmite {pieces.Count(p => p.name.StartsWith("Stalagmite")) + 1}", model, new Vector3(x, Ground(x, z, 1.1f * s), z), new Vector3(0, Yaw(), 0), Vector3.one * s, rock));
+
+            // Stalactites hang from the vault, tips >= 8 m up (out of reach and out of the orbit camera's band): no collision.
+            var drips = new (string m, float x, float z, float s)[]
+            {
+                ("Stalactite_A", -6f, -17f, 1f), ("Stalactite_B", 7f, -15f, 1f), ("Stalactite_C", -2f, -11f, 1f), ("Stalactite_A", 4f, -22f, .8f),
+                ("Stalactite_B", -10f, -2f, 1.2f), ("Stalactite_C", 2f, 2f, 1f), ("Stalactite_A", -3f, 12f, 1.1f), ("Stalactite_B", 9f, 6f, 1f),
+                ("Stalactite_C", -12f, 4f, 1.2f), ("Stalactite_B", -17f, 1f, 1f), ("Stalactite_A", -13.5f, 12.5f, 1f),
+                ("Stalactite_B", -4f, 24f, 1f), ("Stalactite_A", 6f, 18f, 1f), ("Stalactite_C", 12f, -9f, 1f), ("Stalactite_A", -14f, -12f, 1f),
+            };
+            int si = 0;
+            foreach (var d in drips)
+            {
+                var p = Prefab($"Stalactite {++si:D2}", d.m, new Vector3(d.x, VaultY(d.x, d.z) + .15f, d.z), new Vector3(0, Yaw(), 0), Vector3.one * d.s, rock);
+                p.collision = false; pieces.Add(p);
+            }
+
+            // Pool: submerged crystals light it from below (under the surface, no collision), loose shards on the floor.
+            foreach (var s in Submerged)
+            {
+                var p = Prefab("Crystal submerged", "Crystal_Submerged", new Vector3(s.x, PoolLevel - PoolDepth - .04f, s.y), new Vector3(0, Yaw(), 0), new Vector3(1, .5f, 1), heroM);
+                p.name += $" {++si:D2}"; p.collision = false; pieces.Add(p);
+            }
+            foreach (var (x, z) in new[] { (-9.6f, -4.6f), (-13.2f, 1.8f), (-12.8f, 9.6f), (15.4f, -11f), (18.4f, .8f), (-17f, -15.6f), (11.2f, 15.6f), (-10.4f, 24.2f), (16f, -23f), (-16.5f, -4.5f) })
+            {
+                var p = Prefab($"Crystal shards {++si:D2}", "Crystal_Shards", new Vector3(x, H(x, z) - .02f, z), new Vector3(0, Yaw(), 0), Vector3.one, crystal);
+                p.collision = false; pieces.Add(p);
+            }
+
+            // Atmosphere: one amber daylight shaft from a vault crack (well off every route) and soft haze/halo cards.
+            // Additive Particles/Unlit with camera fading 2.5..9 m, so nothing washes the screen when the camera gets close.
+            {
+                // v06: moved east of the route (v05 at (-9.5,-10.5) stood exactly in front of the hero from the south door).
+                float sx = 12.2f, sz = -1.5f, top = VaultY(sx, sz) - .3f, g = H(sx, sz);
+                var p = Prefab("Fx daylight shaft", "Fx_Shaft", new Vector3(sx, top, sz), new Vector3(-4, 0, 5), new Vector3(1.7f, top - g + .2f, 1.7f), MatPath("GrottoShaft"));
+                p.collision = false; pieces.Add(p);
+            }
+            foreach (var (name, pos, yaw, size, mat) in new[]
+            {
+                // v06: narrower and tucked behind the hero (v05's 13 m card reached the reveal spur camera at (-10, 11.7)).
+                ("Fx halo hero", new Vector3(HeroPos.x - 2.5f, 6.5f, HeroPos.y + .5f), -22f, new Vector2(9, 12), "GrottoHaze"),
+                ("Fx haze pool", new Vector3(-7.5f, 3.4f, 1.5f), 90f, new Vector2(16, 5), "GrottoHaze"),
+            })
+            {
+                var p = Prefab(name, "Fx_Card", pos, new Vector3(90, yaw, 0), new Vector3(size.x, 1, size.y), MatPath(mat));
+                p.collision = false; pieces.Add(p);
+            }
             // Seam screen: thick and tall enough that no main-route or door line threads its crystal gaps (seam_hidden sweep).
             pieces.Add(Prefab("Crystal curtain", "Crystal_Curtain", new Vector3(-19.4f, Ground(-19.4f, 17.3f, 1.5f), 17.3f), new Vector3(0, 90, 0), new Vector3(1.12f, 1.25f, 1.5f), crystal));
             var hanging = new (float x, float z, float s)[] { (0, -6, 1.2f), (-8, 10, 1.1f), (10, -20, 1f), (8, 8, 1f), (-14, -4, 1f), (-3, 20, .9f) };
@@ -585,12 +845,18 @@ namespace Shirel.EchoRealms.Grotto
             pieces.Add(Point("Crystal glow fan NW", L(-13.5f, 25.5f, 4f), cyan, 6f, 6.8f));
             pieces.Add(Point("Crystal glow fan SE", L(17.5f, -24.5f, 4f), cyan, 6f, 7f));
             pieces.Add(Point("Crystal glow fan WW", L(-20f, -5f, 4f), teal, 6f, 7f));
-            pieces.Add(Point("Crystal glow fan S", L(6.6f, -26f, 3.8f), cyan, 5f, 6.3f));
+            pieces.Add(Point("Crystal glow fan S", L(6.6f, -26f, 3.8f), new Color(.4f, .7f, 1f), 4f, 6.3f));
             pieces.Add(Point("Crystal glow curtain", L(-18.6f, 17.3f, 3.6f), cyan, 6f, 6.5f));
             pieces.Add(Point("Crystal glow bay", L(-22.3f, 18.5f, 3f), cyan, 3.5f, 5f));
             pieces.Add(Point("Crystal glow hanging C", new Vector3(0, VaultY(0, -6) - 7f, -6), cyan, 8f, 9));
             pieces.Add(Point("Crystal glow hanging N", new Vector3(-8, VaultY(-8, 10) - 7f, 10), teal, 7f, 9));
-            pieces.Add(Point("Pool glow", new Vector3(-5.5f, 2.4f, 2f), new Color(.2f, .92f, .84f), 5f, 5.3f));
+            pieces.Add(Point("Pool glow", new Vector3(-5.5f, 2.4f, 2f), new Color(.2f, .92f, .84f), 7f, 5.3f));
+            // B7a2: the hero lights the far (west) wall; one warm amber accent and the sunlit patch under the shaft.
+            var heroC = new Color(.56f, .96f, 1f); var amberC = new Color(1f, .7f, .36f);
+            pieces.Add(Point("Crystal glow hero", new Vector3(HeroPos.x, H(HeroPos.x, HeroPos.y) + 9f, HeroPos.y), heroC, 14f, 12f));
+            pieces.Add(Point("Crystal glow hero wall", L(-21.4f, 7.5f, 4.5f), heroC, 8f, 6f));
+            pieces.Add(Point("Amber glow east", L(20.4f, -9f, 3f), amberC, 6f, 6f));
+            pieces.Add(Point("Amber shaft patch", L(12.2f, -1.5f, 3.2f), amberC, 4f, 5f));
             log.AppendLine(Clearance(pieces, H));
         }
 
@@ -599,10 +865,15 @@ namespace Shirel.EchoRealms.Grotto
         {
             var bands = new[] { Main, Reveal, SpurA, SpurC };
             var sb = new StringBuilder("clearance:");
-            foreach (var p in pieces.Where(p => p.kind == "prefab" && !p.name.StartsWith("Vault") && !p.name.StartsWith("Crystal hanging")))
+            // Excluded: ribs and hanging/stalactite pieces (overhead), the door arches (they span the route on purpose), Fx cards.
+            foreach (var p in pieces.Where(p => p.kind == "prefab" && !p.name.StartsWith("Vault") && !p.name.StartsWith("Crystal hanging") && !p.name.StartsWith("Stalactite")
+                                                && !p.name.StartsWith("Rock arch") && !p.name.StartsWith("Fx") && !p.asset.Contains("Submerged")))
             {
-                float r = (p.asset.Contains("Spire") ? 1.1f : p.asset.Contains("Fan") ? 1.1f : p.asset.Contains("Small") ? .6f :
+                float r = (p.asset.Contains("Spire") ? 1.1f : p.asset.Contains("Fan") ? 1.1f : p.asset.Contains("Small") ? .6f : p.asset.Contains("Shards") ? 1.8f :
+                    p.asset.Contains("Crystal_Hero") || p.asset.Contains("Plinth") ? 3.6f : p.asset.Contains("Cluster_L") ? 2.2f : p.asset.Contains("Cluster_M") ? 1.5f :
+                    p.asset.Contains("Column") ? 1.6f : p.asset.Contains("Stalagmite") ? 1.4f :
                     p.asset.Contains("Curtain") ? 1.4f : p.asset.Contains("Shelf") ? 3.2f : p.asset.Contains("Cheek") ? 2.7f : 2.2f) * Mathf.Max(p.size.x, p.size.z);
+                if (p.asset.Contains("Column")) r = 1.6f;
                 if (p.asset.Contains("Curtain")) r = 1.4f; // along its length it spans z +-3.9: checked by the band test below
                 float best = float.MaxValue; string where = "";
                 foreach (var band in bands)
@@ -667,7 +938,7 @@ namespace Shirel.EchoRealms.Grotto
             {
                 title = "Crystal Grotto",
                 concept = "An ordinary temple door opens onto a natural cave vault: a fitted strata hull hides the shell, crystals are the only light, the temple shows only as a masonry seam behind a crystal curtain.",
-                focalFeature = "A turquoise pool under three rock ribs, lit by crystal clusters on the east shelf and hanging from the vault.",
+                focalFeature = "A 10 m glowing crystal formation west of a turquoise pool, framed by rock columns, stalactites and a rough entrance arch.",
                 gameplay = "Walk S to N along the east pool shore; wade out of the pool on the east shore; follow the reveal spur round the crystal curtain into the seam bay. Resonance spots A/B/C reserved for B7b.",
                 routes = new[] { "main S-N along the east pool shore", "reveal spur to the seam bay", "reserve A spur (east shelf)", "reserve C spur" },
                 elevations = new[] { PoolLevel, 0, 1.4f },
