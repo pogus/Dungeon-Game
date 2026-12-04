@@ -1,0 +1,95 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 08755ca8d84b1ca47a512e80e76440a7, type: 3}
+  m_Name: GrottoPlan
+  m_EditorClassIdentifier: Assembly-CSharp::Shirel.EchoRealms.Geometry.EchoBakePlan
+  seed: 1207
+  size: {x: 55, y: 65}
+  sampleSpacing: 0.5
+  quadsPerTile: 80
+  heightSource: {fileID: 2800000, guid: c28adbe4c104fba4caeeb275396f853f, type: 2}
+  elevation: {x: -3, y: 21.8}
+  scatterMask: {fileID: 0}
+  groundMaterial: {fileID: 2100000, guid: fd61fb4bca0c6dc40bbc1fed5483a410, type: 2}
+  pathMaterial: {fileID: 2100000, guid: 5a9bdeae1efe6884caaadc47d46e2445, type: 2}
+  bankMaterial: {fileID: 2100000, guid: 3f3ee25bb6723954a90d2c08546de754, type: 2}
+  paths:
+  - knots:
+    - {x: 27.5, y: 0.09680799, z: 2}
+    - {x: 27.5, y: 0.11087573, z: 4.5}
+    - {x: 29, y: 0.13511793, z: 9.5}
+    - {x: 31.5, y: 0.18616763, z: 15.5}
+    - {x: 33.5, y: 0.06715673, z: 22.5}
+    - {x: 31, y: 0.08583028, z: 29.5}
+    - {x: 31, y: 0.04675612, z: 37.5}
+    - {x: 32, y: 0.03306493, z: 43.5}
+    - {x: 30, y: 0.08504591, z: 49.5}
+    - {x: 28.5, y: 0.06722671, z: 55.5}
+    - {x: 27.5, y: 0.069677226, z: 60.5}
+    - {x: 27.5, y: 0.08374502, z: 63}
+    halfWidth: 1.3
+    gradeBlend: 2.5
+    noScatterMargin: 1
+    maxSlope: 25
+    collars:
+    - floor: {x: 27.5, y: 0, z: 0}
+      yaw: 0
+      halfSize: {x: 2.6, y: 5.5}
+      blend: 2
+    - floor: {x: 27.5, y: 0, z: 65}
+      yaw: 180
+      halfSize: {x: 2.6, y: 5.5}
+      blend: 2
+  - knots:
+    - {x: 32, y: 0.03306493, z: 43.5}
+    - {x: 27.5, y: 0.06320762, z: 46.3}
+    - {x: 19.5, y: 0.08243556, z: 48.2}
+    - {x: 13.5, y: 0.065630466, z: 51.1}
+    - {x: 10, y: 0.13299495, z: 55.3}
+    - {x: 6.200001, y: 0.112370625, z: 55.1}
+    - {x: 5.1000004, y: 0.14690228, z: 51.8}
+    halfWidth: 1.1
+    gradeBlend: 2
+    noScatterMargin: 1
+    maxSlope: 25
+    collars: []
+  - knots:
+    - {x: 33.5, y: 0.06715673, z: 22.5}
+    - {x: 36.5, y: 0.2673138, z: 21.2}
+    - {x: 39, y: 1.237553, z: 20}
+    halfWidth: 1.2
+    gradeBlend: 2
+    noScatterMargin: 1
+    maxSlope: 25
+    collars: []
+  - knots:
+    - {x: 30, y: 0.08504591, z: 49.5}
+    - {x: 32.1, y: 0.040271897, z: 51.8}
+    - {x: 34, y: 0.06778472, z: 53.7}
+    halfWidth: 1.2
+    gradeBlend: 2
+    noScatterMargin: 1
+    maxSlope: 25
+    collars: []
+  waters:
+  - spline: {fileID: 9053665351998442756, guid: ea546295bf8330a49bd9003f428a2bd0, type: 3}
+    material: {fileID: 2100000, guid: a2f6233a2bec33b4fb849c93c96cc6ae, type: 2}
+    depth: 0.26
+    bankBlend: 2.5
+    endBlend: 2.5
+    noScatterMargin: 1
+  scatter: []
+  fitted:
+  - prefab: {fileID: 4002077568697538427, guid: 3e38e5f4c8b07ea44a72cf11d97cdedd, type: 3}
+    position: {x: 27.5, y: 0, z: 32.5}
+    euler: {x: 0, y: 0, z: 0}
+  keepOuts: []
