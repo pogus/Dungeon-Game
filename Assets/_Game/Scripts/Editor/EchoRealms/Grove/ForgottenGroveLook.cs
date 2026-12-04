@@ -85,6 +85,7 @@ namespace Shirel.EchoRealms.Grove
             AssetDatabase.ImportAsset(Meshes, ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceUpdate);
             Directory.CreateDirectory(LookEvidence);
             var log = new StringBuilder();
+            log.Append(PrepareBlenderMeshes());
             var mats = LookMaterials();
             var plan = ScriptableObject.CreateInstance<EchoBakePlan>();
             plan.name = "GrovePlan";
@@ -645,7 +646,19 @@ namespace Shirel.EchoRealms.Grove
                     if (group.StartsWith("East") || group.StartsWith("West") || group.StartsWith("South") || group.StartsWith("North"))
                         top = Mathf.Min(Mathf.Min(top, escTop(c) - 1.5f - 3.5f * Hash1(seed * 17 + 3)), hi + 2.2f + 3.6f * Hash1(seed * 23 + 5));
                     top = Mathf.Max(top, hi + 1.2f);
-                    StrataMass(rocks, H, $"{group} {++i:D2}", c, f[2], f[3], f[5], top, seed++, root.transform, grounding);
+                    // B5b-1f: rim and inlet masses are Blender hero rocks (eroded, undercut, talus/scree foot conformed to the
+                    // ground) in the same boxes; the procedural strata stacks read as a battlement on the skyline (rim) and as
+                    // hanging pillars on the inlet cross-slope (ER-49). Meadow outcrops stay procedural.
+                    bool rim = group.StartsWith("East") || group.StartsWith("West") || group.StartsWith("South") || group.StartsWith("North");
+                    bool inlet = group.StartsWith("Inlet");
+                    if (rim || inlet)
+                    {
+                        var set = inlet ? InletPieces : RimPieces;
+                        string piece = inlet ? set[i % set.Length] : set[(i + (int)(Hash1(seed * 41 + 7) * 97)) % set.Length];
+                        BlenderMass(rocks, H, $"{group} {++i:D2}", piece, Hash1(seed * 43 + 1) > .5f, c, f[2], f[3], f[5], top,
+                            inlet ? 1.6f : .7f, seed++, root.transform, grounding);
+                    }
+                    else StrataMass(rocks, H, $"{group} {++i:D2}", c, f[2], f[3], f[5], top, seed++, root.transform, grounding);
                     masses.Add((c, f[2], f[3], f[5]));
                 }
             }
@@ -671,7 +684,10 @@ namespace Shirel.EchoRealms.Grove
                     var c = new Vector3(xs * 6.2f, 0, zc);
                     // B5b-1d review (f2-03): five narrow tapered tops with deep notches read as a picket fence; the collar masses now share
                     // one low, rounded crown (shallow dip, gentle shoulder) and step down outward, so they read as one eroded rock.
-                    StrataMass(rocks, H, $"{s} collar cliff {(xs < 0 ? "west" : "east")}", c, 0, 6.6f, 2.5f, 13.9f + .3f * Hash1(seed), seed++, root.transform, grounding, true, float.MaxValue, .07f, .30f);
+                    // B5b-1f: the collar cliffs + bridge were the flat-topped "battlement" on the N/S skyline (isolated by renderer
+                    // name): now Blender rim rocks in the same boxes and colliders.
+                    BlenderMass(rocks, H, $"{s} collar cliff {(xs < 0 ? "west" : "east")}", RimPieces[(xs + 1 + (side + 1) / 2) % RimPieces.Length],
+                        xs > 0, c, 0, 6.6f, 2.5f, 13.9f + .3f * Hash1(seed), .7f, seed++, root.transform, grounding);
                     masses.Add((c, 0, 6.6f, 2.5f));
                 }
                 // B5b-1c: rounded jamb buttresses between the door reveal and the collar cliffs hide the flat .25 m portal
@@ -686,7 +702,8 @@ namespace Shirel.EchoRealms.Grove
                 StrataMass(rocks, H, $"{s} collar bend boulder", bend, side < 0 ? -28.3f : 151.7f, .9f, 4.4f, 3.4f, seed++, root.transform, grounding);
                 masses.Add((bend, side < 0 ? -28.3f : 151.7f, .9f, 4.4f));
                 // Rock bridge above the door: box from y 4.05, sitting on the two cliff masses (overlaps them by .4 m each side).
-                StrataMass(rocks, H, $"{s} collar rock bridge", new Vector3(0, 0, side * 38.45f), 0, 6.2f, 1.6f, 14.6f, seed++, root.transform, grounding, true, 4.05f, .05f, .22f);
+                BlenderMass(rocks, H, $"{s} collar rock bridge", RimPieces[side < 0 ? 1 : 3], side > 0, new Vector3(0, 0, side * 38.45f), 0, 6.2f, 1.6f, 14.6f, .3f,
+                    seed++, root.transform, grounding, true, 4.05f);
                 // B5b-1d: a low saddle of the same rock right behind the collar (spans the whole cleft above the doorway height
                 // like the bridge) so the gaps between cliff, bridge and cliff read as one eroded mass, not separate pickets.
                 StrataMass(rocks, H, $"{s} collar saddle", new Vector3(0, 0, side * 39.0f), 0, 19f, .9f, 13.6f, seed++, root.transform, grounding, false, 4.05f, .06f, .14f);
@@ -790,7 +807,9 @@ namespace Shirel.EchoRealms.Grove
             for (int k = 0; layers[^1] < 30; k++) layers.Add(layers[^1] + .8f + 1.1f * Hash1(700 + k));
             // Rim height: rolling base + raised bluffs with steep shoulders + fine breakup (B5b-1 review: no straight horizon lines).
             float TopNoise(float s) => 2.6f + 5.2f * Mathf.PerlinNoise(s * .032f, 3.3f) + 1.6f * Mathf.PerlinNoise(s * .19f, 8.1f) + .5f * Mathf.PerlinNoise(s * .9f, 1.7f)
-                + 4.2f * SS(.52f, .72f, Mathf.PerlinNoise(s * .045f + 5.3f, 1.1f));
+                // B5b-1f: the .52-.72 step made mesas (flat tops between steep shoulders = the skyline "battlement"). The wider
+                // .52-.88 shoulder only ever LOWERS the rim (same start, later finish) and turns the mesas into rounded domes.
+                + 4.2f * SS(.52f, .88f, Mathf.PerlinNoise(s * .045f + 5.3f, 1.1f));
             // Plan-view bays and buttresses (inward only, 0..1.6 m), shared by the visual face and its collision.
             float Bay(float s) => 1.6f * Mathf.Clamp01(Mathf.PerlinNoise(s * .05f + 40, 2.2f) * 1.3f - .15f);
             float Ground(Vector3 p) => H(Mathf.Clamp(p.x, -39.9f, 39.9f), Mathf.Clamp(p.z, -39.9f, 39.9f));
@@ -841,7 +860,13 @@ namespace Shirel.EchoRealms.Grove
             {
                 float t = Mathf.Min(22.5f, Mathf.Max(Ground(p) + TopNoise(s), 11.6f + .78f * TopNoise(s)) + Knobs(s))
                     - Bare(p) * (1.2f + 1.0f * Mathf.PerlinNoise(s * .17f + 3.1f, 5.5f));
-                return Mathf.Lerp(t, Mathf.Min(t, 13.4f + 1.2f * Mathf.PerlinNoise(s * .21f, 7.7f)), Cleft(p));
+                // B5b-1f review: the hard Min() clamp cut the cleft rim into flat-topped blocks (the "battlement" on the north and
+                // south skylines). Smooth-min against a rolling, lumpy cap (never above the old 14.6 m maximum) rounds every top.
+                float lumps = .65f * Mathf.PerlinNoise(s * .28f, 7.7f) + .35f * Mathf.PerlinNoise(s * .85f + 4.4f, 2.9f);
+                float cap = 12.9f + 1.7f * lumps;
+                float k = 1.4f, hmin = Mathf.Clamp01(.5f + .5f * (cap - t) / k);
+                float smin = Mathf.Lerp(cap, t, hmin) - k * hmin * (1 - hmin);
+                return Mathf.Lerp(t, Mathf.Min(smin, 14.6f), Cleft(p));
             }
             topAt = p =>
             {
@@ -1177,7 +1202,8 @@ namespace Shirel.EchoRealms.Grove
             pieces.Add(new RoomStudioTools.Piece { kind = "cylinder", name = "Spillway fall foam", material = M("FallFoam"),
                 position = new Vector3(13.25f, .375f, 13.85f), rotation = new Vector3(0, 150.3f, 0), size = new Vector3(1.3f, .005f, 3.0f) });
 
-            Grounded("Gallery parapet", new Vector3(19.55f, 0, 15.8f), 0, .5f, 5.6f, 6.5f, dry);
+            // B5b-1f: the gallery parapet is a Blender mesh (weathered coping, broken edges, chipped ends) in the old block's box.
+            pieces.Add(BlenderParapet("Gallery parapet", H, grounding, new Vector3(19.55f, 0, 15.8f), 0, .5f, 5.6f, 6.5f, dry));
             Grounded("Recess floor slab", new Vector3(-24, 0, 15.3f), 0, 2.4f, 2.6f, 1.56f, dry);
             Grounded("Recess back slab", new Vector3(-24, 0, 16.9f), 0, 3.6f, .6f, 6.5f, rock);
             Grounded("Recess side slab west", new Vector3(-25.5f, 0, 15.3f), 0, .6f, 2.6f, 4.1f, rock);
