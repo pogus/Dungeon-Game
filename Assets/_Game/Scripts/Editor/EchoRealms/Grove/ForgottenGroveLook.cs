@@ -95,8 +95,10 @@ namespace Shirel.EchoRealms.Grove
             plan.elevation = new Vector2(-3, 15);
             plan.heightSource = HeightTextureAt(LookSources + "/GroveHeight.asset", plan.elevation);
             plan.groundMaterial = mats["GroundGrass"];
-            plan.pathMaterial = mats["GroundPath"];
-            plan.bankMaterial = mats["GroundBank"];
+            // B5b-1e cost pass: GroundPath/GroundBank were property-identical copies of GroundGrass (the splat map does the
+            // blending), but as separate materials they cost 8 SetPass on the SW entry view (106 -> 98, measured in Play).
+            plan.pathMaterial = mats["GroundGrass"];
+            plan.bankMaterial = mats["GroundGrass"];
             plan.paths = new[]
             {
                 PathOf(MainSouth2, 1.4f, 2f, new EchoSocketCollar { floor = Bake + new Vector3(0,0,-40), yaw = 0, halfSize = new Vector2(2.6f,5.5f), blend = 2 }),
@@ -392,9 +394,9 @@ namespace Shirel.EchoRealms.Grove
             // B5b-1d: flower beds (dense mixed flowers), path/bank understory, and a few warm "lantern" flower clumps as the
             // glowing accent (static albedo lift on the Grove Lit shader: no emission animation, nothing can flicker).
             var bed = Clump("FlowerBed", new[] { ("/Plants/Flower1.fbx", 1f), ("/Plants/Flower2.fbx", 1f), ("/Plants/Flower5.fbx", .8f), ("/Plants/Flower6.fbx", 1f),
-                ("/Plants/Flower8.fbx", .8f), ("/Plants/Flower9.fbx", .8f), ("/Plants/Grass3.fbx", .7f) }, 8, .55f, 23, "Plants");
+                ("/Plants/Flower8.fbx", .8f), ("/Plants/Flower9.fbx", .8f), ("/Plants/Grass3.fbx", .7f) }, 6, .55f, 23, "Plants"); // B5b-1e: 8 -> 6 members (Play tris budget; same first 6)
             var under = Clump("Understory", new[] { ("/Plants/Fern2.fbx", 1f), ("/Plants/Fern3.fbx", 1f), ("/Plants/Plant1.fbx", .6f), ("/Plants/Plant2.fbx", .5f),
-                ("/Plants/Bush1.fbx", .35f), ("/Plants/Grass1.fbx", .6f) }, 5, .5f, 32, "Plants");
+                ("/Plants/Bush1.fbx", .35f), ("/Plants/Grass1.fbx", .6f) }, 4, .5f, 32, "Plants"); // B5b-1e: 5 -> 4 members
             var glow = Clump("GlowLilies", new[] { ("/Plants/Flower2.fbx", 1f), ("/Plants/Flower8.fbx", 1f) }, 5, .45f, 51, "PlantsGlow");
             var stones = new[] { "Stone1", "Stone2", "Stone3" }.Select(s =>
             {
@@ -521,8 +523,10 @@ namespace Shirel.EchoRealms.Grove
             // Strata boundaries (heights above base).
             var layers = new List<float> { 0 };
             for (int k = 0; layers[^1] < height + 2; k++) layers.Add(layers[^1] + .7f + .9f * Hash1(seed * 31 + k));
-            const int segs = 36;
-            int rings = Mathf.Max(4, Mathf.CeilToInt(height / .32f));
+            // B5b-1e cost pass: 36 x .32 m tessellation put 86k tris in the rim masses, all in view from the SW entry (Play tris
+            // 772k > 600k budget); 24 x .45 m keeps the rounded lobes (toon outline + strata bands carry the detail) at ~47%.
+            const int segs = 24;
+            int rings = Mathf.Max(4, Mathf.CeilToInt(height / .45f));
             int start = mb.V.Count;
             for (int j = 0; j <= rings; j++)
             {
@@ -544,6 +548,14 @@ namespace Shirel.EchoRealms.Grove
                     float noise = .13f * Mathf.PerlinNoise(a * 1.7f + seed * 1.37f, k * .61f + seed * .11f) + .05f * Mathf.PerlinNoise(a * 5.1f + seed, y * .9f)
                         + .10f * Mathf.PerlinNoise(a * .95f + seed * 2.9f, 3.7f);
                     float s = Mathf.Clamp(1 - (.04f + noise + groove + taper - layerOut), .45f, .995f);
+                    // B5b-1e (west inlet): the inlet pillars stand on a 3 m cross-slope and their noisy, inset base met the grass
+                    // crest as a rounded tip, so from the inlet they read as hanging. Their foot now flares out to the box edge in
+                    // the last ~1.2 m above the local ground (still inside the collider box).
+                    if (name.StartsWith("Inlet"))
+                    {
+                        var probe = r * new Vector3(sx * w * .5f * s, 0, sz * l * .5f * s);
+                        s = Mathf.Lerp(s, .995f, SS(1.2f, -.2f, worldY - H(c.x + probe.x, c.z + probe.z)));
+                    }
                     // Uneven top: each azimuth loses up to 30% of the upper third (slanted, broken crown).
                     float dip = height * crown * Mathf.PerlinNoise(a * .8f + seed * 4.3f, 9.1f) * SS(.66f, 1f, y / height);
                     var local = new Vector3(sx * w * .5f * s, y - dip, sz * l * .5f * s);
@@ -554,6 +566,9 @@ namespace Shirel.EchoRealms.Grove
                     float ground = H(c.x + (r * local).x, c.z + (r * local).z);
                     float moss = SS(1.4f, 0f, worldY - ground) + .6f * SS(height - .6f, height, y);
                     band = Color.Lerp(band, new Color(.55f, .66f, .42f), Mathf.Clamp01(moss) * .55f);
+                    // B5b-1e (west inlet): the flare alone did not change the read (the foot meets a cross-slope, so its contact
+                    // line is a U seen from the inlet); a dark soil/contact band in the lowest metre grounds it visually.
+                    if (name.StartsWith("Inlet")) band = Color.Lerp(band, new Color(.30f, .27f, .20f), .75f * SS(1.0f, .1f, worldY - ground));
                     band.a = 1;
                     mb.C.Add(band);
                 }
@@ -677,15 +692,27 @@ namespace Shirel.EchoRealms.Grove
                 StrataMass(rocks, H, $"{s} collar saddle", new Vector3(0, 0, side * 39.0f), 0, 19f, .9f, 13.6f, seed++, root.transform, grounding, false, 4.05f, .06f, .14f);
             }
             var rockMesh = SaveMesh(rocks.Build("GroveRockMasses", false), Meshes + "/GroveRockMasses.asset");
-            Renderer("Rock mass surfaces", rockMesh, mats["RockStrata"]);
+            // B5b-1e cost pass: the rim meshes surround the whole valley, so as single meshes they were never frustum-culled
+            // (rock masses 172k + crest woods 135k of the 772k Play tris on the SW entry view, SSAO's depth-normals prepass
+            // doubles every opaque). Eight angular sectors around the room centre let the half behind the camera cull; the
+            // geometry itself is unchanged. The full meshes are still saved for reference.
+            SectorRenderers("Rock mass surfaces", rockMesh, mats["RockStrata"]);
 
             // B5b-1 review BLOCKER 1: the two flat treeline cards read as translucent bands floating over the valley. The rim
             // now carries an opaque, irregular crown line of 3D canopy clumps (one combined mesh, one draw) with shrubs on the
             // strata ledges; the distant ridge layers live in the Grove Sky projection (camera-centred, so they show no
             // parallax, as real distant hills would), fading into the horizon haze.
-            Renderer("Crest woods", SaveMesh(CrestWoods(crest).Build("GroveCrestWoods", true), Meshes + "/GroveCrestWoods.asset"), mats["RidgeNear"]);
+            SectorRenderers("Crest woods", SaveMesh(CrestWoods(crest).Build("GroveCrestWoods", true), Meshes + "/GroveCrestWoods.asset"), mats["RidgeNear"]);
             AssetDatabase.SaveAssets();
             return SavePrefab(root, LookSources + "/GroveHorizon.prefab");
+
+            void SectorRenderers(string name, Mesh mesh, Material mat)
+            {
+                var parts = SplitSectors(mesh, 8, new Vector2(Bake.x, Bake.z));
+                for (int i = 0; i < parts.Length; i++)
+                    if (parts[i] != null)
+                        Renderer($"{name} s{i}", SaveMesh(parts[i], $"{Meshes}/{mesh.name}_s{i}.asset"), mat);
+            }
 
             void Renderer(string name, Mesh mesh, Material mat)
             {
@@ -695,6 +722,54 @@ namespace Shirel.EchoRealms.Grove
                 var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat;
                 mr.shadowCastingMode = ShadowCastingMode.Off; mr.receiveShadows = false;
             }
+        }
+
+        /// B5b-1e: splits a mesh into `n` angular sectors around `centre` (mesh-space xz) by triangle centroid, copying every
+        /// vertex stream the Grove meshes use (positions, normals, tangents, colours, uv0-3). Empty sectors come back null.
+        static Mesh[] SplitSectors(Mesh src, int n, Vector2 centre)
+        {
+            var v = src.vertices; var nrm = src.normals; var tan = src.tangents; var col = src.colors;
+            var uvs = new List<Vector4>[4];
+            for (int ch = 0; ch < 4; ch++) { var l = new List<Vector4>(); src.GetUVs(ch, l); uvs[ch] = l.Count == v.Length ? l : null; }
+            var tris = src.triangles;
+            var result = new Mesh[n];
+            for (int s = 0; s < n; s++)
+            {
+                var map = new Dictionary<int, int>();
+                var idx = new List<int>();
+                for (int t = 0; t < tris.Length; t += 3)
+                {
+                    var c = (v[tris[t]] + v[tris[t + 1]] + v[tris[t + 2]]) / 3f;
+                    float ang = Mathf.Atan2(c.z - centre.y, c.x - centre.x) + Mathf.PI; // 0..2pi
+                    if (Mathf.Min(n - 1, (int)(ang / (2 * Mathf.PI) * n)) != s) continue;
+                    for (int k = 0; k < 3; k++)
+                    {
+                        int o = tris[t + k];
+                        if (!map.TryGetValue(o, out int ni)) { ni = map.Count; map[o] = ni; }
+                        idx.Add(ni);
+                    }
+                }
+                if (idx.Count == 0) continue;
+                var order = new int[map.Count];
+                foreach (var kv in map) order[kv.Value] = kv.Key;
+                var m = new Mesh { name = $"{src.name}_s{s}", indexFormat = order.Length > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
+                m.SetVertices(order.Select(i => v[i]).ToList());
+                if (nrm.Length == v.Length) m.SetNormals(order.Select(i => nrm[i]).ToList());
+                if (tan.Length == v.Length) m.SetTangents(order.Select(i => tan[i]).ToList());
+                if (col.Length == v.Length) m.SetColors(order.Select(i => col[i]).ToList());
+                for (int ch = 0; ch < 4; ch++)
+                {
+                    if (uvs[ch] == null || !src.HasVertexAttribute(VertexAttribute.TexCoord0 + ch)) continue;
+                    var u = uvs[ch]; int dim = src.GetVertexAttributeDimension(VertexAttribute.TexCoord0 + ch);
+                    if (dim == 2) m.SetUVs(ch, order.Select(i => (Vector2)u[i]).ToList());
+                    else if (dim == 3) m.SetUVs(ch, order.Select(i => (Vector3)u[i]).ToList());
+                    else m.SetUVs(ch, order.Select(i => u[i]).ToList());
+                }
+                m.SetTriangles(idx, 0);
+                m.RecalculateBounds();
+                result[s] = m;
+            }
+            return result;
         }
 
         static Vector3 Super(float a, float half)
