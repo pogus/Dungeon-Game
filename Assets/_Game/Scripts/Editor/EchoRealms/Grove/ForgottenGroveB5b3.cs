@@ -12,14 +12,25 @@ namespace Shirel.EchoRealms.Grove
     {
         static float Hash3(Vector3 p) => Mathf.Abs(Mathf.Sin(Vector3.Dot(p, new Vector3(12.9898f, 78.233f, 37.719f))) * 43758.5453f) % 1f;
 
-        /// Survey bollard: weathered grey, darker damp moss foot, lichen flecks, fresh pale stone in the gauge cuts is
-        /// left to the geometry (outline + SSAO).
+        /// B6: head height of SurveyStone.fbx (grove_b5b3.py SURVEY_HEAD); the plate sits at SurveyHead - 0.02.
+        const float SurveyHead = .64f;
+
+        /// Survey block (B6): pale weathered limestone, a ragged moss cap on the head that drapes a little over the top
+        /// arris (not inside the plate pocket), a thin damp moss line at the foot, lichen flecks. The gauge cuts are left
+        /// to the geometry (outline + SSAO).
         static Color StoneColour(Vector3 local, Vector3 n)
         {
-            float moss = Mathf.Clamp01(1 - (local.y + .05f) / .32f);
-            float fleck = Mathf.PerlinNoise(local.x * 9 + local.y * 3, local.z * 9 + 4) > .68f ? .55f : 0;
-            var c = Color.Lerp(new Color(.92f, .89f, .82f), new Color(.80f, .79f, .74f), Mathf.PerlinNoise(local.y * 6, local.x * 6 + local.z * 6));
-            c = Color.Lerp(c, new Color(.55f, .66f, .42f), Mathf.Max(moss * .85f, fleck * Mathf.Clamp01(n.y + .4f)));
+            float foot = Mathf.Clamp01(1 - (local.y + .05f) / .14f);
+            float fleck = Mathf.PerlinNoise(local.x * 9 + local.y * 3, local.z * 9 + 4) > .70f ? .45f : 0;
+            var c = Color.Lerp(new Color(1f, .98f, .93f), new Color(.90f, .89f, .85f), Mathf.PerlinNoise(local.y * 6, local.x * 6 + local.z * 6));
+            // Moss cap: the head plus a ragged 2-8 cm drape over the top arris, except the pocket walls and floor.
+            float drape = .025f + .06f * Mathf.PerlinNoise(local.x * 5 + 11, local.z * 5 + 3);
+            bool pocket = Mathf.Abs(local.x) < .235f && Mathf.Abs(local.z) < .235f && local.y < SurveyHead - .015f;
+            float cap = pocket ? 0 : Mathf.SmoothStep(0, 1, Mathf.Clamp01((local.y - (SurveyHead - drape)) / .04f));
+            cap = Mathf.Max(cap, pocket ? 0 : Mathf.Clamp01((n.y - .7f) / .25f) * Mathf.Clamp01((local.y - (SurveyHead - .12f)) / .06f));
+            float moss = Mathf.Max(cap, Mathf.Max(foot * .8f, fleck * Mathf.Clamp01(n.y + .4f)));
+            var mossCol = Color.Lerp(new Color(.62f, .80f, .38f), new Color(.76f, .88f, .46f), Mathf.PerlinNoise(local.x * 13, local.z * 13));
+            c = Color.Lerp(c, mossCol, moss);
             c.a = 1;
             return c;
         }
@@ -84,7 +95,7 @@ namespace Shirel.EchoRealms.Grove
             go.AddComponent<BoxCollider>().size = size;
         }
 
-        /// RockStrata look at bollard scale (triplanar 1.1 m tiles, vertex colour on).
+        /// RockStrata look at block scale (triplanar 2.4 m tiles since B6, vertex colour on).
         static Material B5b3StoneMaterial()
         {
             string path = Mats + "/SurveyStone.mat";
@@ -94,9 +105,16 @@ namespace Shirel.EchoRealms.Grove
                 mat = new Material(AssetDatabase.LoadAssetAtPath<Material>(Mats + "/RockStrata.mat")) { name = "SurveyStone" };
                 AssetDatabase.CreateAsset(mat, path);
             }
-            mat.SetFloat("_TriScale", 1.1f);
+            // B6: larger tiles (fewer dark crack lines on a 1 m block), paler tint, more lift: reads as light stone at 9 m.
+            mat.SetFloat("_TriScale", 2.4f);
             mat.SetFloat("_VertexColor", 1f);
-            mat.SetFloat("_Brightness", 1.7f);
+            mat.SetFloat("_Brightness", 2.8f);
+            mat.SetColor("_BaseColor", new Color(1f, .97f, .90f, 1f));
+            // B6: its own fill. The block stands in tree shade, so its sides only get the hemisphere ambient; a stronger
+            // ambient on this one material keeps it reading as pale stone in shade (sun-lit tops barely change).
+            mat.SetColor("_SkyAmbient", new Color(.74f, .80f, .86f, 1f));
+            mat.SetColor("_GroundAmbient", new Color(.62f, .58f, .50f, 1f));
+            mat.SetFloat("_MacroVar", .05f);
             EditorUtility.SetDirty(mat);
             return mat;
         }

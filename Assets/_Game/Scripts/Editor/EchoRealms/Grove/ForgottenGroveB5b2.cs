@@ -20,7 +20,7 @@ namespace Shirel.EchoRealms.Grove
         const string B5b2Group = "B5b2 Survey and Shrine";
         const string AudioFolder = Art + "/Audio";
         const string TexFolder = Art + "/Textures";
-        static readonly Vector3 StoneAt = new(-29.0f, 0, 12.5f);
+        static readonly Vector3 StoneAt = new(-29.0f, 0, 12.75f); // B6: +0.25 m north, the wider 1.0 m block crossed the shrine-track band (validate terrain_collision_continuity)
         const float PanelZ0 = 9.3f, PanelZ1 = 12.9f, PanelY0 = 1.9f, PanelY1 = 5.4f;
 
         // ------------------------------------------------------------------ Step 0b: joined collar surround
@@ -254,19 +254,22 @@ namespace Shirel.EchoRealms.Grove
             stone.localPosition = new Vector3(StoneAt.x, g, StoneAt.z);
             stone.localRotation = Quaternion.Euler(0, 8, 0);
             var body = stone.gameObject.AddComponent<BoxCollider>();
-            body.center = new Vector3(0, .375f, 0); body.size = new Vector3(.8f, 1.15f, .8f);
+            // B6: the bollard read as a dark bin from the follow camera; it is now a squat pale block (head 0.64 m, 1.04 m
+            // square at the ground) with a moss cap. Collider follows: -0.15 .. 0.65 m, 1.0 m square.
+            body.center = new Vector3(0, .25f, 0); body.size = new Vector3(1.0f, .8f, 1.0f);
             // B5b-3: the four masonry boxes became one Blender survey bollard (SurveyStone.fbx: tapered chamfered shaft,
-            // chipped arrises, cut staff-gauge marks facing the path, plate pocket in the head, scree, mossy foot). Same
-            // box collider and plate; the plate now sits 2 cm proud of the head.
+            // chipped arrises, cut staff-gauge marks facing the path, plate pocket in the head, scree, mossy foot).
+            // The plate sits 2 cm proud of the head (SURVEY_HEAD 0.64 in grove_b5b3.py).
             B5b3Piece("Survey stone body", stone, "SurveyStone", Vector3.zero, B5b3StoneMaterial(), meshFolder, StoneColour);
-            var plate = Box("Survey sighting plate", stone, new Vector3(0, .94f, 0), new Vector3(.40f, .08f, .40f), bars).transform;
-            Box("Survey plate sight bar", plate, new Vector3(0, .9f, 0), new Vector3(.12f, .8f, .9f), stoneProp);   // child: local units of the plate
+            // B6: pale dressed plate with a dark iron sight bar (was a dark plate: the head read as a lid).
+            var plate = Box("Survey sighting plate", stone, new Vector3(0, SurveyHead - .02f, 0), new Vector3(.40f, .08f, .40f), stoneProp).transform;
+            Box("Survey plate sight bar", plate, new Vector3(0, .9f, 0), new Vector3(.12f, .8f, .9f), bars);   // child: local units of the plate
             var panel = new GameObject("Survey reveal panel");
             panel.transform.SetParent(group, false);
             panel.AddComponent<MeshFilter>().sharedMesh = panelMesh;
             var pr = panel.AddComponent<MeshRenderer>(); pr.sharedMaterial = reveal;
             pr.shadowCastingMode = ShadowCastingMode.Off; pr.receiveShadows = false; pr.enabled = false;
-            var press = Sfx(stone, "Survey press sound", stone.localPosition + Vector3.up * .9f, "survey_plate_press.wav", .9f, 10);
+            var press = Sfx(stone, "Survey press sound", stone.localPosition + Vector3.up * SurveyHead, "survey_plate_press.wav", .9f, 10);
             var ripple = Sfx(panel.transform, "Survey ripple sound", new Vector3(-31.6f, 3.3f, 11.2f), "survey_reveal_ripple.wav", .55f, 10);
             var survey = stone.gameObject.AddComponent<GroveSurveyStone>();
             var sso = new SerializedObject(survey);

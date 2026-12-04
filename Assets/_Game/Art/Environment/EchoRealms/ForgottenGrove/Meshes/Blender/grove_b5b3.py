@@ -66,9 +66,24 @@ def arch_prism(name, half, z0, spring, y0, y1, segs=16):
 
 
 def boolean(ob, cutter, op='DIFFERENCE'):
-    m = ob.modifiers.new("b", 'BOOLEAN'); m.object = cutter; m.operation = op; m.solver = 'EXACT'
-    bpy.context.view_layer.objects.active = ob
-    bpy.ops.object.modifier_apply(modifier=m.name)
+    # B6 guard: an EXACT boolean on coplanar cutter faces can return an empty mesh; keep the previous mesh then.
+    keep = ob.data.copy(); n0 = tris_of(ob)
+    solvers = [s.identifier for s in bpy.types.BooleanModifier.bl_rna.properties["solver"].enum_items]
+    order = ['EXACT'] + [s for s in solvers if s != 'EXACT']
+    ok = False
+    for solver in order:
+        m = ob.modifiers.new("b", 'BOOLEAN'); m.object = cutter; m.operation = op; m.solver = solver
+        bpy.context.view_layer.objects.active = ob
+        bpy.ops.object.modifier_apply(modifier=m.name)
+        if tris_of(ob) >= n0 * 0.5:
+            ok = True
+            if solver != 'EXACT':
+                print(f"[b5b3] boolean {cutter.name} on {ob.name}: EXACT collapsed, {solver} used")
+            break
+        old = ob.data; ob.data = keep.copy(); bpy.data.meshes.remove(old)
+    if not ok:
+        print(f"[b5b3] WARNING boolean {cutter.name} collapsed {ob.name} with every solver; cut skipped")
+    bpy.data.meshes.remove(keep)
     bpy.data.objects.remove(cutter, do_unlink=True)
 
 
@@ -91,6 +106,60 @@ def displace_inward(ob, amp, scale, seed, mask=None):
         f = max(0.0, min(1.0, f))
         k = mask(v.co) if mask else 1.0
         v.co -= v.normal * (amp * f * k)
+
+
+def count_folds(ob, thresh=-0.2):
+    """Faces whose normal points against the area-weighted normal of their edge neighbours (decimate / boolean flaps)."""
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    n = len(fold_faces(bm, thresh)); bm.free()
+    return n
+
+
+def fold_faces(bm, thresh=-0.2):
+    bm.normal_update()
+    out_ = []
+    for f in bm.faces:
+        avg = Vector()
+        for e in f.edges:
+            for g in e.link_faces:
+                if g is not f:
+                    avg += g.normal * g.calc_area()
+        if avg.length > 0 and f.normal.dot(avg.normalized()) < thresh:
+            out_.append(f)
+    return out_
+
+
+def clean_folds(ob, passes=12, thresh=-0.2):
+    """B6: remove folded flaps (they render as thin dark slivers under the outline pass). Each pass collapses the shortest
+    edge of every folded face, dissolves degenerate faces and relaxes the ring around them; repeats until none are left."""
+    bm = bmesh.new(); bm.from_mesh(ob.data)
+    before = len(fold_faces(bm, thresh))
+    for _ in range(passes):
+        folds = fold_faces(bm, thresh)
+        if not folds:
+            break
+        edges = set()
+        ring = set()
+        for f in folds:
+            edges.add(min(f.edges, key=lambda e: e.calc_length()))
+            for v in f.verts:
+                ring.add(v)
+                for e in v.link_edges:
+                    ring.add(e.other_vert(v))
+        bmesh.ops.collapse(bm, edges=[e for e in edges if e.is_valid], uvs=True)
+        bmesh.ops.dissolve_degenerate(bm, dist=1e-4, edges=bm.edges[:])
+        ring = [v for v in ring if v.is_valid]
+        bmesh.ops.smooth_vert(bm, verts=ring, factor=0.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
+        bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    # Close any pinhole a collapse opened (boundary edges render as see-through cracks).
+    bnd = [e for e in bm.edges if e.is_boundary]
+    if bnd:
+        bmesh.ops.holes_fill(bm, edges=bnd, sides=8)
+        bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    after = len(fold_faces(bm, thresh))
+    bm.to_mesh(ob.data); bm.free(); ob.data.update()
+    print(f"[b5b3] clean_folds {ob.name}: {before} -> {after}")
+    return after
 
 
 def tris_of(ob):
@@ -144,15 +213,20 @@ def preview(ob, name, look_from=(1.0, 1.0, 0.45)):
 
 
 # ------------------------------------------------------------------------------------------------ survey stone
+SURVEY_HEAD = 0.64   # B6 (was 0.96); Unity ApplyB5b2 places the plate at SURVEY_HEAD - 0.02
+
+
 def build_survey_stone():
     G.reset()
     rnd = random.Random(5303)
-    # Tapered, chamfered shaft: 0.76 square at the ground, 0.60 at the head (z 0.96), buried to -0.22.
+    # B6: lower and wider (it read as a dark bin at 0.96 m): a squat block 1.04 m square at the ground, 0.88 at the
+    # head (z 0.64), buried to -0.22. Mossy cap is vertex colour in Unity (StoneColour).
     bm = bmesh.new()
-    rings = [(-0.22, 0.39), (0.0, 0.38), (0.30, 0.355), (0.62, 0.33), (0.90, 0.305), (0.96, 0.30)]
+    H = SURVEY_HEAD
+    rings = [(-0.22, 0.53), (0.0, 0.52), (0.18, 0.50), (0.36, 0.475), (0.54, 0.45), (H, 0.44)]
     loops = []
     for z, h in rings:
-        ch = 0.055  # chamfer on the vertical arrises
+        ch = 0.075  # chamfer on the vertical arrises
         pts = [(h, h - ch), (h - ch, h), (-h + ch, h), (-h, h - ch), (-h, -h + ch), (-h + ch, -h), (h - ch, -h), (h, -h + ch)]
         loops.append([bm.verts.new((x, y, z)) for x, y in pts])
     for a, b in zip(loops, loops[1:]):
@@ -162,7 +236,7 @@ def build_survey_stone():
     bm.faces.new(loops[0][::-1])
     top = bm.faces.new(loops[-1])
     # Weathered head: inset + slight dome so the head edge reads rounded, not machined.
-    r = bmesh.ops.inset_region(bm, faces=[top], thickness=0.05, depth=0.025)
+    r = bmesh.ops.inset_region(bm, faces=[top], thickness=0.07, depth=0.03)
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     ob = link(bm, "SurveyStone")
     apply_mod(ob, 'SUBSURF', levels=1, render_levels=1, subdivision_type='CATMULL_CLARK')
@@ -172,8 +246,8 @@ def build_survey_stone():
     me = ob.data
     for k in range(7):
         ang = math.radians(rnd.choice([45, 135, 225, 315]) + rnd.uniform(-10, 10))
-        z = rnd.uniform(0.12, 0.88)
-        c = Vector((0.40 * math.cos(ang) * 1.41, 0.40 * math.sin(ang) * 1.41, z))
+        z = rnd.uniform(0.10, H - 0.08)
+        c = Vector((0.50 * math.cos(ang) * 1.41, 0.50 * math.sin(ang) * 1.41, z))
         rad = rnd.uniform(0.09, 0.15)
         for v in me.vertices:
             d = (Vector((v.co.x, v.co.y, v.co.z)) - c).length
@@ -181,32 +255,32 @@ def build_survey_stone():
                 f = (1 - d / rad) ** 1.5
                 hor = Vector((v.co.x, v.co.y, 0))
                 v.co -= hor.normalized() * 0.07 * f if hor.length > 0 else Vector()
-    # Press-plate pocket in the head (plate 0.40 square sits at z 0.94, drops 0.25 m into it).
-    boolean(ob, box_ob("pocket", (-0.225, -0.225, 0.62), (0.225, 0.225, 1.2)))
+    # Press-plate pocket in the head (plate 0.40 square sits at z H-0.02, drops 0.25 m into it).
+    boolean(ob, box_ob("pocket", (-0.225, -0.225, H - 0.31), (0.225, 0.225, 1.2)))
     # Staff-gauge marks on the two faces toward the path (Blender -X = Unity +X east, Blender +Y = Unity -Z south):
-    # a short tick every 0.10 m, a long one every 0.30 m, and a vertical rule line beside them.
-    hz = lambda z: 0.38 - 0.083 * z          # face half-width at height z (before pitting)
-    depth = 0.032
+    # a short tick every 0.10 m, a long one every 0.30 m, and a vertical rule line beside them. B6: wider ticks.
+    hz = lambda z: 0.52 - (0.08 / H) * z     # face half-width at height z (before pitting)
+    depth = 0.035
     for face in ("x", "y"):
-        for k in range(8):
-            z = 0.12 + 0.10 * k
-            w = 0.20 if k % 3 == 0 else 0.10
+        for k in range(6):
+            z = 0.06 + 0.10 * k
+            w = 0.26 if k % 3 == 0 else 0.14
             if face == "x":
-                c = box_ob("tick", (-0.6, -0.05 - w, z - 0.012), (-hz(z) + depth, -0.05, z + 0.012))
+                c = box_ob("tick", (-0.7, -0.05 - w, z - 0.014), (-hz(z) + depth, -0.05, z + 0.014))
             else:
-                c = box_ob("tick", (0.05, hz(z) - depth, z - 0.012), (0.05 + w, 0.6, z + 0.012))
+                c = box_ob("tick", (0.05, hz(z) - depth, z - 0.014), (0.05 + w, 0.7, z + 0.014))
             boolean(ob, c)
         # vertical rule line beside the ticks (follows the batter in two steps)
-        for z0, z1 in ((0.08, 0.48), (0.48, 0.86)):
+        for z0, z1 in ((0.03, 0.327), (0.293, H - 0.06)):
             if face == "x":
-                boolean(ob, box_ob("rule", (-0.6, -0.078, z0), (-hz(z1) + depth, -0.05, z1)))
+                boolean(ob, box_ob("rule", (-0.7, -0.087, z0), (-hz(z1) + depth, -0.043, z1)))
             else:
-                boolean(ob, box_ob("rule", (0.05, hz(z1) - depth, z0), (0.078, 0.6, z1)))
-    # Scree: a few half-buried chips around the foot (outside the shaft, inside a 1.2 m square).
+                boolean(ob, box_ob("rule", (0.043, hz(z1) - depth, z0), (0.087, 0.7, z1)))
+    # Scree: a few half-buried chips around the foot (outside the shaft, inside a 1.5 m square).
     parts = []
     for k in range(7):
         a = rnd.uniform(0, 2 * math.pi)
-        d = rnd.uniform(0.46, 0.58)
+        d = rnd.uniform(0.60, 0.72)
         rr = rnd.uniform(0.05, 0.10)
         bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=1, radius=rr, location=(d * math.cos(a), d * math.sin(a), rr * 0.15))
         s = bpy.context.active_object
@@ -219,6 +293,7 @@ def build_survey_stone():
     bpy.context.view_layer.objects.active = ob
     bpy.ops.object.join()
     G.decimate(ob, 2400)
+    clean_folds(ob)
     n = export(ob, "SurveyStone", smooth=False)
     preview(ob, "SurveyStone", (-1.0, 0.9, 0.55))
     return n
@@ -234,7 +309,9 @@ NICHE_BACK_Y = 15.6 - 16.56
 
 def build_shrine_rock():
     G.reset()
-    ob = box_ob("ShrineRock", (-1.8, -1.6, 0.13), (1.8, 1.6, 6.5))
+    # B6: 9 cm inside the collider box on every side, so the voxel remesh never overshoots and clamp_box has nothing to
+    # flatten (clamped overshoot made pinched diamond creases along the vertical edges).
+    ob = box_ob("ShrineRock", (-1.71, -1.51, 0.13), (1.71, 1.51, 6.41))
     # Round the outcrop's big edges first (a bevel on convex edges only removes material: stays inside the colliders).
     apply_mod(ob, 'BEVEL', width=0.45, segments=4, limit_method='NONE')
     # Alcove: Unity x -25.2..-22.8, z 14.0..15.80, y 1.0..4.1 (floor slab hides below 1.56).
@@ -252,6 +329,11 @@ def build_shrine_rock():
     # Arched niche through the alcove's back face (rock hole slightly inside the lining's outer edge).
     hole = arch_prism("hole", NICHE_HALF + LINING - 0.04, NICHE_Z0 - 0.14, NICHE_SPRING, NICHE_BACK_Y, FACE_Y + 0.4)
     boolean(ob, hole)
+    G.clamp_box(ob, 3.6, 3.2, 99)
+    for v in ob.data.vertices:
+        v.co.z = max(0.13, min(6.5, v.co.z))
+    # B6: the decimate + boolean left 55 folded flaps (thin dark slivers along the outcrop edges and above the arch).
+    clean_folds(ob)
     G.clamp_box(ob, 3.6, 3.2, 99)
     for v in ob.data.vertices:
         v.co.z = max(0.13, min(6.5, v.co.z))
