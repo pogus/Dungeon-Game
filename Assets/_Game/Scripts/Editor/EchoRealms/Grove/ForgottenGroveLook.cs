@@ -393,14 +393,14 @@ namespace Shirel.EchoRealms.Grove
             var grassB = Clump("GrassB", new[] { ("/Plants/Grass2.fbx", 1f), ("/Plants/Grass1.fbx", .6f), ("/Plants/Plant2.fbx", .4f) }, 6, .65f, 12, "Plants");
             var flowersA = Clump("FlowersA", new[] { ("/Plants/Flower1.fbx", 1f), ("/Plants/Flower2.fbx", 1f), ("/Plants/Flower5.fbx", .7f), ("/Plants/Grass3.fbx", 1.2f) }, 7, .7f, 21, "Plants");
             var flowersB = Clump("FlowersB", new[] { ("/Plants/Flower6.fbx", 1f), ("/Plants/Flower8.fbx", 1f), ("/Plants/Flower9.fbx", .8f), ("/Plants/Grass2.fbx", 1.2f) }, 7, .7f, 22, "Plants");
-            var ferns = Clump("Ferns", new[] { ("/Plants/Fern2.fbx", 1f), ("/Plants/Fern3.fbx", 1f), ("/Plants/Plant1.fbx", .5f) }, 4, .55f, 31, "Plants");
+            var ferns = Clump("Ferns", new[] { ("/Plants/Fern2.fbx", 1f), ("/Plants/Fern3.fbx", 1f), ("/Plants/Plant1.fbx", .5f) }, 3, .55f, 31, "Plants"); // B5b-3: 4 -> 3 members (Play tris budget)
             var bush = Clump("Bush", new[] { ("/Plants/Bush1.fbx", 1f), ("/Plants/Fern3.fbx", .6f) }, 3, .45f, 41, "Plants");
             // B5b-1d: flower beds (dense mixed flowers), path/bank understory, and a few warm "lantern" flower clumps as the
             // glowing accent (static albedo lift on the Grove Lit shader: no emission animation, nothing can flicker).
             var bed = Clump("FlowerBed", new[] { ("/Plants/Flower1.fbx", 1f), ("/Plants/Flower2.fbx", 1f), ("/Plants/Flower5.fbx", .8f), ("/Plants/Flower6.fbx", 1f),
-                ("/Plants/Flower8.fbx", .8f), ("/Plants/Flower9.fbx", .8f), ("/Plants/Grass3.fbx", .7f) }, 6, .55f, 23, "Plants"); // B5b-1e: 8 -> 6 members (Play tris budget; same first 6)
+                ("/Plants/Flower8.fbx", .8f), ("/Plants/Flower9.fbx", .8f), ("/Plants/Grass3.fbx", .7f) }, 4, .55f, 23, "Plants"); // B5b-1e: 8 -> 6, B5b-3: 6 -> 4 members (Play tris budget; same first 4)
             var under = Clump("Understory", new[] { ("/Plants/Fern2.fbx", 1f), ("/Plants/Fern3.fbx", 1f), ("/Plants/Plant1.fbx", .6f), ("/Plants/Plant2.fbx", .5f),
-                ("/Plants/Bush1.fbx", .35f), ("/Plants/Grass1.fbx", .6f) }, 4, .5f, 32, "Plants"); // B5b-1e: 5 -> 4 members
+                ("/Plants/Bush1.fbx", .35f), ("/Plants/Grass1.fbx", .6f) }, 3, .5f, 32, "Plants"); // B5b-1e: 5 -> 4, B5b-3: 4 -> 3 members
             var glow = Clump("GlowLilies", new[] { ("/Plants/Flower2.fbx", 1f), ("/Plants/Flower8.fbx", 1f) }, 5, .45f, 51, "PlantsGlow");
             var stones = new[] { "Stone1", "Stone2", "Stone3" }.Select(s =>
             {
@@ -670,7 +670,8 @@ namespace Shirel.EchoRealms.Grove
                 new[]{31f,20,10,2.8f,9,8}, new[]{35f,-14,5,2.5f,8,8}, new[]{36f,14,-5,2.2f,10,7}, new[]{29.5f,27.5f,30,2.4f,8,7});
             Rows("West bluff mass", new[]{-34f,-22,10,2.4f,8,8}, new[]{-35f,-10,-8,2.6f,9,8}, new[]{-33f,-2,20,2.2f,8,7},
                 new[]{-35f,24,-15,2.4f,9,8}, new[]{-33.5f,31,25,2.2f,8,7});
-            Rows("Inlet face mass", new[]{-29.5f,7.3f,80,1.8f,6,5}, new[]{-29.5f,14.7f,100,1.8f,6,5});
+            // B5b-3: 1.8 -> 2.8 m wide at the flared foot (body ~2.2 m); the reveal sight lines (z 9.3..12.9) stay clear.
+            Rows("Inlet face mass", new[]{-29.5f,7.3f,80,2.8f,6,5}, new[]{-29.5f,14.7f,100,2.8f,6,5});
             Rows("South ridge mass", new[]{-24f,-34,75,2.4f,7,8}, new[]{-14f,-35.5f,95,2.2f,7,7}, new[]{14f,-35,85,2.4f,7,7},
                 new[]{24f,-34.5f,100,2.2f,8,8}, new[]{33f,-29,45,2.4f,8,7});
             Rows("North ridge mass", new[]{-24f,34,80,2.4f,7,8}, new[]{-13f,35.5f,100,2.2f,7,7}, new[]{14f,35.5f,85,2.4f,7,7},
@@ -1092,6 +1093,7 @@ namespace Shirel.EchoRealms.Grove
 
         /// Canopy clumps for the rim crown line and strata-ledge shrubs: a displaced icosphere per crown (80 tris), vertex
         /// coloured dark at the underside and fresher green on the sunlit top, flattened underneath. Opaque, one mesh.
+        public static int CrestDropped;
         static MeshBuilder CrestWoods(List<(Vector3 c, float r, float tone)> blobs)
         {
             // Icosphere (1 subdivision).
@@ -1115,7 +1117,12 @@ namespace Shirel.EchoRealms.Grove
             var mb = new MeshBuilder();
             var sun = SunDir;
             int seed = 0;
-            foreach (var (c, r, tone) in blobs)
+            // B5b-3 (Play tris budget): drop crowns that sit mostly inside a larger crown (>= 3/4 of the radius buried);
+            // they add triangles but no silhouette. Trunks (r < 0) always stay.
+            var keep = blobs.Where((x, i) => x.r < 0 || !blobs.Where((y, j) => j != i && y.r >= x.r && (j < i || y.r > x.r))
+                .Any(y => Vector3.Distance(x.c, y.c) + x.r * .75f <= y.r)).ToList();
+            CrestDropped = blobs.Count - keep.Count;
+            foreach (var (c, r, tone) in keep)
             {
                 seed++;
                 int start = mb.V.Count;

@@ -18,7 +18,8 @@ namespace Shirel.EchoRealms.Grove
         const float BlenderFoot = .12f;   // must match grove_rock_lib.FOOT
 
         static readonly string[] RimPieces = { "RimRock_A", "RimRock_B", "RimRock_C", "RimRock_D" };
-        static readonly string[] InletPieces = { "InletPillar_1", "InletPillar_2" };
+        // B5b-3 (ER-49): the egg-shaped InletPillar_* still read as hanging; InletButtress_* only ever narrow upwards.
+        static readonly string[] InletPieces = { "InletButtress_1", "InletButtress_2" };
 
         static readonly Dictionary<string, (Vector3[] v, int[] t, Bounds b)> blenderCache = new();
 

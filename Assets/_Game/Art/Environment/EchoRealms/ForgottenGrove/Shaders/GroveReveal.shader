@@ -45,7 +45,8 @@ Shader "Shirel/Echo/Grove Reveal"
 
             // 1 inside a groove of half-width w at distance d, soft 1.5 cm edge.
             float groove(float d, float w) { return 1 - smoothstep(w, w + .015, d); }
-            float lip(float d, float w) { return smoothstep(w, w + .02, d) * (1 - smoothstep(w + .03, w + .07, d)); }
+            // B5b-3: wider shadow lip (reads from the ~9 m follow camera).
+            float lip(float d, float w) { return smoothstep(w, w + .025, d) * (1 - smoothstep(w + .045, w + .10, d)); }
 
             half4 frag(V i) : SV_Target
             {
@@ -61,26 +62,27 @@ Shader "Shirel/Echo/Grove Reveal"
                 float fx = frac((p.x + hash(row) * len) / len) * len;
                 float dCol = min(fx, len - fx);
                 float dJoint = min(dRow, dCol);
-                float g = groove(dJoint, .024);
-                float l = lip(dJoint, .024);
+                float g = groove(dJoint, .038);   // B5b-3: .024 -> .038 (bolder joints)
+                float l = lip(dJoint, .038);
 
                 // Directional engraving: survey line across the panel at _Line, a sighting ring at the far (south) end and
                 // three chevrons at the north end pointing +x (north-east, towards the shrine recess).
                 float dLine = abs(p.y - _Line);
-                float onLine = step(.45, p.x) * step(p.x, _Size.x - .35);
-                float e = groove(dLine, .05) * onLine;
-                float el = lip(dLine, .05) * onLine;
-                float ring = abs(length(p - float2(.45, _Line)) - .22);
-                e = max(e, groove(ring, .05)); el = max(el, lip(ring, .05));
+                // B5b-3: engraving grooves .05 -> .085 m half-width, ring .22 -> .36 m, chevrons .27 -> .42 m arms.
+                float onLine = step(.98, p.x) * step(p.x, _Size.x - .3);
+                float e = groove(dLine, .085) * onLine;
+                float el = lip(dLine, .085) * onLine;
+                float ring = abs(length(p - float2(.62, _Line)) - .36);
+                e = max(e, groove(ring, .085)); el = max(el, lip(ring, .085));
                 for (int k = 0; k < 3; k++)
                 {
-                    float cx = _Size.x - .5 - k * .42;
+                    float cx = _Size.x - .45 - k * .6;
                     float2 q = p - float2(cx, _Line);
                     // ">" : two strokes meeting at the tip (q.x = 0), arms back 0.26 m, spread 0.26 m.
                     float arm = abs(abs(q.y) + q.x * 1.0);
-                    float inside = step(-.27, q.x) * step(q.x, .0) ;
+                    float inside = step(-.42, q.x) * step(q.x, .0) ;
                     float dC = arm * .707;
-                    e = max(e, groove(dC, .05) * inside); el = max(el, lip(dC, .05) * inside);
+                    e = max(e, groove(dC, .085) * inside); el = max(el, lip(dC, .085) * inside);
                 }
 
                 // Reveal timeline: per-point ramp behind the ripple front, hold, slow fade.
@@ -97,9 +99,10 @@ Shader "Shirel/Echo/Grove Reveal"
                 float c = .5;
                 // Joints read as dark cuts; the engraving reads as freshly exposed pale stone with a dark shadow rim, so it
                 // carries against the dark face from the survey stone (6-7 m away).
-                c -= (g * .2 + el * .16) * a;
-                c += (l * .05) * a;
-                c += e * .3 * a;
+                // B5b-3: a little more contrast (joints .2 -> .26, rim .16 -> .22, pale cut .3 -> .36).
+                c -= (g * .26 + el * .22) * a;
+                c += (l * .06) * a;
+                c += e * .36 * a;
                 c += front * .05;
                 return half4(c, c, c, 1);
             }

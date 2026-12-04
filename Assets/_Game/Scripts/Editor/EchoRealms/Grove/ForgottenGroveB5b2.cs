@@ -255,12 +255,10 @@ namespace Shirel.EchoRealms.Grove
             stone.localRotation = Quaternion.Euler(0, 8, 0);
             var body = stone.gameObject.AddComponent<BoxCollider>();
             body.center = new Vector3(0, .375f, 0); body.size = new Vector3(.8f, 1.15f, .8f);
-            float wallH = 1.15f, wallY = .375f;
-            Box("Survey stone wall north", stone, new Vector3(0, wallY, .31f), new Vector3(.8f, wallH, .18f), masonry);
-            Box("Survey stone wall south", stone, new Vector3(0, wallY, -.31f), new Vector3(.8f, wallH, .18f), masonry);
-            Box("Survey stone wall west", stone, new Vector3(-.31f, wallY, 0), new Vector3(.18f, wallH, .44f), masonry);
-            Box("Survey stone wall east", stone, new Vector3(.31f, wallY, 0), new Vector3(.18f, wallH, .44f), masonry);
-            Box("Survey stone pit floor", stone, new Vector3(0, .2f, 0), new Vector3(.44f, .8f, .44f), masonry);
+            // B5b-3: the four masonry boxes became one Blender survey bollard (SurveyStone.fbx: tapered chamfered shaft,
+            // chipped arrises, cut staff-gauge marks facing the path, plate pocket in the head, scree, mossy foot). Same
+            // box collider and plate; the plate now sits 2 cm proud of the head.
+            B5b3Piece("Survey stone body", stone, "SurveyStone", Vector3.zero, B5b3StoneMaterial(), meshFolder, StoneColour);
             var plate = Box("Survey sighting plate", stone, new Vector3(0, .94f, 0), new Vector3(.40f, .08f, .40f), bars).transform;
             Box("Survey plate sight bar", plate, new Vector3(0, .9f, 0), new Vector3(.12f, .8f, .9f), stoneProp);   // child: local units of the plate
             var panel = new GameObject("Survey reveal panel");
@@ -280,37 +278,56 @@ namespace Shirel.EchoRealms.Grove
             reveal.SetVector("_Origin", new Vector4(StoneAt.z - PanelZ0, 0, 0, 0));
             log.Append($" stone ground {F(g)};");
 
-            // ---- shrine against the recess back slab (interior x -25.2..-22.8, z 14.0..16.6, floor 1.56).
+            // ---- shrine (B5b-3): carved INTO the recess outcrop. ShrineRock.fbx is one rough-cut rock around a tooled alcove
+            // (x -25.2..-22.8, z 14.0..15.8, floor slab 1.56) with an arched niche in its back face; ShrineArch.fbx is the
+            // dressed lining (sill, jambs, voussoirs + keystone). The studio recess slabs keep their validated colliders but
+            // stop rendering. Niche opening: x -24.72..-23.28, sill 2.10, springing 3.00, crown 3.72; back at z 16.56.
             var shrine = new GameObject("Grove shrine").transform;
             shrine.SetParent(group, false);
-            float fz = 16.25f;
-            Box("Shrine sill", shrine, new Vector3(-24, 1.88f, fz), new Vector3(2.0f, .64f, .7f), masonry, true);
-            Box("Shrine post west", shrine, new Vector3(-24.78f, 2.675f, fz), new Vector3(.44f, .95f, .7f), masonry, true);
-            Box("Shrine post east", shrine, new Vector3(-23.22f, 2.675f, fz), new Vector3(.44f, .95f, .7f), masonry, true);
-            Box("Shrine lintel", shrine, new Vector3(-24, 3.4f, fz), new Vector3(2.0f, .5f, .7f), masonry, true);
+            var studio = root.transform.Find("Studio Design");
+            foreach (var n in new[] { "Recess back slab", "Recess side slab west", "Recess side slab east", "Recess capstone" })
+            {
+                var t = studio ? studio.Find(n) : null;
+                if (t && t.TryGetComponent<MeshRenderer>(out var hr)) { hr.enabled = false; log.Append($" hid {n};"); }
+                else log.Append($" MISSING {n};");
+            }
+            var shrineOrigin = new Vector3(-24, 0, 15.6f);
+            B5b3Piece("Shrine recess rock", shrine, "ShrineRock", shrineOrigin, M("RockStrata"), meshFolder, RockColour);
+            B5b3Piece("Shrine arch lining", shrine, "ShrineArch", shrineOrigin, dressed, meshFolder, null);
+            // Collision for the carved face around the niche (the rock mesh only ever retreats inside these and the slabs).
+            ColliderBox("Shrine face sill", shrine, new Vector3(-24, 1.83f, 16.18f), new Vector3(2.4f, .54f, .76f));
+            ColliderBox("Shrine face jamb west", shrine, new Vector3(-24.96f, 3.1f, 16.18f), new Vector3(.48f, 2.0f, .76f));
+            ColliderBox("Shrine face jamb east", shrine, new Vector3(-23.04f, 3.1f, 16.18f), new Vector3(.48f, 2.0f, .76f));
+            ColliderBox("Shrine face head", shrine, new Vector3(-24, 3.91f, 16.18f), new Vector3(1.44f, .38f, .76f));
             var niche = new List<Renderer>
             {
-                Box("Shrine niche back", shrine, new Vector3(-24, 2.675f, 16.55f), new Vector3(1.12f, .95f, .1f), dressed),
-                Box("Shrine niche floor", shrine, new Vector3(-24, 2.21f, 16.2f), new Vector3(1.12f, .02f, .6f), dressed),
-                Box("Shrine niche ceiling", shrine, new Vector3(-24, 3.14f, 16.2f), new Vector3(1.12f, .02f, .6f), dressed),
+                Box("Shrine niche back", shrine, new Vector3(-24, 2.9f, 16.54f), new Vector3(1.5f, 1.66f, .04f), dressed),
+                Box("Shrine niche floor", shrine, new Vector3(-24, 2.105f, 16.13f), new Vector3(1.44f, .02f, .84f), dressed),
             };
-            var tablet = Box("Shrine survey record", shrine, new Vector3(-24.16f, 2.6f, 16.4f), new Vector3(.62f, .42f, .04f), record);
+            // The reward reads from the follow camera: a larger record tablet, propped and tilted toward the alcove.
+            var tablet = Box("Shrine survey record", shrine, new Vector3(-24.18f, 2.58f, 16.4f), new Vector3(.84f, .58f, .05f), record);
             tablet.transform.localRotation = Quaternion.Euler(-12, 0, 0);
             niche.Add(tablet);
-            niche.Add(Box("Shrine water gauge rule", shrine, new Vector3(-23.68f, 2.67f, 16.44f), new Vector3(.12f, .88f, .05f), gaugeStrip));
-            var column = Box("Shrine water gauge column", shrine, new Vector3(-23.56f, 2.5f, 16.42f), new Vector3(.05f, .5f, .05f), water);
-            Box("Shrine water gauge glass", shrine, new Vector3(-23.56f, 2.67f, 16.42f), new Vector3(.07f, .88f, .02f), bars).transform.localPosition += new Vector3(0, 0, .04f);
-            var slab = Box("Shrine cover slab", shrine, new Vector3(-24, 2.69f, 15.84f), new Vector3(1.24f, 1.06f, .1f), slabMat, true).transform;
-            Box("Shrine slab slot", shrine, new Vector3(-24, 1.565f, 15.84f), new Vector3(1.3f, .01f, .14f), bars);
-            // Draw-latch: a bolt across the slab/post joint, drawn 0.25 m west; the grip is the press face (pulls west).
+            niche.Add(Box("Shrine water gauge rule", shrine, new Vector3(-23.5f, 2.62f, 16.44f), new Vector3(.12f, .9f, .05f), gaugeStrip));
+            var column = Box("Shrine water gauge column", shrine, new Vector3(-23.38f, 2.45f, 16.42f), new Vector3(.05f, .5f, .05f), water);
+            Box("Shrine water gauge glass", shrine, new Vector3(-23.38f, 2.62f, 16.42f), new Vector3(.07f, .9f, .02f), bars).transform.localPosition += new Vector3(0, 0, .04f);
+            // Cover slab in front of the lining (front z 15.71): covers the opening to above the crown; sinks into the slot.
+            var slab = Box("Shrine cover slab", shrine, new Vector3(-24, 2.9f, 15.62f), new Vector3(1.62f, 1.72f, .1f), slabMat, true).transform;
+            Box("Shrine slab slot", shrine, new Vector3(-24, 1.565f, 15.62f), new Vector3(1.7f, .01f, .14f), bars);
+            // Draw-latch (B5b-3: bigger, shoulder height, on the west edge): an iron bolt through a staple on the rock across
+            // the slab edge, drawn 0.25 m west into the alcove wall; the ring grip is the press face (pulls west).
             var latchGo = new GameObject("Shrine latch");
             latchGo.transform.SetParent(shrine, false);
-            latchGo.transform.localPosition = new Vector3(-24.68f, 2.72f, 15.74f);
+            latchGo.transform.localPosition = new Vector3(-24.86f, 2.95f, 15.52f);
+            Box("Shrine latch staple", shrine, new Vector3(-25.06f, 2.95f, 15.55f), new Vector3(.07f, .22f, .08f), bars);
             // Unscaled pivot (the TempleRoomAction moving part) so the grip is not scaled by the bolt body.
             var bolt = new GameObject("Shrine latch bolt").transform;
             bolt.SetParent(latchGo.transform, false);
-            Box("Shrine latch bolt body", bolt, Vector3.zero, new Vector3(.45f, .09f, .1f), bars);
-            var grip = Box("Shrine latch grip", bolt, new Vector3(-.2f, 0, -.09f), new Vector3(.08f, .16f, .05f), bars).transform;
+            Box("Shrine latch bolt body", bolt, Vector3.zero, new Vector3(.52f, .11f, .11f), bars);
+            Box("Shrine latch bolt knob", bolt, new Vector3(.25f, 0, 0), new Vector3(.06f, .17f, .15f), bars);
+            Box("Shrine latch ring top", bolt, new Vector3(-.24f, .07f, -.12f), new Vector3(.05f, .05f, .14f), bars);
+            Box("Shrine latch ring bottom", bolt, new Vector3(-.24f, -.13f, -.12f), new Vector3(.05f, .05f, .14f), bars);
+            var grip = Box("Shrine latch grip", bolt, new Vector3(-.24f, -.03f, -.18f), new Vector3(.1f, .24f, .05f), bars).transform;
             grip.localRotation = Quaternion.LookRotation(Vector3.left);   // forward = west: the press pulls the grip west
             var action = latchGo.AddComponent<TempleRoomAction>();
             var aso = new SerializedObject(action);
@@ -325,7 +342,7 @@ namespace Shirel.EchoRealms.Grove
             var gso = new SerializedObject(gs);
             gso.FindProperty("latch").objectReferenceValue = action;
             gso.FindProperty("slab").objectReferenceValue = slab;
-            gso.FindProperty("slabDrop").floatValue = 1.62f;   // top ends 4 cm above the recess floor (1.56): flush, not a step
+            gso.FindProperty("slabDrop").floatValue = 2.16f;   // B5b-3: top (3.76) ends 4 cm above the recess floor (1.56): flush
             var ns = gso.FindProperty("nicheSurfaces"); ns.arraySize = niche.Count;
             for (int i = 0; i < niche.Count; i++) ns.GetArrayElementAtIndex(i).objectReferenceValue = niche[i];
             gso.FindProperty("gaugeColumn").objectReferenceValue = column;

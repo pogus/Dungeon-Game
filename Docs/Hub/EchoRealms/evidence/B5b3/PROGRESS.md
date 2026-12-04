@@ -1,0 +1,42 @@
+# B5b-3 progress (opus-B5b3)
+
+- 08:07Z lock taken at 0c001fe. Editor: not playing, no ConnectionApprovalDialog, Profiler off. Read header, sol_B5b3, B5b2 PROGRESS, LEDGER ER-54..59, skill.
+- ~08:1xZ ForgottenGroveB5b3Shots.cs (fixed-pose Play captures, 960x540) written; first before_ run PASS 12 shots. Added side/eye shrine shots and hid the player in eye shots; re-running before_ so before/after use the same list.
+- ~08:1xZ before_ set re-run: PASS 15 shots (shots/before_*.png, before_shots_log.txt). The inlet pillar at eye height clearly hangs (rounded underside, scree shards).
+- ~08:1xZ Step 1 tri cut (code). Edit-mode census = 340,870 geometry tris (GroveHorizon 157.8k incl. crest woods 67.7k; scatter 93.6k; ground 51.2k). Cut: FlowerBed clump 6->4 members, Understory 4->3, Ferns 4->3 (same first members, same placement). Crest-woods crowns that are >=3/4 buried in a larger crown are dropped (no silhouette change). Measured after the rebuild below.
+- ~08:1xZ Blender, headless (grove_b5b3.py): SurveyStone 1249 tris, ShrineRock 3508, ShrineArch 144, InletButtress_1/2 1500 each (the old pillars were 2600). Previews are the *_preview.png files next to each FBX. Orientation checked in Unity with B5b3Orientation: the shrine opens to -Z and is solid at +Z.
+- ~08:2xZ Code:
+  - ForgottenGroveB5b3.cs added (piece loader, vertex colours, SurveyStone.mat).
+  - ApplyB5b2 stone and shrine sections replaced. The stone keeps its collider. The recess slabs are hidden but keep their colliders, and the shrine face has new colliders.
+  - InletPieces -> InletButtress_*; inlet boxes widened 1.8 -> 2.4 m.
+  - GroveReveal.shader made bolder: joints .038, engraving .085, ring .36, chevrons .42/.6, more contrast. Timing is unchanged.
+  - ReapplyB5b2(v02) ran OK; WIP shots running.
+- (Times marked ~ were reconstructed after a context compaction; times from 08:26Z come from file and log stamps.)
+- 08:2xZ WIP shots (shots/wip/wip1_*; ReapplyB5b2 only, so the inlet was still old): PASS 15. Stone, shrine and reveal read. The survey stone was too dark, so SurveyStone.mat brightness went 1.35 -> 1.7.
+- 08:26Z Full rebuild 1:
+  - rm v02-built.json, then PrepareLook(v02): 388 crest crowns dropped.
+  - Studio build OK. PostBuild OK (recess slab renderers hidden, colliders kept).
+  - Edit-mode census: 292,929 geometry tris (was 340,870).
+- 08:27Z Play cost at the SW pose: 85 SetPass (max 86), 529,554 tris, 205 draws. after_ shots PASS 15, but the inlet buttress (5% foot flare) still read as a capsule at eye height.
+- 08:29Z Buttress v2:
+  - The foot band now flares 1.0 -> 0.80 as a concave talus skirt.
+  - Inlet boxes widened 2.4 -> 2.8 m (body about 2.2 m).
+  - The collider box still clears the stone: its edge is at z ~13.19 at x -29, against a stone max of ~12.95.
+  - Full rebuild 2 and PostBuild OK.
+- 08:31Z Play cost at the SW pose (playcost_after_sw_summary.txt):
+  - After: draws 207, SetPass 85 (max 86), tris 529,554, CPU 6.41 ms, GPU 2.48 ms.
+  - Before (B5b2): 199 draws / 82 SetPass / 597,628 tris.
+  - Tris -68,074. SetPass +3 (SurveyStone.mat, arch lining, latch).
+  - Profiler off afterwards.
+- 08:32Z after_ shots re-run: PASS 15. Before/after sheets are shots/sheet_{stone,shrine_closed,shrine_open,reveal,inlet}.png. Walk recording started (walk/).
+- 08:36Z Walk PASS (walk/walk_log.txt):
+  - 156.4 s, 4692 frames at 30 fps.
+  - Stone pressed twice; latch drawn. Late join opens in 0.033 s.
+  - walk_v02_b5b3.mp4 (crf 31, 29 MB; gitignored by the evidence *.mp4 rule).
+  - Luma max jump 5.18/255 at frame 3464 -> PASS (walk_v02_b5b3_luma.csv).
+  - Frames were deleted after encoding; walk_v02_b5b3_contact.jpg keeps 12 of them.
+- 08:41Z Full validate v02: passed true, 11/11 PASS (floors 3 / overlap 0 / unreachable 0 / no end 0; route_camera_clipping, roof_backdrop sweep and bake hash all PASS). Copy saved as v02-validate.reply.json.
+- 08:42Z LEDGER ER-60..65 added. commit_paths.txt written.
+  - Excluded from it: Marcellus SDF, ProjectSettings, _Recovery, RoomStories mp4s, prompts, __pycache__, shots/wip.
+  - B5b1/grounding.csv is included: it was already dirty, but my PrepareLook runs rewrote its inlet rows.
+  - Final state: Play stopped, Profiler off, 0 console errors, no approval dialog. Skill updated. Lock released.
