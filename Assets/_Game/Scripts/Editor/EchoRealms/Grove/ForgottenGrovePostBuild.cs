@@ -37,6 +37,7 @@ namespace Shirel.EchoRealms.Grove
 
             var root = PrefabUtility.LoadPrefabContents(prefabPath);
             int cleared = 0, merged = 0, combinedRenderers = 0;
+            string b5b2 = "";
             try
             {
                 var cells = root.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Scatter_")).ToArray();
@@ -101,11 +102,13 @@ namespace Shirel.EchoRealms.Grove
                         combinedRenderers++;
                     }
                 }
+                // B5b-2: survey stone + reveal panel, shrine, room-local ambience (idempotent, rebuilt on every post-build).
+                b5b2 = ApplyB5b2(root, folder);
                 AssetDatabase.SaveAssets();
                 PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
-            return $"post-build {version}: {holes.Count} clearance points, {cleared} scatter instances cleared, {merged} renderers merged into {combinedRenderers} combined renderers";
+            return $"post-build {version}: {holes.Count} clearance points, {cleared} scatter instances cleared, {merged} renderers merged into {combinedRenderers} combined renderers; {b5b2}";
         }
     }
 }

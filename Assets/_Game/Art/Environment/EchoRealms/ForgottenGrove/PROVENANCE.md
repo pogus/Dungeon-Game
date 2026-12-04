@@ -20,3 +20,17 @@
   `Assets/_Game/Scripts/Editor/EchoRealms/Grove/ForgottenGroveLook.cs`.
 - The ground, path, bank, rock-strata and masonry surfaces use the package's `ground_*` textures, from
   `FantasyLandscape/Textures`. They fall under the same EULA as above.
+
+## B5b-2 additions (2026-12-04, all made in this project, CC0 by construction)
+
+- `Meshes/Blender/CollarSurround.py` -> `CollarSurround.fbx` (+ `_preview.png`): one joined collar rock surround, modelled
+  in headless Blender 5.2 from primitives (voxel remesh, smooth, erode, boolean doorway cut). No source meshes.
+- `Materials/Atlas/TreeLeavesAtlas.png`, `TreeBarkAtlas.png`: packed by `ForgottenGroveB5b2.cs` from the FantasyLandscape
+  tree textures (same Asset Store EULA as above; only re-packed and tinted).
+- `Textures/make_shrine_textures.py` -> `ShrineSurveyRecord.png`, `ShrineGaugeStrip.png`, `ShrineSlab.png`,
+  `ShrineDressed.png`: procedural (numpy noise + Pillow drawing), seeded 1204.
+- `Audio/synth_grove_audio.py` -> `grove_wind_leaves_loop.wav` (30 s stereo bed: wind + leaves, no birdsong),
+  `grove_stream_loop.wav` (20 s stream), `survey_plate_press.wav`, `survey_reveal_ripple.wav`, `shrine_latch.wav`,
+  `shrine_slab_sink.wav`: synthesised from seeded noise and sines (seed 20261204). No recorded samples, no library
+  sounds, nothing downloaded. Loops are seamless (circular filtering, periodic modulation).
+- `Shaders/GroveReveal.shader`, `Scripts/GroveSurveyStone.cs`, `GroveShrine.cs`, `GroveAmbience.cs`: written for B5b-2.

@@ -223,6 +223,8 @@ namespace Shirel.EchoRealms.Grove
                 Make("Leaves_" + name, lit, m => { Surface(m, T(leaves), 1.2f, tint, .22f); m.SetFloat("_Cutoff", .45f); m.SetFloat("_Cull", 0); m.SetFloat("_Translucency", .5f); m.SetFloat("_VertexColor", .55f); });
                 Make("Bark_" + name, lit, m => { Surface(m, T(bark), 1.1f, Color.white, .08f); m.SetFloat("_VertexColor", .5f); });
             }
+            // B5b-2: tree atlases (leaves 3x2, bark 3x2, tints baked in) and their two materials, copied from the look materials.
+            EnsureTreeAtlas(d);
             Make("Stream", water, m => { m.SetFloat("_Fall", 0); m.SetFloat("_Flow", .32f); m.SetFloat("_Streak", .07f); m.SetFloat("_FoamAmount", .55f); });
             Make("FallFoam", water, m => { m.SetFloat("_Fall", 1); m.SetFloat("_Flow", .45f); m.SetFloat("_Streak", .06f); m.SetFloat("_FoamAmount", .5f); });
             void Sky(Material m, bool camera)
@@ -333,6 +335,7 @@ namespace Shirel.EchoRealms.Grove
             {
                 string path = Prefabs + "/Tree_" + file + ".prefab";
                 var mesh = BakeModel(FL + "/Trees/" + file + ".fbx", "Tree_" + file, out float height, out int leaf);
+                AtlasTreeMesh(mesh, look, leaf);   // B5b-2: two shared atlas materials for every tree (SetPass margin)
                 var v = mesh.vertices;
                 var leafIdx = mesh.GetIndices(leaf).Distinct().ToArray();
                 float crownBottom = leafIdx.Min(i => v[i].y);
@@ -341,7 +344,7 @@ namespace Shirel.EchoRealms.Grove
                 root.AddComponent<MeshFilter>().sharedMesh = mesh;
                 var mr = root.AddComponent<MeshRenderer>();
                 var mats = new Material[mesh.subMeshCount];
-                for (int s = 0; s < mats.Length; s++) mats[s] = Load<Material>(Mats + (s == leaf ? "/Leaves_" : "/Bark_") + look + ".mat");
+                for (int s = 0; s < mats.Length; s++) mats[s] = Load<Material>(Mats + (s == leaf ? "/Leaves_" : "/Bark_") + "Atlas.mat");
                 mr.sharedMaterials = mats;
                 mr.shadowCastingMode = ShadowCastingMode.Off;
                 mr.receiveShadows = false;
@@ -679,14 +682,20 @@ namespace Shirel.EchoRealms.Grove
             {
                 string s = side < 0 ? "South" : "North";
                 float zc = side * 38.05f;
+                // B5b-2: the visible collar is ONE joined Blender rock (CollarSurround: cliff + bridge + cliff fused, one
+                // crown). The old cliff/bridge BlenderMass calls below still run into a throwaway builder so their box
+                // colliders (and the clamp limits for the joined mesh) stay exactly as validated in B5b-1f.
+                var collarScratch = new MeshBuilder();
+                var cliffTops = new float[2];
                 foreach (int xs in new[] { -1, 1 })
                 {
                     var c = new Vector3(xs * 6.2f, 0, zc);
+                    cliffTops[(xs + 1) / 2] = 13.9f + .3f * Hash1(seed);
                     // B5b-1d review (f2-03): five narrow tapered tops with deep notches read as a picket fence; the collar masses now share
                     // one low, rounded crown (shallow dip, gentle shoulder) and step down outward, so they read as one eroded rock.
                     // B5b-1f: the collar cliffs + bridge were the flat-topped "battlement" on the N/S skyline (isolated by renderer
                     // name): now Blender rim rocks in the same boxes and colliders.
-                    BlenderMass(rocks, H, $"{s} collar cliff {(xs < 0 ? "west" : "east")}", RimPieces[(xs + 1 + (side + 1) / 2) % RimPieces.Length],
+                    BlenderMass(collarScratch, H, $"{s} collar cliff {(xs < 0 ? "west" : "east")}", RimPieces[(xs + 1 + (side + 1) / 2) % RimPieces.Length],
                         xs > 0, c, 0, 6.6f, 2.5f, 13.9f + .3f * Hash1(seed), .7f, seed++, root.transform, grounding);
                     masses.Add((c, 0, 6.6f, 2.5f));
                 }
@@ -702,8 +711,9 @@ namespace Shirel.EchoRealms.Grove
                 StrataMass(rocks, H, $"{s} collar bend boulder", bend, side < 0 ? -28.3f : 151.7f, .9f, 4.4f, 3.4f, seed++, root.transform, grounding);
                 masses.Add((bend, side < 0 ? -28.3f : 151.7f, .9f, 4.4f));
                 // Rock bridge above the door: box from y 4.05, sitting on the two cliff masses (overlaps them by .4 m each side).
-                BlenderMass(rocks, H, $"{s} collar rock bridge", RimPieces[side < 0 ? 1 : 3], side > 0, new Vector3(0, 0, side * 38.45f), 0, 6.2f, 1.6f, 14.6f, .3f,
+                BlenderMass(collarScratch, H, $"{s} collar rock bridge", RimPieces[side < 0 ? 1 : 3], side > 0, new Vector3(0, 0, side * 38.45f), 0, 6.2f, 1.6f, 14.6f, .3f,
                     seed++, root.transform, grounding, true, 4.05f);
+                SurroundMass(rocks, H, $"{s} collar surround", side, zc, cliffTops, 14.6f, seed++, grounding);
                 // B5b-1d: a low saddle of the same rock right behind the collar (spans the whole cleft above the doorway height
                 // like the bridge) so the gaps between cliff, bridge and cliff read as one eroded mass, not separate pickets.
                 StrataMass(rocks, H, $"{s} collar saddle", new Vector3(0, 0, side * 39.0f), 0, 19f, .9f, 13.6f, seed++, root.transform, grounding, false, 4.05f, .06f, .14f);
