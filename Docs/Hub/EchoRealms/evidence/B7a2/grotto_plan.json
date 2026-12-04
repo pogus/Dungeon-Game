@@ -1,0 +1,5114 @@
+{
+    "title": "Crystal Grotto",
+    "concept": "An ordinary temple door opens onto a natural cave vault: a fitted strata hull hides the shell, crystals are the only light, the temple shows only as a masonry seam behind a crystal curtain.",
+    "focalFeature": "A 10 m glowing crystal formation west of a turquoise pool, framed by rock columns, stalactites and a rough entrance arch.",
+    "gameplay": "Walk S to N along the east pool shore; wade out of the pool on the east shore; follow the reveal spur round the crystal curtain into the seam bay. Resonance spots A/B/C reserved for B7b.",
+    "routes": [
+        "main S-N along the east pool shore",
+        "reveal spur to the seam bay",
+        "reserve A spur (east shelf)",
+        "reserve C spur"
+    ],
+    "elevations": [
+        -0.8999999761581421,
+        0.0,
+        1.399999976158142
+    ],
+    "width": 55.0,
+    "depth": 65.0,
+    "height": 22.0,
+    "doors": [
+        "south",
+        "north"
+    ],
+    "hideShell": [
+        "Floor"
+    ],
+    "hideExisting": [],
+    "resizeInstruction": "",
+    "pieces": [
+        {
+            "kind": "block",
+            "name": "Door rock west S",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoStrata.mat",
+            "glyph": "",
+            "position": {
+                "x": -2.6112499237060547,
+                "y": 2.700000047683716,
+                "z": -31.75
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.377500057220459,
+                "y": 7.400000095367432,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Door rock east S",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoStrata.mat",
+            "glyph": "",
+            "position": {
+                "x": 2.6112499237060547,
+                "y": 2.700000047683716,
+                "z": -31.75
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.377500057220459,
+                "y": 7.400000095367432,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Door rock head S",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoStrata.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 5.159999847412109,
+                "z": -31.75
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.8450000286102295,
+                "y": 2.4800000190734863,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock arch S",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Rock_Arch.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": -0.035306528210639954,
+                "z": -26.600000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Door rock west N",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoStrata.mat",
+            "glyph": "",
+            "position": {
+                "x": -2.6112499237060547,
+                "y": 2.700000047683716,
+                "z": 31.75
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.377500057220459,
+                "y": 7.400000095367432,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Door rock east N",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoStrata.mat",
+            "glyph": "",
+            "position": {
+                "x": 2.6112499237060547,
+                "y": 2.700000047683716,
+                "z": 31.75
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.377500057220459,
+                "y": 7.400000095367432,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Door rock head N",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoStrata.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 5.159999847412109,
+                "z": 31.75
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.8450000286102295,
+                "y": 2.4800000190734863,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock arch N",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Rock_Arch.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": -0.041378673166036606,
+                "z": 26.600000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 180.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Vault rib S",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Vault_Rib_S.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -16.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Vault rib M",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Vault_Rib_M.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 5.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Vault rib N",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Vault_Rib_N.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 26.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Strata rock 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Strata_Cheek.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -22.0,
+                "y": 0.06634742021560669,
+                "z": 13.399999618530273
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Strata rock 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Strata_Boulder.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -21.5,
+                "y": 0.030838295817375183,
+                "z": -18.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 105.69509887695313,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Strata rock 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Strata_Boulder.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 22.5,
+                "y": 0.32650816440582275,
+                "z": 18.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 350.4948425292969,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Strata rock 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Strata_Boulder.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -8.0,
+                "y": 0.001372966798953712,
+                "z": -27.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 160.74978637695313,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Strata rock 05",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Strata_Boulder.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 10.0,
+                "y": 0.10484345257282257,
+                "z": 27.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 66.16022491455078,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Strata rock 06",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Strata_Cheek.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 22.799999237060547,
+                "y": 3.041059970855713,
+                "z": -22.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 53.755577087402344,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Strata rock 07",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Strata_Shelf.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 12.600000381469727,
+                "y": 1.339994192123413,
+                "z": -4.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 127.27349090576172,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Strata rock 08",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Strata_Boulder.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -18.0,
+                "y": 0.9559580683708191,
+                "z": 27.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 255.7659912109375,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.800000011920929,
+                "y": 0.800000011920929,
+                "z": 0.800000011920929
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Strata rock 09",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Strata_Cheek.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 23.5,
+                "y": 1.4008868932724,
+                "z": 4.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 351.09075927734375,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8500000238418579,
+                "y": 0.8500000238418579,
+                "z": 0.8500000238418579
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Strata rock 10",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Strata_Shelf.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -12.0,
+                "y": 0.058830421417951584,
+                "z": -22.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 109.29857635498047,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal spire 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Spire.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 15.0,
+                "y": 1.3395602703094482,
+                "z": -15.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 128.26055908203125,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.149999976158142,
+                "y": 1.149999976158142,
+                "z": 1.149999976158142
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal cluster_m 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Cluster_M.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 17.200000762939453,
+                "y": 1.3749457597732544,
+                "z": -12.600000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 189.23526000976563,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 13.0,
+                "y": 1.3385151624679565,
+                "z": -17.600000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 284.2740173339844,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal fan 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Fan.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalCool.mat",
+            "glyph": "",
+            "position": {
+                "x": 18.0,
+                "y": 0.6737006902694702,
+                "z": -25.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 138.99136352539063,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 05",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalCool.mat",
+            "glyph": "",
+            "position": {
+                "x": 14.5,
+                "y": 0.41372472047805786,
+                "z": -27.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 150.3438720703125,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal fan 06",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Fan.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalCool.mat",
+            "glyph": "",
+            "position": {
+                "x": 7.0,
+                "y": 0.11743667721748352,
+                "z": -26.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 305.34954833984375,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal cluster_m 07",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Cluster_M.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalCool.mat",
+            "glyph": "",
+            "position": {
+                "x": 20.600000381469727,
+                "y": 1.7809147834777832,
+                "z": -21.200000762939453
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 297.7519836425781,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal spire 08",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Spire.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalViolet.mat",
+            "glyph": "",
+            "position": {
+                "x": -15.0,
+                "y": -0.0032853379379957914,
+                "z": -20.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 84.87641143798828,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.949999988079071,
+                "y": 0.949999988079071,
+                "z": 0.949999988079071
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal cluster_m 09",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Cluster_M.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalCool.mat",
+            "glyph": "",
+            "position": {
+                "x": -17.600000381469727,
+                "y": 0.019404655322432518,
+                "z": -17.200000762939453
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 120.43253326416016,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 10",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalCool.mat",
+            "glyph": "",
+            "position": {
+                "x": -18.0,
+                "y": 0.0872064083814621,
+                "z": -13.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 126.40948486328125,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2000000476837158,
+                "y": 1.2000000476837158,
+                "z": 1.2000000476837158
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 11",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalCool.mat",
+            "glyph": "",
+            "position": {
+                "x": -3.5,
+                "y": 0.10438711196184158,
+                "z": -20.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 241.51853942871094,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal cluster_m 12",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Cluster_M.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalCool.mat",
+            "glyph": "",
+            "position": {
+                "x": -9.0,
+                "y": 0.1796812117099762,
+                "z": -19.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 68.99311828613281,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal cluster_m 13",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Cluster_M.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalCool.mat",
+            "glyph": "",
+            "position": {
+                "x": 7.5,
+                "y": 0.038394827395677567,
+                "z": -19.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 349.0004577636719,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal fan 14",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Fan.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -12.0,
+                "y": 0.12965676188468933,
+                "z": -8.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 353.14190673828125,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 15",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -9.0,
+                "y": -0.32756802439689636,
+                "z": -7.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 249.5165557861328,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 16",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -11.0,
+                "y": -0.7883318066596985,
+                "z": -2.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 357.4217224121094,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal fan 17",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Fan.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -20.5,
+                "y": 0.0013380039017647505,
+                "z": -5.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 305.343994140625,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2000000476837158,
+                "y": 1.2000000476837158,
+                "z": 1.2000000476837158
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal cluster_l 18",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Cluster_L.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -21.600000381469727,
+                "y": 0.0637168362736702,
+                "z": -1.2000000476837158
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 241.3187713623047,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8500000238418579,
+                "y": 0.8500000238418579,
+                "z": 0.8500000238418579
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal cluster_l 19",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Cluster_L.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalHero.mat",
+            "glyph": "",
+            "position": {
+                "x": -19.600000381469727,
+                "y": 0.07003836333751678,
+                "z": 3.5999999046325684
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 199.5939483642578,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal cluster_m 20",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Cluster_M.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalHero.mat",
+            "glyph": "",
+            "position": {
+                "x": -11.800000190734863,
+                "y": 0.07772351056337357,
+                "z": 11.600000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 336.924560546875,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 21",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalHero.mat",
+            "glyph": "",
+            "position": {
+                "x": -11.399999618530273,
+                "y": -0.7974161505699158,
+                "z": 3.799999952316284
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 54.04893493652344,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 22",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalHero.mat",
+            "glyph": "",
+            "position": {
+                "x": -17.799999237060547,
+                "y": 0.10360733419656754,
+                "z": 11.800000190734863
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 282.4771423339844,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal cluster_m 23",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Cluster_M.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalHero.mat",
+            "glyph": "",
+            "position": {
+                "x": -20.399999618530273,
+                "y": 0.10834993422031403,
+                "z": 9.399999618530273
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 138.73013305664063,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.800000011920929,
+                "y": 0.800000011920929,
+                "z": 0.800000011920929
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal spire 24",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Spire.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 17.0,
+                "y": 1.401932954788208,
+                "z": 3.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 237.8877716064453,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal cluster_l 25",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Cluster_L.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 19.600000381469727,
+                "y": 1.352839708328247,
+                "z": 6.599999904632568
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 89.5630874633789,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 26",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 9.0,
+                "y": 0.2468356341123581,
+                "z": -4.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 36.46660232543945,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 27",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 13.0,
+                "y": 1.3556084632873535,
+                "z": 9.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 25.901878356933594,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal fan 28",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Fan.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 9.5,
+                "y": 0.09946148097515106,
+                "z": 14.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 305.282470703125,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal fan 29",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Fan.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalViolet.mat",
+            "glyph": "",
+            "position": {
+                "x": 20.0,
+                "y": 0.3080027103424072,
+                "z": 12.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 342.0279846191406,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal cluster_m 30",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Cluster_M.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 12.600000381469727,
+                "y": 0.0711330845952034,
+                "z": 17.399999618530273
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 15.910543441772461,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 31",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -1.5,
+                "y": -0.7829758524894714,
+                "z": 9.300000190734863
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 106.47756958007813,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.800000011920929,
+                "y": 0.800000011920929,
+                "z": 0.800000011920929
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 32",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -6.0,
+                "y": -0.46593934297561646,
+                "z": 11.600000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 41.08879089355469,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal fan 33",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Fan.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalCool.mat",
+            "glyph": "",
+            "position": {
+                "x": -14.0,
+                "y": 0.1366415172815323,
+                "z": 26.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 17.764019012451172,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 34",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalViolet.mat",
+            "glyph": "",
+            "position": {
+                "x": -8.0,
+                "y": 0.0666772723197937,
+                "z": 22.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 252.00828552246094,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal cluster_m 35",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Cluster_M.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalCool.mat",
+            "glyph": "",
+            "position": {
+                "x": -11.0,
+                "y": 0.9857959151268005,
+                "z": 28.399999618530273
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 310.4641418457031,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.800000011920929,
+                "y": 0.800000011920929,
+                "z": 0.800000011920929
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 36",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -23.200000762939453,
+                "y": 0.08724521845579147,
+                "z": 16.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 101.13224792480469,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.699999988079071,
+                "y": 0.699999988079071,
+                "z": 0.699999988079071
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal cluster_m 37",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Cluster_M.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalAmber.mat",
+            "glyph": "",
+            "position": {
+                "x": 21.200000762939453,
+                "y": 1.411004662513733,
+                "z": -9.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 261.7807312011719,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 38",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalAmber.mat",
+            "glyph": "",
+            "position": {
+                "x": 16.600000381469727,
+                "y": 0.07509250938892365,
+                "z": 23.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 354.3519592285156,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal small 39",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Small.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalAmber.mat",
+            "glyph": "",
+            "position": {
+                "x": -21.600000381469727,
+                "y": 0.027489637956023216,
+                "z": -9.600000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 131.7397918701172,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Hero plinth",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Hero_Plinth.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -15.0,
+                "y": -0.2916254997253418,
+                "z": 7.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 20.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal hero",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Hero.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalHero.mat",
+            "glyph": "",
+            "position": {
+                "x": -15.0,
+                "y": -0.09162549674510956,
+                "z": 7.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 35.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock column 1",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Rock_Column.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -17.0,
+                "y": 0.02154490351676941,
+                "z": -9.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 30.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.6798405647277832,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock column 2",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Rock_Column.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 11.5,
+                "y": 0.8626031875610352,
+                "z": -20.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 200.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.5563275814056396,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock column 3",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Rock_Column.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 16.0,
+                "y": 1.0252528190612793,
+                "z": 9.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 110.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.6116925477981567,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalagmite 1",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalagmite_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -16.5,
+                "y": 0.26265430450439453,
+                "z": -26.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 22.72755241394043,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalagmite 2",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalagmite_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -6.800000190734863,
+                "y": 0.014660567045211792,
+                "z": -15.399999618530273
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 269.9084167480469,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalagmite 3",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalagmite_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -22.399999618530273,
+                "y": 0.13559304177761078,
+                "z": 5.400000095367432
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 229.88478088378906,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalagmite 4",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalagmite_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 19.399999618530273,
+                "y": 0.1707267165184021,
+                "z": 16.200000762939453
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 257.1029968261719,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalagmite 5",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalagmite_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 18.600000381469727,
+                "y": 1.4976284503936768,
+                "z": -17.399999618530273
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 293.8202209472656,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalactite 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalactite_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -6.0,
+                "y": 17.990816116333008,
+                "z": -17.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 139.0863037109375,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalactite 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalactite_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 7.0,
+                "y": 18.334115982055664,
+                "z": -15.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 313.9620056152344,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalactite 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalactite_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -2.0,
+                "y": 19.075057983398438,
+                "z": -11.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 116.69463348388672,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalactite 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalactite_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 4.0,
+                "y": 16.696327209472656,
+                "z": -22.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 357.35296630859375,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.800000011920929,
+                "y": 0.800000011920929,
+                "z": 0.800000011920929
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalactite 05",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalactite_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -10.0,
+                "y": 18.958415985107422,
+                "z": -2.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 271.2332458496094,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2000000476837158,
+                "y": 1.2000000476837158,
+                "z": 1.2000000476837158
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalactite 06",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalactite_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 2.0,
+                "y": 19.70953369140625,
+                "z": 2.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 68.73849487304688,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalactite 07",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalactite_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -3.0,
+                "y": 18.93463134765625,
+                "z": 12.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 108.41158294677734,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalactite 08",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalactite_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 9.0,
+                "y": 19.052358627319336,
+                "z": 6.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 245.9547119140625,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalactite 09",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalactite_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -12.0,
+                "y": 18.578588485717773,
+                "z": 4.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 56.172027587890625,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2000000476837158,
+                "y": 1.2000000476837158,
+                "z": 1.2000000476837158
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalactite 10",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalactite_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -17.0,
+                "y": 17.25969123840332,
+                "z": 1.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 14.166167259216309,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalactite 11",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalactite_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -13.5,
+                "y": 17.8286075592041,
+                "z": 12.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 55.249637603759766,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalactite 12",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalactite_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -4.0,
+                "y": 15.968215942382813,
+                "z": 24.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 205.78341674804688,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalactite 13",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalactite_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 6.0,
+                "y": 17.767024993896484,
+                "z": 18.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 50.505130767822266,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalactite 14",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalactite_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": 12.0,
+                "y": 18.421287536621094,
+                "z": -9.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 46.3862419128418,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stalactite 15",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Stalactite_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoRock.mat",
+            "glyph": "",
+            "position": {
+                "x": -14.0,
+                "y": 17.765893936157227,
+                "z": -12.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 49.42827224731445,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal submerged 16",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Submerged.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalHero.mat",
+            "glyph": "",
+            "position": {
+                "x": -6.0,
+                "y": -1.1999999284744263,
+                "z": -2.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 113.87727355957031,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 0.5,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal submerged 17",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Submerged.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalHero.mat",
+            "glyph": "",
+            "position": {
+                "x": -5.0,
+                "y": -1.1999999284744263,
+                "z": 5.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 279.4476623535156,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 0.5,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal submerged 18",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Submerged.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalHero.mat",
+            "glyph": "",
+            "position": {
+                "x": -7.800000190734863,
+                "y": -1.1999999284744263,
+                "z": 1.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 352.4695129394531,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 0.5,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal submerged 19",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Submerged.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystalHero.mat",
+            "glyph": "",
+            "position": {
+                "x": -4.800000190734863,
+                "y": -1.1999999284744263,
+                "z": -5.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 102.8484115600586,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 0.5,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal shards 20",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Shards.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -9.600000381469727,
+                "y": -0.7694299221038818,
+                "z": -4.599999904632568
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 104.5219955444336,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal shards 21",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Shards.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -13.199999809265137,
+                "y": -0.09137365221977234,
+                "z": 1.7999999523162842
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 19.93191909790039,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal shards 22",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Shards.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -12.800000190734863,
+                "y": 0.09929710626602173,
+                "z": 9.600000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 200.4297637939453,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal shards 23",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Shards.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 15.399999618530273,
+                "y": 1.3414243459701538,
+                "z": -11.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 51.22909927368164,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal shards 24",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Shards.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 18.399999618530273,
+                "y": 1.33045494556427,
+                "z": 0.800000011920929
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 96.9921875,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal shards 25",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Shards.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -17.0,
+                "y": 0.06428447365760803,
+                "z": -15.600000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 42.67774963378906,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal shards 26",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Shards.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 11.199999809265137,
+                "y": 0.07665209472179413,
+                "z": 15.600000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 148.38430786132813,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal shards 27",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Shards.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -10.399999618530273,
+                "y": 0.012996196746826172,
+                "z": 24.200000762939453
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 95.64102172851563,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal shards 28",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Shards.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 16.0,
+                "y": 0.8288295865058899,
+                "z": -23.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 310.9920654296875,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal shards 29",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Shards.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -16.5,
+                "y": 0.05564165487885475,
+                "z": -4.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 109.57898712158203,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fx daylight shaft",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Fx_Shaft.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoShaft.mat",
+            "glyph": "",
+            "position": {
+                "x": 12.199999809265137,
+                "y": 18.099699020385742,
+                "z": -1.5
+            },
+            "rotation": {
+                "x": -4.0,
+                "y": 0.0,
+                "z": 5.0
+            },
+            "size": {
+                "x": 1.7000000476837158,
+                "y": 16.87371826171875,
+                "z": 1.7000000476837158
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fx halo hero",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Fx_Card.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoHaze.mat",
+            "glyph": "",
+            "position": {
+                "x": -17.5,
+                "y": 6.5,
+                "z": 7.5
+            },
+            "rotation": {
+                "x": 90.0,
+                "y": -22.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 9.0,
+                "y": 1.0,
+                "z": 12.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fx haze pool",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Fx_Card.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoHaze.mat",
+            "glyph": "",
+            "position": {
+                "x": -7.5,
+                "y": 3.4000000953674316,
+                "z": 1.5
+            },
+            "rotation": {
+                "x": 90.0,
+                "y": 90.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 16.0,
+                "y": 1.0,
+                "z": 5.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal curtain",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Curtain.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -19.399999618530273,
+                "y": 0.1686520129442215,
+                "z": 17.299999237060547
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 90.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1200000047683716,
+                "y": 1.25,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal hanging 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Hanging.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 19.15468406677246,
+                "z": -6.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 176.86639404296875,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2000000476837158,
+                "y": 1.2000000476837158,
+                "z": 1.2000000476837158
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal hanging 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Hanging.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -8.0,
+                "y": 18.527732849121094,
+                "z": 10.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 67.01615905761719,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal hanging 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Hanging.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 10.0,
+                "y": 16.59553337097168,
+                "z": -20.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 184.16415405273438,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal hanging 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Hanging.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": 8.0,
+                "y": 18.682771682739258,
+                "z": 8.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 25.374141693115234,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal hanging 05",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Hanging.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -14.0,
+                "y": 17.725330352783203,
+                "z": -4.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 204.909912109375,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Crystal hanging 06",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Meshes/Crystal_Hanging.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoCrystal.mat",
+            "glyph": "",
+            "position": {
+                "x": -3.0,
+                "y": 16.914648056030273,
+                "z": 20.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 98.80146789550781,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Seam ashlar c1 b1",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoAshlar.mat",
+            "glyph": "",
+            "position": {
+                "x": -25.200000762939453,
+                "y": 0.07499998807907104,
+                "z": 15.850000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.5,
+                "y": 0.7149999737739563,
+                "z": 1.2650002241134644
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Seam ashlar c1 b2",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoAshlar.mat",
+            "glyph": "",
+            "position": {
+                "x": -25.225000381469727,
+                "y": 0.07499998807907104,
+                "z": 17.149999618530273
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.4500007629394531,
+                "y": 0.7149999737739563,
+                "z": 1.264999270439148
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Seam ashlar c2 b1",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoAshlar.mat",
+            "glyph": "",
+            "position": {
+                "x": -25.225000381469727,
+                "y": 0.8250000476837158,
+                "z": 15.524999618530273
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.4500007629394531,
+                "y": 0.7150000333786011,
+                "z": 0.6150005459785461
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Seam ashlar c2 b2",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoAshlar.mat",
+            "glyph": "",
+            "position": {
+                "x": -25.225000381469727,
+                "y": 0.8250000476837158,
+                "z": 16.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.4500007629394531,
+                "y": 0.7150000333786011,
+                "z": 1.264999270439148
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Seam ashlar c2 b3",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoAshlar.mat",
+            "glyph": "",
+            "position": {
+                "x": -25.200000762939453,
+                "y": 0.8250000476837158,
+                "z": 17.474998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.5,
+                "y": 0.7150000333786011,
+                "z": 0.6149995923042297
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Seam ashlar c3 b1",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoAshlar.mat",
+            "glyph": "",
+            "position": {
+                "x": -25.225000381469727,
+                "y": 1.5750000476837158,
+                "z": 15.850000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.4500007629394531,
+                "y": 0.7149999737739563,
+                "z": 1.2650002241134644
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Seam ashlar c3 b2",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/CrystalGrotto/Materials/GrottoAshlar.mat",
+            "glyph": "",
+            "position": {
+                "x": -25.200000762939453,
+                "y": 1.5750000476837158,
+                "z": 16.700000762939453
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.5,
+                "y": 0.7149999737739563,
+                "z": 0.3649996221065521
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "point",
+            "name": "Crystal glow spire E1",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": 14.0,
+                "y": 6.833401203155518,
+                "z": -14.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.36000001430511475,
+                "g": 0.949999988079071,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "intensity": 12.59999942779541,
+            "range": 9.0,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Crystal glow spire E2",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": 16.200000762939453,
+                "y": 6.9519243240356445,
+                "z": 3.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.30000001192092896,
+                "g": 0.9200000166893005,
+                "b": 0.7799999713897705,
+                "a": 1.0
+            },
+            "intensity": 12.59999942779541,
+            "range": 9.0,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Crystal glow spire SW",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": -14.399999618530273,
+                "y": 5.00580358505249,
+                "z": -19.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.6600000262260437,
+                "g": 0.5199999809265137,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "intensity": 11.199999809265137,
+            "range": 8.5,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Crystal glow fan W",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": -11.5,
+                "y": 4.135174751281738,
+                "z": -8.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.36000001430511475,
+                "g": 0.949999988079071,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "intensity": 8.399999618530273,
+            "range": 7.5,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Crystal glow fan NE",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": 9.0,
+                "y": 4.111275672912598,
+                "z": 13.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.30000001192092896,
+                "g": 0.9200000166893005,
+                "b": 0.7799999713897705,
+                "a": 1.0
+            },
+            "intensity": 8.399999618530273,
+            "range": 7.5,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Crystal glow fan NW",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": -13.5,
+                "y": 4.150835037231445,
+                "z": 25.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.36000001430511475,
+                "g": 0.949999988079071,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "intensity": 8.399999618530273,
+            "range": 6.800000190734863,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Crystal glow fan SE",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": 17.5,
+                "y": 4.735352039337158,
+                "z": -24.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.36000001430511475,
+                "g": 0.949999988079071,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "intensity": 8.399999618530273,
+            "range": 7.0,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Crystal glow fan WW",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": -20.0,
+                "y": 4.015929222106934,
+                "z": -5.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.30000001192092896,
+                "g": 0.9200000166893005,
+                "b": 0.7799999713897705,
+                "a": 1.0
+            },
+            "intensity": 8.399999618530273,
+            "range": 7.0,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Crystal glow fan S",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": 6.599999904632568,
+                "y": 3.934953451156616,
+                "z": -26.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.4000000059604645,
+                "g": 0.699999988079071,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "intensity": 5.599999904632568,
+            "range": 6.300000190734863,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Crystal glow curtain",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": -18.600000381469727,
+                "y": 3.7941277027130127,
+                "z": 17.299999237060547
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.36000001430511475,
+                "g": 0.949999988079071,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "intensity": 8.399999618530273,
+            "range": 6.5,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Crystal glow bay",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": -22.299999237060547,
+                "y": 3.146902322769165,
+                "z": 18.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.36000001430511475,
+                "g": 0.949999988079071,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "intensity": 4.900000095367432,
+            "range": 5.0,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Crystal glow hanging C",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 12.404684066772461,
+                "z": -6.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.36000001430511475,
+                "g": 0.949999988079071,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "intensity": 11.199999809265137,
+            "range": 9.0,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Crystal glow hanging N",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": -8.0,
+                "y": 11.777732849121094,
+                "z": 10.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.30000001192092896,
+                "g": 0.9200000166893005,
+                "b": 0.7799999713897705,
+                "a": 1.0
+            },
+            "intensity": 9.800000190734863,
+            "range": 9.0,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Pool glow",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": -5.5,
+                "y": 2.4000000953674316,
+                "z": 2.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.20000000298023224,
+                "g": 0.9200000166893005,
+                "b": 0.8399999737739563,
+                "a": 1.0
+            },
+            "intensity": 9.800000190734863,
+            "range": 5.300000190734863,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Crystal glow hero",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": -15.0,
+                "y": 9.07882022857666,
+                "z": 7.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.5600000023841858,
+                "g": 0.9599999785423279,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "intensity": 19.600000381469727,
+            "range": 12.0,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Crystal glow hero wall",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": -21.399999618530273,
+                "y": 4.631148338317871,
+                "z": 7.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 0.5600000023841858,
+                "g": 0.9599999785423279,
+                "b": 1.0,
+                "a": 1.0
+            },
+            "intensity": 11.199999809265137,
+            "range": 6.0,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Amber glow east",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": 20.399999618530273,
+                "y": 4.458526611328125,
+                "z": -9.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 1.0,
+                "g": 0.699999988079071,
+                "b": 0.36000001430511475,
+                "a": 1.0
+            },
+            "intensity": 8.399999618530273,
+            "range": 6.0,
+            "collision": false
+        },
+        {
+            "kind": "point",
+            "name": "Amber shaft patch",
+            "asset": "",
+            "material": "",
+            "glyph": "",
+            "position": {
+                "x": 12.199999809265137,
+                "y": 4.625979900360107,
+                "z": -1.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "color": {
+                "r": 1.0,
+                "g": 0.699999988079071,
+                "b": 0.36000001430511475,
+                "a": 1.0
+            },
+            "intensity": 5.599999904632568,
+            "range": 5.0,
+            "collision": false
+        }
+    ],
+    "views": [
+        {
+            "name": "entry S fixed",
+            "eye": {
+                "x": 0.0,
+                "y": 1.649999976158142,
+                "z": -30.0
+            },
+            "target": {
+                "x": -3.0,
+                "y": 0.6000000238418579,
+                "z": 0.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "entry N fixed",
+            "eye": {
+                "x": 0.0,
+                "y": 1.649999976158142,
+                "z": 30.0
+            },
+            "target": {
+                "x": -4.0,
+                "y": 0.6000000238418579,
+                "z": 2.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "pool",
+            "eye": {
+                "x": 4.0,
+                "y": 2.200000047683716,
+                "z": -7.0
+            },
+            "target": {
+                "x": -6.0,
+                "y": -0.699999988079071,
+                "z": 4.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "crystal light",
+            "eye": {
+                "x": 7.0,
+                "y": 1.7999999523162842,
+                "z": -8.0
+            },
+            "target": {
+                "x": 15.0,
+                "y": 2.5999999046325684,
+                "z": -15.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "reveal seam",
+            "eye": {
+                "x": -22.200000762939453,
+                "y": 1.7000000476837158,
+                "z": 20.799999237060547
+            },
+            "target": {
+                "x": -24.600000381469727,
+                "y": 1.2000000476837158,
+                "z": 16.399999618530273
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        }
+    ],
+    "actions": [],
+    "roomKind": 3,
+    "validationMode": 2,
+    "echoProfile": "Assets/_Game/Rooms/StudioDrafts/CrystalGrotto/Greybox/GrottoLook.asset",
+    "bakePlan": "Assets/_Game/Rooms/StudioDrafts/CrystalGrotto/Greybox/GrottoPlan.asset",
+    "clearEchoProfile": false,
+    "ownsRoomLights": true,
+    "layerSets": [],
+    "hideBaked": [],
+    "bakeOffset": {
+        "x": -27.5,
+        "y": 0.0,
+        "z": -32.5
+    },
+    "scatterClearance": [],
+    "waterOrigins": [
+        {
+            "mesh": "Water_00",
+            "point": {
+                "x": -5.5,
+                "y": -0.8999999761581421,
+                "z": 2.0
+            }
+        }
+    ],
+    "placement": {
+        "min": {
+            "x": -27.5,
+            "y": -3.0,
+            "z": -32.5
+        },
+        "max": {
+            "x": 27.5,
+            "y": 22.299999237060547,
+            "z": 32.5
+        }
+    },
+    "cameraVolume": {
+        "min": {
+            "x": -27.399999618530273,
+            "y": -2.9000000953674316,
+            "z": -32.400001525878906
+        },
+        "max": {
+            "x": 27.399999618530273,
+            "y": 22.200000762939453,
+            "z": 32.400001525878906
+        }
+    },
+    "echoChecks": {
+        "schema": 1,
+        "ground": "",
+        "bakePlan": "",
+        "bakeManifest": "",
+        "hiddenSurfaces": [
+            "Ceiling",
+            "Walls"
+        ],
+        "maskIgnore": [],
+        "routes": [
+            {
+                "name": "Main S-N: south door, east pool shore, north door",
+                "width": 2.0,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -30.5
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -29.66666603088379
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -28.83333396911621
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -28.0
+                    },
+                    {
+                        "x": 0.25,
+                        "y": 0.0,
+                        "z": -27.16666603088379
+                    },
+                    {
+                        "x": 0.5,
+                        "y": 0.03238721564412117,
+                        "z": -26.33333396911621
+                    },
+                    {
+                        "x": 0.75,
+                        "y": 0.10377857834100723,
+                        "z": -25.5
+                    },
+                    {
+                        "x": 1.0,
+                        "y": 0.1270371973514557,
+                        "z": -24.66666603088379
+                    },
+                    {
+                        "x": 1.25,
+                        "y": 0.13107755780220032,
+                        "z": -23.83333396911621
+                    },
+                    {
+                        "x": 1.5,
+                        "y": 0.13511793315410614,
+                        "z": -23.0
+                    },
+                    {
+                        "x": 1.8571429252624512,
+                        "y": 0.1424107551574707,
+                        "z": -22.14285659790039
+                    },
+                    {
+                        "x": 2.2142858505249023,
+                        "y": 0.14970354735851288,
+                        "z": -21.285715103149414
+                    },
+                    {
+                        "x": 2.5714285373687744,
+                        "y": 0.15699636936187744,
+                        "z": -20.428571701049805
+                    },
+                    {
+                        "x": 2.9285714626312256,
+                        "y": 0.1642891764640808,
+                        "z": -19.571428298950195
+                    },
+                    {
+                        "x": 3.2857143878936768,
+                        "y": 0.17158201336860657,
+                        "z": -18.714284896850586
+                    },
+                    {
+                        "x": 3.642857074737549,
+                        "y": 0.17887480556964874,
+                        "z": -17.85714340209961
+                    },
+                    {
+                        "x": 4.0,
+                        "y": 0.1861676275730133,
+                        "z": -17.0
+                    },
+                    {
+                        "x": 4.25,
+                        "y": 0.1712912619113922,
+                        "z": -16.125
+                    },
+                    {
+                        "x": 4.5,
+                        "y": 0.15641489624977112,
+                        "z": -15.25
+                    },
+                    {
+                        "x": 4.75,
+                        "y": 0.14153853058815002,
+                        "z": -14.375
+                    },
+                    {
+                        "x": 5.0,
+                        "y": 0.12666217982769012,
+                        "z": -13.5
+                    },
+                    {
+                        "x": 5.25,
+                        "y": 0.10844869166612625,
+                        "z": -12.625
+                    },
+                    {
+                        "x": 5.5,
+                        "y": 0.08493494987487793,
+                        "z": -11.75
+                    },
+                    {
+                        "x": 5.75,
+                        "y": 0.07780587673187256,
+                        "z": -10.875
+                    },
+                    {
+                        "x": 6.0,
+                        "y": 0.06715673208236694,
+                        "z": -10.0
+                    },
+                    {
+                        "x": 5.6875,
+                        "y": 0.06715673208236694,
+                        "z": -9.125
+                    },
+                    {
+                        "x": 5.375,
+                        "y": 0.06855235993862152,
+                        "z": -8.25
+                    },
+                    {
+                        "x": 5.0625,
+                        "y": 0.07329389452934265,
+                        "z": -7.375
+                    },
+                    {
+                        "x": 4.75,
+                        "y": 0.07649350166320801,
+                        "z": -6.5
+                    },
+                    {
+                        "x": 4.4375,
+                        "y": 0.07882770150899887,
+                        "z": -5.625
+                    },
+                    {
+                        "x": 4.125,
+                        "y": 0.08116189390420914,
+                        "z": -4.75
+                    },
+                    {
+                        "x": 3.8125,
+                        "y": 0.0834960862994194,
+                        "z": -3.875
+                    },
+                    {
+                        "x": 3.5,
+                        "y": 0.08583027869462967,
+                        "z": -3.0
+                    },
+                    {
+                        "x": 3.5,
+                        "y": 0.08094600588083267,
+                        "z": -2.0
+                    },
+                    {
+                        "x": 3.5,
+                        "y": 0.07606174051761627,
+                        "z": -1.0
+                    },
+                    {
+                        "x": 3.5,
+                        "y": 0.07117746770381927,
+                        "z": 0.0
+                    },
+                    {
+                        "x": 3.5,
+                        "y": 0.06629319489002228,
+                        "z": 1.0
+                    },
+                    {
+                        "x": 3.5,
+                        "y": 0.06140892952680588,
+                        "z": 2.0
+                    },
+                    {
+                        "x": 3.5,
+                        "y": 0.05652465671300888,
+                        "z": 3.0
+                    },
+                    {
+                        "x": 3.5,
+                        "y": 0.05164038762450218,
+                        "z": 4.0
+                    },
+                    {
+                        "x": 3.5,
+                        "y": 0.04675611853599548,
+                        "z": 5.0
+                    },
+                    {
+                        "x": 3.642857074737549,
+                        "y": 0.04480023309588432,
+                        "z": 5.857142925262451
+                    },
+                    {
+                        "x": 3.7857143878936768,
+                        "y": 0.04284434765577316,
+                        "z": 6.714285850524902
+                    },
+                    {
+                        "x": 3.9285714626312256,
+                        "y": 0.040886346250772476,
+                        "z": 7.5714287757873535
+                    },
+                    {
+                        "x": 4.0714287757873535,
+                        "y": 0.0380006842315197,
+                        "z": 8.428571701049805
+                    },
+                    {
+                        "x": 4.214285850524902,
+                        "y": 0.03419763967394829,
+                        "z": 9.285714149475098
+                    },
+                    {
+                        "x": 4.357142925262451,
+                        "y": 0.033139508217573166,
+                        "z": 10.142857551574707
+                    },
+                    {
+                        "x": 4.5,
+                        "y": 0.03306493163108826,
+                        "z": 11.0
+                    },
+                    {
+                        "x": 4.214285850524902,
+                        "y": 0.03701997920870781,
+                        "z": 11.857142448425293
+                    },
+                    {
+                        "x": 3.9285714626312256,
+                        "y": 0.0412079356610775,
+                        "z": 12.714285850524902
+                    },
+                    {
+                        "x": 3.642857074737549,
+                        "y": 0.0475941076874733,
+                        "z": 13.571428298950195
+                    },
+                    {
+                        "x": 3.357142925262451,
+                        "y": 0.06222210079431534,
+                        "z": 14.428571701049805
+                    },
+                    {
+                        "x": 3.0714285373687744,
+                        "y": 0.08075756579637527,
+                        "z": 15.285714149475098
+                    },
+                    {
+                        "x": 2.7857141494750977,
+                        "y": 0.08504591137170792,
+                        "z": 16.14285659790039
+                    },
+                    {
+                        "x": 2.5,
+                        "y": 0.08504591137170792,
+                        "z": 17.0
+                    },
+                    {
+                        "x": 2.2857143878936768,
+                        "y": 0.07802316546440125,
+                        "z": 17.85714340209961
+                    },
+                    {
+                        "x": 2.0714285373687744,
+                        "y": 0.07172758877277374,
+                        "z": 18.714284896850586
+                    },
+                    {
+                        "x": 1.8571428060531616,
+                        "y": 0.07058072090148926,
+                        "z": 19.571428298950195
+                    },
+                    {
+                        "x": 1.6428570747375488,
+                        "y": 0.0735933929681778,
+                        "z": 20.428571701049805
+                    },
+                    {
+                        "x": 1.4285714626312256,
+                        "y": 0.07231791317462921,
+                        "z": 21.285715103149414
+                    },
+                    {
+                        "x": 1.2142857313156128,
+                        "y": 0.06977231055498123,
+                        "z": 22.14285659790039
+                    },
+                    {
+                        "x": 1.0,
+                        "y": 0.06722670793533325,
+                        "z": 23.0
+                    },
+                    {
+                        "x": 0.8333333134651184,
+                        "y": 0.06763512641191483,
+                        "z": 23.83333396911621
+                    },
+                    {
+                        "x": 0.6666666269302368,
+                        "y": 0.068043552339077,
+                        "z": 24.66666603088379
+                    },
+                    {
+                        "x": 0.5,
+                        "y": 0.05775634944438934,
+                        "z": 25.5
+                    },
+                    {
+                        "x": 0.3333333134651184,
+                        "y": 0.018631568178534508,
+                        "z": 26.33333396911621
+                    },
+                    {
+                        "x": 0.1666666865348816,
+                        "y": 0.0,
+                        "z": 27.16666603088379
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 28.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 28.83333396911621
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 29.66666603088379
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 30.5
+                    }
+                ]
+            },
+            {
+                "name": "Reveal spur: pool north end, reserve B, curtain gap, seam bay",
+                "width": 1.600000023841858,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 4.5,
+                        "y": 0.03306493163108826,
+                        "z": 11.0
+                    },
+                    {
+                        "x": 3.75,
+                        "y": 0.03808871656656265,
+                        "z": 11.466667175292969
+                    },
+                    {
+                        "x": 3.0,
+                        "y": 0.04311249777674675,
+                        "z": 11.933333396911621
+                    },
+                    {
+                        "x": 2.25,
+                        "y": 0.048136282712221146,
+                        "z": 12.399999618530273
+                    },
+                    {
+                        "x": 1.4999998807907104,
+                        "y": 0.05316006392240524,
+                        "z": 12.866666793823242
+                    },
+                    {
+                        "x": 0.7500001192092896,
+                        "y": 0.05818383768200874,
+                        "z": 13.333333015441895
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.06291190534830093,
+                        "z": 13.800000190734863
+                    },
+                    {
+                        "x": -0.8888888955116272,
+                        "y": 0.06534405797719955,
+                        "z": 14.01111125946045
+                    },
+                    {
+                        "x": -1.7777777910232544,
+                        "y": 0.06748049706220627,
+                        "z": 14.222222328186035
+                    },
+                    {
+                        "x": -2.6666667461395264,
+                        "y": 0.06961692869663239,
+                        "z": 14.433333396911621
+                    },
+                    {
+                        "x": -3.555555582046509,
+                        "y": 0.0717533752322197,
+                        "z": 14.644444465637207
+                    },
+                    {
+                        "x": -4.44444465637207,
+                        "y": 0.07388980686664581,
+                        "z": 14.855555534362793
+                    },
+                    {
+                        "x": -5.333333492279053,
+                        "y": 0.07602625340223312,
+                        "z": 15.066666603088379
+                    },
+                    {
+                        "x": -6.222222328186035,
+                        "y": 0.07816268503665924,
+                        "z": 15.277777671813965
+                    },
+                    {
+                        "x": -7.111111164093018,
+                        "y": 0.08029911667108536,
+                        "z": 15.48888874053955
+                    },
+                    {
+                        "x": -8.0,
+                        "y": 0.08223903924226761,
+                        "z": 15.699999809265137
+                    },
+                    {
+                        "x": -8.857142448425293,
+                        "y": 0.08003482967615128,
+                        "z": 16.114286422729492
+                    },
+                    {
+                        "x": -9.714285850524902,
+                        "y": 0.07763411104679108,
+                        "z": 16.52857208251953
+                    },
+                    {
+                        "x": -10.571428298950195,
+                        "y": 0.07523337751626968,
+                        "z": 16.94285774230957
+                    },
+                    {
+                        "x": -11.428571701049805,
+                        "y": 0.07283265143632889,
+                        "z": 17.35714340209961
+                    },
+                    {
+                        "x": -12.285714149475098,
+                        "y": 0.0704319179058075,
+                        "z": 17.77142906188965
+                    },
+                    {
+                        "x": -13.142857551574707,
+                        "y": 0.0680311843752861,
+                        "z": 18.185714721679688
+                    },
+                    {
+                        "x": -14.0,
+                        "y": 0.066475510597229,
+                        "z": 18.600000381469727
+                    },
+                    {
+                        "x": -14.583333015441895,
+                        "y": 0.07685792446136475,
+                        "z": 19.30000114440918
+                    },
+                    {
+                        "x": -15.166666984558105,
+                        "y": 0.08808530867099762,
+                        "z": 20.0
+                    },
+                    {
+                        "x": -15.75,
+                        "y": 0.09931273013353348,
+                        "z": 20.700000762939453
+                    },
+                    {
+                        "x": -16.33333396911621,
+                        "y": 0.11054015159606934,
+                        "z": 21.399999618530273
+                    },
+                    {
+                        "x": -16.91666603088379,
+                        "y": 0.12176752090454102,
+                        "z": 22.099998474121094
+                    },
+                    {
+                        "x": -17.5,
+                        "y": 0.13185906410217285,
+                        "z": 22.799999237060547
+                    },
+                    {
+                        "x": -18.450000762939453,
+                        "y": 0.1278388649225235,
+                        "z": 22.75
+                    },
+                    {
+                        "x": -19.399999618530273,
+                        "y": 0.12268278747797012,
+                        "z": 22.700000762939453
+                    },
+                    {
+                        "x": -20.349998474121094,
+                        "y": 0.11752671003341675,
+                        "z": 22.649999618530273
+                    },
+                    {
+                        "x": -21.299999237060547,
+                        "y": 0.11377353966236115,
+                        "z": 22.600000381469727
+                    },
+                    {
+                        "x": -21.57499885559082,
+                        "y": 0.12100350856781006,
+                        "z": 21.774999618530273
+                    },
+                    {
+                        "x": -21.849998474121094,
+                        "y": 0.12963642179965973,
+                        "z": 20.950000762939453
+                    },
+                    {
+                        "x": -22.125,
+                        "y": 0.1382693648338318,
+                        "z": 20.125
+                    },
+                    {
+                        "x": -22.399999618530273,
+                        "y": 0.14577214419841766,
+                        "z": 19.299999237060547
+                    }
+                ]
+            },
+            {
+                "name": "Reserve A spur (east shelf)",
+                "width": 1.600000023841858,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 6.0,
+                        "y": 0.06715673208236694,
+                        "z": -10.0
+                    },
+                    {
+                        "x": 6.75,
+                        "y": 0.11719603091478348,
+                        "z": -10.324999809265137
+                    },
+                    {
+                        "x": 7.5,
+                        "y": 0.16723527014255524,
+                        "z": -10.649999618530273
+                    },
+                    {
+                        "x": 8.25,
+                        "y": 0.21727456152439117,
+                        "z": -10.975000381469727
+                    },
+                    {
+                        "x": 9.0,
+                        "y": 0.2825612425804138,
+                        "z": -11.300000190734863
+                    },
+                    {
+                        "x": 9.833333015441895,
+                        "y": 0.5907266736030579,
+                        "z": -11.699999809265137
+                    },
+                    {
+                        "x": 10.666666984558105,
+                        "y": 0.9141404628753662,
+                        "z": -12.100000381469727
+                    },
+                    {
+                        "x": 11.5,
+                        "y": 1.2375530004501343,
+                        "z": -12.5
+                    }
+                ]
+            },
+            {
+                "name": "Reserve C spur",
+                "width": 1.600000023841858,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 2.5,
+                        "y": 0.08504591137170792,
+                        "z": 17.0
+                    },
+                    {
+                        "x": 3.0250000953674316,
+                        "y": 0.07385239750146866,
+                        "z": 17.575000762939453
+                    },
+                    {
+                        "x": 3.549999952316284,
+                        "y": 0.0626588836312294,
+                        "z": 18.149999618530273
+                    },
+                    {
+                        "x": 4.074999809265137,
+                        "y": 0.051465392112731934,
+                        "z": 18.724998474121094
+                    },
+                    {
+                        "x": 4.599999904632568,
+                        "y": 0.042528022080659866,
+                        "z": 19.299999237060547
+                    },
+                    {
+                        "x": 5.233333110809326,
+                        "y": 0.04944285377860069,
+                        "z": 19.933332443237305
+                    },
+                    {
+                        "x": 5.866666793823242,
+                        "y": 0.05861378833651543,
+                        "z": 20.566667556762695
+                    },
+                    {
+                        "x": 6.5,
+                        "y": 0.06691589206457138,
+                        "z": 21.200000762939453
+                    }
+                ]
+            }
+        ],
+        "seams": [],
+        "features": [],
+        "waters": [
+            {
+                "surface": "BakedTerrain/Fitted water/Water_00 crossing",
+                "level": -0.8999999761581421,
+                "maxDepth": 0.3400000035762787,
+                "followSurface": true,
+                "exits": [
+                    {
+                        "x": -0.5,
+                        "y": -0.784166157245636,
+                        "z": -0.15000000596046448
+                    },
+                    {
+                        "x": -0.5,
+                        "y": -0.7918380498886108,
+                        "z": 4.150000095367432
+                    }
+                ]
+            }
+        ],
+        "props": [],
+        "habitatMarkers": [],
+        "elevatedEyes": [
+            {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -28.0
+            },
+            {
+                "x": 1.5,
+                "y": 0.13511793315410614,
+                "z": -23.0
+            },
+            {
+                "x": 4.0,
+                "y": 0.1861676275730133,
+                "z": -17.0
+            },
+            {
+                "x": 6.0,
+                "y": 0.06715673208236694,
+                "z": -10.0
+            },
+            {
+                "x": 3.5,
+                "y": 0.08583027869462967,
+                "z": -3.0
+            },
+            {
+                "x": 3.5,
+                "y": 0.04675611853599548,
+                "z": 5.0
+            },
+            {
+                "x": 4.5,
+                "y": 0.03306493163108826,
+                "z": 11.0
+            },
+            {
+                "x": 2.5,
+                "y": 0.08504591137170792,
+                "z": 17.0
+            },
+            {
+                "x": 1.0,
+                "y": 0.06722670793533325,
+                "z": 23.0
+            },
+            {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 28.0
+            },
+            {
+                "x": 4.5,
+                "y": 0.03306493163108826,
+                "z": 11.0
+            },
+            {
+                "x": 0.0,
+                "y": 0.06291190534830093,
+                "z": 13.800000190734863
+            },
+            {
+                "x": -8.0,
+                "y": 0.08223903924226761,
+                "z": 15.699999809265137
+            },
+            {
+                "x": -14.0,
+                "y": 0.066475510597229,
+                "z": 18.600000381469727
+            },
+            {
+                "x": -17.5,
+                "y": 0.13185906410217285,
+                "z": 22.799999237060547
+            },
+            {
+                "x": -21.299999237060547,
+                "y": 0.11377353966236115,
+                "z": 22.600000381469727
+            },
+            {
+                "x": -22.399999618530273,
+                "y": 0.14577214419841766,
+                "z": 19.299999237060547
+            },
+            {
+                "x": 9.0,
+                "y": 0.2825612425804138,
+                "z": -11.300000190734863
+            },
+            {
+                "x": 11.5,
+                "y": 1.2375530004501343,
+                "z": -12.5
+            },
+            {
+                "x": 4.599999904632568,
+                "y": 0.042528022080659866,
+                "z": 19.299999237060547
+            },
+            {
+                "x": 6.5,
+                "y": 0.06691589206457138,
+                "z": 21.200000762939453
+            },
+            {
+                "x": -0.5,
+                "y": -0.784166157245636,
+                "z": -0.15000000596046448
+            },
+            {
+                "x": -0.5,
+                "y": -0.7918380498886108,
+                "z": 4.150000095367432
+            }
+        ]
+    },
+    "surfaces": []
+}
