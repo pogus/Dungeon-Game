@@ -1,0 +1,45 @@
+# B6 progress (opus-B6)
+
+- 2026-12-04T11:13:03Z lock taken at 2ec10f4. Read header, sol_B6, B5b3 PROGRESS, PHASE_B B6 row, skill.
+- ~11:2xZ Step 0 geometry (grove_b5b3.py, headless Blender 5.2):
+  - Survey stone is now a squat block: head 0.64 m (was 0.96), 1.04 m square foot. Gauge ticks and rule are kept. 968 tris; 0 folds / 0 non-manifold / 0 boundary edges (scratch flaps.py).
+  - boolean() restores the mesh when a cut collapses it, then retries with the FLOAT solver. One rule cut collapsed with EXACT on coplanar faces.
+  - ShrineRock slivers:
+    - clean_folds removed 55-72 folded faces (decimate + boolean flaps).
+    - The source block now sits 9 cm inside the clamp box, so clamp_box no longer pinches diamond creases on the vertical edges. 3357 tris, 0 folds.
+    - A stricter fold pass (thresh 0.1) rounded the niche jambs, so it was reverted.
+- ~11:2xZ Step 0 Unity:
+  - Plate at SurveyHead-0.02 (pale plate, dark iron sight bar). Collider 1.0 x 0.8 x 1.0.
+  - StoneColour: pale limestone plus a moss cap.
+  - SurveyStone.mat: TriScale 2.4, Brightness 2.8, its own ambient fill.
+  - GroveReveal:
+    - joints .038->.05; engraving .085->.11; lip .025/.045/.10->.03/.06/.13
+    - joint/rim darkening .26/.22->.32/.30; pale cut .36->.44; ring .36->.40
+    - ramp 0.6 s / fade 3 s unchanged
+- 11:22Z Full rebuild OK: rm v02-built.json, PrepareLook, Studio build, PostBuild, MainMenu, MakePlayScene.
+  - Shots b6_* 15/15, plus sheets sheet_{stone,reveal,shrine}.png against B5b3 after_*.
+  - The stone still read dark olive in shade. Fixed with a brighter material and its own ambient fill (wip w2/w3).
+- 11:2xZ ReapplyB5b2 after the material change; final step-0 look = shots/wip/w3_* (pale block, moss cap, gauge ticks kept).
+  - Reveal contrast on the panel crop (380,110)-(560,270), t3.0: std 11.61 -> 13.90, p5-p95 range 36 -> 44 (+20%). Ramp/fade times unchanged, no flashing.
+- 11:28Z Play cost, SW pose (-1,1.65,-32 -> 13,2,14), 90 warm-up + 240 frames: draws 207 / SetPass 85 (max 86) / tris 528,690; CPU main 6.29 ms, GPU 2.72 ms. B5b3 was 207 / 85 / 529,554: unchanged (-864 tris). playcost_b6_sw_*.
+  - First attempt hung in Play: Begin() takes a numeric pose string, not "SW". Stopped and rerun.
+- 11:29Z Step 2 placement (EchoGrovePlacement.Study, Level01 pool + Grove appended in memory, 64 seeds 1000+k*104729):
+  - Why 7/64: the draw, not the fit. Grove weight 1 of a pool sum 20 (5%); a floor has ~2.9 connection slots, the generator takes the FIRST room that fits, and the Grove fits 93% of slots (all 64 floors have >=1 fitting slot). 80x80 m footprint, 2 sockets N/S.
+  - Weight sweep: w1 7/64, w3 23/64, w6 34/64, w12 46/64. Chosen: weight 6 (about half the floors; the other rooms still appear).
+  - Saved test assets: StudioDrafts/EchoIntegration/B6_Grove_Def.asset (copy, spawnWeight 6) + B6_Level01_Grove_FloorConfig.asset. Saved config: Grove on 34/64. V9 audit of it, 64 floors: overlap 0, bad sockets 0, wall holes 0, no end 0, unreachable 0.
+  - Level01_FloorConfig not dirtied (checked before/after). Live pools/LevelCatalog untouched.
+  - Legacy SHA-256 (EchoPlacementSweep b6_legacy, 600 layouts): 600/600 identical to B1 placement_legacy_after.csv (placement/legacy_hash_comparison.txt).
+- 11:30Z validate v02 queued (Studio request): 10/11. terrain_collision_continuity 21/25084, "Shrine track to west survey inlet capsule crossing hits Survey stone": the wider 1.0 m collider (was 0.8) crossed the 1.6 m band ending at z=11. Fixed: StoneAt z 12.5 -> 12.75 (ForgottenGroveB5b2.cs), ReapplyB5b2("v02"); stone ground 1.545, panel misses 0.
+- ~11:35-11:49Z Step 1 two-peer test (fixture Scripts/Editor/EchoRealms/Integration/EchoGroveMp.cs, opt-in flag Library/EchoGroveMp/enabled, removed after):
+  - Setup: host = main editor (UDP 7777, player 001 Forest Elf), client = ParrelSync clone (player 002 Guardian), launched without -executeMethod, driven over DevCloneRemote. No ConnectionApprovalDialog open before either Play. Test floor = in-memory catalog copy whose level 1 is B6_Level01_Grove_FloorConfig, seed 105729: 5 rooms, Grove = Room_3 at (73.7,-1200,20.71) yaw 270, doors ConnectedDoor_2 (W) and ConnectedDoor_3 (E). Both cameras got EchoCameraLook (LookOn).
+  - (a) PASS. b03_a1: host in Grove, clone in the west neighbour; b03_a2: swapped. Global RenderSettings (skybox, trilight ambient, fog off, Directional Light 1.6) identical in all four reports. Same-pose cross-peer shots match (host a1 vs clone a2: mean abs diff 1.43/255, luma 86.2/86.3; clone a1 vs host a2: 0.18, 35.3/35.4), so one peer's room does not change the other's picture. Caveat: the Grove look is all geometry/material; the per-room sky path was NOT exercised (cameraVolume is zero-size so currentRoom=none on both; see known issues).
+  - (b) PASS. Host pressed the survey plate at t=127.74: host busy=True, revealPanelEnabled=True; clone standing 1.3 m away at the same time: pressedAt=never, busy=False, panel disabled. Film: mp/film_reveal_host_left_clone_right.mp4 (host shows the wall lines, clone never does).
+  - (c) PASS. Clone (client) drew the latch at clone t=182.24 -> server resolve -> both peers resolved=True, open=1, slabLocalY 0.74, resolvedRoomActions=[4295163904] (one entry). Forced second Interact on the server: openStartedAt 203.503 unchanged, InteractRange -1. Film: mp/film_shrine_host_left_clone_right.mp4.
+  - (e) PASS, 4/4. Host door A crossed (5.01 m past, 6.3 s), clone door B crossed (the first try walked into the shut door. WalkDoor calls door.Interact() right after teleporting, and on a client that is a reach-checked ServerRpc judged against the server's stale position, so it was refused. A plain `interact` 1.5 s after arriving opened it, then the clone crossed 5.04 m. Fixture limit, not a game bug.), host door B crossed, clone door A crossed. All lowestY -1199.95 (no fall).
+  - (d) PASS. Clone stopped Play and rejoined (players=2 again): first report 2.87 s after Play, travelling=True, shrine resolved=True open=1 openStartedAt=snapped(late-join), resolvedRoomActions=[4295163904]; settled report at the latch 15 s later the same. No replayed sink. Host unchanged (openStartedAt 203.50).
+  - Logs: mp/host_log_filtered.txt, mp/clone_log_filtered.txt (tag-filtered, tokens masked); 0 errors/exceptions in the clone filter.
+- 11:49Z Clone Play stopped, host Play stopped, clone editor closed (CloseMainWindow). Re-validate v02 queued.
+- 11:57Z Re-validate v02: PASS 11/11 (terrain_collision_continuity no violations; floors 3, overlap 0, unreachable 0, no end 0; bake hash 888bc5df unchanged). evidence/B6/v02-validate.reply.json.
+  - mp4s: mp/film_reveal_host_left_clone_right.mp4, mp/film_shrine_host_left_clone_right.mp4 (12 fps, 640x360 each side); max frame-to-frame luma jump 0.02 and 1.04 /255 (no flashing).
+- 12:0xZ LEDGER ER-66..ER-70 added; commit_paths.txt written; lock back to owner: none. Library/VaultKeyMp/remote still holds 93 test files (bulk delete was blocked by a safety check; gitignored, copied to mp/).
+- 12:05Z Editor: Play stopped, Profiler off, compile OK, clone closed. One transient console error at 11:53Z: IOException in RoomStudioTools.AtomicWrite (File.Replace could not delete the old reply during the validate poll); the 11:57Z reply was written fine. Console cleared to 0. Lock: owner: none.
