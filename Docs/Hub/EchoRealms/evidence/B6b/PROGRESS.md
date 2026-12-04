@@ -1,0 +1,23 @@
+# B6b progress (opus-B6b)
+
+- 2026-12-04T12:00:04Z lock taken at 5801c97. Read header, sol_B6b, B6 PROGRESS/LEDGER, skill.
+- 12:09Z BEFORE baseline (5801c97 code, Play, plain Level01 seed 105729, Room_0_Level_Start fixed pose, player parked in Room_4): sha fef1f0f6...8855, repeat shot identical (no frame noise); same-frame A/B with an EchoCameraLook added = identical, RenderSettings unchanged. noop/host_plain_before_*.
+- 12:12Z Code: EchoRealmProfile optional ambient/fog/fade fields (off by default); EchoCameraLook rewritten (lazy Skybox, camera-scoped ambient+fog applied in beginCameraRendering and restored in endCameraRendering, per-frame blend max 1/30 s step, snap on >15 m jump); CameraFollow.Start adds EchoCameraLook (3 lines); RoomStudioTools zero-volume fallback + ownsRoomLights for Echo rooms; new validator echo_camera_volume wired into Studio validate. Compile 0 errors.
+- 12:12Z AFTER baseline same floor/pose: camera now carries EchoCameraLook (currentRoom=none, no Skybox component added), shot sha fef1f0f6...8855 = BEFORE byte-identical; same-frame A/B without the component identical; RenderSettings dump identical. noop/host_plain_after_1*.
+- Legacy layout hashes after the change: 600/600 identical to B1 (placement/placement_b6b_legacy.csv, legacy_hash_comparison.txt).
+- Grove rebuilt through the generator (PrepareLook v02 -> Studio build -> PostBuild -> MakePlayScene): cameraVolume center (0,11.65,0) size (80,29.3,80), ownsRoomLights=True, 0 RoomLights inside the footprint on the floor. GroveLook.asset: ambient trilight + exp2 fog (density .009), fade .8 s. The rebuild gave the prefab a new root fileID, so the copied B6_Grove_Def lost its roomPrefab; re-pointed it.
+- Solo host check (fixture floor seed 105729, Grove = Room_3): inside, currentRoom=Grove weight 1, look applied for the render and globals restored after it.
+- Fix: EchoCameraLook.Advance skipped any second render of the same camera in one frame, so a capture from another room reused the live blend (clone a1_in showed "weight=0 sky-only"). A >15 m jump now snaps per render. Stop -> edit -> compile 0 errors.
+- Two-peer (a), real path (host main editor UDP 7778, clone_0 client, both Play on the fixture floor, no approval dialog open before each Play):
+  - a1 host in Grove (local 0,-0.43,-6) / clone in neighbour (local z 49): host live currentRoom=Grove weight 1, trilight + fog applied, GroveCameraSky; clone live currentRoom=none, lastLook=global, no Skybox component.
+  - a2 swapped: clone live currentRoom=Grove weight 1; host live currentRoom=none, global.
+  - Same-pose out shots (neighbour room) host/clone a1/a2 all sha e665acd8... identical: the inside peer's look never reaches the other view. Same-pose in shots report the same look on both peers (pixel diffs = the other player's model and animation, meanAbs < 0.83).
+  - Host LiveShot while the clone stood inside the Grove: currentRoom=none, global, luma 40.642 (same as a2 at the same pose).
+  - Doorway crossings (walking, door 0, every frame logged): host in fade 0.89 s, max luma step 0.81 during the fade / 3.32 overall (walk start); host out 0.78 s, 0.21/1.14; clone in 0.88 s, 0.75/1.15; clone out 0.76 s, 0.22/1.16. All < 20/255 and >= 0.5 s. First host attempt (in1) stopped at a closed door (Interact from 7 m is out of reach); Cross now waits at the door and asks every 0.7 s.
+  - Filtered logs host/clone: no errors. The clone dropped once after a re-join (GoGrove "No Grove on this floor") and was re-played; the second session was clean.
+  - Evidence mp/ (960 px jpgs, look reports, crossing CSVs + 320x180 strips, crossing_summary.txt). Clone closed, fixture flag removed.
+- 12:34Z Studio validate v02 requested (previous reply kept as Library/RoomStudio/forgotten_grove/v02-validate.reply.preB6b.json).
+- 12:38Z Studio validate v02: PASS 12/12 incl. echo_camera_volume (volume center (0,11.65,0) size (80,29.3,80), 577 stations, ownsRoomLights=True); terrain continuity, roof sweep and deterministic bake hash all PASS. validate/v02-validate.reply.json + summary_studio.csv.
+- 12:39Z Play cost (SW pose -1,1.65,-32,13,2,14, 240 frames): 203 draws / 85 SetPass / 528,690 tris, cpuMain 6.31 ms, gpu 2.67 ms (B6: 207/85/528,690, 6.29/2.72). playcost/.
+- 12:41Z No-op re-proof with the final EchoCameraLook (after the Advance fix): plain floor same pose sha fef1f0f6...8855 = BEFORE; A/B identical; RenderSettings identical. noop/host_plain_after_2*.
+- LEDGER ER-71..ER-74 added. commit_paths.txt written. Play stopped, Profiler off, clone closed, fixture flag removed, lock released.

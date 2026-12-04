@@ -1,0 +1,14 @@
+name=plain_after_2 frame=1616 time=41.393 pose Room_0_Level_Start eye=(0,-1197.4,-8) rot=(11.31,0,0)
+A camera Main Camera clear=Skybox components=[Transform,Camera,AudioListener,UniversalAdditionalCameraData,CameraFollow,EchoCameraLook] skyComponent=none
+A echoLook=present enabled=True currentRoom=none weight=0 lastLook=global
+B camera Main Camera clear=Skybox components=[Transform,Camera,AudioListener,UniversalAdditionalCameraData,CameraFollow] skyComponent=none
+shaA=fef1f0f6de1e60e37e20bc00518bca30533a8a68525a2acf19bac2d7c8fb8855
+shaB=fef1f0f6de1e60e37e20bc00518bca30533a8a68525a2acf19bac2d7c8fb8855
+AvsB identical=True meanAbs=0 max=0 differingBytes=0 lumaA=40.064
+renderSettings before:
+skybox=spacecustom ambientMode=Trilight ambientSky=(0.5,0.64,0.68) ambientEquator=(0.38,0.48,0.36) ambientGround=(0.2,0.24,0.15) ambientLight=(0.5,0.64,0.68) ambientIntensity=1
+ambientProbe=0.12071,0.04924,0,0,0,0,-0.00022,0,-0.00067,0.1997,0.08717,0,0,0,0,-0.00058,0,-0.00174,0.1443,0.10898,0,0,0,0,-0.0059,0,-0.0177
+fog=False fogMode=ExponentialSquared fogColor=(0.6,0.76,0.7) fogDensity=0.0042 fogStart=0 fogEnd=300
+reflectionIntensity=1 defaultReflectionMode=Skybox sun=Directional Light subtractiveShadow=(0.42,0.478,0.627)
+
+renderSettings afterA identical=True afterB identical=True

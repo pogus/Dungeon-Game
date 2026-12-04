@@ -338,10 +338,16 @@ internal static class RoomStudioTools
                         RoomStudioCapabilities.Load<Material>(surface.material));
                 if (echo || existingBinding)
                 {
+                    // JsonUtility fills an absent "cameraVolume" with a zero Envelope, so a zero size means "not set":
+                    // planned volume, else the existing binding's, else the room envelope (B6b; B6 shipped a zero volume).
+                    static bool Sized(Bounds b) => b.size.x > 0f && b.size.y > 0f && b.size.z > 0f;
                     var inheritedVolume = existingBinding ?
                         new SerializedObject(existingBinding).FindProperty("cameraVolume").boundsValue : envelope;
+                    var plannedVolume = plan.cameraVolume?.Bounds ?? default;
+                    var volume = Sized(plannedVolume) ? plannedVolume : Sized(inheritedVolume) ? inheritedVolume : envelope;
+                    // An Echo room owns its light rig: LevelDirector adds no generic RoomLight to it.
                     profile = RoomStudioCapabilities.Bind(root, echo ? profile : null, echo,
-                        plan.cameraVolume?.Bounds ?? inheritedVolume, plan.ownsRoomLights ? true : null, folder);
+                        volume, plan.ownsRoomLights || echo ? true : null, folder);
                 }
                 PrefabUtility.SaveAsPrefabAsset(root, prefab, out bool prefabSaved);
                 if (!prefabSaved) throw new IOException("Could not save candidate prefab.");
@@ -771,7 +777,7 @@ internal static class RoomStudioTools
                 var checks = EchoValidation.WithRoom(definition, room =>
                     EchoValidation.Terrain(room).Concat(EchoValidation.Dressing(room))
                         .Append(RoomStudioCapabilities.SealedSkyline(room, Path.Combine(output, "echo-mask")))
-                        .Append(EchoValidation.CameraPath(room)).ToList());
+                        .Append(EchoValidation.CameraPath(room)).Append(EchoValidation.CameraVolume(room)).ToList());
                 var plan = EchoValidationPlan.Read(AssetDatabase.GetAssetPath(definition.RoomPrefab));
                 if (!string.IsNullOrEmpty(plan?.bakePlan)) checks.Add(EchoValidation.BakeHash(plan));
                 EchoValidation.WriteChecks(Path.Combine(output, "echo-candidate.csv"), checks);

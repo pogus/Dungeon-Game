@@ -82,6 +82,9 @@ public class CameraFollow : MonoBehaviour
     private void Start()
     {
         viewCamera = GetComponent<Camera>();
+        // Echo Realms per-room sky/ambient/fog for this view; it does nothing outside an Echo room's camera volume.
+        if (viewCamera && !TryGetComponent<Shirel.EchoRealms.EchoCameraLook>(out _))
+            gameObject.AddComponent<Shirel.EchoRealms.EchoCameraLook>();
         currentDistance = defaultDistance;
         targetDistance = defaultDistance;
         

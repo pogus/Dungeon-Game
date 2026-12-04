@@ -207,6 +207,36 @@ namespace Shirel.EchoRealms.Validation
             finally { Object.DestroyImmediate(cameraObject); }
         });
 
+        // B6b: the per-room camera look only switches on inside EchoRealmRoom.cameraVolume. The volume must be sized,
+        // hold every declared route station from the feet to above the head, and stay inside the placement footprint
+        // (so a neighbour room's camera never resolves to this room).
+        internal static EchoCheck CameraVolume(EchoRoomProbe room) => Measure("echo_camera_volume", probe =>
+        {
+            if (!room.Room.TryGetComponent<EchoRealmRoom>(out var echo) || !echo.Profile)
+                throw new InvalidDataException("No EchoRealmRoom with a profile.");
+            if (room.Plan?.routes.Length is not > 0) throw new InvalidDataException("No declared route.");
+            if (!room.HasEnvelope) throw new InvalidDataException("No placement footprint.");
+            var volume = new SerializedObject(echo).FindProperty("cameraVolume").boundsValue;
+            var size = volume.size;
+            probe.Expect(size.x > 1f && size.y > 1f && size.z > 1f, volume.center, $"cameraVolume is not sized ({size})");
+            var outer = room.Envelope;
+            outer.Expand(.1f);
+            probe.Expect(outer.Contains(volume.min) && outer.Contains(volume.max), volume.center,
+                $"cameraVolume {volume.min}..{volume.max} leaves the footprint {room.Envelope.min}..{room.Envelope.max}");
+            int stations = 0;
+            foreach (var route in room.Plan.routes)
+            foreach (var sample in Stations(route, .50f))
+            {
+                var foot = room.Support(sample.point, room.Player.Step, room.Player.Step, out var hit, room.Solids)
+                    ? room.Local(hit.point) : sample.point;
+                stations++;
+                probe.Expect(volume.Contains(foot + Vector3.up * .1f), foot, route.name + " foot outside cameraVolume");
+                probe.Expect(volume.Contains(foot + Vector3.up * 1.8f), foot, route.name + " head outside cameraVolume");
+            }
+            probe.Note = FormattableString.Invariant(
+                $"volume center=({volume.center.x:0.##},{volume.center.y:0.##},{volume.center.z:0.##}) size=({size.x:0.##},{size.y:0.##},{size.z:0.##}) stations={stations} ownsRoomLights={echo.OwnsRoomLights}");
+        });
+
         internal static Renderer[] CameraVisuals(Transform room) => RenderMeshes(room)
             .Where(renderer => !renderer.TryGetComponent<Collider>(out var solid) || !solid.enabled || solid.isTrigger)
             .ToArray();

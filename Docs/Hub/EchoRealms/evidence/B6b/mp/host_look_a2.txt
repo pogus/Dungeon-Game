@@ -1,0 +1,57 @@
+peer=host label=a2 frame=7859 time=198.62
+localPlayer pos=(24.7,-1199.95,20.71) grovelocal=(0,0.05,49)
+camera pos=(31.547,-1196.995,20.71) grovelocal=(0,3.005,42.153)
+camera Main Camera clear=Skybox components=[Transform,Camera,AudioListener,UniversalAdditionalCameraData,CameraFollow,EchoCameraLook,Skybox(off)] skyComponent=off:null
+echoLook=present enabled=True currentRoom=none weight=0 lastLook=global
+global after render:
+skybox=spacecustom ambientMode=Trilight ambientSky=(0.5,0.64,0.68) ambientEquator=(0.38,0.48,0.36) ambientGround=(0.2,0.24,0.15) ambientLight=(0.5,0.64,0.68) ambientIntensity=1
+ambientProbe=0.12071,0.04924,0,0,0,0,-0.00022,0,-0.00067,0.1997,0.08717,0,0,0,0,-0.00058,0,-0.00174,0.1443,0.10898,0,0,0,0,-0.0059,0,-0.0177
+fog=False fogMode=ExponentialSquared fogColor=(0.6,0.76,0.7) fogDensity=0.0042 fogStart=0 fogEnd=300
+reflectionIntensity=1 defaultReflectionMode=Skybox sun=Directional Light subtractiveShadow=(0.42,0.478,0.627)
+
+grove Room_3_Forgotten Grove ownsRoomLights=True cameraVolume center=(0,11.65,0) size=(80,29.3,80) profile=GroveLook
+lights active=45 underGrove=0
+light DoorAmbient type=Point range=8 grovelocal=(485.79,1251.6,-51.3) insideFootprint=False distToFootprint=445.93 parent=RuneDoor
+light SteadyWarmLight type=Point range=19 grovelocal=(583.29,1224.011,-78) insideFootprint=False distToFootprint=544.62 parent=OldTorch_5
+light LowVaultFill_2 type=Point range=40 grovelocal=(595.29,1252,-51.3) insideFootprint=False distToFootprint=555.41 parent=FullCavern
+light RoomLight type=Point range=16 grovelocal=(0,4.2,48) insideFootprint=False distToFootprint=8 parent=_LevelExtras
+light RoomGlow type=Point range=9 grovelocal=(498.29,1252.017,-51.3) insideFootprint=False distToFootprint=458.43 parent=SecretRoom
+light WarmLight type=Point range=7 grovelocal=(350.386,1267.25,-57.973) insideFootprint=False distToFootprint=310.91 parent=Brazier_West
+light SteadyWarmLight type=Point range=19 grovelocal=(551.29,1228.921,-33.6) insideFootprint=False distToFootprint=511.29 parent=OldTorch_2
+light SteadyWarmLight type=Point range=19 grovelocal=(525.29,1244.831,-61) insideFootprint=False distToFootprint=485.74 parent=OldTorch_1
+light DoorGlow type=Point range=7 grovelocal=(486.89,1251.2,-51.3) insideFootprint=False distToFootprint=447.03 parent=RuneDoor
+light SteadyWarmLight type=Point range=13 grovelocal=(494.09,1249.421,-47) insideFootprint=False distToFootprint=454.14 parent=Brazier_119_515,8
+light SteadyWarmLight type=Point range=19 grovelocal=(525.29,1243.604,-41.6) insideFootprint=False distToFootprint=485.29 parent=OldTorch_0
+light RoomLight type=Point range=16 grovelocal=(0,4.2,-48) insideFootprint=False distToFootprint=8 parent=_LevelExtras
+light SteadyWarmLight type=Point range=19 grovelocal=(644.29,1220.228,-78) insideFootprint=False distToFootprint=605.48 parent=OldTorch_9
+light GlowLight type=Point range=3.5 grovelocal=(328.75,1262.403,-44.08) insideFootprint=False distToFootprint=288.78 parent=Crystal_1
+light SealGlow type=Point range=24 grovelocal=(482.79,1259,-51.3) insideFootprint=False distToFootprint=442.93 parent=RuneDoor
+light SteadyWarmLight type=Point range=19 grovelocal=(583.29,1223.602,-24.6) insideFootprint=False distToFootprint=543.29 parent=OldTorch_4
+light SteadyCaveFill type=Point range=27 grovelocal=(479.29,1266.674,-87.3) insideFootprint=False distToFootprint=441.83 parent=Lights
+light WarmLight type=Point range=7 grovelocal=(340.583,1267.25,-74.482) insideFootprint=False distToFootprint=302.55 parent=Brazier_East
+light SteadyCaveFill type=Point range=27 grovelocal=(479.29,1258.597,-71.3) insideFootprint=False distToFootprint=440.4 parent=Lights
+light GlowLight type=Point range=18 grovelocal=(351.498,1271.983,-69.699) insideFootprint=False distToFootprint=312.91 parent=Visuals
+light SteadyCaveFill type=Point range=27 grovelocal=(479.29,1254.843,-63.3) insideFootprint=False distToFootprint=439.91 parent=Lights
+light GlowLight type=Point range=3.5 grovelocal=(331.32,1262.427,-44.44) insideFootprint=False distToFootprint=291.35 parent=Crystal_2
+light VaultFill type=Point range=22 grovelocal=(503.29,1262,-51.3) insideFootprint=False distToFootprint=463.43 parent=Sanctuary
+light LowVaultFill_4 type=Point range=40 grovelocal=(651.29,1256,-51.3) insideFootprint=False distToFootprint=611.39 parent=FullCavern
+light SteadyCaveFill type=Point range=27 grovelocal=(479.29,1268.331,-95.3) insideFootprint=False distToFootprint=442.76 parent=Lights
+light LowVaultFill_3 type=Point range=40 grovelocal=(623.29,1254,-51.3) insideFootprint=False distToFootprint=583.4 parent=FullCavern
+light SteadyWarmLight type=Point range=13 grovelocal=(501.49,1251.123,-47) insideFootprint=False distToFootprint=461.54 parent=Brazier_119_523,2
+light SteadyWarmLight type=Point range=19 grovelocal=(615.29,1220.368,-78) insideFootprint=False distToFootprint=576.54 parent=OldTorch_7
+light SteadyCaveFill type=Point range=27 grovelocal=(479.29,1263.009,-79.3) insideFootprint=False distToFootprint=441.04 parent=Lights
+light SteadyWarmLight type=Point range=19 grovelocal=(668.29,1221.407,-24.6) insideFootprint=False distToFootprint=628.29 parent=OldTorch_10
+light SteadyWarmLight type=Point range=19 grovelocal=(644.29,1212.726,-24.6) insideFootprint=False distToFootprint=604.29 parent=OldTorch_8
+light LowVaultFill_1 type=Point range=40 grovelocal=(567.29,1250,-51.3) insideFootprint=False distToFootprint=527.41 parent=FullCavern
+light AltarSoftFill type=Point range=15 grovelocal=(498.29,1254,-51.3) insideFootprint=False distToFootprint=458.43 parent=Sanctuary
+light SteadyWarmLight type=Point range=13 grovelocal=(501.49,1252.362,-56.6) insideFootprint=False distToFootprint=461.79 parent=Brazier_132_523,2
+light RoomLight type=Point range=16 grovelocal=(-28.71,4.2,73.7) insideFootprint=False distToFootprint=33.7 parent=_LevelExtras
+light SteadyWarmLight type=Point range=19 grovelocal=(551.29,1231.596,-69) insideFootprint=False distToFootprint=512.11 parent=OldTorch_3
+light SteadyCaveFill type=Point range=27 grovelocal=(479.29,1252.443,-55.3) insideFootprint=False distToFootprint=439.56 parent=Lights
+light RoomAmbient type=Point range=10 grovelocal=(495.79,1253.417,-51.3) insideFootprint=False distToFootprint=455.93 parent=SecretRoom
+light LowVaultFill_0 type=Point range=40 grovelocal=(539.29,1248,-51.3) insideFootprint=False distToFootprint=499.42 parent=FullCavern
+light GlowLight type=Point range=3.5 grovelocal=(332.7,1262.42,-46.43) insideFootprint=False distToFootprint=292.77 parent=Crystal_3
+light SteadyWarmLight type=Point range=19 grovelocal=(668.29,1223.903,-78) insideFootprint=False distToFootprint=629.44 parent=OldTorch_11
+light SteadyWarmLight type=Point range=13 grovelocal=(494.09,1253.095,-56.6) insideFootprint=False distToFootprint=454.39 parent=Brazier_132_515,8
+light RoomLight type=Point range=16 grovelocal=(0,4.2,73.7) insideFootprint=False distToFootprint=33.7 parent=_LevelExtras
+light SteadyWarmLight type=Point range=19 grovelocal=(615.29,1215.451,-24.6) insideFootprint=False distToFootprint=575.29 parent=OldTorch_6
