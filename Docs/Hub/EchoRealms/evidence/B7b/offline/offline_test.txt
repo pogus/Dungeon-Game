@@ -1,0 +1,13 @@
+B7b offline puzzle test utc 2026-12-05T01:07:20
+start tones 000 shown 000 target 120 solved=False
+t=1.60 press A -> tones 100 shown 000 solved=False hook=0 event='tone 0 -> 1' audioPlaying=False
+latency: Resonator A shown tone 0->1 after 64 ms (same-frame apply offline)
+t=3.55 press commit (wrong: A diamond, B spire, C spire) -> tones 000 shown 100 solved=False hook=0 event='commit reset' audioPlaying=False
+t=6.06 press A -> tones 100 shown 000 solved=False hook=0 event='tone 0 -> 1' audioPlaying=False
+t=6.64 press B -> tones 110 shown 100 solved=False hook=0 event='tone 1 -> 1' audioPlaying=False
+t=7.22 press B -> tones 120 shown 110 solved=False hook=0 event='tone 1 -> 2' audioPlaying=True
+t=8.65 press commit (right) -> tones 120 shown 120 solved=True hook=1 event='commit solved' audioPlaying=False
+t=12.57 press commit again (InteractRange<0 once solved) -> tones 120 shown 120 solved=True hook=1 event='commit solved' audioPlaying=False
+t=12.57 direct host.Press(commit) -> hook=1 event='commit solved'
+end tones 120 shown 120 solved=True rewardResolved=True rewardHookCount=1 commitRange=-1 frames=163
+RESULT PASS

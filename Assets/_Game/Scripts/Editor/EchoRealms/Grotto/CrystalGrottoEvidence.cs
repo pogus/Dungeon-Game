@@ -117,6 +117,12 @@ namespace Shirel.EchoRealms.Grotto
             ("reveal_seam", new Vector3(-22.2f, 1.7f, 20.8f), new Vector3(-24.6f, 1.2f, 16.4f)),
             // B7a2: the first frame a player sees through the south door (eye in the doorway, looking up the room).
             ("hero_door", new Vector3(0, 1.75f, -31.2f), new Vector3(-4.5f, 3.4f, 4f)),
+            // B7b: the resonance controls and the tuning stele.
+            ("res_A", new Vector3(9.6f, 3.0f, -10.6f), new Vector3(13.5f, 2.1f, -13.45f)),
+            ("res_B", new Vector3(-5.4f, 1.9f, 15.2f), new Vector3(-8f, .9f, 18f)),
+            ("res_C", new Vector3(5.2f, 1.9f, 19.6f), new Vector3(8.06f, .9f, 22.76f)),
+            ("commit", new Vector3(3.6f, 1.9f, -1.4f), new Vector3(6.2f, .4f, 1f)),
+            ("stele", new Vector3(3.9f, 1.6f, 7.6f), new Vector3(.8f, 1.1f, 8.5f)),
         };
 
         // B7a2 sun-leak fixture: a Lobby-like sun (mask Default, soft shadows) added at runtime in the play-test scene only.
@@ -213,7 +219,8 @@ namespace Shirel.EchoRealms.Grotto
             var timing = new StringBuilder("frame,t,step,x,y,z,camYaw,walking\n");
             const int Fps = 30;
             int startFrame = Time.frameCount, index = 0, walkFrame = -1, settle = 0;
-            float stepStart = 0, stuckSince = 0, yaw = 0;
+            float stepStart = 0, stuckSince = 0, yaw = 0, toneStart = -1;
+            int toneRound = 0, toneShot = -1;
             Vector3 lastPos = default;
             var route = mode.StartsWith("walk") ? Route(mode) : null;
             Color32[] lastPixels = null;
@@ -277,7 +284,22 @@ namespace Shirel.EchoRealms.Grotto
                         follow.enabled = false;
                         // Each view: pose the camera, let EchoCameraLook and the frame settle for 3 frames, render.
                         int v = settle / 4;
-                        if (v >= Views.Length) { Finish("PASS shots " + Views.Length); return; }
+                        if (v >= Views.Length)
+                        {
+                            // B7b: two tone rounds after the fixed views. Press A/B/C once (offline path), wait 2.5 s for the
+                            // grow and glow fades, then shoot the three resonator views as shot_res_X_t1 / _t2 (0.5 s each).
+                            var res = Object.FindAnyObjectByType<GrottoResonance>();
+                            if (!res || toneRound >= 2) { Finish("PASS shots " + Views.Length + " + tone rounds " + toneRound); return; }
+                            if (toneStart < 0) { for (int i = 0; i < 3; i++) res.Press(i); toneStart = t; toneShot = -1; }
+                            float e = t - toneStart - 2.5f;
+                            int shot = e < 0 ? 0 : (int)(e / .5f);
+                            if (shot >= 3) { toneRound++; toneStart = -1; return; }
+                            var rv = Views[6 + shot];
+                            cam.transform.SetPositionAndRotation(rv.eye, Quaternion.LookRotation(rv.target - rv.eye));
+                            cam.fieldOfView = 66;
+                            if (e >= 0 && e - shot * .5f > .3f && toneShot < shot) { toneShot = shot; Capture($"shot_{rv.name}_t{toneRound + 1}"); }
+                            return;
+                        }
                         var view = Views[v];
                         cam.transform.SetPositionAndRotation(view.eye, Quaternion.LookRotation(view.target - view.eye));
                         cam.fieldOfView = 66;

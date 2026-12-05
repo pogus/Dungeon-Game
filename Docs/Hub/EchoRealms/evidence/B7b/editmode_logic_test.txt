@@ -1,0 +1,28 @@
+B7b edit-mode logic test of GrottoResonance (offline path, prefab contents of v13, not saved)
+target=120 (diamond/fork/spire) start tones=000 solved=False event=
+press A -> tones=100 solved=False event=tone 0 -> 1
+press A -> tones=200 solved=False event=tone 0 -> 2
+press A -> tones=000 solved=False event=tone 0 -> 0
+press A -> tones=100 solved=False event=tone 0 -> 1
+press B -> tones=110 solved=False event=tone 1 -> 1
+WRONG commit -> tones=000 solved=False event=commit reset
+tuned -> tones=120 solved=False event=tone 1 -> 2
+RIGHT commit -> tones=120 solved=True event=commit solved
+double commit after solve -> tones=120 solved=True event=commit solved (Press returns early when solved)
+resonator after solve -> tones=120 solved=True event=commit solved
+controls: A (13.50, 1.27, -13.45) B (-8.00, 0.06, 18.00) C (8.06, 0.07, 22.76) commit (6.20, 0.06, 1.00)
+RESULT reset=True solvedOnce=True lockedAfterSolve=True
+B7b edit-mode reach + wiring check (v13 prefab contents, not saved)
+control 0 feet 2.4 m flat -> 'tone 0 -> 1'
+control 0 feet 2.6 m flat -> 'refused 0 reach'
+control 0 feet 3.2 m below -> 'refused 0 reach'
+control 1 feet 2.4 m flat -> 'tone 1 -> 1'
+control 1 feet 2.6 m flat -> 'refused 1 reach'
+control 1 feet 3.2 m below -> 'refused 1 reach'
+control 2 feet 2.4 m flat -> 'tone 2 -> 1'
+control 2 feet 2.6 m flat -> 'refused 2 reach'
+control 2 feet 3.2 m below -> 'refused 2 reach'
+control 3 feet 2.4 m flat -> 'commit reset'
+control 3 feet 2.6 m flat -> 'refused 3 reach'
+control 3 feet 3.2 m below -> 'refused 3 reach'
+action Reward hook onAuthoritativeResolve calls=1 [OnRewardHook state 2]

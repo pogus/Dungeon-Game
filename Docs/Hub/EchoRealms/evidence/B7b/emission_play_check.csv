@@ -1,0 +1,25 @@
+B7b Play emission check (host, generated floor, Room_3_Crystal Grotto)
+material,renderers,shader,_EMISSION,giFlags,emission_max_channel,verdict
+Floor,1,Reliquary/Room Surface,False,EmissiveIsBlack,-1,not meant to glow
+Wall,8,Reliquary/Room Surface,False,EmissiveIsBlack,-1,not meant to glow
+DoorFrameMarker,4,Universal Render Pipeline/Lit,False,EmissiveIsBlack,0,not meant to glow
+Ceiling,1,Reliquary/Room Surface,False,EmissiveIsBlack,-1,not meant to glow
+GrottoStrata,22,Universal Render Pipeline/Lit,False,EmissiveIsBlack,0,not meant to glow
+GrottoRock,45,Universal Render Pipeline/Lit,False,EmissiveIsBlack,0,not meant to glow
+GrottoCrystal,34,Universal Render Pipeline/Lit,True,RealtimeEmissive,1,PASS
+GrottoCrystalCool,11,Universal Render Pipeline/Lit,True,RealtimeEmissive,0.8,PASS
+GrottoCrystalViolet,3,Universal Render Pipeline/Lit,True,RealtimeEmissive,1,PASS
+GrottoCrystalHero,10,Universal Render Pipeline/Lit,True,RealtimeEmissive,1,PASS
+GrottoCrystalAmber,3,Universal Render Pipeline/Lit,True,RealtimeEmissive,1,PASS
+GrottoHalo,1,Universal Render Pipeline/Particles/Unlit,False,EmissiveIsBlack,0,not meant to glow
+GrottoWash,1,Universal Render Pipeline/Particles/Unlit,False,EmissiveIsBlack,0,not meant to glow
+GrottoHaze,1,Universal Render Pipeline/Particles/Unlit,False,EmissiveIsBlack,0,not meant to glow
+GrottoAshlar,7,Universal Render Pipeline/Lit,False,EmissiveIsBlack,0,not meant to glow
+GrottoGround,12,Universal Render Pipeline/Lit,True,RealtimeEmissive,1,PASS
+GrottoWater,1,Universal Render Pipeline/Lit,True,RealtimeEmissive,0.3,PASS
+GrottoResonanceCollar,4,Universal Render Pipeline/Lit,True,RealtimeEmissive,1,PASS
+GrottoResonanceMark,18,Universal Render Pipeline/Lit,True,RealtimeEmissive,0.82,PASS
+GrottoTone0_spire,4,Universal Render Pipeline/Lit,True,RealtimeEmissive,1,PASS
+GrottoTone1_diamond,4,Universal Render Pipeline/Lit,True,RealtimeEmissive,1,PASS
+GrottoTone2_fork,4,Universal Render Pipeline/Lit,True,RealtimeEmissive,1,PASS
+glow materials 12, failing 0 -> PASS

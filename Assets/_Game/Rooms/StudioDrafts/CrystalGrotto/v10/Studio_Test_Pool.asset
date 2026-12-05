@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 59633d402d662ab448f5b074c4d367d8, type: 3}
+  m_Name: Studio_Test_Pool
+  m_EditorClassIdentifier: Assembly-CSharp::FloorConfig
+  roomPool:
+  - {fileID: 11400000, guid: 8fc8b87c4a62d4b48b7fcc3f13c7be42, type: 2}
+  surfaceTheme: {fileID: 11400000, guid: 5056ec8b6a1ed3340b690284de6e7e69, type: 2}
+  lockDeadEndVaults: 1
+  testUnlockDoors: 0
+  startRoom: {fileID: 11400000, guid: aa1eb05188dc37442b6e8b7cab2861aa, type: 2}
+  endRoom: {fileID: 11400000, guid: 2c0520d8bce264042bc8376cbb7a3bf8, type: 2}
+  mainPathLength: 1
+  branchChance: 0
+  maxBranchLength: 1
+  seed: 0
+  overlapMargin: 0

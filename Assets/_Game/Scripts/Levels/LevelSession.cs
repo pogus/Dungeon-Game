@@ -42,6 +42,10 @@ public class LevelSession : NetworkBehaviour
     // Team keys for the current floor (TeamKeyring): (GeneratedSerial << 32) | key hash. Server writes, everyone reads.
     private readonly SyncList<long> teamKeys = new SyncList<long>();
     private int teamKeySerial = -1;
+    // Room control values (IRoomControlHost, e.g. Crystal Grotto resonators): (GeneratedSerial << 32) | (room << 16) |
+    // (control << 8) | value. Server writes, everyone reads; stays empty on floors without such a room.
+    private readonly SyncList<long> roomControls = new SyncList<long>();
+    private int roomControlSerial = -1;
 
     public Transform HubReturnPoint => hubReturnPoint;
 
@@ -239,6 +243,69 @@ public class LevelSession : NetworkBehaviour
             mechanism.Resolve(authoritative: true);
             return;
         }
+    }
+
+    // ── Room controls (IRoomControlHost) ───────────────────────────────────
+    internal bool RoomControlsNetworked => Networked;
+
+    private static long RoomControlPrefix(int serial, int room, int control) =>
+        ((long)serial << 32) | ((long)(room & 0xFFFF) << 16) | ((long)(control & 0xFF) << 8);
+
+    /// <summary>Synced value of a room control on the current floor, or -1 if unset / not networked.</summary>
+    internal int GetRoomControl(int room, int control)
+    {
+        var director = LevelDirector.Instance;
+        if (!Networked || !director) return -1;
+        long prefix = RoomControlPrefix(director.GeneratedSerial, room, control);
+        for (int i = 0; i < roomControls.Count; i++)
+            if ((roomControls[i] & ~0xFFL) == prefix) return (int)(roomControls[i] & 0xFF);
+        return -1;
+    }
+
+    internal void RequestRoomControl(int room, int control)
+    {
+        var director = LevelDirector.Instance;
+        if (director && Networked) RoomControlServerRpc(director.GeneratedSerial, room, control);
+    }
+
+    [ServerRpc(requireOwnership: false)]
+    private void RoomControlServerRpc(int serial, int room, int control, RPCInfo info = default)
+    {
+        var director = LevelDirector.Instance;
+        if (!director || serial != director.GeneratedSerial || LevelFlow.IsTravelling) return;
+        var instance = director.Floor.GetPlacedRoom(room);
+        var host = instance ? instance.GetComponentInChildren<IRoomControlHost>(true) : null;
+        if (host == null) return;
+        foreach (var player in FindObjectsByType<PlayerController>())
+            if (player.owner == info.sender) { host.ServerInteract(room, control, player.transform.position); return; }
+    }
+
+    /// <summary>Server only: set a room control value (0..255) for the current floor.</summary>
+    internal void ServerSetRoomControl(int room, int control, int value)
+    {
+        var director = LevelDirector.Instance;
+        if (!Networked || !isServer || !director) return;
+        int serial = director.GeneratedSerial;
+        if (roomControlSerial != serial) { roomControls.Clear(); roomControlSerial = serial; }
+        long prefix = RoomControlPrefix(serial, room, control), key = prefix | (long)(value & 0xFF);
+        for (int i = 0; i < roomControls.Count; i++)
+            if ((roomControls[i] & ~0xFFL) == prefix) { roomControls[i] = key; return; }
+        roomControls.Add(key);
+    }
+
+    /// <summary>Server only: resolve a room action without a player press (reward hook of a room puzzle). Once per floor.</summary>
+    internal void ServerResolveRoomAction(int room, int action)
+    {
+        var director = LevelDirector.Instance;
+        if (!Networked || !isServer || !director) return;
+        var mechanism = FindRoomAction(director, room, action);
+        if (!mechanism || mechanism.Resolved) return;
+        int serial = director.GeneratedSerial;
+        if (roomActionSerial != serial) { resolvedRoomActions.Clear(); roomActionSerial = serial; }
+        var key = RoomActionKey(serial, room, action);
+        if (resolvedRoomActions.Contains(key)) return;
+        resolvedRoomActions.Add(key);
+        mechanism.Resolve(authoritative: true);
     }
 
     [ServerRpc(requireOwnership: false)] private void EnterServerRpc() => ServerStart(LevelFlow.TravelKind.EnterFromHub, LevelFlow.NextLevelToPlay());

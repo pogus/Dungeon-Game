@@ -24,6 +24,8 @@ namespace Shirel.EchoRealms.Grotto
             var log = new StringBuilder($"post-build {version}: ");
             try
             {
+                // B7b: resonance puzzle, stele, reward hook and player fill first, so the passes below cover them too.
+                log.Append(BuildResonance(root));
                 int room = 0, twins = 0;
                 foreach (var r in root.GetComponentsInChildren<Renderer>(true))
                 {

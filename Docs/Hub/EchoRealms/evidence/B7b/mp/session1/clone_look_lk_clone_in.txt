@@ -1,0 +1,11 @@
+peer=clone label=lk_clone_in frame=3160 time=81.35
+localPlayer pos=(64.2,-1200.749,20.21) grovelocal=-
+camera pos=(66.432,-1197.793,26.683) grovelocal=-
+camera Main Camera clear=Skybox components=[Transform,Camera,AudioListener,UniversalAdditionalCameraData,CameraFollow,EchoCameraLook] skyComponent=none
+echoLook=present enabled=True currentRoom=Room_3_Crystal Grotto weight=1 lastLook=room=Room_3_Crystal Grotto eased=1 ambientMode=Trilight sky=(0.17,0.17,0.32) equator=(0.13,0.11,0.24) ground=(0.08,0.07,0.14) probeDC=(0.0155,0.0128,0.0481) fog=False fogMode=ExponentialSquared fogColor=(0.6,0.76,0.7) fogDensity=0.0042 cameraSky=none
+global after render:
+skybox=spacecustom ambientMode=Trilight ambientSky=(0.5,0.64,0.68) ambientEquator=(0.38,0.48,0.36) ambientGround=(0.2,0.24,0.15) ambientLight=(0.5,0.64,0.68) ambientIntensity=1
+ambientProbe=0.12071,0.04924,0,0,0,0,-0.00022,0,-0.00067,0.1997,0.08717,0,0,0,0,-0.00058,0,-0.00174,0.1443,0.10898,0,0,0,0,-0.0059,0,-0.0177
+fog=False fogMode=ExponentialSquared fogColor=(0.6,0.76,0.7) fogDensity=0.0042 fogStart=0 fogEnd=300
+reflectionIntensity=1 defaultReflectionMode=Skybox sun=Directional Light subtractiveShadow=(0.42,0.478,0.627)
+
