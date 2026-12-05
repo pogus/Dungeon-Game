@@ -173,7 +173,7 @@ namespace Shirel.EchoRealms.Grotto
             Brighten(k);
         }
 
-        // Brighten keeps the hue: x1.35 emission / x1.15 albedo (session 1 used x2 / x1.3, which clipped the hero to flat white).
+        // Brighten keeps the hue (B7c: saturate + cap, see SolvedEmission; v13 x1.35 emission / x1.15 albedo still went white).
         float lastK = -1;
         void Brighten(float k)
         {
@@ -185,12 +185,30 @@ namespace Shirel.EchoRealms.Grotto
                 if (!r) continue;
                 r.GetPropertyBlock(mpb);
                 var bc = baseColor[i]; var e = baseEmission[i];
-                mpb.SetColor("_BaseColor", Color.Lerp(bc, new Color(Mathf.Min(1, bc.r * 1.15f + .03f), Mathf.Min(1, bc.g * 1.15f + .03f), Mathf.Min(1, bc.b * 1.15f + .03f), bc.a), k));
-                mpb.SetColor("_EmissionColor", Color.Lerp(e, new Color(Mathf.Min(1, e.r * 1.35f + .03f), Mathf.Min(1, e.g * 1.35f + .03f), Mathf.Min(1, e.b * 1.35f + .03f), 1), k));
+                mpb.SetColor("_BaseColor", Color.Lerp(bc, SolvedAlbedo(bc), k));
+                mpb.SetColor("_EmissionColor", Color.Lerp(e, SolvedEmission(e), k));
                 r.SetPropertyBlock(mpb);
             }
+            // B7c: the light right over the hero only rises a little (it pushed the hero's own faces to white).
             for (int i = 0; i < baseIntensity.Length; i++)
-                if (brightenLights[i]) brightenLights[i].intensity = baseIntensity[i] * (1 + .8f * k);
+                if (brightenLights[i]) brightenLights[i].intensity = baseIntensity[i] * (1 + (brightenLights[i].name == "Crystal glow hero" ? .15f : .8f) * k);
+        }
+
+        // B7c solved look: deepen the colour instead of adding white. Same hue, more saturation, and the emission's
+        // brightest channel capped at 0.84 (HDR is off: anything past 1 clips, and v13's x1.35 pushed the hero to white).
+        public const float SolvedEmissionCap = .84f;
+        public static Color SolvedEmission(Color e)
+        {
+            Color.RGBToHSV(e, out float h, out float s, out float v);
+            if (v <= 0) return e;
+            var c = Color.HSVToRGB(h, Mathf.Min(1, s * 1.6f + .15f), Mathf.Min(SolvedEmissionCap, v * 1.35f + .03f));
+            c.a = 1; return c;
+        }
+        public static Color SolvedAlbedo(Color bc)
+        {
+            Color.RGBToHSV(bc, out float h, out float s, out float v);
+            var c = Color.HSVToRGB(h, Mathf.Min(1, s * 1.5f + .1f), Mathf.Min(.9f, v));
+            c.a = bc.a; return c;
         }
 
         // ── synthesized soft sounds (no audio assets) ──────────────────────

@@ -28,7 +28,7 @@ namespace Shirel.EchoRealms.Grotto
         public const string Mats = Art + "/Materials";
         public const string Tex = Art + "/Textures";
         public const string Profile = Sources + "/GrottoLook.asset";
-        public const string Evidence = "Docs/Hub/EchoRealms/evidence/B7b";
+        public const string Evidence = "Docs/Hub/EchoRealms/evidence/B7c";
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         static readonly Vector3 Bake = new(27.5f, 0, 32.5f);
 
@@ -188,9 +188,11 @@ namespace Shirel.EchoRealms.Grotto
             var floorTex = Texture("FloorNoise", 256, 256, FloorPixel);
             var groundTex = Texture("GroundPaint", 1024, 1210, GroundPixel, 1024);
             var glowTex = Texture("GroundGlow", 512, 605, GlowPixel, 512);
+            WallTextures(out var wallTex, out var veinTex);
             var d = new Dictionary<string, Material>
             {
-                ["Strata"] = Lit("GrottoStrata", Color.white, .3f, strataTex, Vector2.one),
+                // B7c: the hull wall gets its own perimeter-mapped texture (cracks, veins, streaks); rocks keep StrataAlbedo.
+                ["Strata"] = WallMaterial(wallTex, veinTex),
                 ["Rock"] = Lit("GrottoRock", new Color(1.05f, 1.05f, 1.1f), .28f, strataTex, new Vector2(1, 1 / 3f)),
                 ["Ground"] = Ground("GrottoGround", groundTex, glowTex),
                 ["Ashlar"] = Lit("GrottoAshlar", new Color(.74f, .67f, .55f), .14f, floorTex, new Vector2(.5f, .5f)),
@@ -234,6 +236,42 @@ namespace Shirel.EchoRealms.Grotto
             m.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
             EditorUtility.SetDirty(m);
             return m;
+        }
+
+        /// B7c hull wall: albedo alpha = smoothness (wet streaks glossy), emission map = crystal veins in the fractures.
+        static Material WallMaterial(Texture2D albedo, Texture2D veins)
+        {
+            var m = Lit("GrottoStrata", Color.white, 1f, albedo, Vector2.one, Color.white);
+            m.SetTexture("_EmissionMap", veins);
+            m.SetFloat("_SmoothnessTextureChannel", 1);
+            m.EnableKeyword("_SMOOTHNESS_TEXTURE_ALBEDO_CHANNEL_A");
+            EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        const int WallW = 4096, WallH = 512;
+        static void WallTextures(out Texture2D albedo, out Texture2D veins)
+        {
+            var a = new Color32[WallW * WallH]; var e = new Color32[WallW * WallH];
+            for (int y = 0; y < WallH; y++)
+                for (int x = 0; x < WallW; x++)
+                {
+                    WallSample((x + .5f) / WallW, (y + .5f) / WallH, out var c, out var g);
+                    a[y * WallW + x] = c; e[y * WallW + x] = g;
+                }
+            albedo = SavePng("StrataWall", a); veins = SavePng("StrataVeins", e);
+        }
+        static Texture2D SavePng(string name, Color32[] px)
+        {
+            string path = $"{Tex}/{name}.png";
+            var t = new Texture2D(WallW, WallH, TextureFormat.RGBA32, false);
+            t.SetPixels32(px); t.Apply();
+            File.WriteAllBytes(path, t.EncodeToPNG());
+            Object.DestroyImmediate(t);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            if (AssetImporter.GetAtPath(path) is TextureImporter ti && (ti.wrapMode != TextureWrapMode.Clamp || ti.maxTextureSize != WallW))
+            { ti.wrapMode = TextureWrapMode.Clamp; ti.maxTextureSize = WallW; ti.SaveAndReimport(); }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         /// Additive Particles/Unlit with camera fading (skill trap: a plane on the follow camera's path washes the screen).
@@ -320,15 +358,207 @@ namespace Shirel.EchoRealms.Grotto
             while (y < 22) { y += .5f + 1.1f * (float)r.NextDouble(); t.Add(y); }
             return t;
         }
-        /// Position inside the layer (0 bottom .. 1 top) and the layer index.
+        /// Position inside the layer (0 bottom .. 1 top) and the layer index (rock texture: no pinch-outs).
         static float LayerF(float yl, out int idx)
         {
             int i = 0; while (i < LayerTops.Count - 1 && yl > LayerTops[i]) i++;
             float bot = i == 0 ? StrataV0 : LayerTops[i - 1];
             idx = i; return Mathf.Clamp01((yl - bot) / (LayerTops[i] - bot));
         }
-        public static float Yl(float x, float y, float z) =>
-            y + .055f * x + .035f * z + 1.2f * (Mathf.PerlinNoise(x * .07f + 31, z * .07f + 11) - .5f) + .45f * (Mathf.PerlinNoise(x * .23f + 5, z * .23f + 19) - .5f);
+
+        // ---- B7c strata: layers that pinch out along the wall, fault blocks with vertical fractures, slumped chunks.
+        // s = arc length along the hull plan (0 .. Perim), shared by the hull geometry (ledges, cracks, slumps) and the
+        // perimeter-mapped wall texture (u = s / Perim), so painted cracks, veins and streaks sit on the modelled ones.
+        /// Layer i's top along the wall: where w -> 0 the layer thins to nothing (its top meets the layer below).
+        static float PinchW(int i, float s) => float.IsNaN(s) || i == 0 || i >= LayerTops.Count - 1 ? 1 :
+            SS(.24f, .46f, Mathf.PerlinNoise(s * .045f + i * 1.37f, i * .71f + 4.2f));
+        static float LayerF(float yl, float s, out int idx)
+        {
+            float bot = StrataV0, prevTop = StrataV0;
+            for (int i = 0; i < LayerTops.Count; i++)
+            {
+                float top = Mathf.Lerp(i == 0 ? StrataV0 : LayerTops[i - 1], LayerTops[i], PinchW(i, s));
+                top = Mathf.Max(top, prevTop);
+                if (yl <= top || i == LayerTops.Count - 1)
+                {
+                    idx = i;
+                    return top - bot < 1e-3f ? 1 : Mathf.Clamp01((yl - bot) / (top - bot));
+                }
+                prevTop = top;
+                if (top - bot >= 1e-3f) bot = top;
+            }
+            idx = LayerTops.Count - 1; return 1;
+        }
+
+        static readonly float[] ArcTable = BuildArc(out Perim);
+        public static readonly float Perim;
+        static float[] BuildArc(out float perim)
+        {
+            const int M = 720; var a = new float[M + 1]; Vector2 prev = default;
+            for (int j = 0; j <= M; j++)
+            {
+                float t = 2 * Mathf.PI * j / M, c = Mathf.Cos(t), s = Mathf.Sin(t);
+                var p = new Vector2(A * Mathf.Sign(c) * Mathf.Pow(Mathf.Abs(c), 2 / N), B * Mathf.Sign(s) * Mathf.Pow(Mathf.Abs(s), 2 / N));
+                a[j] = j == 0 ? 0 : a[j - 1] + Vector2.Distance(p, prev); prev = p;
+            }
+            perim = a[M]; return a;
+        }
+        /// Arc length of the hull-plan point on the same superellipse ray as (x, z) (radial scaling does not change it).
+        public static float ArcOf(float x, float z)
+        {
+            float q = Q(x, z); if (q < 1e-3f) return 0;
+            float cx = Mathf.Sign(x) * Mathf.Pow(Mathf.Abs(x) / (q * A), N / 2), sz = Mathf.Sign(z) * Mathf.Pow(Mathf.Abs(z) / (q * B), N / 2);
+            float t = Mathf.Atan2(sz, cx); if (t < 0) t += 2 * Mathf.PI;
+            float f = t / (2 * Mathf.PI) * (ArcTable.Length - 1); int i = Mathf.Min(Mathf.FloorToInt(f), ArcTable.Length - 2);
+            return Mathf.Lerp(ArcTable[i], ArcTable[i + 1], f - i);
+        }
+
+        public struct Fault { public float s0, s1, dy, dip, lean, slumpLo, slumpHi, slumpDy, proud; public bool vein, slump; public float veinLo, veinHi; }
+        static readonly Fault[] Faults = BuildFaults();
+        static Fault[] BuildFaults()
+        {
+            var r = new System.Random(7311); var list = new List<Fault>(); float s = 0;
+            float R(float a, float b) => a + (b - a) * (float)r.NextDouble();
+            while (s < Perim - .5f)
+            {
+                // blocks >= 4.5 m wide: two neighbouring fractures (lean <= 1.3 m + wander <= 0.4 m each) can never cross
+                float w = R(4.5f, 10f);
+                if (Perim - (s + w) < 4.5f) w = Perim - s;
+                var f = new Fault { s0 = s, s1 = s + w, dy = R(-1.1f, 1.1f), dip = R(-.18f, .18f), lean = list.Count == 0 ? 0 : R(-.08f, .08f) };
+                // ~1 block in 4 carries a slumped chunk: a 2.5-5 m tall slab that slid down 0.8-1.5 m and stands proud.
+                if (r.NextDouble() < .27) { f.slump = true; f.slumpLo = R(.3f, 2.6f); f.slumpHi = f.slumpLo + R(2.5f, 5f); f.slumpDy = -R(.8f, 1.5f); f.proud = R(.16f, .3f); }
+                // ~1 fracture in 3 carries a crystal vein over part of its height (in layer space).
+                if (r.NextDouble() < .36) { f.vein = true; f.veinLo = R(-1.5f, 3f); f.veinHi = f.veinLo + R(2.5f, 6.5f); }
+                list.Add(f); s += w;
+            }
+            return list.ToArray();
+        }
+        /// Fracture k (the west edge of block k) at height y: it leans and wanders, so it reads as a crack, not a seam.
+        static float Boundary(int k, float y)
+        {
+            if (k <= 0) return 0;
+            if (k >= Faults.Length) return Perim;
+            var f = Faults[k];
+            return f.s0 + f.lean * (y - 3) + .4f * (2 * Mathf.PerlinNoise(y * .32f + k * 7.1f, k * 1.3f) - 1);
+        }
+        static int FaultAt(float s, float y)
+        {
+            s = Mathf.Repeat(s, Perim);
+            int k = 0;
+            while (k + 1 < Faults.Length && s >= Boundary(k + 1, y)) k++;
+            return k;
+        }
+        /// Fade of the fault offsets into the vault (they belong to the walls).
+        static float WallFade(float y) => 1 - SS(9f, 13.5f, y);
+        static bool InSlump(in Fault f, float y) => f.slump && y >= f.slumpLo && y < f.slumpHi;
+        /// Distance (m along the wall) to the nearest fault fracture at height y.
+        static float CrackDist(float s, float y, out int k)
+        {
+            k = FaultAt(s, y); s = Mathf.Repeat(s, Perim);
+            return Mathf.Min(s - Boundary(k, y), Boundary(k + 1, y) - s);
+        }
+
+        public static float Yl(float x, float y, float z)
+        {
+            float s = ArcOf(x, z); var f = Faults[FaultAt(s, y)];
+            float wf = WallFade(y);
+            // dip and pinch: the layer stack is squeezed/stretched along the wall around 3 m, so bands fan and converge
+            float kp = Mathf.Lerp(1 + .32f * (2 * Mathf.PerlinNoise(s * .035f + 9.1f, 2.7f) - 1), 1, 1 - wf);
+            float fault = wf * (f.dy + f.dip * (s - (f.s0 + f.s1) * .5f) + (InSlump(f, y) ? f.slumpDy : 0));
+            return 3 + (y - 3) * kp + fault + .055f * x + .035f * z + 1.2f * (Mathf.PerlinNoise(x * .07f + 31, z * .07f + 11) - .5f) + .45f * (Mathf.PerlinNoise(x * .23f + 5, z * .23f + 19) - .5f);
+        }
+
+        // B7c wall texture. u < WallU: the wall (s = u / WallU * Perim, v = layer space): StrataPixel's palette plus
+        // hairline fractures (a few with a short vein), darker undercuts and wet streaks running down. u >= WallU: one
+        // 16 px strip per fault fracture; the hull maps every quad that straddles a fracture across its strip (a dark notch,
+        // and a thin glowing crystal seam over the vein's height range), so cracks and veins sit exactly on the model.
+        // Alpha = smoothness (wet streaks glossy).
+        const int StripPx = 16;
+        static float WallU => 1 - StripPx * Faults.Length / (float)WallW;
+        static float StripU(int k, float t) => (WallW - StripPx * Faults.Length + k * StripPx + 1 + t * (StripPx - 2)) / WallW;
+        static readonly Color VeinCore = new(.42f, .98f, 1f), VeinGlow = new(.12f, .62f, .72f);
+        static Color WallBase(float s, float yl, out float f, out int idx)
+        {
+            f = LayerF(yl, s, out idx);
+            var c = Color.Lerp(SWet, SGrey, SS(-1.5f, 1.5f, yl));
+            c = Color.Lerp(c, SViolet, SS(2f, 6.5f, yl));
+            c = Color.Lerp(c, SIndigo, SS(8.5f, 14f, yl));
+            c *= .78f + .42f * Hash(idx, 7, 3);
+            c.r *= .9f + .2f * Hash(idx, 2, 5); c.b *= .92f + .16f * Hash(idx, 4, 9);
+            float lip = SS(.86f, .97f, f) * (.15f + .85f * SS(.42f, .72f, Mathf.PerlinNoise(s * .14f + idx * 3.7f, idx * .9f)));
+            c = Color.Lerp(c, c * 1.35f + new Color(.04f, .06f, .08f), lip);
+            // darker, longer undercuts at each layer base
+            c *= Mathf.Lerp(Mathf.Lerp(.3f, .62f, Mathf.PerlinNoise(s * .22f + idx, 3.1f)), 1f, SS(0f, .24f, f));
+            float grain = .5f * Mathf.PerlinNoise(s * .9f, yl * 1.3f) + .3f * Mathf.PerlinNoise(s * 2.3f + 7, yl * 3.1f) + .2f * Mathf.PerlinNoise(s * 5.1f + 2, yl * 6f);
+            c *= .8f + .38f * grain;
+            float stain = SS(.56f, .74f, Mathf.PerlinNoise(s * .09f + 1, yl * .2f + 4)), damp = SS(.6f, .8f, Mathf.PerlinNoise(s * .16f + 5, yl * .14f + 9));
+            c = Color.Lerp(c, new Color(c.g * .85f, c.g * 1.02f, c.b * 1.05f) * .9f, stain * .55f);
+            c *= 1 - .3f * damp;
+            return c;
+        }
+        static void WallSample(float u, float v, out Color c, out Color emit)
+        {
+            float yl = StrataV0 + v * StrataSpan;
+            emit = Color.black;
+            if (u >= WallU)
+            {
+                // fracture strip k: across t 0..1 = the 0.5 m crack quad; dark notch, vein seam in the middle
+                int k = Mathf.Clamp((int)((u * WallW - (WallW - StripPx * Faults.Length)) / StripPx), 0, Faults.Length - 1);
+                float t = ((u * WallW - (WallW - StripPx * Faults.Length)) - k * StripPx - 1) / (StripPx - 2);
+                float cd = Mathf.Abs(t - .5f) * .5f;
+                c = WallBase(Faults[k].s0, yl, out _, out _) * Mathf.Lerp(Mathf.Lerp(.16f, .42f, SS(.05f, .25f, cd)), 1f, SS(10f, 14f, yl));
+                var fk = Faults[k];
+                float on = fk.vein ? SS(fk.veinLo, fk.veinLo + .6f, yl) * (1 - SS(fk.veinHi - .6f, fk.veinHi, yl)) : 0;
+                if (on > 0)
+                {
+                    float core = 1 - SS(.02f, .045f, cd), halo = 1 - SS(.04f, .11f, cd);   // a thin seam, not a tube
+                    float pulse = .75f + .25f * Mathf.PerlinNoise(yl * .8f, k * 1.9f);   // static variation, not animated
+                    c = Color.Lerp(c, VeinCore * .85f, core * on);
+                    emit = Color.Lerp(emit, VeinGlow * .35f, halo * on * pulse);
+                    emit = Color.Lerp(emit, VeinCore * .9f, core * on * pulse);
+                }
+                c.a = .55f; emit.a = 1;   // a damp crack
+                return;
+            }
+            float s = u / WallU * Perim;
+            float jag = (Mathf.PerlinNoise(yl * .9f, s * .01f + 3) - .5f) * .35f;      // hairlines wander a little
+            c = WallBase(s, yl, out float f, out int idx);
+            float gloss = .32f;
+            float cdist = CrackDist(s, yl, out int kb);   // approximate (texture v is layer space, the model's y is close)
+            var fb = Faults[kb];
+            // hairline fractures inside the block (2 per block, part height), thinner and not modelled
+            float hair = 0;
+            for (int h = 0; h < 2; h++)
+            {
+                float hs = fb.s0 + (fb.s1 - fb.s0) * (.28f + .44f * Hash(kb, h, 77)), hLo = -2 + 9 * Hash(kb, h, 78), hHi = hLo + 1.8f + 3.5f * Hash(kb, h, 79);
+                float hd = Mathf.Abs(s + jag - hs);
+                float on = SS(hLo, hLo + .5f, yl) * (1 - SS(hHi - .5f, hHi, yl));
+                hair = Mathf.Max(hair, (1 - SS(.035f, .08f, hd)) * on);
+                // a short vein in one hairline of every third block
+                if (h == 0 && kb % 3 == 1) { float ve = (1 - SS(.03f, .07f, hd)) * on * SS(.3f, .5f, Mathf.PerlinNoise(yl * 1.1f, kb)); emit = Color.Lerp(emit, VeinGlow * .8f, ve); c = Color.Lerp(c, VeinCore * .7f, ve * .8f); }
+            }
+            c *= 1 - .62f * hair;
+            // wet streaks: run DOWN (towards lower yl) beside the fractures (from the vein foot where there is one), plus a
+            // few free ones per block
+            float wet = 0;
+            for (int w = 0; w < 4; w++)
+            {
+                var vf = w == 1 ? Faults[(kb + 1) % Faults.Length] : fb;
+                float ws = w == 0 ? Boundary(kb, yl) + .32f : w == 1 ? Boundary(kb + 1, yl) - .32f : fb.s0 + (fb.s1 - fb.s0) * Hash(kb, w, 91);
+                float top = w < 2 ? (vf.vein ? vf.veinLo + .4f : 2 + 7 * Hash(kb, w, 92)) : -1 + 10 * Hash(kb, w, 93);
+                float len = 1.8f + 3.8f * Hash(kb, w, 94), width = .16f + .28f * Hash(kb, w, 95);
+                float wander = (Mathf.PerlinNoise(yl * .6f, kb * 3 + w) - .5f) * .3f;
+                float across = Mathf.Abs(s - ws - wander) / width;
+                float down = top - yl;
+                if (down < 0 || down > len || across > 1) continue;
+                float m = (1 - across * across) * SS(0, .25f, down) * (1 - SS(len * .55f, len, down));
+                wet = Mathf.Max(wet, m * (w < 2 ? 1 : .7f));
+            }
+            c = Color.Lerp(c, new Color(c.r * .38f + .01f, c.g * .52f + .03f, c.b * .58f + .035f), wet * .9f);
+            gloss = Mathf.Lerp(gloss, .95f, wet);
+            c.a = gloss;
+            emit.a = 1;
+        }
 
         static readonly Color SWet = new(.2f, .36f, .4f), SGrey = new(.33f, .35f, .47f), SViolet = new(.42f, .32f, .58f), SIndigo = new(.19f, .16f, .34f);
         // v covers 24 m of warped height: teal where wet at the foot, blue-grey, violet, deep indigo in the vault.
@@ -367,9 +597,9 @@ namespace Shirel.EchoRealms.Grotto
             GlowLilac = new(.2f, .14f, .38f), GlowCool = new(.07f, .2f, .38f), GlowAmber = new(.36f, .22f, .08f);
         static readonly (float x, float y, float r, float w, Color c)[] GlowSpots =
         {
-            (-15f, 7f, 5.5f, .85f, GlowHero), (-19.6f, 3.6f, 2.8f, .45f, GlowHero),
-            (14.5f, -14.5f, 3f, .5f, GlowCyan), (17.6f, 4f, 2.8f, .45f, GlowTeal), (-14.8f, -19f, 2.8f, .45f, GlowLilac),
-            (-11.5f, -7.5f, 2.4f, .4f, GlowCyan), (10f, 14.5f, 2.4f, .4f, GlowTeal), (-13.5f, 25.5f, 2.4f, .35f, GlowCool),
+            (-15f, 7f, 5.5f, .85f, GlowHero), (-21f, 5.2f, 2.8f, .45f, GlowHero),
+            (15.2f, -17.2f, 3f, .5f, GlowCyan), (17.6f, 4f, 2.8f, .45f, GlowTeal), (-14.8f, -19f, 2.8f, .45f, GlowLilac),
+            (-12.6f, -10.8f, 2.4f, .4f, GlowCyan), (10f, 14.5f, 2.4f, .4f, GlowTeal), (-13.5f, 25.5f, 2.4f, .35f, GlowCool),
             (17.8f, -24.5f, 2.4f, .4f, GlowCool), (21f, -9f, 2.2f, .4f, GlowAmber),
         };
         static float PoolSD(float x, float z)
@@ -555,12 +785,20 @@ namespace Shirel.EchoRealms.Grotto
             n = Mathf.Clamp01((n - .3f) / .55f) * .65f;
             // B7a2 ledges: inside each warped layer the wall leans out towards the layer top, then steps back at the next
             // layer's base, so every band ends in an up-facing lip that catches the crystal light (sawtooth profile).
-            float f = LayerF(Yl(x, y, z), out int layer);
+            float s = ArcOf(x, z);
+            float f = LayerF(Yl(x, y, z), s, out int layer);
             float depth = (.22f + .42f * Hash(layer, 3, 41)) * (.6f + .4f * Mathf.PerlinNoise(x * .05f + layer, z * .05f));
             // B7b: each ledge runs out and returns along the wall (runs ~8-15 m), so the bands stop reading as rings.
             depth *= Mathf.Lerp(.12f, 1f, SS(.32f, .6f, Mathf.PerlinNoise(x * .085f + layer * 1.7f, z * .085f + 3 + layer * .9f)));
             float recess = depth * Mathf.Pow(1 - f, 1.4f);
-            float d = Mathf.Clamp(n + recess, 0, 1.25f) * DoorKeep(x, z) * BayKeep(x, z);
+            // B7c: fault blocks. Each block stands a little proud or back (its own face plane), a slumped chunk stands
+            // further out (its base reads as a dark undercut, its top as a lit shelf), and every fracture is a notch.
+            float cd = CrackDist(s, y, out int k); var fb = Faults[k];
+            float wf = WallFade(y);
+            float face = wf * ((Hash(k, 1, 51) - .5f) * .28f + (InSlump(fb, y) ? fb.proud : 0));
+            float d = Mathf.Clamp(n + recess + face, 0, 1.25f);
+            d *= 1 - .7f * wf * (1 - SS(.18f, .42f, cd));
+            d *= DoorKeep(x, z) * BayKeep(x, z);
             return d * qv * qv;
         }
         public static float VaultY(float x, float z) { float q = Q(x, z); return q >= 1 ? WallTop : WallTop + VaultRise * Mathf.Sqrt(1 - q * q); }
@@ -589,8 +827,16 @@ namespace Shirel.EchoRealms.Grotto
                 float d = len > .01f ? Inward(p.x, ys[i], p.y, qs[i]) : 0;
                 if (len > .01f) p *= 1 - Mathf.Min(d, len * .5f) / len;
                 pos[i, j] = new Vector3(p.x, ys[i], p.y);
-                uv[i, j] = new Vector2(arc[j] / 8f, (Yl(p.x, ys[i], p.y) - StrataV0) / StrataSpan);
+                // B7c: perimeter-mapped (u = arc / Perim over the whole wall, no repeat) so painted cracks match the model.
+                float su = j == M ? Perim : ArcOf(plan[j].x, plan[j].y);
+                uv[i, j] = new Vector2(su / Perim * WallU, (Yl(p.x, ys[i], p.y) - StrataV0) / StrataSpan);
             }
+            // B7c: quads that straddle a fault fracture or a slump edge would smear many layers of texture into one quad:
+            // map crack quads onto the painted crack column (u at the fracture) and give slump-edge quads one v.
+            // Fault index per grid vertex (fractures lean and wander with height); column M = the seam back to block 0.
+            var vf = new int[R, M + 1];
+            for (int i = 0; i < R; i++)
+                for (int j = 0; j <= M; j++) vf[i, j] = j == M ? Faults.Length : FaultAt(ArcOf(plan[j].x, plan[j].y), ys[i]);
             for (int j = 0; j < R; j++) pos[j, M] = pos[j, 0];
             // Faces: wound to face the cave (towards a point inside), hole at each door, area-weighted normals on the full grid.
             var keep = new bool[R - 1, M]; var flip = new bool[R - 1, M];
@@ -623,7 +869,17 @@ namespace Shirel.EchoRealms.Grotto
                     var fn = Vector3.Cross(pos[i + 1, j] - pos[i, j], pos[i, j + 1] - pos[i, j]) + Vector3.Cross(pos[i, j + 1] - pos[i + 1, j + 1], pos[i + 1, j] - pos[i + 1, j + 1]);
                     if (flip[i, j]) fn = -fn;
                     fn = fn.sqrMagnitude > 0 ? fn.normalized : Vector3.up;
-                    foreach (var (ii, jj) in new[] { (i, j), (i, j + 1), (i + 1, j), (i + 1, j + 1) }) { v.Add(pos[ii, jj]); u.Add(uv[ii, jj]); nn.Add(fn); }
+                    bool crackLo = vf[i, j] != vf[i, j + 1], crackHi = vf[i + 1, j] != vf[i + 1, j + 1];
+                    bool crackQuad = crackLo || crackHi;
+                    int strip = (crackLo ? vf[i, j + 1] : vf[i + 1, j + 1]) % Faults.Length;
+                    bool smear = Mathf.Abs(uv[i + 1, j].y - uv[i, j].y) > .03f || Mathf.Abs(uv[i + 1, j + 1].y - uv[i, j + 1].y) > .03f;
+                    foreach (var (ii, jj) in new[] { (i, j), (i, j + 1), (i + 1, j), (i + 1, j + 1) })
+                    {
+                        var q = uv[ii, jj];
+                        if (crackQuad) q = new Vector2(StripU(strip, jj == j ? 0 : 1), uv[ii, j].y);
+                        if (smear) q.y = uv[i, jj].y;
+                        v.Add(pos[ii, jj]); u.Add(q); nn.Add(fn);
+                    }
                     // Cross(p10 - p00, p01 - p00): a -> c -> b; flipped when it faces away from the cave.
                     if (!flip[i, j]) { tri.AddRange(new[] { a, c, b, b, c, d }); }
                     else { tri.AddRange(new[] { a, b, c, b, d, c }); }
@@ -704,7 +960,10 @@ namespace Shirel.EchoRealms.Grotto
                 // B7a2: a rough rock arch (inner clear ~5.3 m wide, ~5.3 m high) replaces the two door boulders, so the first
                 // frame through either door has a dark foreground frame, the lit cave in the middle and the vault behind.
                 float za = sz * 26.6f;   // v06: 3 m into the room so it frames the first view instead of hanging overhead
-                pieces.Add(Prefab($"Rock arch {tag}", "Rock_Arch", new Vector3(0, H(0, za) - .05f, za), new Vector3(0, sz > 0 ? 180 : 0, 0), Vector3.one, rock));
+                // B7c: the south arch moves 0.6 m west and 0.5 m towards the door, so its west pillar clears the hero from the
+                // 1.75 m doorway eye with a wide margin (v13: ~4 deg) and the arch still frames it.
+                float xa = sz < 0 ? -.6f : 0; if (sz < 0) za -= .5f;
+                pieces.Add(Prefab($"Rock arch {tag}", "Rock_Arch", new Vector3(xa, H(xa, za) - .05f, za), new Vector3(0, sz > 0 ? 180 : 0, 0), Vector3.one, rock));
             }
 
             // Vault ribs (Blender, fitted to this hull at RibZ).
@@ -732,7 +991,7 @@ namespace Shirel.EchoRealms.Grotto
             var floor = new (string model, float x, float z, float s, char k)[]
             {
                 // east shelf group
-                ("Crystal_Spire", 15f, -15f, 1.15f, 'n'), ("Crystal_Cluster_M", 17.2f, -12.6f, 1f, 'n'), ("Crystal_Small", 13f, -17.6f, 1f, 'n'),
+                ("Crystal_Spire", 15.6f, -17.8f, 1.15f, 'n')   /* B7c: was (15,-15), right behind resonator A from its approach */, ("Crystal_Cluster_M", 17.2f, -12.6f, 1f, 'n'), ("Crystal_Small", 13f, -17.6f, 1f, 'n'),
                 // south-east, by the door: cool
                 ("Crystal_Fan", 18f, -25f, 1.1f, 'c'), ("Crystal_Small", 14.5f, -27f, 1f, 'c'), ("Crystal_Fan", 7f, -26.5f, .9f, 'c'), ("Crystal_Cluster_M", 20.6f, -21.2f, 1f, 'c'),
                 // south-west
@@ -740,11 +999,11 @@ namespace Shirel.EchoRealms.Grotto
                 // v06: two cool mid-ground clusters just inside the arch, so the first frame has glow near the door too
                 ("Crystal_Cluster_M", -9f, -19.5f, 1f, 'c'), ("Crystal_Cluster_M", 7.5f, -19f, .9f, 'c'),
                 // west shore of the pool
-                ("Crystal_Fan", -12f, -8.5f, 1.1f, 'n'), ("Crystal_Small", -9f, -7.5f, .9f, 'n'), ("Crystal_Small", -11f, -2f, 1f, 'n'),
+                ("Crystal_Fan", -12.6f, -11.4f, 1.1f, 'n')   /* B7c: was (-12,-8.5), in the door-to-hero cone */, ("Crystal_Small", -9f, -7.5f, .9f, 'n'), ("Crystal_Small", -11f, -2f, 1f, 'n'),
                 // west wall
                 ("Crystal_Fan", -20.5f, -5f, 1.2f, 'n'), ("Crystal_Cluster_L", -21.6f, -1.2f, .85f, 'n'),
                 // hero group (the hero itself is placed below)
-                ("Crystal_Cluster_L", -19.6f, 3.6f, 1f, 'h'), ("Crystal_Cluster_M", -11.8f, 11.6f, .9f, 'h'), ("Crystal_Small", -11.4f, 3.8f, 1.1f, 'h'),
+                ("Crystal_Cluster_L", -21f, 5.2f, .85f, 'h')   /* B7c: was (-19.6,3.6) x1, it hid the hero's foot from the door */, ("Crystal_Cluster_M", -11.8f, 11.6f, .9f, 'h'), ("Crystal_Small", -11.4f, 3.8f, 1.1f, 'h'),
                 ("Crystal_Small", -17.8f, 11.8f, 1.1f, 'h'), ("Crystal_Cluster_M", -20.4f, 9.4f, .8f, 'h'),
                 // east spire group
                 ("Crystal_Spire", 17f, 3f, 1f, 'n'), ("Crystal_Cluster_L", 19.6f, 6.6f, .9f, 'n'), ("Crystal_Small", 9f, -4.5f, 1f, 'n'), ("Crystal_Small", 13f, 9f, 1f, 'n'),
@@ -777,7 +1036,7 @@ namespace Shirel.EchoRealms.Grotto
                 float g = Ground(x, z, 1.4f), top = VaultY(x, z) + .6f;
                 pieces.Add(Prefab($"Rock column {pieces.Count(p => p.name.StartsWith("Rock column")) + 1}", "Rock_Column", new Vector3(x, g, z), new Vector3(0, yaw, 0), new Vector3(1, (top - g) / 10.45f, 1), rock));
             }
-            foreach (var (model, x, z, s) in new[] { ("Stalagmite_A", -16.5f, -26f, 1.1f), ("Stalagmite_B", -6.8f, -15.4f, 1f), ("Stalagmite_A", -22.4f, 5.4f, .9f), ("Stalagmite_B", 19.4f, 16.2f, 1.1f), ("Stalagmite_B", 18.6f, -17.4f, .9f) })
+            foreach (var (model, x, z, s) in new[] { ("Stalagmite_A", -16.5f, -26f, 1.1f), ("Stalagmite_B", -11.4f, -14.4f, 1f), ("Stalagmite_A", -22.4f, 5.4f, .9f), ("Stalagmite_B", 19.4f, 16.2f, 1.1f), ("Stalagmite_B", 18.6f, -17.4f, .9f) })
                 pieces.Add(Prefab($"Stalagmite {pieces.Count(p => p.name.StartsWith("Stalagmite")) + 1}", model, new Vector3(x, Ground(x, z, 1.1f * s), z), new Vector3(0, Yaw(), 0), Vector3.one * s, rock));
 
             // Stalactites hang from the vault, tips >= 8 m up (out of reach and out of the orbit camera's band): no collision.
@@ -849,10 +1108,10 @@ namespace Shirel.EchoRealms.Grotto
             // Crystal lights (no shadows and range clamped in PostBuild).
             Vector3 L(float x, float z, float up) => new(x, H(x, z) + up, z);
             // Heights keep each light's full sphere inside the footprint incl. y >= -3 under the strict PostBuild clamp.
-            pieces.Add(Point("Crystal glow spire E1", L(14f, -14.5f, 5.5f), cyan, 9f, 9));
+            pieces.Add(Point("Crystal glow spire E1", L(15f, -16.8f, 5.5f), cyan, 9f, 9));
             pieces.Add(Point("Crystal glow spire E2", L(16.2f, 3f, 5.5f), teal, 9f, 9));
             pieces.Add(Point("Crystal glow spire SW", L(-14.4f, -19.5f, 5f), lilac, 8f, 8.5f));
-            pieces.Add(Point("Crystal glow fan W", L(-11.5f, -8f, 4f), cyan, 6f, 7.5f));
+            pieces.Add(Point("Crystal glow fan W", L(-12.2f, -11f, 4f), cyan, 6f, 7.5f));
             pieces.Add(Point("Crystal glow fan NE", L(9f, 13.5f, 4f), teal, 6f, 7.5f));
             pieces.Add(Point("Crystal glow fan NW", L(-13.5f, 25.5f, 4f), cyan, 6f, 6.8f));
             pieces.Add(Point("Crystal glow fan SE", L(17.5f, -24.5f, 4f), cyan, 6f, 7f));

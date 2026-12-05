@@ -64,8 +64,9 @@ namespace Shirel.EchoRealms.Grotto
             Prism(forkB, new Vector3(-.2f, 0, 0), Quaternion.Euler(0, 0, 20), 6, .085f, .36f, .19f);
             Prism(forkB, new Vector3(.2f, 0, 0), Quaternion.Euler(0, 0, -20), 6, .085f, .36f, .19f);
             var fork = SaveResMesh("Res_Fork", forkB);
-            var pedestal = SaveResMesh("Res_Pedestal", Frustum(new MeshB(), 8, .46f, .34f, 0, .95f));
-            var collar = SaveResMesh("Res_Collar", Frustum(new MeshB(), 8, .38f, .37f, .86f, .99f));
+            // B7c: taller, broader plinth (1.42 m) and a x1.9 tone holder, so the tone shape reads from the follow camera at ~6 m.
+            var pedestal = SaveResMesh("Res_Pedestal", Frustum(new MeshB(), 8, .58f, .42f, 0, 1.42f));
+            var collar = SaveResMesh("Res_Collar", Frustum(new MeshB(), 8, .47f, .46f, 1.3f, 1.46f));
             var commitMesh = SaveResMesh("Res_CommitStone", Frustum(new MeshB(), 8, .85f, .68f, 0, .5f));
             var commitRing = SaveResMesh("Res_CommitRing", Frustum(new MeshB(), 8, .5f, .46f, .47f, .54f));
             var dot = SaveResMesh("Res_Dot", Slab(new MeshB(), Poly(8, .05f), .05f));
@@ -122,9 +123,9 @@ namespace Shirel.EchoRealms.Grotto
                 var col = Part("Collar", t, collar, collarMat, new Vector3(0, -.12f, 0), Quaternion.identity);
                 // identification marks: 1/2/3 glowing studs on the face towards the approach (same marks as the stele rows)
                 for (int k = 0; k <= i; k++)
-                    Part($"Mark {k + 1}", t, dot, markMat, new Vector3((k - i * .5f) * .14f, .45f, .365f), Quaternion.identity);
+                    Part($"Mark {k + 1}", t, dot, markMat, new Vector3((k - i * .5f) * .22f, .7f, .505f), Quaternion.identity).transform.localScale = Vector3.one * 1.7f;
                 var holder = new GameObject("Tone holder").transform;
-                holder.SetParent(t, false); holder.localPosition = new Vector3(0, .9f, 0);
+                holder.SetParent(t, false); holder.localPosition = new Vector3(0, 1.4f, 0); holder.localScale = Vector3.one * 1.9f;
                 var shapes = new Transform[3];
                 for (int k = 0; k < 3; k++)
                 {
@@ -132,7 +133,7 @@ namespace Shirel.EchoRealms.Grotto
                     s.SetActive(k == 0);
                     shapes[k] = s.transform;
                 }
-                var light = AddLight(t, new Vector3(0, 1.6f, .3f), GrottoResonance.ToneColors[0], 2.2f, 3.2f);
+                var light = AddLight(t, new Vector3(0, 2.9f, .55f), GrottoResonance.ToneColors[0], 2.6f, 4f);
                 var c = t.gameObject.AddComponent<GrottoResonanceControl>();
                 var so = new SerializedObject(c);
                 so.FindProperty("host").objectReferenceValue = host;

@@ -123,6 +123,12 @@ namespace Shirel.EchoRealms.Grotto
             ("res_C", new Vector3(5.2f, 1.9f, 19.6f), new Vector3(8.06f, .9f, 22.76f)),
             ("commit", new Vector3(3.6f, 1.9f, -1.4f), new Vector3(6.2f, .4f, 1f)),
             ("stele", new Vector3(3.9f, 1.6f, 7.6f), new Vector3(.8f, 1.1f, 8.5f)),
+            // B7c: each resonator from ~6 m along its approach at the follow-camera height, and a hero view (rest state;
+            // the same poses are shot again as solved_* after the puzzle is solved in the shots run).
+            ("res_A_6m", new Vector3(8.08f, 4.0f, -10.87f), new Vector3(13.5f, 3.2f, -13.45f)),
+            ("res_B_6m", new Vector3(-10.58f, 3.3f, 12.6f), new Vector3(-8f, 2.2f, 18f)),
+            ("res_C_6m", new Vector3(3.82f, 3.3f, 18.52f), new Vector3(8.06f, 2.2f, 22.76f)),
+            ("hero", new Vector3(-3f, 2.4f, -7f), new Vector3(-15f, 6.5f, 7f)),
         };
 
         // B7a2 sun-leak fixture: a Lobby-like sun (mask Default, soft shadows) added at runtime in the play-test scene only.
@@ -220,7 +226,8 @@ namespace Shirel.EchoRealms.Grotto
             const int Fps = 30;
             int startFrame = Time.frameCount, index = 0, walkFrame = -1, settle = 0;
             float stepStart = 0, stuckSince = 0, yaw = 0, toneStart = -1;
-            int toneRound = 0, toneShot = -1;
+            int toneRound = 0, toneShot = -1, solveShot = -1;
+            float solveAt = -1;
             Vector3 lastPos = default;
             var route = mode.StartsWith("walk") ? Route(mode) : null;
             Color32[] lastPixels = null;
@@ -289,7 +296,29 @@ namespace Shirel.EchoRealms.Grotto
                             // B7b: two tone rounds after the fixed views. Press A/B/C once (offline path), wait 2.5 s for the
                             // grow and glow fades, then shoot the three resonator views as shot_res_X_t1 / _t2 (0.5 s each).
                             var res = Object.FindAnyObjectByType<GrottoResonance>();
-                            if (!res || toneRound >= 2) { Finish("PASS shots " + Views.Length + " + tone rounds " + toneRound); return; }
+                            if (!res) { Finish("PASS shots " + Views.Length + " (no resonance)"); return; }
+                            if (toneRound >= 2)
+                            {
+                                // B7c: solve (tones are 2/2/2 after two rounds; target 1/2/0: A twice, C once), commit, wait
+                                // for the 3 s brighten, then shoot the solved hero from the door, the pool and the hero pose.
+                                if (solveAt < 0)
+                                {
+                                    res.Press(0); res.Press(0); res.Press(2); res.Press(GrottoResonance.CommitControl);
+                                    solveAt = t; log.AppendLine($"{t:0.00}s solve: solved={res.IsSolved} tones {res.Tone(0)}{res.Tone(1)}{res.Tone(2)}");
+                                }
+                                string[] sv = { "hero_door", "pool", "hero" };
+                                float se = t - solveAt - 4f;
+                                int si = se < 0 ? -1 : (int)(se / .5f);
+                                if (si >= sv.Length) { Finish("PASS shots " + Views.Length + " + tone rounds " + toneRound + " + solved " + sv.Length + " solved=" + res.IsSolved); return; }
+                                if (si >= 0)
+                                {
+                                    var sview = Views.First(x => x.name == sv[si]);
+                                    cam.transform.SetPositionAndRotation(sview.eye, Quaternion.LookRotation(sview.target - sview.eye));
+                                    cam.fieldOfView = 66;
+                                    if (se - si * .5f > .3f && solveShot < si) { solveShot = si; Capture("shot_solved_" + sv[si]); }
+                                }
+                                return;
+                            }
                             if (toneStart < 0) { for (int i = 0; i < 3; i++) res.Press(i); toneStart = t; toneShot = -1; }
                             float e = t - toneStart - 2.5f;
                             int shot = e < 0 ? 0 : (int)(e / .5f);
