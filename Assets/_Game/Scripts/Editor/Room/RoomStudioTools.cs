@@ -144,6 +144,7 @@ internal static class RoomStudioTools
     {
         if (!Regex.IsMatch(version ?? "", "^v[0-9]{2,4}$"))
             throw new ArgumentException("Invalid Studio job or candidate identifier.");
+        if (id == "painted_sky") return $"{Drafts}/PaintedSky/{version}"; // B8d: named Echo job (room 6)
         if (id == "echo_studio_fixture") return $"{Drafts}/EchoStudioFixture/{version}";
         if (id == "b4_traditional_replay") return $"{Drafts}/EchoStudioFixture/Traditional/{version}";
         if (id == "forgotten_grove") return $"{Drafts}/ForgottenGrove/{version}"; // B5a: named Echo job (ER-23)

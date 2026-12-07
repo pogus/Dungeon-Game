@@ -1,0 +1,45 @@
+{
+  "note": "B8d Beyond the Painted Sky layout (room coords: x east, z north, y up; doors at z +-45). Read by painted_sky_art.py and PaintedSkyBuilder. Outline r(theta) = 1 + wob*(.5 sin(3t+p) + .3 sin(5t+2p) + .2 sin(2t+3p)), t = atan2(z/rz, x/rx).",
+  "halfSize": 45.0,
+  "cloudY": -9.0,
+  "islands": [
+    { "id": "S", "x": 0.0,   "z": -37.5, "rx": 8.5, "rz": 7.5, "wob": 0.035, "phase": 0.7 },
+    { "id": "H", "x": 0.0,   "z": -1.5,  "rx": 13.5, "rz": 12.0, "wob": 0.035, "phase": 2.1 },
+    { "id": "A", "x": -31.0, "z": -6.0,  "rx": 7.5, "rz": 7.0, "wob": 0.04, "phase": 3.3 },
+    { "id": "B", "x": 31.0,  "z": 1.0,   "rx": 7.5, "rz": 7.0, "wob": 0.04, "phase": 4.6 },
+    { "id": "M", "x": 0.0,   "z": 19.5,  "rx": 6.0, "rz": 5.0, "wob": 0.03, "phase": 5.2 },
+    { "id": "C", "x": -25.0, "z": 22.0,  "rx": 6.5, "rz": 6.0, "wob": 0.04, "phase": 1.4 },
+    { "id": "N", "x": 0.0,   "z": 37.5,  "rx": 8.5, "rz": 7.5, "wob": 0.035, "phase": 2.8 },
+    { "id": "K", "x": 26.0,  "z": 24.0,  "rx": 6.0, "rz": 5.5, "wob": 0.04, "phase": 0.2 }
+  ],
+  "bridges": [
+    { "id": "SH", "ax": 0.0,   "az": -31.2, "bx": 0.0,   "bz": -12.3, "w": 3.6, "kind": "arch" },
+    { "id": "HA", "ax": -12.0, "az": -4.0,  "bx": -25.0, "bz": -4.0,  "w": 3.0, "kind": "arch" },
+    { "id": "HB", "ax": 12.0,  "az": 1.0,   "bx": 24.7,  "bz": 1.0,   "w": 3.4, "kind": "slabs" },
+    { "id": "HM", "ax": 0.0,   "az": 9.3,   "bx": 0.0,   "bz": 15.7,  "w": 3.2, "kind": "arch" },
+    { "id": "MN", "ax": 0.0,   "az": 23.3,  "bx": 0.0,   "bz": 31.2,  "w": 3.2, "kind": "arch" },
+    { "id": "MC", "ax": -4.8,  "az": 20.0,  "bx": -20.1, "bz": 20.0,  "w": 3.0, "kind": "arch" },
+    { "id": "MK", "ax": 4.5,   "az": 21.0,  "bx": 22.2,  "bz": 21.0,  "w": 3.0, "kind": "hidden" }
+  ],
+  "anchors": [
+    { "id": "A", "x": -32.2, "z": -6.6, "face": 90.0,  "sigil": "ring",     "stops": ["tri", "dia", "ring"], "target": 2 },
+    { "id": "B", "x": 32.4,  "z": 1.6,  "face": -90.0, "sigil": "tri",      "stops": ["ring", "tri", "dia"], "target": 1 },
+    { "id": "C", "x": -26.4, "z": 22.6, "face": 90.0,  "sigil": "dia",      "stops": ["dia", "ring", "tri"], "target": 0 }
+  ],
+  "marks": [
+    { "id": "tri",  "x": -27.0, "y": 21.0, "z": 43.4, "size": 6.5 },
+    { "id": "dia",  "x": 0.0,   "y": 29.0, "z": 43.8, "size": 6.0 },
+    { "id": "ring", "x": 27.0,  "y": 21.0, "z": 43.4, "size": 6.5 }
+  ],
+  "centreNode": { "x": 0.0, "y": 11.0, "z": -1.5 },
+  "outline": { "z": 43.0, "halfWidth": 13.0, "y0": 6.5, "y1": 27.5 },
+  "cache": { "x": 26.4, "z": 24.6, "face": 90.0 },
+  "far": [
+    { "id": "F1", "x": -37.0, "y": 9.0,  "z": 33.0,  "r": 4.5, "seed": 11 },
+    { "id": "F2", "x": 36.0,  "y": 12.5, "z": 32.0,  "r": 5.0, "seed": 12 },
+    { "id": "F3", "x": -39.0, "y": 6.5,  "z": -27.0, "r": 4.0, "seed": 13 },
+    { "id": "F4", "x": 39.0,  "y": 9.5,  "z": -22.0, "r": 4.5, "seed": 14 },
+    { "id": "F5", "x": -15.0, "y": 14.0, "z": 37.0,  "r": 1.8, "seed": 15 },
+    { "id": "F6", "x": 18.0,  "y": 16.0, "z": -33.0, "r": 1.6, "seed": 16 }
+  ]
+}
