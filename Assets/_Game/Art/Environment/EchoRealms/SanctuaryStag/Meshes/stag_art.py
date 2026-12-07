@@ -555,6 +555,228 @@ def fallen_stone(sc, name, seed):
     bpy.data.objects.remove(o, do_unlink=True)
     return finish(sc, name, bm, rows)
 
+# ---------------------------------------------------------------- B8b2 additions
+def bold_symbol_polys(kind, s):
+    """Bold versions of the drum symbols for the reflection badges (thicker strokes, strong silhouette), size s."""
+    if kind == "sun":
+        polys = [[(math.cos(k / 16 * 6.283) * .27 * s, math.sin(k / 16 * 6.283) * .27 * s) for k in range(16)]]
+        for i in range(8):
+            a = i / 8 * 6.283 + math.pi / 8; d = (math.cos(a), math.sin(a)); t = (-d[1], d[0])
+            polys.append([(d[0] * .25 * s + t[0] * .1 * s, d[1] * .25 * s + t[1] * .1 * s), (d[0] * .48 * s, d[1] * .48 * s),
+                          (d[0] * .25 * s - t[0] * .1 * s, d[1] * .25 * s - t[1] * .1 * s)])
+        return polys
+    if kind == "moon":   # fat crescent opening to +x
+        # outer r .46 minus a bite circle centre (.14, 0) r .40: circles meet at outer 56.5 deg / bite 73.4 deg
+        o = [(math.cos(math.radians(a)) * .46 * s, math.sin(math.radians(a)) * .46 * s) for a in [57 + k * 246 / 24 for k in range(25)]]
+        i_ = [((.14 + math.cos(math.radians(a)) * .40) * s, math.sin(math.radians(a)) * .40 * s) for a in [286 - k * 212 / 20 for k in range(21)]]
+        return [o + i_]
+    if kind == "star":
+        pts = []
+        for k in range(8):
+            a = k / 8 * 6.283 + math.pi / 2
+            r = .5 if k % 2 == 0 else .19
+            pts.append((math.cos(a) * r * s, math.sin(a) * r * s))
+        return [pts]
+    raise ValueError(kind)
+
+def glyph_badge(sc, name, kind):
+    """Reflection-only badge (B8b2): a dark round carved backing 1.6 m across with the bold symbol 1.45 m across standing
+    proud of it. Built in the Blender XZ plane facing -Y (Unity south, towards the lake), centre at the origin. Lit flat
+    (no sun): the reflection shader is unlit, so u only sets brightness."""
+    bm = bmesh.new(); rows = Rows(bm)
+    M = Matrix(((1, 0, 0), (0, 0, -1), (0, 1, 0)))   # local (x, y, z-out) -> Blender (x, -z.. ) : z-out -> -Y, y -> +Z
+    disc = [(math.cos(k / 24 * 6.283) * .8, math.sin(k / 24 * 6.283) * .8) for k in range(24)]
+    b = rows.snap(); f = fan_slab(bm, disc, .06)
+    for v in {v for ff in f for v in ff.verts}: v.co = M @ v.co
+    rows.mark(b, CARVING, -.2)
+    rim = []
+    for k in range(24):
+        a0, a1 = k / 24 * 6.283, (k + 1) / 24 * 6.283
+        rim.append([(math.cos(a0) * .8, math.sin(a0) * .8), (math.cos(a1) * .8, math.sin(a1) * .8), (math.cos(a1) * .9, math.sin(a1) * .9), (math.cos(a0) * .9, math.sin(a0) * .9)])
+    for q in rim:
+        b = rows.snap(); f = prism(bm, q, 0, .08)
+        for v in {v for ff in f for v in ff.verts}: v.co = M @ v.co
+        rows.mark(b, LICHEN, .15)
+    b = rows.snap()
+    for poly in bold_symbol_polys(kind, 1.45):
+        f = crescent_tris(bm, poly, .12) if kind == "moon" else fan_slab(bm, poly, .12)
+        for v in {v for ff in f for v in ff.verts}: v.co = M @ (v.co + Vector((0, 0, .06)))
+    rows.mark(b, SYMROW[kind], .5)
+    return finish(sc, name, bm, rows, sun=False)
+
+def jetty_stub(sc, name, seed):
+    """Reading spot (B8b2): three flat, broad stepping slabs running out from the south shore (Blender +Y = Unity north),
+    tops at z 0 (local), 0.65 m thick, gaps 0.12 m, a few pebbles at the foot. Origin = shore end, centre line x 0."""
+    rng = random.Random(seed)
+    bm = bmesh.new(); rows = Rows(bm)
+    y = 0.0
+    for i, (ln, wd) in enumerate(((1.7, 2.0), (1.6, 1.85), (1.9, 2.1))):
+        n = 9
+        poly = []
+        for k in range(n):
+            a = (k + .5) / n * 2 * math.pi
+            c, s = math.cos(a), math.sin(a)
+            rx = math.copysign(abs(c) ** .55, c) * wd * .5 * rng.uniform(.9, 1.05)
+            ry = math.copysign(abs(s) ** .55, s) * ln * .5 * rng.uniform(.9, 1.05)
+            poly.append((rx + rng.uniform(-.08, .08), ry + y + ln * .5))
+        top = -.02 * i
+        b = rows.snap(); prism(bm, poly, top - .65, top, taper=1.0)
+        rows.mark(b, lambda f: (LICHEN if noise.noise(f.calc_center_median() * 1.7 + Vector((seed, 0, 0))) > -.1 else STONE) if f.normal.z > .6 else (MOSS if f.calc_center_median().z < -.4 else STONE))
+        y += ln + .12
+    for k in range(7):   # pebbles along the slabs' sides
+        c = Vector((rng.choice((-1, 1)) * rng.uniform(1.0, 1.4), rng.uniform(.2, y - .4), -.45))
+        b = rows.snap(); rough_rock(bm, c, rng.uniform(.18, .3), rng.uniform(.16, .26), rng.uniform(.14, .2), seed + k * 2.3, 1, .2, .25)
+        rows.mark(b, lambda f: LICHEN if f.normal.z > .5 else STONE)
+    return finish(sc, name, bm, rows)
+
+def reed(bm, rows, base, h, w, lean, ang, row):
+    """Broad reed blade (>= 9 cm wide at the base), slightly bent."""
+    d = Vector((math.cos(ang), math.sin(ang), 0)); s = Vector((-d.y, d.x, 0)) * w * .5
+    m1 = base + d * lean * .2 + Vector((0, 0, h * .45)); m2 = base + d * lean * .55 + Vector((0, 0, h * .78)); t = base + d * lean + Vector((0, 0, h))
+    v = [bm.verts.new(base - s), bm.verts.new(base + s), bm.verts.new(m1 + s * .8), bm.verts.new(m1 - s * .8), bm.verts.new(m2 + s * .5), bm.verts.new(m2 - s * .5), bm.verts.new(t)]
+    b = rows.snap()
+    bm.faces.new((v[0], v[1], v[2], v[3])); bm.faces.new((v[3], v[2], v[4], v[5])); bm.faces.new((v[5], v[4], v[6]))
+    w2 = [bm.verts.new(x.co.copy()) for x in v]
+    bm.faces.new((w2[3], w2[2], w2[1], w2[0])); bm.faces.new((w2[5], w2[4], w2[2], w2[3])); bm.faces.new((w2[6], w2[4], w2[5]))
+    rows.mark(b, row, .2)
+
+def shore_set(sc, name, seed, stones, reeds, pebbles, spread):
+    """Irregular lake-edge cluster (B8b2): flat half-sunk shore stones, a reed bed of broad blades (9-14 cm), pebbles.
+    Origin at the waterline; local +Y (Unity north) points INTO the lake for reeds placed on the water side."""
+    rng = random.Random(seed)
+    bm = bmesh.new(); rows = Rows(bm)
+    for i in range(stones):
+        c = Vector((rng.uniform(-spread, spread), rng.uniform(-.6, .5), -.12))
+        sx = rng.uniform(.5, 1.0); sy = sx * rng.uniform(.6, .9)
+        b = rows.snap(); rough_rock(bm, c, sx, sy, rng.uniform(.22, .38), seed + i * 1.9, 2, .45, .2)
+        rows.mark(b, lambda f: (LICHEN if f.normal.z > .55 else (MOSS if f.calc_center_median().z < 0 else STONE)))
+    for i in range(pebbles):
+        c = Vector((rng.uniform(-spread * 1.2, spread * 1.2), rng.uniform(-.9, .4), -.06))
+        b = rows.snap(); rough_rock(bm, c, rng.uniform(.12, .22), rng.uniform(.1, .18), rng.uniform(.08, .13), seed + 50 + i, 1, .3, .25)
+        rows.mark(b, lambda f: LICHEN if f.normal.z > .5 else STONE)
+    for r in range(reeds):
+        c = Vector((rng.uniform(-spread, spread), rng.uniform(.1, .9), -.3))
+        # v09: a fan of 5-7 BROAD sedge leaves (22-30 cm): thin blades turned into black outline scribbles at range
+        for k in range(rng.randint(5, 7)):
+            a = k / 6 * 6.283 + rng.uniform(-.3, .3)
+            reed(bm, rows, c + Vector((math.cos(a), math.sin(a), 0)) * rng.uniform(.05, .15), rng.uniform(.55, .95), rng.uniform(.22, .3),
+                 rng.uniform(.25, .45), a, GRASSDRY if rng.random() < .4 else GRASS)
+    return finish(sc, name, bm, rows)
+
+def cushion_patch(sc, name, seed, r, heads, mix, base_row):
+    """Wide low meadow cushion (B8b2): a lumpy mound 0.25-0.4 m high, about 2r across, with chunky flower heads sitting
+    on it. Reads as a broad colour patch at range (no thin blades for the outline to turn into dots)."""
+    rng = random.Random(seed)
+    bm = bmesh.new(); rows = Rows(bm)
+    lumps = []
+    for i in range(rng.randint(3, 5)):
+        c = Vector((rng.uniform(-r, r) * .6, rng.uniform(-r, r) * .6, -.05)) if i else Vector((0, 0, -.05))
+        sx = r * rng.uniform(.45, .7); sz = rng.uniform(.26, .4)
+        lumps.append((c, sx, sz))
+        b = rows.snap(); rough_rock(bm, c, sx, sx * rng.uniform(.75, 1.0), sz, seed + i * 3.3, 2, .35, .18)
+        rows.mark(b, lambda f: base_row if f.normal.z > .3 else MOSS)
+    for k in range(max(4, heads // 2)):
+        c, sx, sz = rng.choice(lumps)
+        a = rng.uniform(0, 6.28); d = rng.uniform(0, .75) * sx
+        p = c + Vector((math.cos(a) * d, math.sin(a) * d, 0))
+        top = p.z + sz * (1 - .7 * (d / sx) ** 2) * .62 + .02
+        row = rng.choice(mix)
+        poly = [(math.cos(j / 10 * 6.283) * (.21 if j % 2 == 0 else .12), math.sin(j / 10 * 6.283) * (.21 if j % 2 == 0 else .12)) for j in range(10)]   # v10: bigger heads (small ones read as outline specks)
+        b = rows.snap(); f = fan_slab(bm, poly, .05)
+        for v in {v for ff in f for v in ff.verts}: v.co = v.co + Vector((p.x, p.y, top))
+        rows.mark(b, row, .3)
+    return finish(sc, name, bm, rows)
+
+def door_stone_b(sc, name, seed):
+    """North door monolith variant: same menhir body, different geometric carvings: a square spiral of chunky bars
+    high on one side and a column of three lozenges low on the other (no animal, no face pattern)."""
+    rng = random.Random(seed)
+    height, w, d = 4.6, 1.7, .95
+    bm = bmesh.new(); rows = Rows(bm)
+    b = rows.snap(); slab_body(bm, rows, rng, seed, height, w, d); rows.mark(b, stone_row_fn(seed, height))
+    polys = []
+    cx, cz = w * .17, height * .58
+    bar = .13
+    # square spiral: 5 straight bars of decreasing length
+    segs = [(-.42, .42, .42, .42), (.42, .42, .42, -.42), (.42, -.42, -.26, -.42), (-.26, -.42, -.26, .2), (-.26, .2, .2, .2), (.2, .2, .2, -.16)]
+    for x0, z0, x1, z1 in segs:
+        if abs(z1 - z0) < 1e-3:
+            lo, hi = min(x0, x1) - bar / 2, max(x0, x1) + bar / 2
+            polys.append([(cx + lo, cz + z0 - bar / 2), (cx + hi, cz + z0 - bar / 2), (cx + hi, cz + z0 + bar / 2), (cx + lo, cz + z0 + bar / 2)])
+        else:
+            lo, hi = min(z0, z1) - bar / 2, max(z0, z1) + bar / 2
+            polys.append([(cx + x0 - bar / 2, cz + lo), (cx + x0 + bar / 2, cz + lo), (cx + x0 + bar / 2, cz + hi), (cx + x0 - bar / 2, cz + hi)])
+    for k in range(3):
+        zc = height * .17 + k * .46; xc = -w * .2
+        polys.append([(xc, zc - .2), (xc + .17, zc), (xc, zc + .2), (xc - .17, zc)])
+    carve_on(bm, rows, polys, .08, CARVING)
+    return finish(sc, name, bm, rows)
+
+def gate_wall(sc, name, seed, facing):
+    """Masonry relief for the inside face of a gate wall (B8b2). The wall face is the plane Blender y = 0, the relief
+    stands out towards `facing` (+1 = Blender +Y = Unity north, for the SOUTH gate seen from inside). Covers x -5.95..5.95,
+    z -0.6..6.0, leaving the doorway x +-1.50, z < 4.0 clear. Coursed blocks with bevelled faces proud 4-13 cm, deep
+    joints, big jamb stones and a lintel framing the opening, a plinth course and coping."""
+    rng = random.Random(seed)
+    bm = bmesh.new(); rows = Rows(bm)
+    F = facing
+    def block(x0, x1, z0, z1, proud, row=None, bev=.05):
+        g = .025   # half joint
+        x0 += g; x1 -= g; z0 += g; z1 -= g
+        if x1 - x0 < .1 or z1 - z0 < .1: return
+        p = proud * rng.uniform(.8, 1.15)
+        back = [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+        bv = min(bev, (x1 - x0) / 3, (z1 - z0) / 3)
+        front = [(x0 + bv, z0 + bv), (x1 - bv, z0 + bv), (x1 - bv, z1 - bv), (x0 + bv, z1 - bv)]
+        j = lambda: rng.uniform(-.012, .012)
+        vb = [bm.verts.new(Vector((x, -.02 * F, z))) for x, z in back]
+        vf = [bm.verts.new(Vector((x + j(), F * (p + j()), z + j()))) for x, z in front]
+        b = rows.snap()
+        for i in range(4):
+            k = (i + 1) % 4
+            bm.faces.new((vb[i], vb[k], vf[k], vf[i]) if F > 0 else (vf[i], vf[k], vb[k], vb[i]))
+        bm.faces.new(vf if F > 0 else list(reversed(vf)))
+        n = noise.noise(Vector(((x0 + x1) * .7 + seed, (z0 + z1) * .7, 3)))
+        rows.mark(b, row if row is not None else (LICHEN if n > .32 else (MOSS if z0 < .2 and n > -.2 else STONE)))
+    DOOR, TOPD = 1.50, 4.0
+    z = -.6
+    courses = [.95, .78, .66, .86, .7, .9, .74]
+    ci = 0
+    while z < 5.45:
+        h = courses[ci % len(courses)]; z1 = min(5.45, z + h)
+        x = -5.95 + (rng.uniform(.4, .9) if ci % 2 else 0)
+        if x > -5.95: block(-5.95, x, z, z1, .07)
+        while x < 5.95:
+            ln = rng.uniform(1.1, 2.1)
+            x1 = min(5.95, x + ln)
+            if 5.95 - x1 < .35: x1 = 5.95
+            # split around the doorway
+            if z < TOPD + .25 and x1 > -DOOR - .62 and x < DOOR + .62:
+                if x < -DOOR - .62: block(x, -DOOR - .62, z, z1, rng.uniform(.04, .12), None if ci else STONE)
+                if x1 > DOOR + .62: block(DOOR + .62, x1, z, z1, rng.uniform(.04, .12), None if ci else STONE)
+            else:
+                block(x, x1, z, z1, rng.uniform(.04, .12), STONE if ci == 0 else None)
+            x = x1
+        z = z1; ci += 1
+    # jamb stones (alternating long/short, proud .18) and a broad lintel + keystone
+    zz = -.6
+    k = 0
+    while zz < TOPD + .2:
+        h = .7 if k % 2 == 0 else .55; z1 = min(TOPD + .25, zz + h)
+        wdt = .62 if k % 2 == 0 else .48
+        for sgn in (-1, 1):
+            xa, xb = (DOOR, DOOR + wdt) if sgn > 0 else (-DOOR - wdt, -DOOR)
+            block(xa, xb, zz, z1, .18, STONE, .06)
+        zz = z1; k += 1
+    block(-DOOR - .7, DOOR + .7, TOPD + .25, TOPD + 1.05, .22, LICHEN, .07)
+    block(-.35, .35, TOPD + .3, TOPD + 1.25, .3, STONE, .06)
+    # coping along the top
+    x = -6.05
+    while x < 6.05:
+        x1 = min(6.05, x + rng.uniform(.9, 1.5))
+        block(x, x1, 5.45, 6.0, .16, LICHEN, .06); x = x1
+    return finish(sc, name, bm, rows)
+
 # ---------------------------------------------------------------- build + export
 def makers(sc):
     return {
@@ -582,6 +804,21 @@ def makers(sc):
         "Stag_Flowers_C": lambda: flower_clump(sc, "Stag_Flowers_C", 153, .6, 18, [FBUTTER, FBUTTER, FWHITE]),
         "Stag_Pine_A": lambda: pine(sc, "Stag_Pine_A", 161, 7.5),
         "Stag_Pine_B": lambda: pine(sc, "Stag_Pine_B", 162, 5.5),
+        # B8b2
+        "Stag_Glyph_Sun": lambda: glyph_badge(sc, "Stag_Glyph_Sun", "sun"),
+        "Stag_Glyph_Moon": lambda: glyph_badge(sc, "Stag_Glyph_Moon", "moon"),
+        "Stag_Glyph_Star": lambda: glyph_badge(sc, "Stag_Glyph_Star", "star"),
+        "Stag_Jetty": lambda: jetty_stub(sc, "Stag_Jetty", 171),
+        "Stag_Shore_A": lambda: shore_set(sc, "Stag_Shore_A", 181, 3, 0, 6, 1.4),
+        "Stag_Shore_B": lambda: shore_set(sc, "Stag_Shore_B", 182, 1, 6, 3, 1.3),
+        "Stag_Shore_C": lambda: shore_set(sc, "Stag_Shore_C", 183, 2, 4, 5, 1.6),
+        "Stag_Heather_A": lambda: cushion_patch(sc, "Stag_Heather_A", 191, 1.3, 16, [HEATHER, HEATHER, HEATHER, FWHITE], HEATHER),
+        "Stag_Heather_B": lambda: cushion_patch(sc, "Stag_Heather_B", 192, 1.0, 11, [HEATHER, HEATHER, FBUTTER], HEATHER),
+        "Stag_Wild_A": lambda: cushion_patch(sc, "Stag_Wild_A", 193, 1.2, 18, [FWHITE, FWHITE, FBUTTER, HEATHER], GRASS),
+        "Stag_Wild_B": lambda: cushion_patch(sc, "Stag_Wild_B", 194, .9, 12, [FBUTTER, FBUTTER, FWHITE], GRASS),
+        "Stag_DoorStone_B": lambda: door_stone_b(sc, "Stag_DoorStone_B", 115),
+        "Stag_GateWall_S": lambda: gate_wall(sc, "Stag_GateWall_S", 201, 1),
+        "Stag_GateWall_N": lambda: gate_wall(sc, "Stag_GateWall_N", 202, -1),
     }
 
 def build(folder=None, only=None, export_now=False):

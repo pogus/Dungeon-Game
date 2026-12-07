@@ -183,7 +183,7 @@ namespace Shirel.EchoRealms.Stag
                 for (int i = 0; i < n; i++) if (hits[i].collider.name.StartsWith("Tile_") && hits[i].point.y > best) best = hits[i].point.y;
                 return float.IsNegativeInfinity(best) ? 5 : root.transform.InverseTransformPoint(new Vector3(0, best, 0)).y;
             }
-            const float RX = 17.5f, RZ = 10f; const int T = 128, N = 70;
+            const float RX = 20f, RZ = 13f; const int T = 128, N = 84;   // v12: wider sheet so low spots beyond the shore get the dark shallow colour (the bare Studio water mesh read pale)
             float x0 = LakeCentre.x - RX, z0 = LakeCentre.y - RZ;
             var px = new Color[T * T]; float deepest = 0;
             for (int j = 0; j < T; j++)
@@ -192,9 +192,11 @@ namespace Shirel.EchoRealms.Stag
                     float x = x0 + (i + .5f) / T * 2 * RX, z = z0 + (j + .5f) / T * 2 * RZ;
                     float depth = Mathf.Max(0, LakeLevel - Ground(x, z)); deepest = Mathf.Max(deepest, depth);
                     float n = Fbm(i / (float)T * 2, j / (float)T * 2, 78);
-                    var shallow = new Color(.44f, .54f, .52f); var mid = new Color(.32f, .46f, .58f); var deep = new Color(.22f, .34f, .50f);
-                    var c = Color.Lerp(shallow, mid, SS(0f, .1f, depth));
+                    // B8b2: dark olive shallows (no pale rim), then deeper and darker blue toward the centre of the lake
+                    var shallow = new Color(.27f, .32f, .28f); var mid = new Color(.28f, .40f, .50f); var deep = new Color(.16f, .26f, .40f);
+                    var c = Color.Lerp(shallow, mid, SS(0f, .12f, depth));
                     c = Color.Lerp(c, deep, SS(.12f, .3f, depth));
+                    c = Color.Lerp(c, new Color(.10f, .18f, .30f), (1 - SS(.15f, .75f, LakeD(x, z))) * .7f);
                     c *= .96f + .08f * n; c.a = 1;
                     px[j * T + i] = c;
                 }
@@ -231,11 +233,26 @@ namespace Shirel.EchoRealms.Stag
                 uv.Add(new Vector2(i / (float)N, j / (float)N));
                 return k;
             }
+            // v10: only cells connected to the lake centre (a stray low cell on the south bank showed as a pale puddle)
+            var wetCell = new bool[N, N]; var reach = new bool[N, N];
+            for (int j = 0; j < N; j++)
+                for (int i = 0; i < N; i++)
+                    wetCell[i, j] = Mathf.Min(Mathf.Min(gh[i, j], gh[i + 1, j]), Mathf.Min(gh[i, j + 1], gh[i + 1, j + 1])) <= LakeLevel + .02f;
+            var queue = new Queue<Vector2Int>(); queue.Enqueue(new Vector2Int(N / 2, N / 2)); reach[N / 2, N / 2] = true;
+            while (queue.Count > 0)
+            {
+                var q = queue.Dequeue();
+                foreach (var d in new[] { Vector2Int.right, Vector2Int.left, Vector2Int.up, Vector2Int.down })
+                {
+                    var n2 = q + d;
+                    if (n2.x < 0 || n2.y < 0 || n2.x >= N || n2.y >= N || reach[n2.x, n2.y] || !wetCell[n2.x, n2.y]) continue;
+                    reach[n2.x, n2.y] = true; queue.Enqueue(n2);
+                }
+            }
             for (int j = 0; j < N; j++)
                 for (int i = 0; i < N; i++)
                 {
-                    float lo = Mathf.Min(Mathf.Min(gh[i, j], gh[i + 1, j]), Mathf.Min(gh[i, j + 1], gh[i + 1, j + 1]));
-                    if (lo > LakeLevel + .02f) continue;
+                    if (!wetCell[i, j]) continue;   // v12: every wet cell (a boggy pool south of the shore is fine, as long as it is dark)
                     int a = Vert(i, j), b = Vert(i + 1, j), c = Vert(i + 1, j + 1), d = Vert(i, j + 1);
                     tri.AddRange(new[] { a, d, c, a, c, b });
                 }
@@ -313,13 +330,32 @@ namespace Shirel.EchoRealms.Stag
                     mf.transform.localRotation = keep;
                 }
             }
+            // B8b2: a bold reflection-only badge per drum (1.45 m symbol on a dark carved disc) so the clue reads by SHAPE
+            // from the shore, not only by colour. Placed just south of the drum's lake face, then mirrored like the copies.
+            int badges = 0;
+            foreach (var ctl in root.GetComponentsInChildren<StagDrumControl>(true))
+            {
+                var drum = ctl.transform.Cast<Transform>().FirstOrDefault(c => c.name == "Drum");
+                if (!drum) continue;
+                int target = DrumTarget[ctl.Index];
+                var mesh = ModelMesh("Stag_Glyph_" + new[] { "Sun", "Moon", "Star" }[target]);
+                var at = root.transform.InverseTransformPoint(drum.position) + new Vector3(0, .69f, -1.02f);
+                var go = new GameObject($"Reflection badge {"ABC"[ctl.Index]} ({StagDrums.FaceNames[target]})");
+                go.transform.SetParent(refl, false);
+                go.transform.SetLocalPositionAndRotation(at, Quaternion.identity);
+                go.transform.localScale = Vector3.one;   // 1.8 m badge, 1.45 m symbol
+                go.AddComponent<MeshFilter>().sharedMesh = mesh;
+                var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = m;
+                r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.Off;
+                badges++;
+            }
             var anchor = refl.gameObject.AddComponent<StagReflection>();
             var so = new SerializedObject(anchor);
             so.FindProperty("roomRoot").objectReferenceValue = root.transform;
             so.FindProperty("waterLocalY").floatValue = LakeLevel;
             so.ApplyModifiedPropertiesWithoutUndo();
             AssetDatabase.SaveAssets();
-            return $"; reflection copies {copies}";
+            return $"; reflection copies {copies}, badges {badges}";
         }
 
         /// Target face per drum stone (A, B, C): moon, star, moon. The real drums start on sun.

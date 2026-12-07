@@ -31,7 +31,7 @@ namespace Shirel.EchoRealms.Stag
         public const string Mats = Art + "/Materials";
         public const string Tex = Art + "/Textures";
         public const string Profile = Sources + "/StagLook.asset";
-        public const string Evidence = "Docs/Hub/EchoRealms/evidence/B8b";
+        public const string Evidence = "Docs/Hub/EchoRealms/evidence/B8b2";   // B8b2: plan json now lands here (B8b evidence stays frozen)
         const string SkyShader = "Shirel/Echo/Stag Sky";
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         static readonly Vector3 Bake = new(45f, 0, 45f);
@@ -62,6 +62,11 @@ namespace Shirel.EchoRealms.Stag
         /// The seal (the hidden temple) in the west cove, front facing +X (east).
         public const float SealX = -36.4f, SealZ = -5f;
         public static readonly Vector2 ReadingStone = new(3.6f, -18.2f);
+        /// B8b2 reading spot: shore end of the stepping-slab jetty (it runs 5.4 m north into the lake).
+        public static readonly Vector2 JettyStart = new(2.5f, -15.6f);
+        /// v11: painted heather (kind 0) / wildflower (kind 1) patches under and between the cushions: wide colour shapes with no
+        /// outline, so the meadow reads as clustered patches from range. Filled by Pieces, painted by GroundTextures.
+        static readonly List<(Vector2 p, float r, int kind)> PaintBeds = new();
 
         /// Raw meadow ground before paths, lake and collars (room coords).
         public static float Source(float x, float z)
@@ -219,9 +224,9 @@ namespace Shirel.EchoRealms.Stag
         // Atlas rows (must match stag_art.py): shadow colour at u=0, sunlit colour at u=1, emission share of the lit end.
         public static readonly (string name, Color shade, Color lit, float glow)[] AtlasRows =
         {
-            ("stone",    new Color(.48f, .47f, .55f), new Color(.94f, .82f, .62f), .46f),
-            ("carving",  new Color(.20f, .20f, .25f), new Color(.50f, .46f, .42f), .1f),
-            ("lichen",   new Color(.54f, .54f, .48f), new Color(.92f, .90f, .74f), .44f),
+            ("stone",    new Color(.60f, .59f, .68f), new Color(.94f, .82f, .62f), .46f),   // B8b2: lighter cool shade
+            ("carving",  new Color(.18f, .18f, .24f), new Color(.46f, .42f, .40f), .1f),
+            ("lichen",   new Color(.62f, .62f, .56f), new Color(.92f, .90f, .74f), .44f),
             ("moss",     new Color(.22f, .32f, .24f), new Color(.52f, .66f, .40f), .34f),
             ("grass",    new Color(.22f, .36f, .26f), new Color(.62f, .80f, .42f), .5f),
             ("grassdry", new Color(.36f, .40f, .26f), new Color(.86f, .86f, .52f), .5f),
@@ -284,7 +289,8 @@ namespace Shirel.EchoRealms.Stag
             c = Color.Lerp(c, new Color(1f, .95f, .82f), SS(.85f, 1f, u) * .2f);
             if (far) c = Color.Lerp(c, Haze, .45f);
             if (!glow) { c.a = 1; return c; }
-            float e = r.glow * 1.25f * (.3f + .7f * SS(.2f, 1f, u)) * (far ? 1.15f : 1f);
+            bool rock = row == 0 || row == 2;   // B8b2: stone + lichen keep more glow in the shade so north faces and carvings read
+            float e = r.glow * 1.25f * ((rock ? .8f : .3f) + (rock ? .2f : .7f) * SS(.2f, 1f, u)) * (far ? 1.15f : 1f);
             var g = c * e; g.a = 1;
             return g;
         }
@@ -376,7 +382,7 @@ namespace Shirel.EchoRealms.Stag
         static Material WaterMaterial()
         {
             // Studio water contract mesh: transparent cool silver; the opaque Lake surface sheet (PostBuild) covers it.
-            var m = Lit("StagWater", new Color(.55f, .66f, .74f, .8f), .96f, null, Vector2.one, new Color(.04f, .05f, .06f));
+            var m = Lit("StagWater", new Color(.26f, .33f, .34f, .92f), .96f, null, Vector2.one, new Color(.04f, .05f, .06f));
             m.SetFloat("_EnvironmentReflections", 1); m.DisableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
             m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 0);
             m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
@@ -477,12 +483,30 @@ namespace Shirel.EchoRealms.Stag
                         var fc = pick > .62f ? new Color(.97f, .96f, .9f) : pick > .36f ? new Color(.95f, .85f, .42f) : new Color(.70f, .60f, .86f);
                         c = Color.Lerp(c, fc, bed * .9f);
                     }
+                    // v11: heather / wildflower colour patches (paths below still overwrite them)
+                    foreach (var pb in PaintBeds)
+                    {
+                        float dx = x - pb.p.x, dz = z - pb.p.y;
+                        if (dx * dx + dz * dz > pb.r * pb.r * 1.6f) continue;
+                        float dd = Mathf.Sqrt(dx * dx + dz * dz) / pb.r + (Fbm(u * 11 + pb.r, v * 11, 71) - .5f) * .5f;
+                        float a = 1 - SS(.55f, 1f, dd);
+                        if (a <= 0) continue;
+                        if (pb.kind == 0) c = Color.Lerp(c, new Color(.58f, .50f, .74f) * (.85f + .3f * fine), a * .62f);
+                        else
+                        {
+                            c = Color.Lerp(c, new Color(.56f, .72f, .40f), a * .5f);
+                            float sp = TileNoise(u * 150, v * 150, 256, 72);
+                            if (sp > .62f) c = Color.Lerp(c, sp > .8f ? new Color(.97f, .96f, .9f) : new Color(.95f, .85f, .42f), a * .9f);
+                        }
+                    }
                     float rd = RouteDist(x, z) + (n - .5f) * .8f;
                     float path = 1 - SS(.75f, 1.6f, rd);
                     c = Color.Lerp(c, new Color(.72f, .66f, .54f) * (.88f + .24f * fine), path * .85f);
-                    float ld = LakeD(x, z) + (n - .5f) * .05f;
-                    float wet = 1 - SS(.66f, .8f, ld);
-                    c = Color.Lerp(c, new Color(.28f, .36f, .28f), wet * .7f);
+                    // B8b2: the wet margin follows the real (irregular) waterline: by height above the lake, ragged by noise
+                    float above = H(x, z) - LakeLevel;
+                    float rag = .16f + .26f * Fbm(u * 9 + 4, v * 9 + 1, 61);
+                    float wet = (1 - SS(.04f, rag, above)) * (1 - SS(1.1f, 1.4f, LakeD(x, z)));
+                    c = Color.Lerp(c, new Color(.21f, .27f, .21f) * (.9f + .2f * fine), wet * .85f);
                     float ring = 1 - SS(8.5f, 10f, Vector2.Distance(new Vector2(x, z), RingCentre));
                     c = Color.Lerp(c, new Color(.64f, .74f, .46f), ring * .3f);                                            // close-cropped turf inside the ring
                     float q = Q(x, z);
@@ -563,10 +587,17 @@ namespace Shirel.EchoRealms.Stag
         {
             var root = new GameObject("Stag lake declaration");
             var spline = root.AddComponent<WaterSplineData>();
-            foreach (var (x, wdt) in new[] { (-16f, 3f), (-12f, 6.5f), (-6f, 8.6f), (0f, 9.4f), (6f, 8.6f), (12f, 6.5f), (16f, 3f) })
+            // B8b2: irregular shoreline: 15 points, a gently wandering centre line and different, wobbling widths on the two
+            // banks (both kept within -10 %..+8 % of the v07 ellipse so the drum path and the reading spur stay dry).
+            for (int i = 0; i < 15; i++)
             {
-                var p = new Vector3(x, LakeLevel, LakeCentre.y) + Bake;
-                spline.AddPoint(new WaterSplinePoint(p - Vector3.up * LakeDepth, Vector3.up, wdt, wdt, LakeDepth));
+                float x = -17f + i * 34f / 14f;
+                float wdt = Mathf.Max(2.2f, 9.4f * Mathf.Sqrt(Mathf.Max(.08f, 1 - Sq(x / 18.6f))));
+                float a = wdt * (.98f + .09f * Mathf.Sin(x * .53f + .4f) + .05f * Mathf.Sin(x * 1.37f + 2f) - .06f * Mathf.Abs(Mathf.Sin(x * .9f)));
+                float b = wdt * (.98f + .12f * Mathf.Sin(x * .47f + 2.2f) + .06f * Mathf.Sin(x * 1.21f) - .07f * Mathf.Abs(Mathf.Cos(x * .8f)));   // v10: stronger wobble
+                float cz = LakeCentre.y + .35f * Mathf.Sin(x * .31f + 1.1f);
+                var p = new Vector3(x, LakeLevel, cz) + Bake;
+                spline.AddPoint(new WaterSplinePoint(p - Vector3.up * LakeDepth, Vector3.up, a, b, LakeDepth));
             }
             return SavePrefab(root, Sources + "/StagLake.prefab").GetComponent<WaterSplineData>();
         }
@@ -601,6 +632,7 @@ namespace Shirel.EchoRealms.Stag
                 return lo;
             }
             var casters = new List<(Vector2 p, float h, float r)>();
+            PaintBeds.Clear();
             var keepOut = new List<(Vector2 p, float r)>
             {
                 (RingCentre, 10f), (new Vector2(SealX + 2f, SealZ), 7f), (ReadingStone, 2.5f),
@@ -618,9 +650,12 @@ namespace Shirel.EchoRealms.Stag
                 float zm = sz * 38.6f;
                 foreach (float x in new[] { -3.5f, 3.5f })
                 {
-                    pieces.Add(Prefab($"Door monolith {tag}{(x < 0 ? "W" : "E")}", "Stag_DoorStone", new Vector3(x, Ground(x, zm, .9f) - .1f, zm), 1f, atlas, true));
+                    // B8b2: the north pair is a second carved variant (square spiral + lozenges), the south pair keeps rings + chevrons
+                    pieces.Add(Prefab($"Door monolith {tag}{(x < 0 ? "W" : "E")}", tag == "N" ? "Stag_DoorStone_B" : "Stag_DoorStone", new Vector3(x, Ground(x, zm, .9f) - .1f, zm), 1f, atlas, true));
                     casters.Add((new Vector2(x, zm), 4.4f, .8f));
                 }
+                // B8b2: masonry relief on the inside face of the gate wall (face plane z = +-43.5), coursed blocks, jambs, lintel
+                pieces.Add(Prefab($"Gate masonry {tag}", tag == "S" ? "Stag_GateWall_S" : "Stag_GateWall_N", new Vector3(0, 0, sz * (HalfD - 1.5f)), 1f, atlas, true));
             }
 
             // Sky projection (replaced by the smooth bowl in PostBuild).
@@ -683,6 +718,34 @@ namespace Shirel.EchoRealms.Stag
                 pieces.Add(Prefab($"Rock {++ri:D2}", r.model, new Vector3(r.x, Ground(r.x, r.z, 1.4f * r.s) - .1f, r.z), r.s, r.farMat ? far : atlas, true));
                 keepOut.Add((new Vector2(r.x, r.z), (r.model == "Stag_Rock_C" ? 3.2f : 1.8f) * r.s + 1));
                 casters.Add((new Vector2(r.x, r.z), (r.model == "Stag_Rock_C" ? 2.6f : 1f) * r.s, (r.model == "Stag_Rock_C" ? 2.6f : 1.2f) * r.s));
+            }
+
+            // B8b2: the reading spot: a stepping-slab jetty stub out from the south shore (low eye over the water).
+            {
+                float top = Mathf.Clamp(H(JettyStart.x, JettyStart.y) + .05f, LakeLevel + .26f, .15f);
+                pieces.Add(Prefab("Reading jetty", "Stag_Jetty", new Vector3(JettyStart.x, top, JettyStart.y), 1f, atlas, true));
+                keepOut.Add((JettyStart + new Vector2(0, 2.7f), 3.4f));
+                log.AppendLine($"jetty: start ({F(JettyStart.x)},{F(JettyStart.y)}) ground {F(H(JettyStart.x, JettyStart.y))} top {F(top)}; ground at end {F(H(JettyStart.x, JettyStart.y + 5.3f))}");
+            }
+            // B8b2: boulder groups (2-3 each, collide), clustered on the open meadow away from routes.
+            {
+                var groups = new (float x, float z)[] { (-14f, -24f), (12.5f, -33f), (27f, 12f), (-12f, 19f), (16f, 28f), (-30f, -33f) };
+                var grng = new System.Random(5108); int bg = 0;
+                foreach (var (gx, gz) in groups)
+                {
+                    int n = 2 + grng.Next(2);
+                    for (int k = 0; k < n; k++)
+                    {
+                        float bx = gx + (float)grng.NextDouble() * 3f - 1.5f, bzz = gz + (float)grng.NextDouble() * 3f - 1.5f;
+                        float sc = k == 0 ? .75f + .25f * (float)grng.NextDouble() : .45f + .25f * (float)grng.NextDouble();
+                        if (RouteDist(bx, bzz) < 2.6f + sc || LakeD(bx, bzz) < 1.05f) continue;
+                        string model = k == 0 ? "Stag_Rock_A" : "Stag_Rock_B";
+                        pieces.Add(Prefab($"Boulder {++bg:D2}", model, new Vector3(bx, Ground(bx, bzz, 1.2f * sc) - .08f, bzz), sc, atlas, true));
+                        keepOut.Add((new Vector2(bx, bzz), (model == "Stag_Rock_A" ? 1.8f : 1.1f) * sc + .6f));
+                        casters.Add((new Vector2(bx, bzz), (model == "Stag_Rock_A" ? 1f : .6f) * sc, 1.1f * sc));
+                    }
+                }
+                log.AppendLine($"boulder groups: {bg} boulders");
             }
 
             // Lone pines: a few mid-field (scale), the rest on the rim slopes (far atlas). Yaw 0.
@@ -767,8 +830,10 @@ namespace Shirel.EchoRealms.Stag
                     return spread < .4f;
                 }
                 // hand beds framing the first view, the reading stone and the shore path
-                var beds = new List<Vector2> { new(-4.5f, -33f), new(5f, -34f), new(-6f, -22f), new(7.5f, -19f), new(-3f, -17.5f), new(15f, 9f), new(-11f, 8.5f), new(9f, -31f) };
-                for (int g = 0, tries = 0; g < 14 && tries < 400; tries++)
+                var beds = new List<Vector2> { new(-4.5f, -33f), new(5f, -34f), new(-6f, -22f), new(7.5f, -19f), new(-3f, -17.5f), new(15f, 9f), new(-11f, 8.5f), new(9f, -31f),
+                    new(-9f, -27f), new(18f, -27f), new(26f, -12f), new(-16f, -30f), new(11f, 19f), new(-8f, 27f), new(24f, 3f), new(-13f, -8.5f) };   // B8b2: more beds
+                int cushions = 0;
+                for (int g = 0, tries = 0; g < 46 && tries < 1500; tries++)   // v10: denser meadow
                 {
                     var c = beds.Count > 0 ? beds[0] : new Vector2(C() * 76 - 38, C() * 76 - 38);
                     if (beds.Count > 0) beds.RemoveAt(0);
@@ -776,11 +841,19 @@ namespace Shirel.EchoRealms.Stag
                     g++;
                     int n = 4 + crng.Next(4);
                     var mix = crng.Next(3);
+                    PaintBeds.Add((c, 2.6f + 1.4f * C(), mix == 1 ? 0 : 1));
                     for (int i = 0; i < n; i++)
                     {
                         var p = c + new Vector2(C() * 5 - 2.5f, C() * 5 - 2.5f);
                         if (!Ok(p, 2.6f)) continue;
-                        bool fl = C() < .62f;
+                        float pick = C();
+                        if (pick < 1.01f)   // B8b2 (v09: cushions only; the thin-blade grass/flower clumps read as black outline scribbles): wide cushions (heather / wildflower) read as colour patches, not outline dots
+                        {
+                            string cm = mix == 1 ? (C() < .6f ? "Stag_Heather_A" : "Stag_Heather_B") : (C() < .55f ? "Stag_Wild_A" : "Stag_Wild_B");
+                            Put(cm, $"Cushion {++cushions:D3}", p, 1f + .5f * C());
+                            continue;
+                        }
+                        bool fl = pick < .82f;
                         if (fl) Put(mix == 0 ? "Stag_Flowers_A" : mix == 1 ? "Stag_Flowers_B" : "Stag_Flowers_C", $"Flowers {++flowers:D3}", p, .9f + .35f * C());
                         else Put(C() < .5f ? "Stag_Grass_A" : "Stag_Grass_B", $"Grass {++grass:D3}", p, .9f + .4f * C());
                     }
@@ -793,7 +866,46 @@ namespace Shirel.EchoRealms.Stag
                     n++;
                     Put(C() < .5f ? "Stag_Grass_A" : "Stag_Grass_B", $"Grass {++grass:D3}", p, .9f + .5f * C());
                 }
-                log.AppendLine($"Ground cover: {flowers} flower clumps, {grass} grass clumps. {Clearance(pieces)}");
+                // v11: paint-only patches (no mesh, no collider) over the open meadow, in small groups
+                for (int k = 0, tries = 0; k < 34 && tries < 900; tries++)
+                {
+                    var c = new Vector2(C() * 78 - 39, C() * 78 - 39);
+                    if (Q(c.x, c.y) > .8f || LakeD(c.x, c.y) < .95f || RouteDist(c.x, c.y) < 2.4f) continue;
+                    if (keepOut.Any(kk => Vector2.Distance(c, kk.p) < kk.r)) continue;
+                    k++;
+                    int kind = C() < .5f ? 0 : 1;
+                    for (int j = 0; j < 2 + crng.Next(2); j++)
+                    {
+                        var q = c + new Vector2(C() * 5 - 2.5f, C() * 5 - 2.5f);
+                        if (RouteDist(q.x, q.y) > 2f) PaintBeds.Add((q, 1.6f + 1.6f * C(), kind));
+                    }
+                }
+                // B8b2: the irregular lake edge: shore stone / reed / pebble sets on the real waterline, reeds towards the water
+                int shore = 0;
+                {
+                    var srng = new System.Random(3108);
+                    for (int k = 0; k < 40; k++)
+                    {
+                        float ang = k / 40f * 2 * Mathf.PI + .05f * (float)srng.NextDouble();
+                        var dir = new Vector2(Mathf.Cos(ang), Mathf.Sin(ang));
+                        float r = 2f;
+                        while (r < 25f && H(LakeCentre.x + dir.x * r, LakeCentre.y + dir.y * r) < LakeLevel + .02f) r += .1f;
+                        var p = LakeCentre + dir * (r - .2f);
+                        if (srng.NextDouble() < .3) continue;                                            // gaps, so it never reads as a border
+                        if (RouteDist(p.x, p.y) < 2.2f) continue;
+                        if (Vector2.Distance(p, JettyStart + new Vector2(0, 2.5f)) < 3.6f) continue;
+                        bool exitLane = false; foreach (var e in LakeExits) if (Mathf.Abs(p.x - e.x) < 1.6f && p.y < LakeCentre.y) exitLane = true;
+                        if (exitLane) continue;
+                        bool eye = false; foreach (var e in orbitEyes) if ((e - p).sqrMagnitude < 2.2f * 2.2f) { eye = true; break; }
+                        if (eye) continue;
+                        string sm = (k % 3) switch { 0 => "Stag_Shore_A", 1 => "Stag_Shore_B", _ => "Stag_Shore_C" };
+                        var piece = Prefab($"Shore {++shore:D2}", sm, new Vector3(p.x, LakeLevel + .12f, p.y), .85f + .3f * (float)srng.NextDouble(), atlas, false);
+                        var toLake = LakeCentre - p;
+                        piece.rotation = new Vector3(0, Mathf.Atan2(toLake.x, toLake.y) * Mathf.Rad2Deg, 0);   // local +Z (reeds) towards the water
+                        pieces.Add(piece);
+                    }
+                }
+                log.AppendLine($"Ground cover: {flowers} flower clumps, {grass} grass clumps, {cushions} cushions, {shore} shore sets. {Clearance(pieces)}");
             }
             return casters;
         }
@@ -949,7 +1061,12 @@ namespace Shirel.EchoRealms.Stag
             ("door_N", new Vector3(0, 1.75f, 43.6f), new Vector3(0f, 1.6f, 0f)),
             ("hero", new Vector3(1.5f, 3.4f, -22f), new Vector3(0f, 1.2f, 9f)),
             ("lake_reflection", new Vector3(0f, 2.0f, -18.4f), new Vector3(0f, -.2f, -2f)),
-            ("shore_read", new Vector3(0f, 1.75f, -13.4f), new Vector3(0f, -.3f, -3.5f)),
+            ("shore_read", new Vector3(2.5f, 1.15f, -10.9f), new Vector3(.4f, -.8f, 10f)),   // B8b2: from the jetty-stub reading spot, eye 1.5 m over its top
+            ("lake_edge", new Vector3(15f, 2.3f, -18f), new Vector3(-3f, -.6f, -8f)),
+            ("meadow_SW", new Vector3(-12f, 2.2f, -37f), new Vector3(9f, .3f, -23f)),
+            ("stone_N_shade", new Vector3(2f, 2.3f, 29f), new Vector3(0f, 2.6f, 16f)),
+            ("gate_S_inside", new Vector3(2.5f, 2.0f, -31f), new Vector3(0f, 3.2f, -45f)),
+            ("gate_N_inside", new Vector3(-2.5f, 2.0f, 31f), new Vector3(0f, 3.2f, 45f)),
             ("drum_A", new Vector3(-4.5f, 2.1f, 4.2f), new Vector3(-4.5f, 2.2f, 10.6f)),
             ("drum_B", new Vector3(0f, 2.1f, 3.2f), new Vector3(0f, 2.2f, 9f)),
             ("drum_C", new Vector3(4.5f, 2.1f, 4.2f), new Vector3(4.5f, 2.2f, 10.6f)),

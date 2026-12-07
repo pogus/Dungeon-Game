@@ -1,0 +1,14 @@
+start faces 000 targets 121 solved=False
+6,27s round 1: all drums -> face 1 (moon): faces 111 solved=False hook=0 last='turn 2 -> moon'
+  drum A yaw 180,0 -> 116,0 at +0.4 s (shown face 1)
+  drum B yaw 180,0 -> 116,0 at +0.4 s (shown face 1)
+  drum C yaw 180,0 -> 116,0 at +0.4 s (shown face 1)
+10,03s round 2: all drums -> face 2 (star): faces 222 solved=False hook=0 last='turn 2 -> star'
+  drum A yaw 60,0 -> 353,4 at +0.4 s (shown face 2)
+  drum B yaw 60,0 -> 353,4 at +0.4 s (shown face 2)
+  drum C yaw 60,0 -> 353,4 at +0.4 s (shown face 2)
+13,40s solve: A x2 (2->0->1), C x2 (2->0->1); B stays star: faces 121 solved=True hook=1 last='turn 2 -> moon solved'
+  reveal at +0.4 s: glow 0,26 roll+glow 0,00
+  reveal at +0.4 s: glow 0,32 roll+glow 0,00
+19,73s press after solve (must be ignored): faces 121 solved=True hook=1 last='turn 2 -> moon solved'
+END solved=True hook=1 faces 121 reveal=1,00 => PASS
