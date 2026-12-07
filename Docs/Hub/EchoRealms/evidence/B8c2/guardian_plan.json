@@ -1,0 +1,4836 @@
+{
+    "title": "The Sleeping Guardian",
+    "concept": "A temple door opens onto an overgrown runoff ruin in a damp green gorge after rain: layered cliffs, moss and ivy hide the shell; the temple shows only as a carved niche behind the old waterfall in a hidden west pocket.",
+    "focalFeature": "A dormant stone sluice regulator (two towers, a gate slab, a beam with hanging counterweights) above a dry sunken basin, with a thin waterfall high on the far cliff.",
+    "gameplay": "Read the dry stain lines on the basin's west wall; set the three counterweight levers to match; the server wakes the regulator: water runs and the old-waterfall niche opens.",
+    "routes": [
+        "main S-N along the east terrace",
+        "basin spur to the reading spot",
+        "lever terrace",
+        "reveal spur round the west buttress"
+    ],
+    "elevations": [
+        -1.5,
+        0.0,
+        -0.3499999940395355
+    ],
+    "width": 60.0,
+    "depth": 70.0,
+    "height": 30.0,
+    "doors": [
+        "south",
+        "north"
+    ],
+    "hideShell": [
+        "Floor"
+    ],
+    "hideExisting": [],
+    "resizeInstruction": "",
+    "pieces": [
+        {
+            "kind": "block",
+            "name": "Gate stone west S",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": -3.711199998855591,
+                "y": 2.700000047683716,
+                "z": -34.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 4.578000068664551,
+                "y": 6.599999904632568,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Gate stone east S",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": 3.711199998855591,
+                "y": 2.700000047683716,
+                "z": -34.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 4.578000068664551,
+                "y": 6.599999904632568,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Gate stone head S",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 4.960000038146973,
+                "z": -34.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.8450000286102295,
+                "y": 2.0799999237060547,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Gate masonry S",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_GateWall_S.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -33.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Gate stone west N",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": -3.711199998855591,
+                "y": 2.700000047683716,
+                "z": 34.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 4.578000068664551,
+                "y": 6.599999904632568,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Gate stone east N",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": 3.711199998855591,
+                "y": 2.700000047683716,
+                "z": 34.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 4.578000068664551,
+                "y": 6.599999904632568,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Gate stone head N",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 4.960000038146973,
+                "z": 34.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.8450000286102295,
+                "y": 2.0799999237060547,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Gate masonry N",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_GateWall_N.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 33.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection cap",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 29.75,
+                "z": 0.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 59.900001525878906,
+                "y": 0.10000000149011612,
+                "z": 69.9000015258789
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection east",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 29.850000381469727,
+                "y": 17.375,
+                "z": 0.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.10000000149011612,
+                "y": 24.75,
+                "z": 69.9000015258789
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection west",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": -29.850000381469727,
+                "y": 17.375,
+                "z": 0.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.10000000149011612,
+                "y": 24.75,
+                "z": 69.9000015258789
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection south A",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": -19.475000381469727,
+                "y": 17.375,
+                "z": -34.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 20.950000762939453,
+                "y": 24.75,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection south B",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 19.475000381469727,
+                "y": 17.375,
+                "z": -34.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 20.950000762939453,
+                "y": 24.75,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection south C",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 20.774999618530273,
+                "z": -34.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 18.200000762939453,
+                "y": 17.950000762939453,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection north A",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": -19.475000381469727,
+                "y": 17.375,
+                "z": 34.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 20.950000762939453,
+                "y": 24.75,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection north B",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 19.475000381469727,
+                "y": 17.375,
+                "z": 34.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 20.950000762939453,
+                "y": 24.75,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection north C",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 20.774999618530273,
+                "z": 34.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 18.200000762939453,
+                "y": 17.950000762939453,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Basin masonry",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Basin.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Basin paving",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_BasinFloor.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Regulator frame",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_GateFrame.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 8.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Header trough",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_HeaderTrough.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Culvert A",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Culvert.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -9.199999809265137,
+                "y": -0.03204622492194176,
+                "z": -4.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Channel A",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Channel.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -14.0,
+                "y": -0.019999999552965164,
+                "z": -4.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Lever A",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_LeverBase.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -13.600000381469727,
+                "y": -0.22204944491386414,
+                "z": -2.299999952316284
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Culvert B",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Culvert.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -9.199999809265137,
+                "y": -0.015031745657324791,
+                "z": 0.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Channel B",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Channel.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -14.0,
+                "y": -0.019999999552965164,
+                "z": 0.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Lever B",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_LeverBase.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -13.600000381469727,
+                "y": -0.22775442898273468,
+                "z": 1.7000000476837158
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Culvert C",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Culvert.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -9.199999809265137,
+                "y": 0.0019827375654131174,
+                "z": 4.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Channel C",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Channel.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -14.0,
+                "y": -0.019999999552965164,
+                "z": 4.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Lever C",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_LeverBase.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -13.600000381469727,
+                "y": -0.20719674229621887,
+                "z": 5.699999809265137
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Waterfall lip",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_FallLip.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -9.0,
+                "y": 21.299999237060547,
+                "z": 27.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Waterfall foam",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_FallFoam.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -9.0,
+                "y": -0.32999998331069946,
+                "z": 26.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pool shore 00",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Shore_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -12.833463668823242,
+                "y": -0.25,
+                "z": 22.577627182006836
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 83.71248626708984,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pool shore 08",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Shore_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -5.450495719909668,
+                "y": -0.25,
+                "z": 22.60891342163086
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": -83.71247863769531,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Temple seal surround",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Niche.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -24.0,
+                "y": -0.00011793844169005752,
+                "z": -15.600000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Cliff 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_CliffW_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 20.200000762939453,
+                "y": -0.5937321186065674,
+                "z": -20.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Cliff 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_CliffW_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 19.799999237060547,
+                "y": -0.6892859935760498,
+                "z": -5.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Cliff 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_CliffW_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 20.200000762939453,
+                "y": -0.5937321186065674,
+                "z": 9.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Cliff 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_CliffW_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 20.0,
+                "y": -0.6892859935760498,
+                "z": 22.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Cliff 05",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_CliffE_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -23.600000381469727,
+                "y": -0.7606809139251709,
+                "z": 4.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.929146945476532,
+                "y": 0.929146945476532,
+                "z": 0.929146945476532
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Cliff 06",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_CliffE_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -22.5,
+                "y": -0.6892859935760498,
+                "z": 17.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Cliff 07",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_CliffE_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -24.299999237060547,
+                "y": -1.141428828239441,
+                "z": -7.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.800000011920929,
+                "y": 0.800000011920929,
+                "z": 0.800000011920929
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Cliff 08",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_CliffS_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -12.0,
+                "y": -0.7293514609336853,
+                "z": 27.899999618530273
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9545660614967346,
+                "y": 0.9545660614967346,
+                "z": 0.9545660614967346
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Cliff 09",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_CliffS_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 12.0,
+                "y": -0.6877548694610596,
+                "z": 28.399999618530273
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Cliff 10",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_CliffN_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -11.199999809265137,
+                "y": -0.6528537273406982,
+                "z": -32.599998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Cliff 11",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_CliffN_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 11.600000381469727,
+                "y": -0.6528537273406982,
+                "z": -32.599998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Cliff 12",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_CliffE_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -27.0,
+                "y": -0.8900741934776306,
+                "z": -25.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9132712483406067,
+                "y": 0.9132712483406067,
+                "z": 0.9132712483406067
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Cliff 13",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_CliffN_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -23.0,
+                "y": -0.870694100856781,
+                "z": -33.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9051691293716431,
+                "y": 0.9051691293716431,
+                "z": 0.9051691293716431
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Cliff 14",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_CliffRidge.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -23.0,
+                "y": -0.6547143459320068,
+                "z": -8.899999618530273
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Cliff 15",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_RidgeE.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -18.100000381469727,
+                "y": -0.6900017261505127,
+                "z": -18.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -16.600000381469727,
+                "y": -0.0514858178794384,
+                "z": -13.199999809265137
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -15.600000381469727,
+                "y": -0.09162109345197678,
+                "z": -21.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -15.899999618530273,
+                "y": -0.10247716307640076,
+                "z": -17.600000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 16.5,
+                "y": -0.20057207345962524,
+                "z": -24.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 05",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 15.800000190734863,
+                "y": -0.10200899839401245,
+                "z": 18.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 06",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 9.5,
+                "y": -0.08964835852384567,
+                "z": -26.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 07",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 17.0,
+                "y": -0.16920727491378784,
+                "z": 1.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.800000011920929,
+                "y": 0.800000011920929,
+                "z": 0.800000011920929
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ruin masonry 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_RuinWall_X.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -6.5,
+                "y": -0.0499999113380909,
+                "z": -32.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ruin masonry 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_RuinWall_X.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 7.0,
+                "y": -0.04999992251396179,
+                "z": -24.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ruin masonry 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_RuinWall_Y.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 16.600000381469727,
+                "y": -0.1024603396654129,
+                "z": -10.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ruin masonry 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_RuinWall_Y.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -15.800000190734863,
+                "y": -0.05951733887195587,
+                "z": 14.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ruin masonry 05",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_RuinWall_X.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 14.5,
+                "y": -0.08003996312618256,
+                "z": 23.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ruin masonry 06",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_RuinWall_Y.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -5.5,
+                "y": -0.2681928277015686,
+                "z": 14.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 25.5,
+                "y": 17.789371490478516,
+                "z": -12.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2000000476837158,
+                "y": 1.2000000476837158,
+                "z": 1.2000000476837158
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 26.0,
+                "y": 19.154804229736328,
+                "z": 14.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -27.0,
+                "y": 13.639534950256348,
+                "z": 9.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2000000476837158,
+                "y": 1.2000000476837158,
+                "z": 1.2000000476837158
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -26.5,
+                "y": 11.030591011047363,
+                "z": -2.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 05",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -9.5,
+                "y": 19.481544494628906,
+                "z": 32.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 06",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 8.0,
+                "y": 16.661237716674805,
+                "z": 31.799999237060547
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.149999976158142,
+                "y": 1.149999976158142,
+                "z": 1.149999976158142
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 001",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Wild_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 9.543182373046875,
+                "y": -0.021634811535477638,
+                "z": -20.215906143188477
+            },
+            "rotation": {
+                "x": 0.8369300365447998,
+                "y": 0.0,
+                "z": 0.7614423632621765
+            },
+            "size": {
+                "x": 1.031438946723938,
+                "y": 1.031438946723938,
+                "z": 1.031438946723938
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 002",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Wild_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 9.1127290725708,
+                "y": -0.02735947258770466,
+                "z": -19.518085479736328
+            },
+            "rotation": {
+                "x": 359.6501159667969,
+                "y": 0.0,
+                "z": 359.94549560546875
+            },
+            "size": {
+                "x": 1.0377329587936401,
+                "y": 1.0377329587936401,
+                "z": 1.0377329587936401
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 003",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Wild_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 16.423988342285156,
+                "y": -0.0487099289894104,
+                "z": -14.403624534606934
+            },
+            "rotation": {
+                "x": 359.6316223144531,
+                "y": 0.0,
+                "z": 358.6190185546875
+            },
+            "size": {
+                "x": 1.4514970779418945,
+                "y": 1.4514970779418945,
+                "z": 1.4514970779418945
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 004",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Heather_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 15.50780963897705,
+                "y": -0.0466545969247818,
+                "z": 4.391104221343994
+            },
+            "rotation": {
+                "x": 0.3669753074645996,
+                "y": 0.0,
+                "z": 358.5962829589844
+            },
+            "size": {
+                "x": 1.374962568283081,
+                "y": 1.374962568283081,
+                "z": 1.374962568283081
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 005",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Heather_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 15.00057315826416,
+                "y": -0.033106446266174316,
+                "z": 3.97641658782959
+            },
+            "rotation": {
+                "x": 0.1485186219215393,
+                "y": 0.0,
+                "z": 359.0563659667969
+            },
+            "size": {
+                "x": 1.4463210105895996,
+                "y": 1.4463210105895996,
+                "z": 1.4463210105895996
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 006",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Wild_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 15.884237289428711,
+                "y": -0.011602801270782948,
+                "z": 11.292279243469238
+            },
+            "rotation": {
+                "x": 358.9035339355469,
+                "y": 0.0,
+                "z": 359.10040283203125
+            },
+            "size": {
+                "x": 1.14024817943573,
+                "y": 1.14024817943573,
+                "z": 1.14024817943573
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 007",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Wild_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 15.190979957580566,
+                "y": -0.025239000096917152,
+                "z": 13.98108959197998
+            },
+            "rotation": {
+                "x": 0.6099965572357178,
+                "y": 0.0,
+                "z": 359.824462890625
+            },
+            "size": {
+                "x": 1.4518883228302002,
+                "y": 1.4518883228302002,
+                "z": 1.4518883228302002
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 008",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Wild_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 15.195101737976074,
+                "y": -0.03194564953446388,
+                "z": 14.787342071533203
+            },
+            "rotation": {
+                "x": 0.11217956244945526,
+                "y": 0.0,
+                "z": 0.034455813467502594
+            },
+            "size": {
+                "x": 1.0435236692428589,
+                "y": 1.0435236692428589,
+                "z": 1.0435236692428589
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 009",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Wild_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 14.722931861877441,
+                "y": -0.012242603115737438,
+                "z": 12.17296314239502
+            },
+            "rotation": {
+                "x": 0.658757209777832,
+                "y": 0.0,
+                "z": 0.6854731440544128
+            },
+            "size": {
+                "x": 1.2330529689788818,
+                "y": 1.2330529689788818,
+                "z": 1.2330529689788818
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 010",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Heather_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 15.308323860168457,
+                "y": -0.0019914889708161354,
+                "z": 11.654645919799805
+            },
+            "rotation": {
+                "x": 359.9244384765625,
+                "y": 0.0,
+                "z": 359.93194580078125
+            },
+            "size": {
+                "x": 1.1430236101150513,
+                "y": 1.1430236101150513,
+                "z": 1.1430236101150513
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 011",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Heather_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -7.463794231414795,
+                "y": -0.06612187623977661,
+                "z": 17.718994140625
+            },
+            "rotation": {
+                "x": 358.6047058105469,
+                "y": 0.0,
+                "z": 0.8223710656166077
+            },
+            "size": {
+                "x": 1.348332166671753,
+                "y": 1.348332166671753,
+                "z": 1.348332166671753
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 012",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Wild_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -8.92752456665039,
+                "y": -0.08940200507640839,
+                "z": 17.095443725585938
+            },
+            "rotation": {
+                "x": 358.3643798828125,
+                "y": 0.0,
+                "z": 359.2545471191406
+            },
+            "size": {
+                "x": 1.3415677547454834,
+                "y": 1.3415677547454834,
+                "z": 1.3415677547454834
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 013",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Heather_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 4.52735710144043,
+                "y": 0.03957083821296692,
+                "z": 18.058103561401367
+            },
+            "rotation": {
+                "x": 1.261846899986267,
+                "y": 0.0,
+                "z": 357.0585632324219
+            },
+            "size": {
+                "x": 1.0269743204116821,
+                "y": 1.0269743204116821,
+                "z": 1.0269743204116821
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 014",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Heather_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -15.488011360168457,
+                "y": 0.0133536197245121,
+                "z": 8.087942123413086
+            },
+            "rotation": {
+                "x": 358.1957702636719,
+                "y": 0.0,
+                "z": 359.43798828125
+            },
+            "size": {
+                "x": 1.4878588914871216,
+                "y": 1.4878588914871216,
+                "z": 1.4878588914871216
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 015",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Heather_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -15.85031795501709,
+                "y": 0.018869860097765923,
+                "z": 8.080904960632324
+            },
+            "rotation": {
+                "x": 358.1551208496094,
+                "y": 0.0,
+                "z": 359.1336364746094
+            },
+            "size": {
+                "x": 1.358788251876831,
+                "y": 1.358788251876831,
+                "z": 1.358788251876831
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Cushion 016",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Wild_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -15.08376407623291,
+                "y": 0.009019182994961739,
+                "z": 7.998045921325684
+            },
+            "rotation": {
+                "x": 358.561767578125,
+                "y": 0.0,
+                "z": 0.014926453121006489
+            },
+            "size": {
+                "x": 1.0584229230880737,
+                "y": 1.0584229230880737,
+                "z": 1.0584229230880737
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fern 001",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Fern_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -15.614385604858398,
+                "y": 0.013513728976249695,
+                "z": 10.45307731628418
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 284.46307373046875,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.5029268264770508,
+                "y": 1.5029268264770508,
+                "z": 1.5029268264770508
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fern 002",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Fern_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -17.271974563598633,
+                "y": 0.026713281869888306,
+                "z": 10.624231338500977
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 345.2373046875,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.6458770036697388,
+                "y": 1.6458770036697388,
+                "z": 1.6458770036697388
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fern 003",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Fern_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -16.5607967376709,
+                "y": 0.03396730124950409,
+                "z": 10.034988403320313
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 297.6690368652344,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.486886739730835,
+                "y": 1.486886739730835,
+                "z": 1.486886739730835
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fern 004",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Fern_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 16.26116371154785,
+                "y": -0.08876186609268188,
+                "z": -5.359230041503906
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 48.18096923828125,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.6526199579238892,
+                "y": 1.6526199579238892,
+                "z": 1.6526199579238892
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fern 005",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Fern_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 16.61695671081543,
+                "y": -0.07894466817378998,
+                "z": -5.677893161773682
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 238.89877319335938,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.421203851699829,
+                "y": 1.421203851699829,
+                "z": 1.421203851699829
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fern 006",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Fern_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 15.214134216308594,
+                "y": -0.07553262263536453,
+                "z": -6.382099151611328
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 47.255165100097656,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.6369669437408447,
+                "y": 1.6369669437408447,
+                "z": 1.6369669437408447
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fern 007",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Fern_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 16.257272720336914,
+                "y": -0.10750032216310501,
+                "z": -4.322579860687256
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 303.7864990234375,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.6768367290496826,
+                "y": 1.6768367290496826,
+                "z": 1.6768367290496826
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fern 008",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Fern_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 15.801726341247559,
+                "y": -0.08099637925624847,
+                "z": -5.899426460266113
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 219.40292358398438,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.8744066953659058,
+                "y": 1.8744066953659058,
+                "z": 1.8744066953659058
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fern 009",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Fern_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -15.634430885314941,
+                "y": -0.07972470670938492,
+                "z": 17.74047088623047
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 70.22335052490234,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.3145352602005005,
+                "y": 1.3145352602005005,
+                "z": 1.3145352602005005
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fern 010",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Fern_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -16.766218185424805,
+                "y": -0.0571770966053009,
+                "z": 16.957740783691406
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 166.4086456298828,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.6131060123443604,
+                "y": 1.6131060123443604,
+                "z": 1.6131060123443604
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fern 011",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Fern_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -18.539966583251953,
+                "y": 0.004202660173177719,
+                "z": 16.81191062927246
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 321.7879333496094,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.6531342267990112,
+                "y": 1.6531342267990112,
+                "z": 1.6531342267990112
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fern 012",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Fern_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -15.672686576843262,
+                "y": -0.06375325471162796,
+                "z": 25.60763168334961
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 3.818359613418579,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.4329066276550293,
+                "y": 1.4329066276550293,
+                "z": 1.4329066276550293
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fern 013",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Fern_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -15.755592346191406,
+                "y": -0.08109860867261887,
+                "z": 24.298118591308594
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 254.794921875,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.7168301343917847,
+                "y": 1.7168301343917847,
+                "z": 1.7168301343917847
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Fern 014",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Fern_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -6.9622931480407715,
+                "y": -1.5399999618530273,
+                "z": 5.619867324829102
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 237.63241577148438,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.362088680267334,
+                "y": 1.362088680267334,
+                "z": 1.362088680267334
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stones 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Pebbles_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 14.217574119567871,
+                "y": -0.04248487204313278,
+                "z": -0.5550887584686279
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 85.87969207763672,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0950329303741455,
+                "y": 1.0950329303741455,
+                "z": 1.0950329303741455
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stones 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Pebbles_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 13.743433952331543,
+                "y": -0.0349910631775856,
+                "z": 10.88835334777832
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 235.54498291015625,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.047444462776184,
+                "y": 1.047444462776184,
+                "z": 1.047444462776184
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stones 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Pebbles_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -2.70307993888855,
+                "y": -0.06695099174976349,
+                "z": 25.704177856445313
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 177.42312622070313,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9614344835281372,
+                "y": 0.9614344835281372,
+                "z": 0.9614344835281372
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Stones 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Pebbles_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -12.924150466918945,
+                "y": -0.032815221697092056,
+                "z": 11.074753761291504
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 184.8887481689453,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2439271211624146,
+                "y": 1.2439271211624146,
+                "z": 1.2439271211624146
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Puddle 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Puddle_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 1.399999976158142,
+                "y": -0.019999999552965164,
+                "z": -24.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 174.96408081054688,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9438811540603638,
+                "y": 0.9438811540603638,
+                "z": 0.9438811540603638
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Puddle 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Puddle_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 6.599999904632568,
+                "y": -0.026855234056711197,
+                "z": -17.799999237060547
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 30.92310905456543,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.161026120185852,
+                "y": 1.161026120185852,
+                "z": 1.161026120185852
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Puddle 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Puddle_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 13.399999618530273,
+                "y": -0.013688042759895325,
+                "z": -7.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 95.31076049804688,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9649967551231384,
+                "y": 0.9649967551231384,
+                "z": 0.9649967551231384
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Puddle 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Puddle_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 10.800000190734863,
+                "y": -0.03817537799477577,
+                "z": 3.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 276.5655822753906,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9153731465339661,
+                "y": 0.9153731465339661,
+                "z": 0.9153731465339661
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Puddle 05",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Puddle_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 11.199999809265137,
+                "y": -0.017363352701067924,
+                "z": 12.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 76.63619232177734,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0467593669891357,
+                "y": 1.0467593669891357,
+                "z": 1.0467593669891357
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Puddle 06",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Puddle_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 6.5,
+                "y": -0.024934137240052223,
+                "z": 21.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 163.1138153076172,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9456809163093567,
+                "y": 0.9456809163093567,
+                "z": 0.9456809163093567
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Puddle 07",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Puddle_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -4.199999809265137,
+                "y": -0.019999999552965164,
+                "z": -24.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 200.32777404785156,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9239393472671509,
+                "y": 0.9239393472671509,
+                "z": 0.9239393472671509
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Puddle 08",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Meshes/Gd_Puddle_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -9.800000190734863,
+                "y": -0.05243214592337608,
+                "z": -16.200000762939453
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 117.57288360595703,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9530317187309265,
+                "y": 0.9530317187309265,
+                "z": 0.9530317187309265
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        }
+    ],
+    "views": [
+        {
+            "name": "door_S",
+            "eye": {
+                "x": 0.0,
+                "y": 1.75,
+                "z": -33.599998474121094
+            },
+            "target": {
+                "x": 0.0,
+                "y": 3.0,
+                "z": 8.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "door_N",
+            "eye": {
+                "x": 0.0,
+                "y": 1.75,
+                "z": 33.599998474121094
+            },
+            "target": {
+                "x": 0.0,
+                "y": 1.0,
+                "z": -6.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "hero",
+            "eye": {
+                "x": 3.0,
+                "y": 2.200000047683716,
+                "z": -15.0
+            },
+            "target": {
+                "x": 0.0,
+                "y": 4.0,
+                "z": 8.5
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "basin_clue",
+            "eye": {
+                "x": -1.5,
+                "y": 0.25,
+                "z": 0.0
+            },
+            "target": {
+                "x": -8.0,
+                "y": -0.550000011920929,
+                "z": 0.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "levers",
+            "eye": {
+                "x": -9.600000381469727,
+                "y": 2.299999952316284,
+                "z": -9.5
+            },
+            "target": {
+                "x": -13.600000381469727,
+                "y": 1.2000000476837158,
+                "z": 2.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "lever_A",
+            "eye": {
+                "x": -10.399999618530273,
+                "y": 2.0999999046325684,
+                "z": -4.199999809265137
+            },
+            "target": {
+                "x": -13.600000381469727,
+                "y": 1.5,
+                "z": -2.299999952316284
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "lever_B",
+            "eye": {
+                "x": -10.399999618530273,
+                "y": 2.0999999046325684,
+                "z": -0.20000000298023224
+            },
+            "target": {
+                "x": -13.600000381469727,
+                "y": 1.5,
+                "z": 1.7000000476837158
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "lever_C",
+            "eye": {
+                "x": -10.399999618530273,
+                "y": 2.0999999046325684,
+                "z": 3.799999952316284
+            },
+            "target": {
+                "x": -13.600000381469727,
+                "y": 1.5,
+                "z": 5.699999809265137
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "channels",
+            "eye": {
+                "x": -11.5,
+                "y": 3.200000047683716,
+                "z": -9.0
+            },
+            "target": {
+                "x": -19.0,
+                "y": 0.0,
+                "z": 2.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "gate_close",
+            "eye": {
+                "x": 5.0,
+                "y": 1.899999976158142,
+                "z": -2.0
+            },
+            "target": {
+                "x": 0.0,
+                "y": 3.5,
+                "z": 8.5
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "waterfall",
+            "eye": {
+                "x": -2.0,
+                "y": 2.200000047683716,
+                "z": 12.0
+            },
+            "target": {
+                "x": -9.0,
+                "y": 9.0,
+                "z": 27.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "gorge_E",
+            "eye": {
+                "x": -8.0,
+                "y": 2.200000047683716,
+                "z": -22.0
+            },
+            "target": {
+                "x": 20.0,
+                "y": 9.0,
+                "z": -2.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "gorge_W",
+            "eye": {
+                "x": 10.0,
+                "y": 2.200000047683716,
+                "z": -22.0
+            },
+            "target": {
+                "x": -20.0,
+                "y": 9.0,
+                "z": -2.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "seal",
+            "eye": {
+                "x": -22.600000381469727,
+                "y": 1.7999999523162842,
+                "z": -22.5
+            },
+            "target": {
+                "x": -24.0,
+                "y": 1.600000023841858,
+                "z": -15.600000381469727
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "valley_N",
+            "eye": {
+                "x": 1.0,
+                "y": 2.4000000953674316,
+                "z": 27.0
+            },
+            "target": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -12.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        }
+    ],
+    "actions": [],
+    "roomKind": 2,
+    "validationMode": 2,
+    "echoProfile": "Assets/_Game/Rooms/StudioDrafts/SleepingGuardian/Greybox/GuardianLook.asset",
+    "bakePlan": "Assets/_Game/Rooms/StudioDrafts/SleepingGuardian/Greybox/GuardianPlan.asset",
+    "clearEchoProfile": false,
+    "ownsRoomLights": true,
+    "layerSets": [],
+    "hideBaked": [],
+    "bakeOffset": {
+        "x": -30.0,
+        "y": 0.0,
+        "z": -35.0
+    },
+    "scatterClearance": [],
+    "waterOrigins": [
+        {
+            "mesh": "Water_00",
+            "point": {
+                "x": -9.0,
+                "y": -0.3499999940395355,
+                "z": 23.0
+            }
+        }
+    ],
+    "placement": {
+        "min": {
+            "x": -30.0,
+            "y": -3.0,
+            "z": -35.0
+        },
+        "max": {
+            "x": 30.0,
+            "y": 30.299999237060547,
+            "z": 35.0
+        }
+    },
+    "cameraVolume": {
+        "min": {
+            "x": -29.350000381469727,
+            "y": -2.9000000953674316,
+            "z": -34.349998474121094
+        },
+        "max": {
+            "x": 29.350000381469727,
+            "y": 29.600000381469727,
+            "z": 34.349998474121094
+        }
+    },
+    "echoChecks": {
+        "schema": 1,
+        "ground": "",
+        "bakePlan": "",
+        "bakeManifest": "",
+        "hiddenSurfaces": [
+            "Ceiling",
+            "Walls"
+        ],
+        "maskIgnore": [],
+        "routes": [
+            {
+                "name": "Main S-N: south gate, east terrace past the basin and the regulator, north gate",
+                "width": 2.0,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -33.5
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -32.57143020629883
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -31.64285659790039
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -30.714284896850586
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -29.78571319580078
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -28.85714340209961
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -27.928571701049805
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -27.0
+                    },
+                    {
+                        "x": 0.4444444477558136,
+                        "y": 0.0,
+                        "z": -26.11111068725586
+                    },
+                    {
+                        "x": 0.8888888955116272,
+                        "y": 0.0,
+                        "z": -25.22222137451172
+                    },
+                    {
+                        "x": 1.3333333730697632,
+                        "y": 0.0,
+                        "z": -24.33333396911621
+                    },
+                    {
+                        "x": 1.7777777910232544,
+                        "y": 0.0,
+                        "z": -23.44444465637207
+                    },
+                    {
+                        "x": 2.222222328186035,
+                        "y": 0.0,
+                        "z": -22.55555534362793
+                    },
+                    {
+                        "x": 2.6666667461395264,
+                        "y": 0.0,
+                        "z": -21.66666603088379
+                    },
+                    {
+                        "x": 3.1111111640930176,
+                        "y": 0.0,
+                        "z": -20.77777862548828
+                    },
+                    {
+                        "x": 3.555555582046509,
+                        "y": 0.0,
+                        "z": -19.88888931274414
+                    },
+                    {
+                        "x": 4.0,
+                        "y": 0.0,
+                        "z": -19.0
+                    },
+                    {
+                        "x": 4.900000095367432,
+                        "y": -0.002335759811103344,
+                        "z": -18.625
+                    },
+                    {
+                        "x": 5.800000190734863,
+                        "y": -0.004671511240303516,
+                        "z": -18.25
+                    },
+                    {
+                        "x": 6.699999809265137,
+                        "y": -0.007007270585745573,
+                        "z": -17.875
+                    },
+                    {
+                        "x": 7.599999904632568,
+                        "y": -0.009343021549284458,
+                        "z": -17.5
+                    },
+                    {
+                        "x": 8.5,
+                        "y": -0.011678781360387802,
+                        "z": -17.125
+                    },
+                    {
+                        "x": 9.399999618530273,
+                        "y": -0.01401454210281372,
+                        "z": -16.75
+                    },
+                    {
+                        "x": 10.300000190734863,
+                        "y": -0.016350291669368744,
+                        "z": -16.375
+                    },
+                    {
+                        "x": 11.199999809265137,
+                        "y": -0.018140658736228943,
+                        "z": -16.0
+                    },
+                    {
+                        "x": 11.399999618530273,
+                        "y": -0.009286101907491684,
+                        "z": -15.125
+                    },
+                    {
+                        "x": 11.600000381469727,
+                        "y": 0.00011384114623069763,
+                        "z": -14.25
+                    },
+                    {
+                        "x": 11.800000190734863,
+                        "y": 0.009513790719211102,
+                        "z": -13.375
+                    },
+                    {
+                        "x": 12.0,
+                        "y": 0.018913742154836655,
+                        "z": -12.5
+                    },
+                    {
+                        "x": 12.0,
+                        "y": 0.016800275072455406,
+                        "z": -11.550000190734863
+                    },
+                    {
+                        "x": 12.0,
+                        "y": 0.014686811715364456,
+                        "z": -10.600000381469727
+                    },
+                    {
+                        "x": 12.0,
+                        "y": 0.012573343701660633,
+                        "z": -9.649999618530273
+                    },
+                    {
+                        "x": 12.0,
+                        "y": 0.010459881275892258,
+                        "z": -8.699999809265137
+                    },
+                    {
+                        "x": 12.0,
+                        "y": 0.00834641233086586,
+                        "z": -7.75
+                    },
+                    {
+                        "x": 12.0,
+                        "y": 0.006232946179807186,
+                        "z": -6.799999713897705
+                    },
+                    {
+                        "x": 12.0,
+                        "y": 0.004119482357054949,
+                        "z": -5.849999904632568
+                    },
+                    {
+                        "x": 12.0,
+                        "y": 0.0020060145761817694,
+                        "z": -4.900000095367432
+                    },
+                    {
+                        "x": 12.0,
+                        "y": -0.00010744790779426694,
+                        "z": -3.950000286102295
+                    },
+                    {
+                        "x": 12.0,
+                        "y": -0.0022209156304597855,
+                        "z": -3.0
+                    },
+                    {
+                        "x": 12.0,
+                        "y": -0.0047662933357059956,
+                        "z": -2.0
+                    },
+                    {
+                        "x": 12.0,
+                        "y": -0.007311671506613493,
+                        "z": -1.0
+                    },
+                    {
+                        "x": 12.0,
+                        "y": -0.009857049211859703,
+                        "z": 1.1920928955078125e-7
+                    },
+                    {
+                        "x": 12.0,
+                        "y": -0.0124024273827672,
+                        "z": 1.0
+                    },
+                    {
+                        "x": 12.0,
+                        "y": -0.014947804622352123,
+                        "z": 2.0
+                    },
+                    {
+                        "x": 12.0,
+                        "y": -0.01749318279325962,
+                        "z": 3.000000238418579
+                    },
+                    {
+                        "x": 12.0,
+                        "y": -0.020038560032844543,
+                        "z": 4.0
+                    },
+                    {
+                        "x": 12.0,
+                        "y": -0.022583939135074615,
+                        "z": 5.0
+                    },
+                    {
+                        "x": 12.0,
+                        "y": -0.02512931451201439,
+                        "z": 6.0
+                    },
+                    {
+                        "x": 12.0,
+                        "y": -0.02767469361424446,
+                        "z": 7.0
+                    },
+                    {
+                        "x": 11.777777671813965,
+                        "y": -0.02265234664082527,
+                        "z": 7.888888835906982
+                    },
+                    {
+                        "x": 11.55555534362793,
+                        "y": -0.017629995942115784,
+                        "z": 8.777777671813965
+                    },
+                    {
+                        "x": 11.333333015441895,
+                        "y": -0.012607644312083721,
+                        "z": 9.666666984558105
+                    },
+                    {
+                        "x": 11.11111068725586,
+                        "y": -0.00758529594168067,
+                        "z": 10.55555534362793
+                    },
+                    {
+                        "x": 10.88888931274414,
+                        "y": -0.0025629671290516853,
+                        "z": 11.44444465637207
+                    },
+                    {
+                        "x": 10.666666984558105,
+                        "y": 0.0024594012647867203,
+                        "z": 12.333333969116211
+                    },
+                    {
+                        "x": 10.44444465637207,
+                        "y": 0.0074817342683672905,
+                        "z": 13.222222328186035
+                    },
+                    {
+                        "x": 10.222222328186035,
+                        "y": 0.012504082173109055,
+                        "z": 14.11111068725586
+                    },
+                    {
+                        "x": 10.0,
+                        "y": 0.017526431009173393,
+                        "z": 15.0
+                    },
+                    {
+                        "x": 9.44444465637207,
+                        "y": 0.01442263089120388,
+                        "z": 15.777777671813965
+                    },
+                    {
+                        "x": 8.88888931274414,
+                        "y": 0.011318838223814964,
+                        "z": 16.55555534362793
+                    },
+                    {
+                        "x": 8.333333015441895,
+                        "y": 0.008215038105845451,
+                        "z": 17.33333396911621
+                    },
+                    {
+                        "x": 7.777777671813965,
+                        "y": 0.005111255217343569,
+                        "z": 18.11111068725586
+                    },
+                    {
+                        "x": 7.222222328186035,
+                        "y": 0.002007455099374056,
+                        "z": 18.88888931274414
+                    },
+                    {
+                        "x": 6.666666507720947,
+                        "y": -0.001096328254789114,
+                        "z": 19.66666603088379
+                    },
+                    {
+                        "x": 6.111111164093018,
+                        "y": -0.004200126975774765,
+                        "z": 20.44444465637207
+                    },
+                    {
+                        "x": 5.55555534362793,
+                        "y": -0.007303920108824968,
+                        "z": 21.22222137451172
+                    },
+                    {
+                        "x": 5.0,
+                        "y": -0.010407720692455769,
+                        "z": 22.0
+                    },
+                    {
+                        "x": 4.5,
+                        "y": -0.010363209061324596,
+                        "z": 22.75
+                    },
+                    {
+                        "x": 4.0,
+                        "y": -0.010318697430193424,
+                        "z": 23.5
+                    },
+                    {
+                        "x": 3.5,
+                        "y": -0.010274185799062252,
+                        "z": 24.25
+                    },
+                    {
+                        "x": 3.0,
+                        "y": -0.01022967416793108,
+                        "z": 25.0
+                    },
+                    {
+                        "x": 2.5,
+                        "y": -0.010185162536799908,
+                        "z": 25.75
+                    },
+                    {
+                        "x": 2.0,
+                        "y": -0.010140650905668736,
+                        "z": 26.5
+                    },
+                    {
+                        "x": 1.5,
+                        "y": -0.010096139274537563,
+                        "z": 27.25
+                    },
+                    {
+                        "x": 1.0,
+                        "y": -0.008481061086058617,
+                        "z": 28.0
+                    },
+                    {
+                        "x": 0.8333333134651184,
+                        "y": -0.0018309486331418157,
+                        "z": 28.91666603088379
+                    },
+                    {
+                        "x": 0.6666666269302368,
+                        "y": 0.0,
+                        "z": 29.83333396911621
+                    },
+                    {
+                        "x": 0.5,
+                        "y": 0.0,
+                        "z": 30.75
+                    },
+                    {
+                        "x": 0.3333333134651184,
+                        "y": 0.0,
+                        "z": 31.66666603088379
+                    },
+                    {
+                        "x": 0.1666666865348816,
+                        "y": 0.0,
+                        "z": 32.58333206176758
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 33.5
+                    }
+                ]
+            },
+            {
+                "name": "Basin spur: down the apron to the reading spot on the basin floor",
+                "width": 1.600000023841858,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 4.0,
+                        "y": 0.0,
+                        "z": -19.0
+                    },
+                    {
+                        "x": 3.625,
+                        "y": -0.00020155686070211232,
+                        "z": -18.125
+                    },
+                    {
+                        "x": 3.25,
+                        "y": -0.013608306646347046,
+                        "z": -17.25
+                    },
+                    {
+                        "x": 2.875,
+                        "y": -0.07643633335828781,
+                        "z": -16.375
+                    },
+                    {
+                        "x": 2.5,
+                        "y": -0.14868803322315216,
+                        "z": -15.5
+                    },
+                    {
+                        "x": 2.125,
+                        "y": -0.1858600378036499,
+                        "z": -14.625
+                    },
+                    {
+                        "x": 1.75,
+                        "y": -0.22303205728530884,
+                        "z": -13.75
+                    },
+                    {
+                        "x": 1.375,
+                        "y": -0.2602040767669678,
+                        "z": -12.875
+                    },
+                    {
+                        "x": 1.0,
+                        "y": -0.2973760664463043,
+                        "z": -12.0
+                    },
+                    {
+                        "x": 0.8571428656578064,
+                        "y": -0.46917957067489624,
+                        "z": -11.142857551574707
+                    },
+                    {
+                        "x": 0.7142857313156128,
+                        "y": -0.6409831643104553,
+                        "z": -10.285714149475098
+                    },
+                    {
+                        "x": 0.5714285373687744,
+                        "y": -0.8127862811088562,
+                        "z": -9.428571701049805
+                    },
+                    {
+                        "x": 0.4285714030265808,
+                        "y": -0.9845898151397705,
+                        "z": -8.571428298950195
+                    },
+                    {
+                        "x": 0.2857142686843872,
+                        "y": -1.1563929319381714,
+                        "z": -7.714285850524902
+                    },
+                    {
+                        "x": 0.1428571343421936,
+                        "y": -1.3281965255737305,
+                        "z": -6.857142925262451
+                    },
+                    {
+                        "x": 0.0,
+                        "y": -1.5,
+                        "z": -6.0
+                    },
+                    {
+                        "x": -0.4285714626312256,
+                        "y": -1.5,
+                        "z": -5.142857074737549
+                    },
+                    {
+                        "x": -0.8571429252624512,
+                        "y": -1.5,
+                        "z": -4.285714149475098
+                    },
+                    {
+                        "x": -1.2857142686843872,
+                        "y": -1.5,
+                        "z": -3.4285714626312256
+                    },
+                    {
+                        "x": -1.7142858505249023,
+                        "y": -1.5,
+                        "z": -2.5714282989501953
+                    },
+                    {
+                        "x": -2.142857074737549,
+                        "y": -1.5,
+                        "z": -1.7142856121063232
+                    },
+                    {
+                        "x": -2.5714285373687744,
+                        "y": -1.5,
+                        "z": -0.8571428060531616
+                    },
+                    {
+                        "x": -3.0,
+                        "y": -1.5,
+                        "z": 0.0
+                    }
+                ]
+            },
+            {
+                "name": "Lever terrace: over the covered culverts past the three levers",
+                "width": 1.600000023841858,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -27.0
+                    },
+                    {
+                        "x": -0.6666666865348816,
+                        "y": 0.0,
+                        "z": -26.33333396911621
+                    },
+                    {
+                        "x": -1.3333333730697632,
+                        "y": 0.0,
+                        "z": -25.66666603088379
+                    },
+                    {
+                        "x": -2.0,
+                        "y": 0.0,
+                        "z": -25.0
+                    },
+                    {
+                        "x": -2.6666667461395264,
+                        "y": 0.0,
+                        "z": -24.33333396911621
+                    },
+                    {
+                        "x": -3.3333334922790527,
+                        "y": 0.0,
+                        "z": -23.66666603088379
+                    },
+                    {
+                        "x": -4.0,
+                        "y": 0.0,
+                        "z": -23.0
+                    },
+                    {
+                        "x": -4.6666669845581055,
+                        "y": 0.0,
+                        "z": -22.33333396911621
+                    },
+                    {
+                        "x": -5.333333492279053,
+                        "y": 0.0,
+                        "z": -21.66666603088379
+                    },
+                    {
+                        "x": -6.0,
+                        "y": 0.0,
+                        "z": -21.0
+                    },
+                    {
+                        "x": -6.666666507720947,
+                        "y": -0.005221837665885687,
+                        "z": -20.27777862548828
+                    },
+                    {
+                        "x": -7.333333492279053,
+                        "y": -0.010443690232932568,
+                        "z": -19.55555534362793
+                    },
+                    {
+                        "x": -8.0,
+                        "y": -0.015665527433156967,
+                        "z": -18.83333396911621
+                    },
+                    {
+                        "x": -8.666666984558105,
+                        "y": -0.020887380465865135,
+                        "z": -18.11111068725586
+                    },
+                    {
+                        "x": -9.333333969116211,
+                        "y": -0.02610921859741211,
+                        "z": -17.38888931274414
+                    },
+                    {
+                        "x": -10.0,
+                        "y": -0.03133106231689453,
+                        "z": -16.66666603088379
+                    },
+                    {
+                        "x": -10.666666984558105,
+                        "y": -0.03655290603637695,
+                        "z": -15.94444465637207
+                    },
+                    {
+                        "x": -11.333333015441895,
+                        "y": -0.04177474603056908,
+                        "z": -15.222222328186035
+                    },
+                    {
+                        "x": -12.0,
+                        "y": -0.0469965897500515,
+                        "z": -14.5
+                    },
+                    {
+                        "x": -11.857142448425293,
+                        "y": -0.047604501247406006,
+                        "z": -13.642857551574707
+                    },
+                    {
+                        "x": -11.714285850524902,
+                        "y": -0.04821241274476051,
+                        "z": -12.785714149475098
+                    },
+                    {
+                        "x": -11.571428298950195,
+                        "y": -0.04882032424211502,
+                        "z": -11.928571701049805
+                    },
+                    {
+                        "x": -11.428571701049805,
+                        "y": -0.04942823201417923,
+                        "z": -11.071428298950195
+                    },
+                    {
+                        "x": -11.285714149475098,
+                        "y": -0.05003614351153374,
+                        "z": -10.214285850524902
+                    },
+                    {
+                        "x": -11.142857551574707,
+                        "y": -0.050644055008888245,
+                        "z": -9.357142448425293
+                    },
+                    {
+                        "x": -11.0,
+                        "y": -0.05125196650624275,
+                        "z": -8.5
+                    },
+                    {
+                        "x": -11.029411315917969,
+                        "y": -0.047119658440351486,
+                        "z": -7.529411792755127
+                    },
+                    {
+                        "x": -11.058823585510254,
+                        "y": -0.04298735409975052,
+                        "z": -6.558823585510254
+                    },
+                    {
+                        "x": -11.088234901428223,
+                        "y": -0.03885505720973015,
+                        "z": -5.588235378265381
+                    },
+                    {
+                        "x": -11.117647171020508,
+                        "y": -0.034722745418548584,
+                        "z": -4.617647171020508
+                    },
+                    {
+                        "x": -11.147058486938477,
+                        "y": -0.030590441077947617,
+                        "z": -3.6470587253570557
+                    },
+                    {
+                        "x": -11.176470756530762,
+                        "y": -0.026458144187927246,
+                        "z": -2.6764705181121826
+                    },
+                    {
+                        "x": -11.20588207244873,
+                        "y": -0.02232583425939083,
+                        "z": -1.7058823108673096
+                    },
+                    {
+                        "x": -11.235294342041016,
+                        "y": -0.018193528056144714,
+                        "z": -0.7352941036224365
+                    },
+                    {
+                        "x": -11.264705657958984,
+                        "y": -0.014061221852898598,
+                        "z": 0.23529458045959473
+                    },
+                    {
+                        "x": -11.29411792755127,
+                        "y": -0.009928915649652481,
+                        "z": 1.2058827877044678
+                    },
+                    {
+                        "x": -11.323529243469238,
+                        "y": -0.005796608980745077,
+                        "z": 2.176470994949341
+                    },
+                    {
+                        "x": -11.352941513061523,
+                        "y": -0.0016643028939142823,
+                        "z": 3.147059202194214
+                    },
+                    {
+                        "x": -11.382352828979492,
+                        "y": 0.002467991318553686,
+                        "z": 4.117647171020508
+                    },
+                    {
+                        "x": -11.411765098571777,
+                        "y": 0.006600297521799803,
+                        "z": 5.088235378265381
+                    },
+                    {
+                        "x": -11.441176414489746,
+                        "y": 0.010732604190707207,
+                        "z": 6.058823585510254
+                    },
+                    {
+                        "x": -11.470588684082031,
+                        "y": 0.014864910393953323,
+                        "z": 7.029411792755127
+                    },
+                    {
+                        "x": -11.5,
+                        "y": 0.01899721659719944,
+                        "z": 8.0
+                    }
+                ]
+            },
+            {
+                "name": "Reveal spur: round the west buttress into the old-waterfall pocket",
+                "width": 1.600000023841858,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -27.0
+                    },
+                    {
+                        "x": -0.8888888955116272,
+                        "y": 0.0,
+                        "z": -26.955554962158203
+                    },
+                    {
+                        "x": -1.7777777910232544,
+                        "y": 0.0,
+                        "z": -26.91111183166504
+                    },
+                    {
+                        "x": -2.6666667461395264,
+                        "y": 0.0,
+                        "z": -26.866666793823242
+                    },
+                    {
+                        "x": -3.555555582046509,
+                        "y": 0.0,
+                        "z": -26.822221755981445
+                    },
+                    {
+                        "x": -4.44444465637207,
+                        "y": 0.0,
+                        "z": -26.77777862548828
+                    },
+                    {
+                        "x": -5.333333492279053,
+                        "y": 0.0,
+                        "z": -26.733333587646484
+                    },
+                    {
+                        "x": -6.222222328186035,
+                        "y": 0.0,
+                        "z": -26.688888549804688
+                    },
+                    {
+                        "x": -7.111111164093018,
+                        "y": 0.0,
+                        "z": -26.644445419311523
+                    },
+                    {
+                        "x": -8.0,
+                        "y": -0.0000023584930204378907,
+                        "z": -26.600000381469727
+                    },
+                    {
+                        "x": -8.875,
+                        "y": -0.00045290347770787776,
+                        "z": -26.649999618530273
+                    },
+                    {
+                        "x": -9.75,
+                        "y": -0.0009058070136234164,
+                        "z": -26.700000762939453
+                    },
+                    {
+                        "x": -10.625,
+                        "y": -0.0013587104622274637,
+                        "z": -26.75
+                    },
+                    {
+                        "x": -11.5,
+                        "y": -0.0018116137944161892,
+                        "z": -26.799999237060547
+                    },
+                    {
+                        "x": -12.375,
+                        "y": -0.002264517592266202,
+                        "z": -26.850000381469727
+                    },
+                    {
+                        "x": -13.25,
+                        "y": -0.0027174209244549274,
+                        "z": -26.899999618530273
+                    },
+                    {
+                        "x": -14.125,
+                        "y": -0.003170324256643653,
+                        "z": -26.950000762939453
+                    },
+                    {
+                        "x": -15.0,
+                        "y": -0.003623227821663022,
+                        "z": -27.0
+                    },
+                    {
+                        "x": -15.916666984558105,
+                        "y": 0.006319725885987282,
+                        "z": -26.96666717529297
+                    },
+                    {
+                        "x": -16.83333396911621,
+                        "y": 0.016262682154774666,
+                        "z": -26.933332443237305
+                    },
+                    {
+                        "x": -17.75,
+                        "y": 0.026205625385046005,
+                        "z": -26.899999618530273
+                    },
+                    {
+                        "x": -18.66666603088379,
+                        "y": 0.036148570477962494,
+                        "z": -26.866666793823242
+                    },
+                    {
+                        "x": -19.58333396911621,
+                        "y": 0.046091534197330475,
+                        "z": -26.833332061767578
+                    },
+                    {
+                        "x": -20.5,
+                        "y": 0.054906487464904785,
+                        "z": -26.799999237060547
+                    },
+                    {
+                        "x": -20.983333587646484,
+                        "y": 0.046644486486911774,
+                        "z": -26.083332061767578
+                    },
+                    {
+                        "x": -21.46666717529297,
+                        "y": 0.037254512310028076,
+                        "z": -25.366666793823242
+                    },
+                    {
+                        "x": -21.950000762939453,
+                        "y": 0.027864519506692886,
+                        "z": -24.649999618530273
+                    },
+                    {
+                        "x": -22.433332443237305,
+                        "y": 0.018474536016583443,
+                        "z": -23.933332443237305
+                    },
+                    {
+                        "x": -22.91666603088379,
+                        "y": 0.009084564633667469,
+                        "z": -23.21666717529297
+                    },
+                    {
+                        "x": -23.399999618530273,
+                        "y": 0.00018163953791372478,
+                        "z": -22.5
+                    },
+                    {
+                        "x": -23.549999237060547,
+                        "y": -0.0002290731354150921,
+                        "z": -21.625
+                    },
+                    {
+                        "x": -23.700000762939453,
+                        "y": -0.0001527154236100614,
+                        "z": -20.75
+                    },
+                    {
+                        "x": -23.850000381469727,
+                        "y": -0.00007635770452907309,
+                        "z": -19.875
+                    },
+                    {
+                        "x": -24.0,
+                        "y": 0.0,
+                        "z": -19.0
+                    }
+                ]
+            }
+        ],
+        "seams": [],
+        "features": [],
+        "waters": [
+            {
+                "surface": "BakedTerrain/Fitted water/Water_00 crossing",
+                "level": -0.3499999940395355,
+                "maxDepth": 0.36000001430511475,
+                "followSurface": true,
+                "exits": [
+                    {
+                        "x": -10.5,
+                        "y": -0.24472224712371826,
+                        "z": 20.349990844726563
+                    },
+                    {
+                        "x": -8.0,
+                        "y": -0.2619801163673401,
+                        "z": 20.249990463256836
+                    }
+                ]
+            }
+        ],
+        "props": [],
+        "habitatMarkers": [],
+        "elevatedEyes": [
+            {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -27.0
+            },
+            {
+                "x": 4.0,
+                "y": 0.0,
+                "z": -19.0
+            },
+            {
+                "x": 11.199999809265137,
+                "y": -0.018140658736228943,
+                "z": -16.0
+            },
+            {
+                "x": 12.0,
+                "y": 0.018913742154836655,
+                "z": -12.5
+            },
+            {
+                "x": 12.0,
+                "y": -0.0022209156304597855,
+                "z": -3.0
+            },
+            {
+                "x": 12.0,
+                "y": -0.02767469361424446,
+                "z": 7.0
+            },
+            {
+                "x": 10.0,
+                "y": 0.017526431009173393,
+                "z": 15.0
+            },
+            {
+                "x": 5.0,
+                "y": -0.010407720692455769,
+                "z": 22.0
+            },
+            {
+                "x": 1.0,
+                "y": -0.008481061086058617,
+                "z": 28.0
+            },
+            {
+                "x": -8.0,
+                "y": -0.0000023584930204378907,
+                "z": -26.600000381469727
+            },
+            {
+                "x": -15.0,
+                "y": -0.003623227821663022,
+                "z": -27.0
+            },
+            {
+                "x": -20.5,
+                "y": 0.054906487464904785,
+                "z": -26.799999237060547
+            },
+            {
+                "x": -23.399999618530273,
+                "y": 0.00018163953791372478,
+                "z": -22.5
+            },
+            {
+                "x": -24.0,
+                "y": 0.0,
+                "z": -19.0
+            },
+            {
+                "x": 1.0,
+                "y": -0.2973760664463043,
+                "z": -12.0
+            },
+            {
+                "x": 0.0,
+                "y": -1.5,
+                "z": -6.0
+            },
+            {
+                "x": -3.0,
+                "y": -1.5,
+                "z": 0.0
+            },
+            {
+                "x": -6.0,
+                "y": 0.0,
+                "z": -21.0
+            },
+            {
+                "x": -12.0,
+                "y": -0.0469965897500515,
+                "z": -14.5
+            },
+            {
+                "x": -11.0,
+                "y": -0.05125196650624275,
+                "z": -8.5
+            },
+            {
+                "x": -11.5,
+                "y": 0.01899721659719944,
+                "z": 8.0
+            },
+            {
+                "x": -10.5,
+                "y": -0.24472224712371826,
+                "z": 20.349990844726563
+            },
+            {
+                "x": -8.0,
+                "y": -0.2619801163673401,
+                "z": 20.249990463256836
+            }
+        ]
+    },
+    "surfaces": []
+}

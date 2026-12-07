@@ -175,7 +175,7 @@ namespace Shirel.EchoRealms.Guardian
             if (!m) { m = new Material(sh) { name = "GuardianShaft" }; AssetDatabase.CreateAsset(m, path); }
             m.shader = sh;
             m.SetTexture("_BaseMap", tex);
-            m.SetColor("_BaseColor", new Color(.46f, .44f, .35f, .75f)); m.SetFloat("_Surface", 1); m.SetFloat("_Blend", 2);
+            m.SetColor("_BaseColor", new Color(.60f, .57f, .44f, .8f)); m.SetFloat("_Surface", 1);   /* v14: brighter static shafts + mist */ m.SetFloat("_Blend", 2);
             m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.One); m.SetFloat("_ZWrite", 0); m.SetFloat("_Cull", 0);
             m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)RenderQueue.Transparent; m.SetOverrideTag("RenderType", "Transparent");
             m.SetFloat("_CameraFadingEnabled", 1); m.SetFloat("_CameraNearFadeDistance", 2.5f); m.SetFloat("_CameraFarFadeDistance", 8f);
@@ -289,8 +289,27 @@ namespace Shirel.EchoRealms.Guardian
             flowRenderers.Add(fall.GetComponent<Renderer>());
             // v08: a thinner second strand split off the lip (a single ribbon read as a blue strip painted on the cliff)
             var fall2 = Part("Waterfall strand", water, ModelMesh("Gd_Waterfall"), flow, FallTop + new Vector3(1.05f, -1.4f, .02f), Quaternion.identity);   // flush with the main ribbon (a yawed strand stuck out into orbit eyes)
-            fall2.transform.localScale = new Vector3(.45f, .93f, 1f);
+            fall2.transform.localScale = new Vector3(.8f, .93f, 1f);
             flowRenderers.Add(fall2.GetComponent<Renderer>());
+            // B8c2: a wider fall (main ribbon x2) with a third strand, and a soft mist pool at its foot (static, camera-faded)
+            fall.transform.localScale = new Vector3(2f, 1f, 1f);
+            var fall3 = Part("Waterfall strand W", water, ModelMesh("Gd_Waterfall"), flow, FallTop + new Vector3(-1.5f, -2.6f, .03f), Quaternion.identity);
+            fall3.transform.localScale = new Vector3(.6f, .87f, 1f);
+            flowRenderers.Add(fall3.GetComponent<Renderer>());
+            {
+                var shaftMat = AssetDatabase.LoadAssetAtPath<Material>($"{Mats}/GuardianShaft.mat");
+                var mistMesh = AssetDatabase.LoadAssetAtPath<Mesh>($"{PuzzleMeshes}/GuardianShaft.asset");
+                if (shaftMat && mistMesh)
+                {
+                    var mist = new GameObject("Waterfall mist").transform; mist.SetParent(water, false);
+                    var spots = new[] { new Vector3(FallTop.x - 1.0f, PoolLevel - .2f, FallTop.z - .5f), new Vector3(FallTop.x - 2.4f, PoolLevel - .2f, FallTop.z - .7f), new Vector3(FallTop.x - 3.8f, PoolLevel - .2f, FallTop.z - .9f) };   // v14: kept west of the north-gate camera path (route_camera_clipping)
+                    for (int i = 0; i < spots.Length; i++)
+                    {
+                        var mgo = Part($"Mist {i + 1}", mist, mistMesh, shaftMat, spots[i], Quaternion.Euler(0, 30 * i, 0));
+                        mgo.transform.localScale = new Vector3(2.4f - .3f * i, 3.0f - .5f * i, 1.2f);
+                    }
+                }
+            }
             var header = Part("Header trough water", water, Strip("Guardian_HeaderWater", Trough, .18f, 1.65f), flow, Vector3.zero, Quaternion.identity);
             flowRenderers.Add(header.GetComponent<Renderer>());
             // spill through the opened gate: a curved sheet from the sill lip down to the basin floor; pivot at the top

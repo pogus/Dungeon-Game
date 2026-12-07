@@ -220,6 +220,16 @@ namespace Shirel.EchoRealms.Guardian
             if (!walker || !cam || !follow) { SessionState.SetString(Key + ".status", "FAIL setup"); Debug.LogWarning("[B8c] FAIL setup"); EditorApplication.ExitPlaymode(); return; }
             if (mode == "walk-ns") { walker.TestTeleport(new Vector3(0, .1f, SleepingGuardianBuilder.HalfD - 2.4f), 180); log.AppendLine("teleported to the north landing"); }
             yaw = walker.transform.eulerAngles.y;
+            if (mode == "walk-ns")
+            {
+                // B8c2: no teleport cut in the recording. Place the camera behind the player at the north landing NOW (before
+                // the recorder's first frame) and snap the follow there, so frame 0 already shows the north view.
+                var rot = Quaternion.Euler(12, yaw, 0);
+                var pivot = walker.transform.position + Vector3.up * 1.6f;
+                cam.transform.SetPositionAndRotation(pivot - rot * Vector3.forward * 5f, rot);
+                follow.SnapBehind(yaw, 12);
+                log.AppendLine("camera placed + snapped at the north landing before the first recorded frame");
+            }
             PlayerController.TestMoveOverride = Vector2.zero;
             CameraFollow.TestLockLook = true;
             follow.TestSetLook(yaw, 12);

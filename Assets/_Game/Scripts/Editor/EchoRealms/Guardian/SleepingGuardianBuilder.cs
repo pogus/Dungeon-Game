@@ -32,7 +32,7 @@ namespace Shirel.EchoRealms.Guardian
         public const string Tex = Art + "/Textures";
         public const string StagMeshes = "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes";
         public const string Profile = Sources + "/GuardianLook.asset";
-        public const string Evidence = "Docs/Hub/EchoRealms/evidence/B8c";
+        public const string Evidence = "Docs/Hub/EchoRealms/evidence/B8c2";
         const string SkyShader = "Shirel/Echo/Stag Sky";
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         static readonly Vector3 Bake = new(30f, 0, 35f);
@@ -350,17 +350,19 @@ namespace Shirel.EchoRealms.Guardian
             if (!m) { m = new Material(sh) { name = name }; AssetDatabase.CreateAsset(m, path); }
             m.shader = sh;
             m.SetVector("_SunDir", SunDir);
-            m.SetColor("_Zenith", new Color(.62f, .72f, .76f));      // overcast after rain: pale grey-green-blue
-            m.SetColor("_Mid", new Color(.76f, .83f, .83f));
-            m.SetColor("_Horizon", new Color(.84f, .88f, .85f));
+            // B8c2: a brighter sky gap straight above the gorge (warm-white zenith) over cooler misty sides
+            m.SetColor("_Zenith", new Color(.95f, .95f, .89f));
+            m.SetColor("_Mid", new Color(.80f, .86f, .85f));
+            m.SetColor("_Horizon", new Color(.70f, .78f, .75f));
             m.SetColor("_SunColor", new Color(1f, .96f, .86f));
             m.SetColor("_CloudColor", new Color(.96f, .97f, .95f));
             m.SetColor("_CloudShade", new Color(.62f, .68f, .70f));
             m.SetFloat("_CloudCover", .7f); m.SetFloat("_CloudScale", .55f);
             m.SetVector("_SunSize", new Vector4(.990f, .9965f, 0, 0));
             m.SetVector("_SunGlow", new Vector4(.6f, .45f, .25f, .05f));
-            m.SetColor("_HillNear", new Color(.30f, .40f, .34f)); m.SetColor("_HillFar", new Color(.50f, .60f, .58f));
-            m.SetVector("_HillHeight", new Vector4(.16f, .08f, .24f, .09f));
+            // B8c2: two misty ridge silhouettes high enough to show over the gorge rims, fading into the fog colour
+            m.SetColor("_HillNear", new Color(.44f, .53f, .50f)); m.SetColor("_HillFar", new Color(.60f, .68f, .66f));
+            m.SetVector("_HillHeight", new Vector4(.36f, .12f, .50f, .15f));
             m.SetFloat("_Skybox", camera ? 1 : 0); m.SetFloat("_WriteDepth", camera ? 0 : 1); m.SetFloat("_Cull", camera ? 0 : 2);
             EditorUtility.SetDirty(m);
             return m;
@@ -514,17 +516,30 @@ namespace Shirel.EchoRealms.Guardian
                     float u = (xi + .5f) / w, v = (zi + .5f) / h;
                     float x = u * 2 * HalfW - HalfW, z = v * 2 * HalfD - HalfD;
                     float n = Fbm(u * 3, v * 3.5f, 22), fine = TileNoise(u * 40, v * 47, 64, 32);
-                    var c = Color.Lerp(new Color(.30f, .40f, .28f), new Color(.42f, .54f, .34f), n);                 // damp moss turf
-                    c = Color.Lerp(c, new Color(.36f, .40f, .36f), SS(.58f, .74f, Fbm(u * 5 + 3, v * 5, 42)) * .55f);   // grey gravel patches
+                    // B8c2 blended floor: moss turf, dark wet soil, grey gravel with grain, bright moss mats, leaf litter speckle
+                    float grain = TileNoise(u * 90, v * 105, 128, 61), grain2 = TileNoise(u * 150 + .3f, v * 175, 256, 62);
+                    var c = Color.Lerp(new Color(.27f, .37f, .24f), new Color(.40f, .52f, .31f), n);                 // damp moss turf
+                    float soil = SS(.52f, .66f, Fbm(u * 4 + 9, v * 4.5f, 47));
+                    c = Color.Lerp(c, new Color(.22f, .21f, .17f) * (.85f + .3f * grain), soil * .75f);              // wet dark soil
+                    float gravel = SS(.56f, .7f, Fbm(u * 5 + 3, v * 5, 42));
+                    var grav = Color.Lerp(new Color(.36f, .37f, .34f), new Color(.58f, .58f, .53f), SS(.45f, .75f, grain2));
+                    c = Color.Lerp(c, grav, gravel * .8f);                                                            // grey gravel, speckled
                     float moss = SS(.6f, .72f, Fbm(u * 7 + 11, v * 7 + 5, 52));
-                    c = Color.Lerp(c, new Color(.40f, .58f, .28f) * (.9f + .2f * fine), moss * .6f);                  // bright moss mats
-                    c *= .9f + .18f * fine;
+                    c = Color.Lerp(c, new Color(.42f, .60f, .27f) * (.9f + .2f * fine), moss * .7f);                  // bright moss mats
+                    c = Color.Lerp(c, new Color(.50f, .47f, .30f), SS(.82f, .9f, grain) * .35f * (1 - gravel));       // leaf litter / straw speckle
+                    c *= .88f + .2f * fine;
                     float rd = RouteDist(x, z) + (n - .5f) * .7f;
                     float path = 1 - SS(.8f, 1.6f, rd);
-                    var pave = new Color(.60f, .62f, .54f) * (.85f + .25f * fine);
-                    float joint = Mathf.Min(Mathf.Abs(Mathf.Repeat(x * 1.1f + .3f * Mathf.Floor(z * .9f), 1f) - .5f), Mathf.Abs(Mathf.Repeat(z * .9f, 1f) - .5f));
-                    pave *= joint > .45f ? .78f : 1f;
-                    c = Color.Lerp(c, pave, path * .8f);
+                    // worn path: irregular stones half sunk in mud and gravel (no regular joint grid)
+                    float cellN = Fbm(u * 26, v * 30, 93), cellE = Mathf.Abs(Mathf.Repeat(cellN * 7f, 1f) - .5f);
+                    var pave = Color.Lerp(new Color(.50f, .51f, .45f), new Color(.66f, .66f, .58f), SS(.3f, .7f, Fbm(u * 40, v * 46, 94))) * (.85f + .2f * fine);
+                    pave = Color.Lerp(pave, new Color(.26f, .27f, .22f), SS(.36f, .48f, cellE) * .7f);
+                    pave = Color.Lerp(pave, grav * .9f, SS(.5f, .7f, Fbm(u * 9 + 5, v * 9, 95)) * .6f);
+                    c = Color.Lerp(c, pave, path * .75f);
+                    // puddles on and beside the paths: dark wet rim, a pale sky sheen offset towards the far side
+                    float pud = SS(.70f, .74f, Fbm(u * 11 + 1, v * 12 + 4, 99)) * (1 - SS(1.2f, 2.4f, rd));
+                    float sheen = SS(.73f, .76f, Fbm(u * 11 + 1 - .004f, v * 12 + 4 - .006f, 99));
+                    c = Color.Lerp(c, Color.Lerp(new Color(.15f, .18f, .18f), new Color(.62f, .70f, .70f), sheen * .8f), pud);
                     // basin floor: dark damp flags with puddle darkening
                     float ax = Mathf.Abs(x);
                     float inBasin = (1 - SS(7.8f, 8.3f, ax)) * (1 - SS(7.3f, 7.8f, z)) * SS(-7.8f, -7f, z);
@@ -535,7 +550,10 @@ namespace Shirel.EchoRealms.Guardian
                     float hx = H(x + .5f, z) - H(x - .5f, z), hz = H(x, z + .5f) - H(x, z - .5f);
                     var nrm = new Vector3(-hx, 1, -hz).normalized;
                     float steep = 1 - nrm.y;
-                    c = Color.Lerp(c, new Color(.40f, .44f, .40f) * (.85f + .3f * fine), SS(.3f, .55f, steep));        // rock shows on steep faces
+                    float strata = .85f + .25f * Mathf.Sin(H(x, z) * 2.2f + 3 * Fbm(u * 6, v * 6, 71));
+                    var rockC = Color.Lerp(new Color(.50f, .52f, .46f), new Color(.38f, .47f, .32f), SS(.55f, .7f, Fbm(u * 6 + 2, v * 6, 72))) * strata;
+                    c = Color.Lerp(c, rockC * (.85f + .3f * fine), SS(.3f, .55f, steep));                             // B8c2: lighter banded rock on steep faces (was a dark flat value)
+                    pud *= 1 - SS(.1f, .2f, steep);
                     float foot = SS(.2f, 2.5f, H(x, z)) * (1 - SS(.3f, .5f, steep));
                     float wetPool = 1 - SS(1f, 1.4f, PoolD(x, z));
                     c = Color.Lerp(c, new Color(.18f, .22f, .20f) * (.9f + .2f * fine), Mathf.Max(wetPool * .8f, 0));
@@ -544,10 +562,10 @@ namespace Shirel.EchoRealms.Guardian
                     float open = 1 - SS(10f, 20f, ax) * .5f;
                     sunlit *= open;
                     var shaded = Color.Lerp(c * .6f, new Color(.20f, .27f, .26f), .25f);
-                    var col = Color.Lerp(shaded, c, Mathf.Lerp(.3f, 1f, sunlit));
+                    var col = Color.Lerp(shaded, c, Mathf.Lerp(.42f, 1f, sunlit + .25f * steep));
                     col.a = 1;
                     albedo[zi * w + xi] = col;
-                    var e = c * ((.12f + .34f * sunlit) * (1 - wetPool * .5f)); e.a = 1;
+                    var e = c * ((.12f + .34f * sunlit + .12f * steep) * (1 - wetPool * .5f) + .35f * pud * sheen); e.a = 1;   // puddle sheen glows a little (no reflections in this shader setup)
                     glow[zi * w + xi] = e;
                     _ = foot;
                 }
@@ -734,7 +752,7 @@ namespace Shirel.EchoRealms.Guardian
                 ("Gd_CliffN_A", -11.2f, -32.6f, false), ("Gd_CliffN_A", 11.6f, -32.6f, false),   // v05: closer to the door (hides the bare terrain slope)
                 ("Gd_CliffE_C", -27.0f, -25f, false), ("Gd_CliffN_A", -23f, -33f, false),   // v06: SW corner (smooth gorge slope showed behind the reveal path)
                 ("Gd_CliffRidge", -23f, -8.9f, false),   // v03/v06: free-standing ridge (rock both sides) screens the niche from the lever terrace, main path and door N
-                ("Gd_RidgeE", -18.4f, -19f, false),   // v08: the buttress as a rock ridge (the smooth 6.5 m terrain mound read as a blob)
+                ("Gd_RidgeE", -18.1f, -18f, false),   // B8c2: 1 m north (the gorge-kit ridge back reached the reveal spur capsule)   // v08: the buttress as a rock ridge (the smooth 6.5 m terrain mound read as a blob)
             };
             int ci = 0;
             foreach (var c in cliffs)
@@ -778,9 +796,9 @@ namespace Shirel.EchoRealms.Guardian
                 casters.Add((new Vector2(wl.x, wl.z), 3f, 1.6f));
             }
             // A few dark conifers high on the gorge rims (far atlas, collider-free) for scale.
-            var pines = new (float x, float z, float s)[] { (25.5f, -12f, 1.2f), (26f, 14f, 1.1f), (-27f, 9f, 1.2f), (-26.5f, -2f, 1.0f), (-6f, 31.5f, 1.1f), (8f, 31.8f, 1.15f) };
+            var pines = new (float x, float z, float s)[] { (25.5f, -12f, 1.2f), (26f, 14f, 1.1f), (-27f, 9f, 1.2f), (-26.5f, -2f, 1.0f), (-9.5f, 32f, 1.1f), (8f, 31.8f, 1.15f) };
             int pi = 0;
-            foreach (var p in pines)
+            foreach (var p in pines)   // B8c2 v14: pine 05 moved west, the north-gate camera (pushed up by the gorge-kit collider) met it
                 pieces.Add(Prefab($"Pine rim {++pi:D2}", pi % 2 == 0 ? "Stag_Pine_A" : "Stag_Pine_B", new Vector3(p.x, Ground(p.x, p.z, .6f) - .1f, p.z), p.s, far, false));
 
             // Moss cushions (the Stag heather/wild cushions recolour to moss rows) in beds near viewpoints, collider-free.
@@ -832,6 +850,42 @@ namespace Shirel.EchoRealms.Guardian
                         pieces.Add(piece);
                     }
                 }
+                // B8c2 ground dressing in groups (collider-free): fern clumps at wall/rock feet, wet stone scatters, puddle decals
+                // on flat spots at the path edges. Own RNG so the cushion layout above is unchanged.
+                var drng = new System.Random(2512);
+                float D() => (float)drng.NextDouble();
+                float Flat(Vector2 p, float r)
+                {
+                    float h0 = H(p.x, p.y), spread = 0;
+                    for (int k = 0; k < 8; k++) { float a = k * Mathf.PI / 4; spread = Mathf.Max(spread, Mathf.Abs(H(p.x + Mathf.Cos(a) * r, p.y + Mathf.Sin(a) * r) - h0)); }
+                    return spread;
+                }
+                int ferns = 0, stones = 0, puddles = 0;
+                var fernBeds = new List<Vector2> { new(-17f, 10f), new(16.5f, -6f), new(15.5f, 19f), new(-14.5f, -19.5f), new(17.5f, 9f), new(-6.5f, -28.5f), new(6.5f, -27.5f), new(-12f, 21f), new(9.5f, 20.5f), new(-16.5f, 2f), new(17f, -18f), new(-9.5f, -12f), new(-18f, -4f), new(18f, 0f), new(-17f, 16f), new(17.5f, -12f), new(-4f, -31.5f), new(4.5f, -31.5f), new(13f, 24.5f), new(-14f, 24.5f), new(-6.5f, 28.5f), new(6.5f, 28.5f), new(-5.5f, 6f), new(18f, 14f) };   // v13: more beds (v12 had 8 ferns)
+                foreach (var c in fernBeds)
+                    for (int i = 0, n = 3 + drng.Next(3); i < n; i++)
+                    {
+                        var p = c + new Vector2(D() * 3.6f - 1.8f, D() * 3.6f - 1.8f);
+                        if (!Ok(p, 2.0f)) continue;
+                        var piece = Prefab($"Fern {++ferns:D3}", D() < .55f ? "Gd_Fern_A" : "Gd_Fern_B", new Vector3(p.x, H(p.x, p.y) - .04f, p.y), 1.3f + .6f * D(), atlas, false);
+                        piece.rotation = new Vector3(0, D() * 360, 0); pieces.Add(piece);
+                    }
+                var stoneSpots = new List<Vector2> { new(2.2f, -22f), new(-3.5f, -16f), new(14.2f, -1f), new(13.8f, 11f), new(7f, 18.5f), new(-2.5f, 25.5f), new(-10f, -17f), new(-13.2f, 11.5f), new(9f, -9.5f), new(-19f, -26f), new(3.5f, 29.5f), new(-4.5f, 19.5f) };
+                foreach (var c in stoneSpots)
+                {
+                    var p = c + new Vector2(D() - .5f, D() - .5f);
+                    if (RouteDist(p.x, p.y) < 1.9f || keepOut.Any(k => Vector2.Distance(p, k.p) < k.r * .8f) || orbitEyes.Any(e => (e - p).sqrMagnitude < 1.6f * 1.6f) || Flat(p, 1.2f) > .5f) continue;
+                    var piece = Prefab($"Stones {++stones:D2}", D() < .5f ? "Gd_Pebbles_A" : "Gd_Pebbles_B", new Vector3(p.x, H(p.x, p.y) - .03f, p.y), .9f + .5f * D(), atlas, false);
+                    piece.rotation = new Vector3(0, D() * 360, 0); pieces.Add(piece);
+                }
+                var puddleSpots = new List<Vector2> { new(1.4f, -24.5f), new(6.6f, -17.8f), new(13.4f, -7f), new(10.8f, 3.5f), new(11.2f, 12.5f), new(6.5f, 21f), new(-4.2f, -24f), new(-9.8f, -16.2f), new(2f, 30f), new(-1.5f, -30.5f) };
+                foreach (var c in puddleSpots)
+                {
+                    if (Flat(c, 1.3f) > .12f || keepOut.Any(k => Vector2.Distance(c, k.p) < k.r * .7f) || Mathf.Abs(c.x) > 19f) continue;
+                    var piece = Prefab($"Puddle {++puddles:D2}", D() < .5f ? "Gd_Puddle_A" : "Gd_Puddle_B", new Vector3(c.x, H(c.x, c.y) - .02f, c.y), .9f + .3f * D(), atlas, false);
+                    piece.rotation = new Vector3(0, D() * 360, 0); pieces.Add(piece);
+                }
+                log.AppendLine($"B8c2 dressing: ferns {ferns}, stone groups {stones}, puddles {puddles}");
                 log.AppendLine($"Cushions: {cushions}. {Clearance(pieces)}");
             }
             return casters;

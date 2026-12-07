@@ -55,9 +55,56 @@ def _mesh_obj(sc, name, bm):
     sc.collection.objects.link(o)
     return o
 
+# B8c2 wear pass for the hero pieces: name -> (bevel offset, vertex jitter, seed, moss on top chamfers)
+WEAR = {
+    "Gd_GateFrame": (.07, .025, 1, True), "Gd_GateSlab": (.035, .015, 2, False), "Gd_Counterweight": (.05, .02, 3, True),
+    "Gd_Channel": (.05, .025, 4, True), "Gd_HeaderTrough": (.05, .025, 6, True),
+    "Gd_LeverArm": (.03, .01, 8, False), "Gd_Basin": (.03, .01, 9, True),
+    "Gd_RuinWall_X": (.06, .025, 10, True), "Gd_RuinWall_Y": (.06, .025, 11, True), "Gd_Niche": (.05, .02, 12, True),
+}
+
+def wear(bm, rows, off, jit, seed, moss):
+    """Bevel every hard edge (chamfers catch light = edge highlight), moss on the upward chamfers (moss in the course
+    joints and on the lips), dark crack shade on the downward ones, then jitter the vertices (chipped, worn edges)."""
+    rng = random.Random(seed)
+    leafv = {v for f in rows.leaves for v in f.verts}
+    bm.normal_update()
+    edges = [e for e in bm.edges if not (set(e.verts) & leafv) and len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(30)]
+    if not edges: return
+    # bevel may replace faces: carry row / extra / leaf through face layers, then rebuild the maps
+    data = [(rows.map.get(f, STONE), rows.extra.get(f, 0.0), 1 if f in rows.leaves else 0) for f in bm.faces]   # read BEFORE adding face layers (that invalidates the face keys)
+    lr = bm.faces.layers.int.new("row"); le = bm.faces.layers.float.new("ext"); ll = bm.faces.layers.int.new("leaf")
+    for f, (r_, e_, l_) in zip(bm.faces, data):
+        f[lr] = r_; f[le] = e_; f[ll] = l_
+    edges = [e for e in bm.edges if not any(f[ll] for f in e.link_faces) and len(e.link_faces) == 2 and e.calc_face_angle(0) > math.radians(30)]
+    res = bmesh.ops.bevel(bm, geom=edges, offset=off, offset_type="OFFSET", segments=1, profile=.5, affect="EDGES", clamp_overlap=True)
+    bm.normal_update()
+    newf = set(res.get("faces", []))
+    rows.map = {f: f[lr] for f in bm.faces}; rows.extra = {f: f[le] for f in bm.faces}; rows.leaves = {f for f in bm.faces if f[ll] and f not in newf}
+    leafv = {v for f in rows.leaves for v in f.verts}
+    for f in newf:
+        n = f.normal
+        nb = [g for e in f.edges for g in e.link_faces if g not in newf and g not in rows.leaves]
+        src = max(nb, key=lambda g: g.normal.z) if nb else None
+        base = rows(src) if src else STONE
+        if moss and n.z > .3 and base not in (BRONZE, TIMBER, CARVING, CRYSTAL): rows.map[f] = MOSS; rows.extra[f] = .05
+        elif n.z < -.3: rows.map[f] = TIDE if base not in (BRONZE, TIMBER) else base; rows.extra[f] = -.1
+        else: rows.map[f] = base; rows.extra[f] = (rows.ex(src) if src else 0) + .12
+    for v in bm.verts:
+        if v not in leafv: v.co += Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-1, 1))) * jit
+    bm.normal_update()
+
 def finish(sc, name, bm, rows, z0=None, z1=None, recalc=True):
     if recalc: bmesh.ops.recalc_face_normals(bm, faces=[f for f in bm.faces if f not in rows.leaves])
     bm.normal_update()
+    if name in WEAR:
+        # resolve callable rows on the ORIGINAL faces first (a bevel shrinks faces and moves their centres)
+        for f in list(bm.faces):
+            r = rows.map.get(f, STONE)
+            if callable(r): rows.map[f] = r(f)
+            e = rows.extra.get(f, 0.0)
+            if callable(e): rows.extra[f] = e(f)
+        wear(bm, rows, *WEAR[name])
     zs = [v.co.z for v in bm.verts]
     z0 = min(zs) if z0 is None else z0
     z1 = max(zs) if z1 is None else z1
@@ -203,11 +250,11 @@ def gate_slab(sc, name, seed):
     for i in range(6):
         x0 = -W / 2 + i * W / 6 + .03; x1 = x0 + W / 6 - .06
         d = .22 + rng.uniform(-.02, .02)
-        b = rows.snap(); box(bm, x0, x1, -d, d, 0, H + rng.uniform(-.06, .0)); rows.mark(b, lambda f: MOSS if f.calc_center_median().z < .5 and f.normal.z < .5 else TIMBER)
+        b = rows.snap(); box(bm, x0, x1, -d, d, 0, H + rng.uniform(-.22, .0)); rows.mark(b, lambda f: MOSS if f.calc_center_median().z < .5 and f.normal.z < .5 else TIMBER, .22 + rng.uniform(-.08, .1))   # B8c2: ragged plank tops, per-plank wear tone (v14: lighter warm wood, the gate is the focal)
     for z in (.5, 2.55, 4.6):
-        b = rows.snap(); box(bm, -W / 2, W / 2, -.29, .29, z, z + .34); rows.mark(b, BRONZE, .06)
+        b = rows.snap(); box(bm, -W / 2, W / 2, -.29, .29, z, z + .34); rows.mark(b, CARVING, .18)   # B8c2: iron straps
     for x in (-W / 2, W / 2 - .3):
-        b = rows.snap(); box(bm, x, x + .3, -.3, .3, 0, H); rows.mark(b, BRONZE)
+        b = rows.snap(); box(bm, x, x + .3, -.3, .3, 0, H); rows.mark(b, CARVING, .15)
     # lifting lugs on top
     for x in (-1.6, 1.6):
         b = rows.snap(); box(bm, x - .25, x + .25, -.18, .18, H, H + .45); rows.mark(b, BRONZE)
@@ -306,24 +353,24 @@ def basin(sc, name, seed):
     for i, cz in enumerate(CHANNELS):
         tgt = TARGET[i]; zm = MARKS[tgt]
         gy = cz + 1.2                       # gauge strip north of the mouth
-        crust_top = zm - .16; crust_bot = crust_top - .17
+        # B8c2: ONE thick dark water-stain band (0.32 m) at the target mark height on light wet stone, a thin pale crust
+        # line on its top edge; reads from the hero pose at 960 px and in grayscale (dark band vs pale wall).
+        band_bot = zm - .2; band_top = zm + .2   # v13: 0.40 m
         for (ya, yb) in ((cz - 1.65, cz - .72), (cz + .72, gy - .3), (gy + .3, cz + 1.65)):
             if yb - ya < .05: continue
-            plate_x(bm, rows, [(ya, F0 + .02), (yb, F0 + .02), (yb, crust_bot), (ya, crust_bot)], xw1, .1, TIDE)
-            plate_x(bm, rows, [(ya, crust_bot), (yb, crust_bot), (yb, crust_top), (ya, crust_top)], xw1, .13, CRUST, .3)
-            plate_x(bm, rows, [(ya, crust_top + .03), (yb, crust_top + .03), (yb, .44), (ya, .44)], xw1, .07, PALE, .1)   # dry bleached stone above the line
-        # across the mouth: tide/crust on the lintel/sill faces when the line is above/below the mouth
-        if crust_top > -.05:
-            plate_x(bm, rows, [(cz - .72, -.08), (cz + .72, -.08), (cz + .72, crust_bot), (cz - .72, crust_bot)], xw1, .1, TIDE)
-            plate_x(bm, rows, [(cz - .72, crust_bot), (cz + .72, crust_bot), (cz + .72, crust_top), (cz - .72, crust_top)], xw1, .13, CRUST, .3)
-        plate_x(bm, rows, [(cz - .72, F0 + .02), (cz + .72, F0 + .02), (cz + .72, -1.17), (cz - .72, -1.17)], xw1, .1, TIDE)
-        # gauge strip (pale, unstained) + marks + ticks
+            plate_x(bm, rows, [(ya, F0 + .02), (yb, F0 + .02), (yb, .44), (ya, .44)], xw1, .07, PALE, .12)          # light wet stone
+            plate_x(bm, rows, [(ya, band_bot), (yb, band_bot), (yb, band_top), (ya, band_top)], xw1, .13, TIDE, -.1)   # the stain band
+            plate_x(bm, rows, [(ya, band_top), (yb, band_top), (yb, band_top + .08), (ya, band_top + .08)], xw1, .14, CRUST, .3)
+        # across the mouth: the band on the lintel face when it is above the opening
+        if band_bot > -.12:
+            plate_x(bm, rows, [(cz - .72, band_bot), (cz + .72, band_bot), (cz + .72, band_top), (cz - .72, band_top)], xw1, .13, TIDE, -.1)
+            plate_x(bm, rows, [(cz - .72, band_top), (cz + .72, band_top), (cz + .72, band_top + .06), (cz - .72, band_top + .06)], xw1, .14, CRUST, .3)
+        # gauge strip (pale, unstained) + marks; the stain crosses the gauge at the target mark
         plate_x(bm, rows, [(gy - .28, F0 + .02), (gy + .28, F0 + .02), (gy + .28, .44), (gy - .28, .44)], xw1, .15, PALE, .2)
         for k, zz in MARKS.items():
             for poly in mark_poly(k, gy, zz, .19):
                 plate_x(bm, rows, poly, xw1 + .15, .06, CARVING, .05)
-        # crust tick on the gauge exactly under the target mark (the water stopped here)
-        plate_x(bm, rows, [(gy - .3, crust_bot), (gy + .3, crust_bot), (gy + .3, crust_top), (gy - .3, crust_top)], xw1 + .15, .04, CRUST, .3)
+        plate_x(bm, rows, [(gy - .3, band_bot), (gy + .3, band_bot), (gy + .3, zm - .1), (gy - .3, zm - .1)], xw1 + .15, .04, TIDE, -.1)
     # coping on the west wall
     b = rows.snap(); box(bm, -9.45, -7.82, -7.1, 8.8, TOP, TOP + .26); rows.mark(b, lambda f: MOSS if f.normal.z > .5 else LICHEN)
     # east wall + courses (inner face x 8.0 facing -x) + coping + ivy
@@ -356,8 +403,97 @@ def basin(sc, name, seed):
     return finish(sc, name, bm, rows)
 
 def basin_floor(sc, name, seed):
-    """The paved basin floor as its own NON-colliding mesh (v09): players walk on the terrain at -1.5; flagstone
-    colliders 4 cm proud put the validator's ground eye starts inside geometry."""
+    """B8c2: the paved basin floor as irregular worn flagstones with moss joints (NON-colliding, players walk on the
+    terrain at -1.5). Courses of varying depth, stones of varying width with jittered, corner-cut outlines and a
+    bevelled top; the joints show a moss bed underneath; a few stones lifted or missing; tide-dark near the walls;
+    three shallow puddles (pale sky sheen in a dark wet rim)."""
+    bm = bmesh.new(); rows = Rows(bm); rng = random.Random(seed)
+    X0, X1, Y0, Y1 = -7.95, 7.95, -7.0, 7.55
+    b = rows.snap(); box(bm, X0, X1, Y0, Y1, -1.62, -1.535); rows.mark(b, lambda f: MOSS if f.normal.z > .5 else TIDE, -.1)   # moss bed in the joints
+    y = Y0
+    while y < Y1 - .2:
+        rh = min(Y1 - y, rng.uniform(.85, 1.45)); x = X0 - rng.uniform(0, .7)
+        while x < X1 - .1:
+            w = rng.uniform(.75, 1.75); xa, xb = max(X0, x), min(X1, x + w)
+            if xb - xa > .3 and rng.random() > .07:
+                j = .028
+                pts = [(xa + j, y + j), (xb - j, y + j), (xb - j, y + rh - j), (xa + j, y + rh - j)]
+                pts = [(px + rng.uniform(-.13, .13), py + rng.uniform(-.11, .11)) for px, py in pts]
+                poly = []
+                for k in range(4):                                     # corner cuts: worn, irregular outlines
+                    p0, p1, p2 = Vector(pts[k - 1]), Vector(pts[k]), Vector(pts[(k + 1) % 4])
+                    c = rng.uniform(.0, .13) if rng.random() < .6 else rng.uniform(.0, .03)
+                    q0 = p1 + (p0 - p1).normalized() * c; q1 = p1 + (p2 - p1).normalized() * c
+                    poly += [(q0.x, q0.y), (q1.x, q1.y)]
+                cx = sum(p[0] for p in poly) / len(poly); cy = sum(p[1] for p in poly) / len(poly)
+                top = -1.475 + rng.uniform(-.02, .015) + (.035 if rng.random() < .06 else 0)
+                inset = [(cx + (px - cx) * .94, cy + (py - cy) * .94) for px, py in poly]
+                edge = min(xa - X0, X1 - xb, y - Y0) < .5
+                r = TIDE if edge and rng.random() < .7 else WETSTONE
+                t = rng.uniform(-.12, .16)   # v14: wet grey flags only, tone varies (STONE lit end is beige and popped as tiles)
+                b = rows.snap(); prism(bm, poly, -1.6, top, top_poly=inset)
+                rows.mark(b, lambda f, r=r: r if f.normal.z > .9 else (MOSS if f.normal.z > .3 else TIDE), t)
+            x += w
+        y += rh
+    # puddles: dark wet rim + a pale sky reflection (reads as a sheen without a reflective shader)
+    for (px, py, s) in ((-3.2, -2.4, 1.0), (2.6, 3.1, .8), (4.8, -4.6, .6)):
+        ring = [(px + math.cos(a) * s * (1.3 + .25 * math.sin(3 * a + px)), py + math.sin(a) * s * (.8 + .2 * math.cos(2 * a + py))) for a in [k / 12 * 6.283 for k in range(12)]]
+        b = rows.snap(); prism(bm, ring, -1.47, -1.452); rows.mark(b, TIDE, -.1)
+        inner = [(px + (qx - px) * .72 + .1 * s, py + (qy - py) * .62 + .08 * s) for qx, qy in ring]
+        b = rows.snap(); prism(bm, inner, -1.452, -1.446); rows.mark(b, FOAM, -.3)
+    return finish(sc, name, bm, rows)
+
+def puddle(sc, name, seed, s):
+    """Ground puddle decal (collider-free, laid on the terrain): wet dark soil rim, dark water, pale sky sheen."""
+    rng = random.Random(seed)
+    bm = bmesh.new(); rows = Rows(bm)
+    ph = [rng.uniform(0, 6.283) for _ in range(3)]
+    def ring(k):
+        return [(math.cos(a) * s * k * (1 + .22 * math.sin(2 * a + ph[0]) + .12 * math.sin(5 * a + ph[1])), math.sin(a) * s * .7 * k * (1 + .2 * math.cos(3 * a + ph[2]))) for a in [i / 16 * 6.283 for i in range(16)]]
+    b = rows.snap(); prism(bm, ring(1.35), -.05, .025); rows.mark(b, lambda f: WETSTONE if f.normal.z > .5 else TIDE, -.12)
+    b = rows.snap(); prism(bm, ring(1.0), .025, .035); rows.mark(b, TIDE, -.05)
+    sheen = [(x * .62 + .18 * s, y * .55 + .1 * s) for x, y in ring(1.0)]
+    b = rows.snap(); prism(bm, sheen, .035, .04); rows.mark(b, FOAM, -.25)
+    return finish(sc, name, bm, rows)
+
+def pebbles(sc, name, seed):
+    """A scatter group of 7-9 wet stones (0.15-0.5 m), mossy tops; origin = ground centre."""
+    rng = random.Random(seed)
+    bm = bmesh.new(); rows = Rows(bm)
+    for k in range(rng.randint(7, 9)):
+        r = rng.uniform(.15, .5) * (1.3 if k == 0 else 1)
+        a = rng.uniform(0, 6.283); d = 0 if k == 0 else rng.uniform(.4, 1.4)
+        b = rows.snap(); lump(bm, Vector((math.cos(a) * d, math.sin(a) * d, 0)), r * rng.uniform(.9, 1.3), r, r * .62, seed + k, amp=.25, sink=.35)
+        rows.mark(b, lambda f: MOSS if f.normal.z > .75 and f.calc_center_median().z > .08 else (WETSTONE if f.calc_center_median().z < .06 else STONE))
+    return finish(sc, name, bm, rows)
+
+def fern(sc, name, seed, n=8):
+    """Fern / moss clump: a mossy mound with n arching fronds (tapered strips 0.2 m wide at the base, so the outline
+    cannot turn them into scribbles), double-sided. Origin = ground centre."""
+    rng = random.Random(seed)
+    bm = bmesh.new(); rows = Rows(bm)
+    b = rows.snap(); lump(bm, Vector((0, 0, 0)), .45, .4, .22, seed, amp=.2, sink=.4); rows.mark(b, CUSHION)
+    for k in range(n):
+        a = k / n * 6.283 + rng.uniform(-.3, .3); L = rng.uniform(.75, 1.15); up = rng.uniform(.5, .85)
+        d = Vector((math.cos(a), math.sin(a), 0)); side = Vector((-d.y, d.x, 0))
+        seg = 5; left = []; right = []
+        for i in range(seg + 1):
+            t = i / seg
+            p = d * (L * t) + Vector((0, 0, .1 + up * math.sin(t * 2.4) * L * .55))
+            w = .11 * (1 - t) + .02
+            left.append(p + side * w); right.append(p - side * w)
+        before = set(bm.faces)
+        for i in range(seg):
+            for off_ in (0, -.012):
+                vs = [bm.verts.new(v + Vector((0, 0, off_))) for v in (left[i], right[i], right[i + 1], left[i + 1])]
+                bm.faces.new(vs if off_ == 0 else list(reversed(vs)))
+        new = set(bm.faces) - before; rows.leaves |= new
+        rr = GRASS if rng.random() < .5 else (YGREEN if rng.random() < .4 else MOSS)
+        for f in new: rows.map[f] = rr; rows.extra[f] = .15
+    return finish(sc, name, bm, rows)
+
+def basin_floor_v10(sc, name, seed):
+    """(v10 regular flag grid, kept for reference; not exported.)"""
     bm = bmesh.new(); rows = Rows(bm); rng = random.Random(seed)
     # paved basin floor: wet flagstone grid, a few lifted/missing (moss and silt show through), tide-dark near the walls
     fx = [-7.9 + k * 1.44 for k in range(12)]; fy = [-7.0 + k * 1.21 for k in range(13)]
@@ -386,7 +522,7 @@ def trough_run(bm, rows, rng, pts, width, wall, bed, top, seed):
             s1 = min(L, s + rng.uniform(1.2, 1.9))
             for side in (-1, 1):
                 y0 = side * width / 2; y1 = side * (width / 2 + wall)
-                t2 = top + rng.uniform(-.06, .05)
+                t2 = top + rng.uniform(-.06, .05) - (rng.uniform(.14, .32) if rng.random() < .28 else 0)   # B8c2: broken lips
                 b = rows.snap(); box(bm, s + .02, s1 - .02, min(y0, y1), max(y0, y1), bed - .2, t2, M=M, off=a.to_3d()); rows.mark(b, mossy(seed + int(s * 3) + side))
             s = s1
 
@@ -465,6 +601,9 @@ def lever_base(sc, name, seed):
         seg(a0, a1, R0, R1, .48, .62, STONE)
     # plate support down to the plinth
     b = rows.snap(); box(bm, .48, .62, -.25, .25, .3, P); rows.mark(b, STONE)
+    for x in (-.35, .35):                                              # B8c2: carved notch marks on the posts (low / middle / high)
+        for k, zz in enumerate((.75, 1.05, 1.35)):
+            b = rows.snap(); box(bm, x - .1, x + .1, -.36, -.29, zz, zz + .07 + .03 * k); rows.mark(b, CARVING, .05)
     # marks on the plate face (x .62) at radius .62 next to each notch: low = triangle down, mid = disc, high = up
     for kind, ang in ((0, -35), (1, 0), (2, 35)):
         cy = .62 * math.cos(math.radians(ang)); cz = P + .62 * math.sin(math.radians(ang))
@@ -545,6 +684,171 @@ def cliff(sc, name, seed, width, height, facing, far=False, depth=6.0, rough_bac
     M = Matrix.Rotation(math.radians(rot), 3, "Z")
     for v in bm.verts: v.co = M @ v.co
     return finish(sc, name, bm, rows, z0=-2, z1=height * .8)
+
+# ---------------------------------------------------------------- B8c2 gorge rock kit (replaces the slab-stack cliffs)
+# Six rock SHAPES (GORGE below), each a closed heightfield shell: a subdivided blockout grid displaced by voronoi
+# columns (vertical joints + cracks) and fbm, 2-3 big shelves that fade along the wall, rounded crown and ends,
+# decimated to budget. Rows act as vertex colour: moss on up-facing shelves/crown, dark wet streaks running down
+# from under the shelves, a pale lichen band, wet dark foot. Baked light per facing (rotated before shading), so
+# a shape is exported once per facing it is used in (Gd_Cliff* names kept: the builder placements are unchanged).
+def _ss(a, b, x):
+    t = min(1.0, max(0.0, (x - a) / (b - a))); return t * t * (3 - 2 * t)
+
+def _fbm(p, oct_=3):
+    s, a, f = 0.0, 1.0, 1.0
+    for _ in range(oct_):
+        s += a * noise.noise(p * f); a *= .5; f *= 2.03
+    return s
+
+GORGE = {   # shape: width, height, depth, shelves [(height frac, recess m)], rough back, seed
+    "A": (16.0, 21.0, 6.0, [(.30, 1.3), (.58, 1.1), (.80, .9)], False, 101),
+    "B": (13.0, 17.0, 6.0, [(.36, 1.2), (.68, 1.0)], False, 202),
+    "C": (16.0, 23.0, 6.0, [(.26, 1.2), (.50, 1.2), (.76, 1.0)], False, 303),
+    "D": (14.0, 14.0, 2.0, [(.40, .7), (.72, .5)], False, 404),
+    "E": (14.0, 15.0, 2.0, [(.42, .6), (.74, .5)], True, 505),
+    "F": (12.0, 9.0, 2.0, [(.55, .5)], True, 606),
+}
+
+def gorge(sc, name, shape, facing, sx=1.0, sz=1.0, ratio=.42):
+    W, H, D, shelves, rough, seed = GORGE[shape]
+    rng = random.Random(seed)
+    NX = int(W / .4) + 1; NZ = int((H + 2) / .3) + 1
+    off = Vector((seed * .37, seed * .11, seed * .53))
+    def top_of(x):
+        tx = abs(x) / (W / 2)
+        return min(H - .5, H * (1 - .16 * _ss(.55, 1.0, tx)) - 1.2 + 2.6 * _fbm(Vector((x * .09, 0, 0)) + off, 3) + .9 * noise.noise(Vector((x * .35, 1, 0)) + off))
+    SH = 4                                                              # rows spent on each shelf (fixed, so the grid stays regular)
+    NB = NZ
+    NZ = NB + SH * len(shelves)
+    def face_y(x, z):
+        """Rock relief of the face without the shelves: buttresses/gullies, voronoi columns + joints, fbm."""
+        y = -.75 + .04 * max(0.0, z)                                   # leans back with height (battered gorge wall)
+        y -= 1.1 * noise.noise(Vector((x * .13, z * .028, 5)) + off)   # big buttresses and gullies running down the wall
+        dist, pts = noise.voronoi(Vector((x * .22, z * .085, seed * .1)), distance_metric="DISTANCE")
+        cell = pts[0]
+        y -= .8 * noise.noise(Vector((cell.x * 7.1, cell.y * 5.3, cell.z * 3.7)))   # each column juts out its own amount
+        y += .7 * (1 - _ss(.0, .16, dist[1] - dist[0]))                 # vertical joints / cracks recess
+        y += .45 * _fbm(Vector((x * .4, z * .3, 0)) + off) + .14 * noise.noise(Vector((x * 1.4, z * 1.1, 2)) + off)
+        return y
+    def column(x):
+        """(z, y) profile of one column: the face rises; at each shelf the profile runs back nearly level (a ledge
+        that carries moss), so ledges are real flat tops, not steep bands. Never overhangs (cummax), so no dark
+        eye-like undersides."""
+        zt = top_of(x)
+        sh = []
+        for k, (hf, R) in enumerate(shelves):
+            hs = hf * (zt + 2) - 2 + .05 * x + 1.6 * noise.noise(Vector((x * .07, k * 3.1, 0)) + off)
+            amt = R * _ss(-.15, .3, noise.noise(Vector((x * .09 + k * 5, 0, 1)) + off) + .05)
+            sh.append((hs, amt))
+        sh.sort()
+        SHELF_AT[round(x, 2)] = sh
+        knots = [(0, -2.0)]
+        span = NB - 1
+        for k, (hs, amt) in enumerate(sh):                              # shelf k occupies rows [a, a+SH]
+            a = round((hs + 2) / (zt + 2) * span) + k * SH
+            a = max(knots[-1][0] + 2, a)
+            knots.append((a, hs)); knots.append((a + SH, hs + .08 + .04 * amt))
+        knots.append((NZ - 1, zt))
+        prof = []; push = 0.0; ki = 0; ymax = -9.0
+        for j in range(NZ):
+            while ki < len(knots) - 2 and j > knots[ki + 1][0]: ki += 1
+            (j0, z0), (j1, z1) = knots[ki], knots[ki + 1]
+            f = (j - j0) / max(1, j1 - j0); z = z0 + (z1 - z0) * f
+            shelf = (ki % 2 == 1)                                       # odd segments are the ledges
+            if shelf: push_j = sum(a for (_, a) in sh[:(ki // 2)]) + sh[ki // 2][1] * f
+            else: push_j = sum(a for (_, a) in sh[:(ki + 1) // 2])
+            y = face_y(x, z) + push_j
+            if j: y = max(y, prof[-1][1] - .3 * abs(z - prof[-1][0]))   # leans out at most ~17 deg: no deep eye-like undersides
+            prof.append((z, min(max(y, -1.9), D - .45)))
+        return prof
+    def back_y(x, z):
+        if not rough: return D
+        b = .9 + .5 * _fbm(Vector((x * .2, z * .15, 9)) + off) + .35 * noise.noise(Vector((x * .6, z * .5, 4)) + off)
+        return D + max(.15, b)
+    SHELF_AT = {}
+    bm = bmesh.new(); rows = Rows(bm)
+    F = [[None] * NZ for _ in range(NX)]; Bk = [[None] * NZ for _ in range(NX)]
+    for i in range(NX):
+        x = -W / 2 + i * W / (NX - 1); tx = abs(x) / (W / 2)
+        prof = column(x)
+        for j in range(NZ):
+            t = j / (NZ - 1)
+            z, yf = prof[j]
+            endw = _ss(.74, 1.0, tx); capw = _ss(.9, 1.0, t)
+            w = max(endw, capw)
+            zz = z + (.8 * capw) * (1 - endw)                           # rounded crown keeps rising a little as it rolls back
+            yb = back_y(x, z)
+            spine = (yf + yb) / 2 if rough else D
+            xin = x - math.copysign(endw * (1.1 + .9 * _fbm(Vector((z * .25, 7, 0)) + off, 2)), x) * (1 - capw)   # ends roll inward (no flat side slab)
+            boundary = i in (0, NX - 1) or j == NZ - 1
+            if boundary:
+                v = bm.verts.new(Vector((xin, spine, zz))); F[i][j] = Bk[i][j] = v; continue
+            F[i][j] = bm.verts.new(Vector((xin, yf + (spine - yf) * w, zz)))
+            Bk[i][j] = bm.verts.new(Vector((xin if rough else x, yb + (spine - yb) * w if rough else D, zz)))
+    def face(vs):
+        u = []
+        for v in vs:
+            if v not in u: u.append(v)
+        if len(u) >= 3:
+            try: bm.faces.new(u)
+            except ValueError: pass
+    for i in range(NX - 1):
+        for j in range(NZ - 1):
+            face([F[i][j], F[i + 1][j], F[i + 1][j + 1], F[i][j + 1]])
+            face([Bk[i][j + 1], Bk[i + 1][j + 1], Bk[i + 1][j], Bk[i][j]])
+        face([F[i][0], Bk[i][0], Bk[i + 1][0], F[i + 1][0]])
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=.002)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    if sx != 1.0 or sz != 1.0:
+        for v in bm.verts: v.co.x *= sx; v.co.z = -2 + (v.co.z + 2) * sz
+    for v in bm.verts: v.co.z += v.co.x * .05                          # gentle dip of the beds
+    rot = {"S": 0, "E": 90, "N": 180, "W": -90}[facing]
+    M = Matrix.Rotation(math.radians(rot), 3, "Z")
+    for v in bm.verts: v.co = M @ v.co
+    # decimate the dense blockout to budget (Blender collapse), then shade + rows on the final faces
+    me = bpy.data.meshes.new(name + "_tmp"); bm.to_mesh(me); bm.free()
+    tmp = bpy.data.objects.new(name + "_tmp", me); sc.collection.objects.link(tmp)
+    mod = tmp.modifiers.new("dec", "DECIMATE"); mod.ratio = ratio; mod.use_collapse_triangulate = True
+    dg = bpy.context.evaluated_depsgraph_get()
+    bm = bmesh.new(); bm.from_object(tmp, dg)
+    bpy.data.objects.remove(tmp, do_unlink=True); bpy.data.meshes.remove(me)
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.normal_update()
+    HH = H * sz
+    Mi = M.transposed()
+    def local(c): return Mi @ c                                        # back to shape space (x along wall, -y = front)
+    def row(f):
+        c = local(f.calc_center_median()); n = f.normal
+        lz = (c.z - c.x * .05 + 2) / sz - 2; hf = (lz + 2) / (H + 2)   # back in authoring heights (undo dip + z scale)
+        m = noise.noise(Vector((c.x * .5, c.z * .5, seed)))
+        if n.z > .62: return MOSS if m > -.45 else CUSHION
+        if n.z > .38: return MOSS if m > .05 else YGREEN
+        if n.z < -.75: return WETSTONE                                 # shelf undersides: dark, wet
+        if lz < .6 + .5 * noise.noise(Vector((c.x * .3, 0, seed))): return WETSTONE   # wet dark foot
+        xs = min(SHELF_AT, key=lambda k: abs(k - c.x / sx))
+        for hs, amt in SHELF_AT[xs]:                                    # moss drapes over each shelf edge (reads from below)
+            drape = (.5 + 1.1 * amt) * (.6 + .5 * noise.noise(Vector((c.x * .8, hs, seed))))
+            if amt > .2 and hs - drape < lz < hs + .15: return MOSS if m > -.3 else CUSHION
+        st = noise.noise(Vector((c.x * .55 + seed, 0, c.z * .03)))     # streaks: vertical (x only, very long in z)
+        if st > .33 and hf < .85: return WETSTONE
+        if st > .25 and hf < .85: return TIDE if st > .45 else WETSTONE
+        lb = .52 + .06 * noise.noise(Vector((c.x * .15, 3, seed)))     # pale lichen band
+        if abs(hf - lb) < .055: return LICHEN if m > -.5 else PALE
+        if m > .48: return LICHEN
+        return STONE
+    rmap = {f: row(f) for f in bm.faces}
+    uv = bm.loops.layers.uv.verify()
+    for f in bm.faces:
+        r = rmap[f]; v = (r + .5) / ROWS
+        c = f.calc_center_median()
+        ex = -.08 if r in (WETSTONE, TIDE) else (.06 if r in (LICHEN, PALE) else 0.0)
+        for l in f.loops:
+            n = (l.vert.normal * .6 + f.normal * .4).normalized()
+            u = shade_u(n, l.vert.co.z, -2, HH * .85, ex)
+            l[uv].uv = (u, v)
+    for f in bm.faces: f.smooth = True
+    for e in bm.edges:
+        if len(e.link_faces) == 2 and e.link_faces[0].normal.angle(e.link_faces[1].normal) > math.radians(55): e.smooth = False
+    return _mesh_obj(sc, name, bm)
 
 # ---------------------------------------------------------------- broken ivy walls
 def ruin_wall(sc, name, seed, length, height, along):
@@ -675,17 +979,23 @@ def makers(sc):
         lambda: header_trough(sc, "Gd_HeaderTrough", 16),
         lambda: lever_base(sc, "Gd_LeverBase", 17),
         lambda: lever_arm(sc, "Gd_LeverArm", 18),
-        lambda: cliff(sc, "Gd_CliffE_A", 21, 16, 21, "E"),
-        lambda: cliff(sc, "Gd_CliffE_B", 22, 13, 17, "E"),
-        lambda: cliff(sc, "Gd_CliffW_A", 23, 16, 21, "W"),
-        lambda: cliff(sc, "Gd_CliffW_B", 24, 13, 17, "W"),
-        lambda: cliff(sc, "Gd_CliffS_A", 25, 16, 23, "S"),
-        lambda: cliff(sc, "Gd_CliffS_B", 26, 12, 19, "S"),
-        lambda: cliff(sc, "Gd_CliffN_A", 27, 14, 14, "N", depth=2.0),
-        lambda: cliff(sc, "Gd_CliffRidge", 41, 14, 15, "N", depth=2.0, rough_back=True),
-        lambda: cliff(sc, "Gd_CliffE_C", 53, 12, 17, "E", depth=2.0),
+        lambda: gorge(sc, "Gd_CliffE_A", "A", "E"),
+        lambda: gorge(sc, "Gd_CliffE_B", "B", "E"),
+        lambda: gorge(sc, "Gd_CliffW_A", "A", "W"),
+        lambda: gorge(sc, "Gd_CliffW_B", "B", "W"),
+        lambda: gorge(sc, "Gd_CliffS_A", "C", "S"),
+        lambda: gorge(sc, "Gd_CliffS_B", "C", "S", sx=.75, sz=.83),
+        lambda: gorge(sc, "Gd_CliffN_A", "D", "N"),
+        lambda: gorge(sc, "Gd_CliffRidge", "E", "N"),
+        lambda: gorge(sc, "Gd_CliffE_C", "D", "E", sx=.86, sz=1.2),
         lambda: basin_floor(sc, "Gd_BasinFloor", 5),
-        lambda: cliff(sc, "Gd_RidgeE", 61, 12, 9, "E", depth=2.0, rough_back=True),
+        lambda: puddle(sc, "Gd_Puddle_A", 71, 1.1),
+        lambda: puddle(sc, "Gd_Puddle_B", 72, .75),
+        lambda: pebbles(sc, "Gd_Pebbles_A", 73),
+        lambda: pebbles(sc, "Gd_Pebbles_B", 74),
+        lambda: fern(sc, "Gd_Fern_A", 75, 8),
+        lambda: fern(sc, "Gd_Fern_B", 76, 6),
+        lambda: gorge(sc, "Gd_RidgeE", "F", "E"),
         lambda: ruin_wall(sc, "Gd_RuinWall_X", 31, 6.0, 3.2, "x"),
         lambda: ruin_wall(sc, "Gd_RuinWall_Y", 32, 5.0, 2.8, "y"),
         lambda: niche(sc, "Gd_Niche", 33),
