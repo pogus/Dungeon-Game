@@ -30,6 +30,8 @@ namespace Shirel.EchoRealms.Autumn
                 log.Append(BuildPuzzle(root));
                 log.Append(BuildAtmosphere(root));
                 log.Append(BuildSkyBowl(root));
+                log.Append(HideAshlarRenderers(root));
+                log.Append(BuildPondSurface(root));
                 int trunks = 0;
                 foreach (var t in root.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Tree valley") || t.name.StartsWith("Tree rim")))
                 {
@@ -229,10 +231,19 @@ namespace Shirel.EchoRealms.Autumn
                         var c = Color.Lerp(hor, mid, SS(-.02f, .28f, d.y));
                         c = Color.Lerp(c, zen, SS(.25f, .95f, d.y));
                         float mu = Mathf.Max(0, Vector3.Dot(d, SunDir));
-                        c += sunC * (.25f * Mathf.Pow(mu, 6) + .5f * Mathf.Pow(mu, 120));
+                        c += sunC * (.25f * Mathf.Pow(mu, 6) + .5f * Mathf.Pow(mu, 90) + .9f * SS(.9966f, .9984f, mu));
                         float az = Mathf.Atan2(d.z, d.x);
                         float ridge = .17f + .05f * Mathf.Sin(az * 3 + 1) + .03f * Mathf.Sin(az * 7 + 2) + .02f * Mathf.Sin(az * 13);
                         if (d.y < ridge) c = Color.Lerp(hillNear, hor, .25f + .5f * SS(-.05f, ridge, d.y) * .4f);
+                        // B8a2: the valley's own copper/crimson crowns around the shore, so the pond mirrors trees, not only sky
+                        float crowns = .2f + .07f * Mathf.Sin(az * 5 + .7f) + .05f * Mathf.Sin(az * 11 + 2.1f) + .035f * Mathf.Abs(Mathf.Sin(az * 23 + .3f));
+                        if (d.y < crowns && d.y > -.02f)
+                        {
+                            float tone = .5f + .5f * Mathf.Sin(az * 9 + 1.3f);
+                            var crown = Color.Lerp(new Color(.46f, .17f, .1f), new Color(.66f, .34f, .13f), tone);
+                            crown = Color.Lerp(crown, new Color(.28f, .12f, .1f), SS(crowns * .5f, -.02f, d.y));   // darker trunks/shade low down
+                            c = Color.Lerp(c, crown, .85f);
+                        }
                         if (d.y < -.02f) c = Color.Lerp(c, ground, SS(-.02f, -.3f, d.y));
                         c.a = 1;
                         px[y * S + x] = c;
@@ -368,8 +379,9 @@ namespace Shirel.EchoRealms.Autumn
             {
                 var sill = root.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name == "Temple ashlar sill");
                 var lintel = root.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name == "Temple ashlar head course");
-                float sillTop = sill ? root.transform.InverseTransformPoint(sill.GetComponentInChildren<Renderer>().bounds.max).y : 0;
-                float lintelBottom = lintel ? root.transform.InverseTransformPoint(lintel.GetComponentInChildren<Renderer>().bounds.min).y : sillTop + 1.6f;
+                Physics.SyncTransforms();   // B8a2: read the hidden ashlar COLLIDERS (their renderers are switched off below)
+                float sillTop = sill ? root.transform.InverseTransformPoint(sill.GetComponentInChildren<Collider>().bounds.max).y : 0;
+                float lintelBottom = lintel ? root.transform.InverseTransformPoint(lintel.GetComponentInChildren<Collider>().bounds.min).y : sillTop + 1.6f;
                 var cache = new GameObject("Cache").transform; cache.SetParent(puzzle, false);
                 cache.localPosition = new Vector3(NicheX, sillTop, RuinZ);
                 slab = Part("Cache slab", cache, slabMesh, ashlar, new Vector3(0, .8f, .27f), Quaternion.identity, true).transform;
@@ -592,6 +604,101 @@ namespace Shirel.EchoRealms.Autumn
             var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; mr.receiveShadows = false;
             return $"; sky bowl {v.Count} verts {tris.Count / 3} tris (replaced {panels.Length} flat panels, {gaps} door-gap quads, stray open edges {stray}) bounds {mesh.bounds.size.ToString("F1")}";
+        }
+
+        // ---------------------------------------------------------------- B8a2: ruin colliders, pond surface
+        /// The "Temple ashlar" boxes stay as colliders and temple-sweep targets; the Blender Ruin_Facade is what you see.
+        static string HideAshlarRenderers(GameObject root)
+        {
+            int n = 0;
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+                if (r.name.StartsWith("Temple ashlar")) { r.enabled = false; n++; }
+            return $"; {n} ashlar renderers hidden (colliders kept)";
+        }
+
+        /// Still pond: an opaque URP Lit sheet at the water level over the pond dish (the bank terrain cuts its edge), coloured
+        /// by the baked water depth (amber shallows -> near-black plum centre) and reflecting the room's sky probe (orange sky
+        /// and the crown band). It hides the Studio's transparent Water_00 below it, which stays for the water contract.
+        static string BuildPondSurface(GameObject root)
+        {
+            var old = root.transform.Find("Pond surface"); if (old) Object.DestroyImmediate(old.gameObject);
+            Physics.SyncTransforms();
+            var ph = root.scene.GetPhysicsScene(); var hits = new RaycastHit[32];
+            float Ground(float x, float z)
+            {
+                var o = root.transform.TransformPoint(new Vector3(x, 30, z));
+                int n = ph.Raycast(o, Vector3.down, hits, 60); float best = float.NegativeInfinity;
+                for (int i = 0; i < n; i++) if (hits[i].collider.name.StartsWith("Tile_") && hits[i].point.y > best) best = hits[i].point.y;
+                return float.IsNegativeInfinity(best) ? 5 : root.transform.InverseTransformPoint(new Vector3(0, best, 0)).y;
+            }
+            const float RX = 9.5f, RZ = 7.5f; const int T = 128, N = 40;
+            float x0 = PondCentre.x - RX, z0 = PondCentre.y - RZ;
+            var px = new Color[T * T]; float deepest = 0;
+            for (int j = 0; j < T; j++)
+                for (int i = 0; i < T; i++)
+                {
+                    float x = x0 + (i + .5f) / T * 2 * RX, z = z0 + (j + .5f) / T * 2 * RZ;
+                    float depth = Mathf.Max(0, PondLevel - Ground(x, z)); deepest = Mathf.Max(deepest, depth);
+                    float n = Fbm(i / (float)T * 2, j / (float)T * 2, 77);
+                    var shallow = new Color(.42f, .25f, .13f); var mid = new Color(.17f, .095f, .075f); var deep = new Color(.055f, .035f, .05f);
+                    var c = Color.Lerp(shallow, mid, SS(0f, .11f, depth));
+                    c = Color.Lerp(c, deep, SS(.08f, .24f, depth));
+                    c *= .92f + .16f * n; c.a = 1;
+                    px[j * T + i] = c;
+                }
+            string texPath = $"{Tex}/AutumnPondDepth.png";
+            var t = new Texture2D(T, T, TextureFormat.RGBA32, false); t.SetPixels(px); t.Apply();
+            File.WriteAllBytes(texPath, t.EncodeToPNG()); Object.DestroyImmediate(t);
+            AssetDatabase.ImportAsset(texPath, ImportAssetOptions.ForceUpdate);
+            if (AssetImporter.GetAtPath(texPath) is TextureImporter ti && ti.wrapMode != TextureWrapMode.Clamp) { ti.wrapMode = TextureWrapMode.Clamp; ti.SaveAndReimport(); }
+            var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(texPath);
+            string matPath = $"{Mats}/AutumnPondSurface.mat";
+            var m = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+            var lit = Shader.Find("Universal Render Pipeline/Lit");
+            if (!m) { m = new Material(lit) { name = "AutumnPondSurface" }; AssetDatabase.CreateAsset(m, matPath); }
+            m.shader = lit;
+            m.SetTexture("_BaseMap", tex); m.SetColor("_BaseColor", Color.white);
+            m.SetFloat("_Smoothness", .93f); m.SetFloat("_Metallic", 0);
+            m.SetFloat("_SpecularHighlights", 0); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF");
+            m.SetFloat("_EnvironmentReflections", 1); m.DisableKeyword("_ENVIRONMENTREFLECTIONS_OFF");
+            m.SetTexture("_EmissionMap", tex); m.SetColor("_EmissionColor", new Color(.3f, .3f, .3f)); m.EnableKeyword("_EMISSION");
+            m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;   // never None (URP strips _EMISSION)
+            m.SetShaderPassEnabled("ShadowCaster", false);
+            Normalize(m);
+            EditorUtility.SetDirty(m);
+            var v = new List<Vector3>(); var uv = new List<Vector2>(); var tri = new List<int>();
+            var gh = new float[N + 1, N + 1];
+            for (int j = 0; j <= N; j++) for (int i = 0; i <= N; i++) gh[i, j] = Ground(x0 + i * 2 * RX / N, z0 + j * 2 * RZ / N);
+            var index = new Dictionary<int, int>();
+            int Vert(int i, int j)
+            {
+                int key = j * (N + 1) + i;
+                if (index.TryGetValue(key, out int k)) return k;
+                k = v.Count; index[key] = k;
+                v.Add(new Vector3(x0 + i * 2 * RX / N, PondLevel + .004f, z0 + j * 2 * RZ / N));
+                uv.Add(new Vector2(i / (float)N, j / (float)N));
+                return k;
+            }
+            for (int j = 0; j < N; j++)
+                for (int i = 0; i < N; i++)
+                {
+                    float lo = Mathf.Min(Mathf.Min(gh[i, j], gh[i + 1, j]), Mathf.Min(gh[i, j + 1], gh[i + 1, j + 1]));
+                    if (lo > PondLevel + .02f) continue;
+                    int a = Vert(i, j), b = Vert(i + 1, j), c = Vert(i + 1, j + 1), d = Vert(i, j + 1);
+                    tri.AddRange(new[] { a, d, c, a, c, b });   // faces +Y
+                }
+            string meshPath = $"{PuzzleMeshes}/Pond_Surface.asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(meshPath);
+            bool fresh = !mesh; if (fresh) mesh = new Mesh { name = "Pond_Surface" };
+            mesh.Clear(); mesh.SetVertices(v); mesh.SetUVs(0, uv); mesh.SetTriangles(tri, 0);
+            mesh.SetNormals(Enumerable.Repeat(Vector3.up, v.Count).ToList()); mesh.RecalculateBounds(); mesh.RecalculateTangents();
+            if (fresh) AssetDatabase.CreateAsset(mesh, meshPath); else EditorUtility.SetDirty(mesh);
+            var go = new GameObject("Pond surface"); go.transform.SetParent(root.transform, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = m;
+            mr.reflectionProbeUsage = ReflectionProbeUsage.BlendProbesAndSkybox;
+            AssetDatabase.SaveAssets();
+            return $"; pond surface {tri.Count / 3} tris, deepest {deepest:0.00} m";
         }
 
         static Mesh SavePuzzleMesh(string name, MeshB b)

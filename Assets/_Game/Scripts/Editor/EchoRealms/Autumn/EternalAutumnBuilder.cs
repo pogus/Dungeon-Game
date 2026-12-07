@@ -31,7 +31,7 @@ namespace Shirel.EchoRealms.Autumn
         public const string Tex = Art + "/Textures";
         public const string Profile = Sources + "/AutumnLook.asset";
         public const string Evidence = "Docs/Hub/EchoRealms/evidence/B8a";
-        const string SkyShader = "Shirel/Echo/Grove Sky";   // reused unchanged (material parameters only)
+        const string SkyShader = "Shirel/Echo/Autumn Sky";   // B8a2: copy of Grove Sky with a large soft low sun + cloud banks (Grove unchanged)
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         static readonly Vector3 Bake = new(42.5f, 0, 35f);
 
@@ -80,6 +80,10 @@ namespace Shirel.EchoRealms.Autumn
         public static readonly Vector2 SteleAt = new(-5.5f, 4.4f);
         /// The hidden temple: an ashlar face (front +Z) with the cache niche, inside the cleft west of the reveal spur.
         public const float RuinX0 = -34.6f, RuinX1 = -27.4f, RuinZ = 13f, RuinTop = 3.4f, NicheX = -31f;
+        /// B8a2: facade top profile, local x from the niche centre (west = -x), height above the ruin ground. Must match
+        /// autumn_art.py RUIN_PROFILE (the Blender facade's block tops are >= these heights).
+        public static readonly (float a, float b, float h, string name)[] RuinProfile =
+            { (-3.6f, -2.6f, 1.5f, "west low"), (-2.6f, -1.9f, 2.6f, "west step"), (-1.9f, -.75f, 3.5f, "left"), (-.75f, .75f, 3.7f, "over"), (.75f, 2.2f, 3.5f, "right"), (2.2f, 3.6f, 3.0f, "east") };
         // First dry ground on the pond's west shore (the water check walks a straight line at surface level from the
         // surface transform: put exits where the bank first rises above the water).
         public static readonly Vector2[] PondExits = { new(6.9f, -3f), new(6.9f, -4.1f) };   // v09: (7.3,-1) had no capsule-clear path to dry ground; the contract wants two walk-outs, both on the west shore
@@ -214,6 +218,12 @@ namespace Shirel.EchoRealms.Autumn
             ("flame",   new Color(1.0f, .55f, .16f), new Color(1.00f, .86f, .48f), 1f),
             ("litter",  new Color(.30f, .11f, .07f), new Color(.92f, .44f, .18f), .35f),
             ("darkstone", new Color(.14f, .11f, .12f), new Color(.5f, .4f, .34f), .1f),
+            // B8a2 rows (autumn_art.py GRASS, REED, IVY, BROWNLEAF, CARVING)
+            ("grass",   new Color(.22f, .17f, .08f), new Color(.86f, .72f, .34f), .35f),
+            ("reed",    new Color(.24f, .18f, .10f), new Color(.80f, .62f, .36f), .3f),
+            ("ivy",     new Color(.12f, .10f, .06f), new Color(.58f, .40f, .16f), .22f),
+            ("brownleaf", new Color(.20f, .10f, .06f), new Color(.66f, .38f, .18f), .3f),
+            ("carving", new Color(.08f, .06f, .07f), new Color(.30f, .22f, .19f), .05f),
         };
         const int AtlasW = 128, AtlasRowsN = 16;
 
@@ -228,8 +238,10 @@ namespace Shirel.EchoRealms.Autumn
             {
                 ["Atlas"] = AtlasMat("AutumnAtlas", atlas, atlasGlow),
                 ["AtlasFar"] = AtlasMat("AutumnAtlasFar", farTex, farGlow),
-                ["Ashlar"] = Lit("AutumnAshlar", new Color(.92f, .76f, .6f), .12f, stoneTex, new Vector2(.5f, .5f), new Color(.16f, .09f, .05f)),
-                ["GateStone"] = Lit("AutumnGateStone", new Color(.62f, .48f, .42f), .1f, stoneTex, new Vector2(.35f, .35f), new Color(.08f, .045f, .03f)),
+                // B8a2: the ashlar is only the cache slab/plinth now (the face is the Blender ruin): warm weathered stone to match it.
+                ["Ashlar"] = Lit("AutumnAshlar", new Color(.64f, .5f, .4f), .12f, stoneTex, new Vector2(.5f, .5f), new Color(.1f, .06f, .04f)),
+                // B8a2: the door-surround walls read as a pale beige building from the valley: darker earthy rock, recedes
+                ["GateStone"] = Lit("AutumnGateStone", new Color(.22f, .15f, .13f), .08f, stoneTex, new Vector2(.35f, .35f), new Color(.02f, .012f, .01f)),
                 ["Ground"] = Lit("AutumnGround", Color.white, .1f, null, Vector2.one, Color.white),
                 ["Water"] = WaterMaterial(),
             };
@@ -299,9 +311,11 @@ namespace Shirel.EchoRealms.Autumn
             m.SetColor("_Mid", new Color(.93f, .63f, .47f));
             m.SetColor("_Horizon", new Color(1f, .74f, .46f));
             m.SetColor("_SunColor", new Color(1f, .72f, .36f));
-            m.SetColor("_CloudColor", new Color(1f, .74f, .52f));
-            m.SetColor("_CloudShade", new Color(.62f, .42f, .48f));
-            m.SetFloat("_CloudCover", .36f); m.SetFloat("_CloudScale", .5f);
+            m.SetColor("_CloudColor", new Color(1f, .87f, .70f));    // B8a2: cream lit side, mauve shade (v11/12 clouds matched the sky)
+            m.SetColor("_CloudShade", new Color(.56f, .36f, .43f));
+            m.SetFloat("_CloudCover", .62f); m.SetFloat("_CloudScale", .42f);
+            m.SetVector("_SunSize", new Vector4(.9966f, .9984f, 0, 0));          // B8a2: ~4 deg soft disc, low in the WSW
+            m.SetVector("_SunGlow", new Vector4(1.6f, .7f, .22f, .18f));
             m.SetColor("_HillNear", new Color(.78f, .47f, .38f)); m.SetColor("_HillFar", new Color(.93f, .66f, .54f));   // v02: hazy, low (v01 read as a red wall)
             m.SetVector("_HillHeight", new Vector4(.05f, .05f, .10f, .06f));
             m.SetFloat("_Skybox", camera ? 1 : 0); m.SetFloat("_WriteDepth", camera ? 0 : 1); m.SetFloat("_Cull", camera ? 0 : 2);
@@ -596,9 +610,11 @@ namespace Shirel.EchoRealms.Autumn
             foreach (var (tag, sz) in new[] { ("S", -1f), ("N", 1f) })
             {
                 float zc = sz * (HalfD - .75f);
-                pieces.Add(Block($"Gate stone west {tag}", new Vector3(-5.2112f, 5.6f, zc), 0, new Vector3(7.578f, 12.4f, 1.5f), gate));
-                pieces.Add(Block($"Gate stone east {tag}", new Vector3(5.2112f, 5.6f, zc), 0, new Vector3(7.578f, 12.4f, 1.5f), gate));
-                pieces.Add(Block($"Gate stone head {tag}", new Vector3(0, 8.11f, zc), 0, new Vector3(2.845f, 8.38f, 1.5f), gate));
+                // B8a2: since v10 the sky bowl's door gap is only the 3 x 4 m doorway, so the surround no longer has to hide a
+                // 19 m panel gap: lowered to 6 m and narrowed to |x| <= 6 (it read as a beige building from the valley).
+                pieces.Add(Block($"Gate stone west {tag}", new Vector3(-3.7112f, 2.7f, zc), 0, new Vector3(4.578f, 6.6f, 1.5f), gate));
+                pieces.Add(Block($"Gate stone east {tag}", new Vector3(3.7112f, 2.7f, zc), 0, new Vector3(4.578f, 6.6f, 1.5f), gate));
+                pieces.Add(Block($"Gate stone head {tag}", new Vector3(0, 4.96f, zc), 0, new Vector3(2.845f, 2.08f, 1.5f), gate));
                 float za = sz * 29.2f;
                 pieces.Add(Prefab($"Gate arch {tag}", "Gate_Arch", new Vector3(0, Ground(0, za, 3.5f) - .05f, za), 1f, atlas, true));
             }
@@ -621,20 +637,26 @@ namespace Shirel.EchoRealms.Autumn
                 }
             }
 
-            // The hidden temple: dressed ashlar courses (front +Z) in the cleft, niche opening 1.5 x 1.6 m at NicheX.
+            // The hidden temple (B8a2): a broken ruin modelled in Blender (Ruin_Facade, no collider) over hidden "Temple ashlar"
+            // box colliders that follow autumn_art.py RUIN_PROFILE exactly (the visual tops are >= the collider tops, so no
+            // invisible wall above a broken top). The colliders stay the temple sweep's targets; PostBuild hides their renderers.
             {
                 float gy = Ground((RuinX0 + RuinX1) / 2, RuinZ, 3.5f) - .3f;
                 float top = gy + .3f + RuinTop;
                 float nx0 = NicheX - .75f, nx1 = NicheX + .75f, ny0 = gy + .55f, ny1 = gy + 2.15f;
                 void Ash(string n, float x0, float x1, float y0, float y1, float z0 = RuinZ - .5f, float z1 = RuinZ + .5f) =>
                     pieces.Add(Block(n, new Vector3((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), 0, new Vector3(x1 - x0, y1 - y0, z1 - z0), ashlar));
-                Ash("Temple ashlar left", RuinX0, nx0, gy, top - .35f);
-                Ash("Temple ashlar left crown", RuinX0 + .6f, nx0, top - .35f, top);
-                Ash("Temple ashlar right", nx1, RuinX1, gy, top - .9f);
+                foreach (var (a, b, h, n) in RuinProfile)
+                {
+                    float x0 = NicheX + a, x1 = NicheX + b;
+                    if (b <= -.75f || a >= .75f) Ash("Temple ashlar " + n, x0, x1, gy, gy + h);
+                }
                 Ash("Temple ashlar sill", nx0, nx1, gy, ny0);
                 Ash("Temple ashlar head course", nx0 - .25f, nx1 + .25f, ny1, ny1 + .55f, RuinZ - .5f, RuinZ + .62f);
                 Ash("Temple ashlar over", nx0, nx1, ny1 + .55f, top);
                 Ash("Temple ashlar niche back", nx0, nx1, ny0, ny1, RuinZ - .5f, RuinZ - .2f);
+                pieces.Add(Prefab("Temple ruin facade", "Ruin_Facade", new Vector3(NicheX, gy, RuinZ), 1f, atlas, false));
+                pieces.Add(Prefab("Temple ruin rubble", "Ruin_Rubble", new Vector3(NicheX, gy, RuinZ), 1f, atlas, true));
                 pieces.Add(Prefab("Ruin column W", "Ruin_Column", new Vector3(RuinX0 + .4f, Ground(RuinX0 + .4f, RuinZ + 1.3f, .6f) - .05f, RuinZ + 1.3f), .9f, atlas, true));
                 pieces.Add(Prefab("Ruin column E", "Ruin_Column", new Vector3(RuinX1 - .2f, Ground(RuinX1 - .2f, RuinZ + 1.3f, .6f) - .05f, RuinZ + 1.3f), .7f, atlas, true));
                 pieces.Add(Prefab("Ruin fallen beam", "Ruin_Lintel", new Vector3(-34.4f, Ground(-34.4f, 17.6f, 1.5f) + .05f, 17.6f), 1f, atlas, true));
@@ -713,7 +735,12 @@ namespace Shirel.EchoRealms.Autumn
                 if (inset < TreeKinds[k].r * s + 1.2f) { rejected++; continue; }
                 Tree(k, x, z, s, true);
             }
-            log.AppendLine($"Trees: {valley} valley, {trees.Count - valley} rim; {rejected} spots rejected.");
+            // B8a2: trees in front of the door-surround walls so they read as a wooded cliff, not a beige building. Added after
+            // the seeded fill and the rim rows so no other placement changes. Clear of the gate arch (|x| <= 4.3).
+            foreach (float sz in new[] { -1f, 1f })
+                foreach (var (k, x, z, sc) in new[] { (2, 7.2f, 31.0f, 1.0f), (1, -7.4f, 30.4f, 1.0f), (0, 10.6f, 29.8f, 1.0f), (2, -10.4f, 31.0f, .95f) })   // crowns stay inside |z| < 34.1 (footprint)
+                    Tree(k, x, sz * z, sc, false);
+            log.AppendLine($"Trees: {valley} valley, {trees.Count - valley} rim + door; {rejected} spots rejected.");
 
             // Leaf drifts: on flat ground beside the paths and under crowns (no collision, sunk 0.12 m).
             int drifts = 0;
@@ -730,6 +757,49 @@ namespace Shirel.EchoRealms.Autumn
                 pieces.Add(Prefab($"Leaf drift {++drifts:D2}", big ? "Leaf_Drift_A" : "Leaf_Drift_B", new Vector3(p.x, Ground(p.x, p.y, big ? 2.2f : 1.4f) + .02f, p.y), .9f + .25f * R(), atlas, false));
             }
             log.AppendLine($"Leaf drifts: {drifts}. {Clearance(pieces)}");
+
+            // B8a2: the pond bank (stones, reeds, floating leaves, a fallen branch), modelled in Blender from terrain samples
+            // taken around the pond centre at the water level; no collider (the water contract's walk-outs stay clear).
+            pieces.Add(Prefab("Pond bank", "Pond_Bank", new Vector3(PondCentre.x, PondLevel, PondCentre.y), 1f, atlas, false));
+
+            // B8a2: ground cover in groups (leaf litter, grass tufts, pebbles), tilted to the local slope, collider-free.
+            {
+                var crng = new System.Random(2208);
+                float C() => (float)crng.NextDouble();
+                int litter = 0, tufts = 0, stones = 0;
+                for (int g = 0, tries = 0; g < 22 && tries < 400; tries++)
+                {
+                    var c = new Vector2(C() * 68 - 34, C() * 54 - 27);
+                    if (Q(c.x, c.y) > .76f || PondD(c.x, c.y) < 1.05f) continue;
+                    if (keepOut.Any(k => Vector2.Distance(c, k.p) < k.r)) continue;
+                    g++;
+                    int n = 3 + crng.Next(4);
+                    for (int i = 0; i < n; i++)
+                    {
+                        var p = c + new Vector2(C() * 7 - 3.5f, C() * 7 - 3.5f);
+                        float rd = RouteDist(p.x, p.y);
+                        double kind = C();
+                        bool isLitter = kind < .5, isTuft = !isLitter && kind < .82;
+                        if (Q(p.x, p.y) > .78f || PondD(p.x, p.y) < 1.08f) continue;
+                        if (keepOut.Any(k => Vector2.Distance(p, k.p) < k.r * .8f)) continue;
+                        if (!isLitter && rd < 1.5f) continue;            // tufts and pebbles beside the paths, not on them
+                        float h0 = H(p.x, p.y), spread = 0;
+                        for (int k = 0; k < 8; k++) { float a = k * Mathf.PI / 4; spread = Mathf.Max(spread, Mathf.Abs(H(p.x + Mathf.Cos(a) * 1.2f, p.y + Mathf.Sin(a) * 1.2f) - h0)); }
+                        if (spread > .45f) continue;
+                        float hx = H(p.x + .6f, p.y) - H(p.x - .6f, p.y), hz = H(p.x, p.y + .6f) - H(p.x, p.y - .6f);
+                        var nrm = new Vector3(-hx / 1.2f, 1, -hz / 1.2f).normalized;
+                        var tilt = Quaternion.FromToRotation(Vector3.up, nrm).eulerAngles;
+                        string model, nm;
+                        if (isLitter) { model = C() < .55 ? "Litter_Patch_A" : "Litter_Patch_B"; nm = $"Litter patch {++litter:D2}"; }
+                        else if (isTuft) { model = C() < .5 ? "Grass_Tufts_A" : "Grass_Tufts_B"; nm = $"Grass tufts {++tufts:D2}"; }
+                        else { model = "Pebbles_A"; nm = $"Pebbles {++stones:D2}"; }
+                        var piece = Prefab(nm, model, new Vector3(p.x, h0 - .01f, p.y), .85f + .35f * C(), atlas, false);
+                        piece.rotation = new Vector3(tilt.x, 0, tilt.z);
+                        pieces.Add(piece);
+                    }
+                }
+                log.AppendLine($"Ground cover: {litter} litter patches, {tufts} grass tufts, {stones} pebble groups.");
+            }
             return trees;
         }
 
@@ -864,6 +934,7 @@ namespace Shirel.EchoRealms.Autumn
             ("brazier_C", new Vector3(9.2f, 2.4f, 17.6f), new Vector3(13.0f, 1.6f, 18.8f)),
             ("ruin", new Vector3(-28.6f, 1.75f, 19.4f), new Vector3(-31f, 1.3f, 13.2f)),
             ("valley_N", new Vector3(3.5f, 2.2f, 12f), new Vector3(-6f, 3f, -20f)),
+            ("sky_W", new Vector3(12f, 1.9f, 4f), new Vector3(-20f, 9f, -5f)),        // B8a2: the low sun + cloud banks over the west rim
         };
 
         internal static RoomStudioTools.View[] StudioViews() =>

@@ -8,7 +8,7 @@ Material:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_Name: AutumnCameraSky
-  m_Shader: {fileID: 4800000, guid: 9c095809dfcb0bd4eb1e81dc4f954dd4, type: 3}
+  m_Shader: {fileID: 4800000, guid: 849e4e1217d763c45a78fadb108c63dc, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
   m_ValidKeywords: []
@@ -25,14 +25,14 @@ Material:
     m_TexEnvs: []
     m_Ints: []
     m_Floats:
-    - _CloudCover: 0.36
-    - _CloudScale: 0.5
+    - _CloudCover: 0.62
+    - _CloudScale: 0.42
     - _Cull: 0
     - _Skybox: 1
     - _WriteDepth: 0
     m_Colors:
-    - _CloudColor: {r: 1, g: 0.74, b: 0.52, a: 1}
-    - _CloudShade: {r: 0.62, g: 0.42, b: 0.48, a: 1}
+    - _CloudColor: {r: 1, g: 0.87, b: 0.7, a: 1}
+    - _CloudShade: {r: 0.56, g: 0.36, b: 0.43, a: 1}
     - _HillFar: {r: 0.93, g: 0.66, b: 0.54, a: 1}
     - _HillHeight: {r: 0.05, g: 0.05, b: 0.1, a: 0.06}
     - _HillNear: {r: 0.78, g: 0.47, b: 0.38, a: 1}
@@ -40,6 +40,8 @@ Material:
     - _Mid: {r: 0.93, g: 0.63, b: 0.47, a: 1}
     - _SunColor: {r: 1, g: 0.72, b: 0.36, a: 1}
     - _SunDir: {r: -0.90868825, g: 0.3207135, b: -0.26726124, a: 0}
+    - _SunGlow: {r: 1.6, g: 0.7, b: 0.22, a: 0.18}
+    - _SunSize: {r: 0.9966, g: 0.9984, b: 0, a: 0}
     - _Zenith: {r: 0.33, g: 0.36, b: 0.58, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
