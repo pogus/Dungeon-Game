@@ -1,0 +1,17 @@
+True False 
+Sockets: 2. 
+Candidate present in 3/3 audited floors.
+floors 3, with overlap 0, overlap pairs connected 0 other 0, max depth 0 m, bad sockets 0, wall holes 0, no end 0, unreachable 0, upper used 0 sealed 0 (floors using one 0), main path needs upper 0 -> Library\RoomStudio\eternal_autumn\v07-checks/summary_studio.csv
+PASS terrain_collision_continuity: No violations
+PASS controller_slope: Max 8.15°, controller limit 55.0°, radius 0.30 m, step 0.35 m, skin 0.08 m.
+FAIL water_bed_and_exits: 1/7598 violations. Water exit lacks a continuous, capsule-clear path to dry ground.
+PASS habitat_spawn_ground: 0 authored markers. CrystalSpawnPoint reused as data.
+PASS natural_object_grounding: No declared organic props.
+PASS organic_overlap_zfight: 0 declared organic groups checked for collider penetration and coplanar visual triangles.
+PASS vegetation_clear_width_headroom: 0 vegetation groups tested against route prisms at 0.15 m intervals.
+PASS stairs_ramps_bridges_destination: No declared stairs, ramps or bridges.
+FAIL roof_backdrop_id_sweep: 933/1862 violations. ground yaw 0 pitch 0: 10365 shell/witness pixels and 0 uncovered pixels.
+PASS route_camera_clipping: No violations
+PASS echo_camera_volume: volume center=(0,11.15,0) size=(84.8,28.1,69.8) stations=447 ownsRoomLights=True
+PASS deterministic_bake_hash: saved=ab013e7c8fcebd5bccd9e18973e2290a1ed427cdbb09684de5f9f26b32c2c410 first=ab013e7c8fcebd5bccd9e18973e2290a1ed427cdbb09684de5f9f26b32c2c410 second=ab013e7c8fcebd5bccd9e18973e2290a1ed427cdbb09684de5f9f26b32c2c410
+Player traversal: use Play Test to record observations.

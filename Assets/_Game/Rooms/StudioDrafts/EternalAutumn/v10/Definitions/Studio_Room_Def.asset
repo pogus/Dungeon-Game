@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 11bb6f1f9fc31a84f9de7d7ccdf1f578, type: 3}
+  m_Name: Studio_Room_Def
+  m_EditorClassIdentifier: Assembly-CSharp::RoomDefinition
+  roomName: Eternal Autumn
+  roomPrefab: {fileID: 7919351244932357712, guid: e05a2a23b0a92514485abccd36ae8282, type: 3}
+  roomTags: 02000000i
+  difficultyTier: 1
+  canRotate: 0
+  canPhase: 0
+  canInvertGravity: 0
+  roomWidth: 85
+  roomDepth: 70
+  roomHeight: 25
+  usePlacementFootprint: 1
+  placementFootprint:
+    m_Center: {x: 0, y: 11.15, z: 0}
+    m_Extent: {x: 42.5, y: 14.15, z: 35}
+  spawnWeight: 1
+  maxInstancesPerFloor: 0

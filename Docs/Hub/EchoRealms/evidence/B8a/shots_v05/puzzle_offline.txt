@@ -1,0 +1,14 @@
+start glyphs 000 targets 120 solved=False
+5,33s round 1: all braziers -> glyph 1: glyphs 111 solved=False hook=0 last='turn 2 -> sun'
+  brazier A drum yaw 0,0 -> 296,0 at +0.4 s (shown glyph 1)
+  brazier B drum yaw 0,0 -> 296,0 at +0.4 s (shown glyph 1)
+  brazier C drum yaw 0,0 -> 296,0 at +0.4 s (shown glyph 1)
+9,07s round 2: all braziers -> glyph 2: glyphs 222 solved=False hook=0 last='turn 2 -> wave'
+  brazier A drum yaw 240,0 -> 173,4 at +0.4 s (shown glyph 2)
+  brazier B drum yaw 240,0 -> 173,4 at +0.4 s (shown glyph 2)
+  brazier C drum yaw 240,0 -> 173,4 at +0.4 s (shown glyph 2)
+12,83s solve: A x2 (2->0->1), C x1 (2->0): glyphs 120 solved=True hook=1 last='turn 2 -> leaf solved'
+  reveal progress at +0.4 s: 0,02
+  reveal progress at +0.4 s: 0,04
+17,87s press after solve (must be ignored): glyphs 120 solved=True hook=1 last='turn 2 -> leaf solved'
+END solved=True hook=1 glyphs 120 reveal=1,00 => PASS

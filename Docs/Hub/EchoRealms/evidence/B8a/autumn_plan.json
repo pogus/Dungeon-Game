@@ -1,0 +1,5802 @@
+{
+    "title": "Eternal Autumn",
+    "concept": "An ordinary temple door opens onto an endless autumn valley at golden hour: wooded rim slopes and a sky projection with a low sun hide the shell; the temple shows only as an ashlar face in a west cleft.",
+    "focalFeature": "A still pond reflecting the orange sky, framed by copper and crimson trees whose long shadows cross the meadow.",
+    "gameplay": "Walk S to N past the pond; read the glyph stele; set three brazier shutters to its glyphs; the server opens a cache niche in the hidden temple ruin.",
+    "routes": [
+        "main S-N west of the pond",
+        "brazier spurs A/B/C",
+        "stele spur",
+        "reveal spur into the ruin cleft"
+    ],
+    "elevations": [
+        -0.550000011920929,
+        0.0,
+        1.5
+    ],
+    "width": 85.0,
+    "depth": 70.0,
+    "height": 25.0,
+    "doors": [
+        "south",
+        "north"
+    ],
+    "hideShell": [
+        "Floor"
+    ],
+    "hideExisting": [],
+    "resizeInstruction": "",
+    "pieces": [
+        {
+            "kind": "block",
+            "name": "Gate stone west S",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": -5.21120023727417,
+                "y": 5.599999904632568,
+                "z": -34.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 7.578000068664551,
+                "y": 12.399999618530273,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Gate stone east S",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": 5.21120023727417,
+                "y": 5.599999904632568,
+                "z": -34.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 7.578000068664551,
+                "y": 12.399999618530273,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Gate stone head S",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 8.109999656677246,
+                "z": -34.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.8450000286102295,
+                "y": 8.380000114440918,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Gate arch S",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Gate_Arch.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": -0.2386276125907898,
+                "z": -29.200000762939453
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Gate stone west N",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": -5.21120023727417,
+                "y": 5.599999904632568,
+                "z": 34.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 7.578000068664551,
+                "y": 12.399999618530273,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Gate stone east N",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": 5.21120023727417,
+                "y": 5.599999904632568,
+                "z": 34.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 7.578000068664551,
+                "y": 12.399999618530273,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Gate stone head N",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 8.109999656677246,
+                "z": 34.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.8450000286102295,
+                "y": 8.380000114440918,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Gate arch N",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Gate_Arch.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": -0.06921931356191635,
+                "z": 29.200000762939453
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection cap",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 24.75,
+                "z": 0.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 84.9000015258789,
+                "y": 0.10000000149011612,
+                "z": 69.9000015258789
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection east",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 42.349998474121094,
+                "y": 14.875,
+                "z": 0.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.10000000149011612,
+                "y": 19.75,
+                "z": 69.9000015258789
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection west",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": -42.349998474121094,
+                "y": 14.875,
+                "z": 0.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.10000000149011612,
+                "y": 19.75,
+                "z": 69.9000015258789
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection south A",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": -25.725000381469727,
+                "y": 14.875,
+                "z": -34.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 33.45000076293945,
+                "y": 19.75,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection south B",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 25.725000381469727,
+                "y": 14.875,
+                "z": -34.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 33.45000076293945,
+                "y": 19.75,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection south C",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 18.274999618530273,
+                "z": -34.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 18.200000762939453,
+                "y": 12.949999809265137,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection north A",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": -25.725000381469727,
+                "y": 14.875,
+                "z": 34.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 33.45000076293945,
+                "y": 19.75,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection north B",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 25.725000381469727,
+                "y": 14.875,
+                "z": 34.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 33.45000076293945,
+                "y": 19.75,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection north C",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 18.274999618530273,
+                "z": 34.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 18.200000762939453,
+                "y": 12.949999809265137,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Temple ashlar left",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAshlar.mat",
+            "glyph": "",
+            "position": {
+                "x": -33.17499923706055,
+                "y": 0.9647716283798218,
+                "z": 13.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.8499984741210938,
+                "y": 3.3500001430511475,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Temple ashlar left crown",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAshlar.mat",
+            "glyph": "",
+            "position": {
+                "x": -32.875,
+                "y": 2.8147716522216797,
+                "z": 13.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.25,
+                "y": 0.34999990463256836,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Temple ashlar right",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAshlar.mat",
+            "glyph": "",
+            "position": {
+                "x": -28.825000762939453,
+                "y": 0.6897716522216797,
+                "z": 13.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.8500003814697266,
+                "y": 2.8000001907348633,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Temple ashlar sill",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAshlar.mat",
+            "glyph": "",
+            "position": {
+                "x": -31.0,
+                "y": -0.4352284371852875,
+                "z": 13.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.5,
+                "y": 0.550000011920929,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Temple ashlar head course",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAshlar.mat",
+            "glyph": "",
+            "position": {
+                "x": -31.0,
+                "y": 1.7147716283798218,
+                "z": 13.059999465942383
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.0,
+                "y": 0.5499999523162842,
+                "z": 1.119999885559082
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Temple ashlar over",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAshlar.mat",
+            "glyph": "",
+            "position": {
+                "x": -31.0,
+                "y": 2.489771604537964,
+                "z": 13.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.5,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Temple ashlar niche back",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAshlar.mat",
+            "glyph": "",
+            "position": {
+                "x": -31.0,
+                "y": 0.639771580696106,
+                "z": 12.649999618530273
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.5,
+                "y": 1.6000001430511475,
+                "z": 0.3000001907348633
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ruin column W",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Ruin_Column.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -34.19999694824219,
+                "y": -0.4575815200805664,
+                "z": 14.300000190734863
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ruin column E",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Ruin_Column.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -27.600000381469727,
+                "y": -0.22472871840000153,
+                "z": 14.300000190734863
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.699999988079071,
+                "y": 0.699999988079071,
+                "z": 0.699999988079071
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ruin fallen beam",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Ruin_Lintel.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -34.400001525878906,
+                "y": -0.3248676657676697,
+                "z": 17.600000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Rock_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -20.5,
+                "y": -0.08031605929136276,
+                "z": 17.200000762939453
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.800000011920929,
+                "y": 0.800000011920929,
+                "z": 0.800000011920929
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Rock_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -10.0,
+                "y": -0.16134227812290192,
+                "z": -26.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Rock_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -8.5,
+                "y": -0.13193073868751526,
+                "z": -24.200000762939453
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Rock_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 19.0,
+                "y": -0.23109585046768188,
+                "z": 9.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 05",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Rock_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 8.5,
+                "y": -0.2987351417541504,
+                "z": 26.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 06",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Rock_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 22.0,
+                "y": -0.4495076835155487,
+                "z": -10.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 07",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Rock_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -18.0,
+                "y": -0.15414810180664063,
+                "z": 2.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 08",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Rock_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 9.0,
+                "y": 0.06805384159088135,
+                "z": 6.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 09",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Rock_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 28.0,
+                "y": 0.056667912751436234,
+                "z": 22.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 10",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Rock_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -28.0,
+                "y": -0.43717560172080994,
+                "z": -14.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 11",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Rock_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 2.4000000953674316,
+                "y": -0.2144310623407364,
+                "z": -6.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.800000011920929,
+                "y": 0.800000011920929,
+                "z": 0.800000011920929
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 12",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Rock_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 20.5,
+                "y": -0.36376500129699707,
+                "z": -14.600000381469727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.800000011920929,
+                "y": 0.800000011920929,
+                "z": 0.800000011920929
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 6.5,
+                "y": -0.13826830685138702,
+                "z": -27.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 11.0,
+                "y": -0.109577476978302,
+                "z": -22.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0499999523162842,
+                "y": 1.0499999523162842,
+                "z": 1.0499999523162842
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -14.0,
+                "y": -0.10688358545303345,
+                "z": -19.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 22.0,
+                "y": -0.07341157644987106,
+                "z": 2.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 05",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -6.5,
+                "y": 4.803831577301025,
+                "z": 27.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 06",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -11.0,
+                "y": 1.4638859033584595,
+                "z": 21.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 07",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_D.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -9.5,
+                "y": -0.09973093867301941,
+                "z": -14.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 08",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_D.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 22.723535537719727,
+                "y": 0.0064957402646541595,
+                "z": 6.2086896896362305
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0425426959991455,
+                "y": 1.0425426959991455,
+                "z": 1.0425426959991455
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 09",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_D.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 29.69076156616211,
+                "y": -0.08649446070194244,
+                "z": -3.4715118408203125
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9702759981155396,
+                "y": 0.9702759981155396,
+                "z": 0.9702759981155396
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 10",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -11.239026069641113,
+                "y": -0.3116241693496704,
+                "z": 2.283578872680664
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.134521484375,
+                "y": 1.134521484375,
+                "z": 1.134521484375
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 11",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 31.016149520874023,
+                "y": -0.36226531863212585,
+                "z": -12.08492374420166
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.874693751335144,
+                "y": 0.874693751335144,
+                "z": 0.874693751335144
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 12",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -22.400257110595703,
+                "y": -0.4025339186191559,
+                "z": -8.016573905944824
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.046998143196106,
+                "y": 1.046998143196106,
+                "z": 1.046998143196106
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 13",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_D.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -23.00147819519043,
+                "y": -0.23747758567333221,
+                "z": -17.348276138305664
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8714785575866699,
+                "y": 0.8714785575866699,
+                "z": 0.8714785575866699
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 14",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 28.05965232849121,
+                "y": -0.12648428976535797,
+                "z": 1.893180012702942
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1398531198501587,
+                "y": 1.1398531198501587,
+                "z": 1.1398531198501587
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 15",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 23.170406341552734,
+                "y": -0.14599329233169556,
+                "z": 16.27448844909668
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9468003511428833,
+                "y": 0.9468003511428833,
+                "z": 0.9468003511428833
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 16",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -25.010744094848633,
+                "y": -0.1443735808134079,
+                "z": -2.5778651237487793
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9186409115791321,
+                "y": 0.9186409115791321,
+                "z": 0.9186409115791321
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 17",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 13.252204895019531,
+                "y": -0.3789665699005127,
+                "z": 12.215154647827148
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.004045009613037,
+                "y": 1.004045009613037,
+                "z": 1.004045009613037
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 18",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 14.283390045166016,
+                "y": -0.04921461269259453,
+                "z": -19.707929611206055
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9396489262580872,
+                "y": 0.9396489262580872,
+                "z": 0.9396489262580872
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 19",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -25.142826080322266,
+                "y": -0.2703249156475067,
+                "z": -5.924013137817383
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.009427547454834,
+                "y": 1.009427547454834,
+                "z": 1.009427547454834
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 20",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 27.228378295898438,
+                "y": -0.47216373682022095,
+                "z": -13.467432022094727
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1467373371124268,
+                "y": 1.1467373371124268,
+                "z": 1.1467373371124268
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 21",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 12.032669067382813,
+                "y": -0.3113275468349457,
+                "z": -15.149802207946777
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9295597076416016,
+                "y": 0.9295597076416016,
+                "z": 0.9295597076416016
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 22",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 26.687231063842773,
+                "y": -0.1188344657421112,
+                "z": 9.460212707519531
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1052614450454712,
+                "y": 1.1052614450454712,
+                "z": 1.1052614450454712
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 23",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 24.15054702758789,
+                "y": 1.4815301895141602,
+                "z": -21.769155502319336
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.883286714553833,
+                "y": 0.883286714553833,
+                "z": 0.883286714553833
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 24",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 1.950239896774292,
+                "y": 0.09125182032585144,
+                "z": -20.479665756225586
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8955150842666626,
+                "y": 0.8955150842666626,
+                "z": 0.8955150842666626
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 25",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -12.859233856201172,
+                "y": -0.05309902876615524,
+                "z": 13.965038299560547
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1025429964065552,
+                "y": 1.1025429964065552,
+                "z": 1.1025429964065552
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 26",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_D.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -30.740842819213867,
+                "y": -0.3986358642578125,
+                "z": -8.666534423828125
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0251556634902954,
+                "y": 1.0251556634902954,
+                "z": 1.0251556634902954
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 27",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 14.877851486206055,
+                "y": -0.3698332607746124,
+                "z": -12.918757438659668
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0867804288864136,
+                "y": 1.0867804288864136,
+                "z": 1.0867804288864136
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 28",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_D.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 2.2489993572235107,
+                "y": -0.10867111384868622,
+                "z": -24.04337501525879
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9463080763816833,
+                "y": 0.9463080763816833,
+                "z": 0.9463080763816833
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 29",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 19.625255584716797,
+                "y": -0.1514793485403061,
+                "z": 17.68785858154297
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8956272602081299,
+                "y": 0.8956272602081299,
+                "z": 0.8956272602081299
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 30",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -31.350353240966797,
+                "y": 0.09074316918849945,
+                "z": 5.012626647949219
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0079315900802612,
+                "y": 1.0079315900802612,
+                "z": 1.0079315900802612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 31",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 22.086565017700195,
+                "y": 0.357695072889328,
+                "z": -24.373775482177734
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0154823064804077,
+                "y": 1.0154823064804077,
+                "z": 1.0154823064804077
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 32",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -19.468978881835938,
+                "y": -0.18431968986988068,
+                "z": -17.823270797729492
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1477471590042114,
+                "y": 1.1477471590042114,
+                "z": 1.1477471590042114
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 33",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_D.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -1.7599411010742188,
+                "y": -0.03423894941806793,
+                "z": 22.712997436523438
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9831616282463074,
+                "y": 0.9831616282463074,
+                "z": 0.9831616282463074
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree valley 34",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -16.349510192871094,
+                "y": 0.2760719656944275,
+                "z": 25.559606552124023
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1434322595596313,
+                "y": 1.1434322595596313,
+                "z": 1.1434322595596313
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 35",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 35.699771881103516,
+                "y": 0.3146205246448517,
+                "z": 2.086195230484009
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1631525754928589,
+                "y": 1.1631525754928589,
+                "z": 1.1631525754928589
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 36",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 35.27054977416992,
+                "y": 0.3725520670413971,
+                "z": 13.707627296447754
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1369192600250244,
+                "y": 1.1369192600250244,
+                "z": 1.1369192600250244
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 37",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 36.79526901245117,
+                "y": 2.1301236152648926,
+                "z": 17.71193504333496
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1091456413269043,
+                "y": 1.1091456413269043,
+                "z": 1.1091456413269043
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 38",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 34.023155212402344,
+                "y": 0.4614202380180359,
+                "z": 19.016925811767578
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1469693183898926,
+                "y": 1.1469693183898926,
+                "z": 1.1469693183898926
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 39",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 35.176300048828125,
+                "y": 2.214104652404785,
+                "z": 22.07093048095703
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2103112936019897,
+                "y": 1.2103112936019897,
+                "z": 1.2103112936019897
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 40",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 32.396663665771484,
+                "y": 0.4901699423789978,
+                "z": 22.144168853759766
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1273804903030396,
+                "y": 1.1273804903030396,
+                "z": 1.1273804903030396
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 41",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 32.98207092285156,
+                "y": 2.3950917720794678,
+                "z": 25.10515022277832
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2045762538909912,
+                "y": 1.2045762538909912,
+                "z": 1.2045762538909912
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 42",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 30.00925636291504,
+                "y": 0.6587902903556824,
+                "z": 24.7311954498291
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1323294639587402,
+                "y": 1.1323294639587402,
+                "z": 1.1323294639587402
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 43",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 29.5794677734375,
+                "y": 2.461270570755005,
+                "z": 27.708019256591797
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.223554015159607,
+                "y": 1.223554015159607,
+                "z": 1.223554015159607
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 44",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 26.54608154296875,
+                "y": 0.6208197474479675,
+                "z": 26.836782455444336
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.247687578201294,
+                "y": 1.247687578201294,
+                "z": 1.247687578201294
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 45",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 24.746824264526367,
+                "y": 2.1672165393829346,
+                "z": 29.613170623779297
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0545228719711304,
+                "y": 1.0545228719711304,
+                "z": 1.0545228719711304
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 46",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 21.802488327026367,
+                "y": 0.4180391728878021,
+                "z": 28.31943130493164
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2201429605484009,
+                "y": 1.2201429605484009,
+                "z": 1.2201429605484009
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 47",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 14.371903419494629,
+                "y": 0.07136715948581696,
+                "z": 29.20501708984375
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.173488736152649,
+                "y": 1.173488736152649,
+                "z": 1.173488736152649
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 48",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -17.178091049194336,
+                "y": 0.5288102030754089,
+                "z": 28.997806549072266
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1756788492202759,
+                "y": 1.1756788492202759,
+                "z": 1.1756788492202759
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 49",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -22.53668975830078,
+                "y": 0.2031877189874649,
+                "z": 28.155961990356445
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0708993673324585,
+                "y": 1.0708993673324585,
+                "z": 1.0708993673324585
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 50",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -27.005901336669922,
+                "y": 1.8832098245620728,
+                "z": 28.892711639404297
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.224255084991455,
+                "y": 1.224255084991455,
+                "z": 1.224255084991455
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 51",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -26.787525177001953,
+                "y": 0.1329415887594223,
+                "z": 26.72715187072754
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1760705709457397,
+                "y": 1.1760705709457397,
+                "z": 1.1760705709457397
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 52",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -30.568822860717773,
+                "y": 1.6616886854171753,
+                "z": 27.106691360473633
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2116934061050415,
+                "y": 1.2116934061050415,
+                "z": 1.2116934061050415
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 53",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -30.28101348876953,
+                "y": -0.008961547166109085,
+                "z": 24.501644134521484
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1483006477355957,
+                "y": 1.1483006477355957,
+                "z": 1.1483006477355957
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 54",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -33.279415130615234,
+                "y": 1.5605273246765137,
+                "z": 24.78473472595215
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1078605651855469,
+                "y": 1.1078605651855469,
+                "z": 1.1078605651855469
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 55",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -32.756919860839844,
+                "y": -0.03446114808320999,
+                "z": 21.59661293029785
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1947904825210571,
+                "y": 1.1947904825210571,
+                "z": 1.1947904825210571
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 56",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -35.88484191894531,
+                "y": 1.499637246131897,
+                "z": 20.563642501831055
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0825324058532715,
+                "y": 1.0825324058532715,
+                "z": 1.0825324058532715
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 57",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -37.05125045776367,
+                "y": 1.2082613706588745,
+                "z": 16.532608032226563
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1346943378448486,
+                "y": 1.1346943378448486,
+                "z": 1.1346943378448486
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 58",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -37.779762268066406,
+                "y": 1.7333046197891235,
+                "z": 8.18864631652832
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1581484079360962,
+                "y": 1.1581484079360962,
+                "z": 1.1581484079360962
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 59",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -35.696781158447266,
+                "y": 0.20276178419589996,
+                "z": -4.051793098449707
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1857341527938843,
+                "y": 1.1857341527938843,
+                "z": 1.1857341527938843
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 60",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -37.69096374511719,
+                "y": 1.3339983224868774,
+                "z": -10.733853340148926
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.244049310684204,
+                "y": 1.244049310684204,
+                "z": 1.244049310684204
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 61",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -35.31171798706055,
+                "y": -0.32168835401535034,
+                "z": -13.3723726272583
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1776198148727417,
+                "y": 1.1776198148727417,
+                "z": 1.1776198148727417
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 62",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -36.97208786010742,
+                "y": 1.0908796787261963,
+                "z": -16.92680549621582
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0755409002304077,
+                "y": 1.0755409002304077,
+                "z": 1.0755409002304077
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 63",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -34.114009857177734,
+                "y": -0.43277472257614136,
+                "z": -18.771955490112305
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2259551286697388,
+                "y": 1.2259551286697388,
+                "z": 1.2259551286697388
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 64",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -35.49248123168945,
+                "y": 1.0743913650512695,
+                "z": -21.448322296142578
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1923786401748657,
+                "y": 1.1923786401748657,
+                "z": 1.1923786401748657
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 65",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -32.25639343261719,
+                "y": -0.3393867015838623,
+                "z": -22.34221076965332
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.063220739364624,
+                "y": 1.063220739364624,
+                "z": 1.063220739364624
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 66",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -33.24089431762695,
+                "y": 1.1382807493209839,
+                "z": -24.827444076538086
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1589869260787964,
+                "y": 1.1589869260787964,
+                "z": 1.1589869260787964
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 67",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -29.530057907104492,
+                "y": -0.0789623111486435,
+                "z": -25.106996536254883
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1781202554702759,
+                "y": 1.1781202554702759,
+                "z": 1.1781202554702759
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 68",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -29.58909034729004,
+                "y": 1.3209129571914673,
+                "z": -27.7026309967041
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.201284646987915,
+                "y": 1.201284646987915,
+                "z": 1.201284646987915
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 69",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -26.159318923950195,
+                "y": 0.16671161353588104,
+                "z": -27.003665924072266
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1480484008789063,
+                "y": 1.1480484008789063,
+                "z": 1.1480484008789063
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 70",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -25.01192855834961,
+                "y": 1.4455444812774658,
+                "z": -29.540592193603516
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0706945657730103,
+                "y": 1.0706945657730103,
+                "z": 1.0706945657730103
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 71",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -21.005531311035156,
+                "y": 0.31059837341308594,
+                "z": -28.476438522338867
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1064013242721558,
+                "y": 1.1064013242721558,
+                "z": 1.1064013242721558
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 72",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -13.791900634765625,
+                "y": 0.2591988742351532,
+                "z": -29.23488998413086
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.123640775680542,
+                "y": 1.123640775680542,
+                "z": 1.123640775680542
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 73",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 15.86280632019043,
+                "y": 0.020504508167505264,
+                "z": -29.109207153320313
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1449276208877563,
+                "y": 1.1449276208877563,
+                "z": 1.1449276208877563
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 74",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 23.09187126159668,
+                "y": 0.1974344551563263,
+                "z": -28.01909637451172
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.115929126739502,
+                "y": 1.115929126739502,
+                "z": 1.115929126739502
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 75",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 26.760068893432617,
+                "y": 1.655414342880249,
+                "z": -28.983366012573242
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.226335048675537,
+                "y": 1.226335048675537,
+                "z": 1.226335048675537
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 76",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 27.25093650817871,
+                "y": 0.28812775015830994,
+                "z": -26.504146575927734
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1774924993515015,
+                "y": 1.1774924993515015,
+                "z": 1.1774924993515015
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 77",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 30.821426391601563,
+                "y": 1.7043496370315552,
+                "z": -26.936382293701172
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2052606344223022,
+                "y": 1.2052606344223022,
+                "z": 1.2052606344223022
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 78",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 30.226335525512695,
+                "y": 0.772960901260376,
+                "z": -24.548852920532227
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1359771490097046,
+                "y": 1.1359771490097046,
+                "z": 1.1359771490097046
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 79",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 33.624267578125,
+                "y": 1.9319121837615967,
+                "z": -24.385173797607422
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0819998979568481,
+                "y": 1.0819998979568481,
+                "z": 1.0819998979568481
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 80",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 32.60257339477539,
+                "y": 0.9673435091972351,
+                "z": -21.8384952545166
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0853461027145386,
+                "y": 1.0853461027145386,
+                "z": 1.0853461027145386
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 81",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 35.801719665527344,
+                "y": 2.0766539573669434,
+                "z": -20.763193130493164
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1743031740188599,
+                "y": 1.1743031740188599,
+                "z": 1.1743031740188599
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 82",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 34.410213470458984,
+                "y": 0.32523462176322937,
+                "z": -17.882314682006836
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0832760334014893,
+                "y": 1.0832760334014893,
+                "z": 1.0832760334014893
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Tree rim 83",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Tree_Autumn_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 35.40475845336914,
+                "y": 0.19787681102752686,
+                "z": -12.499492645263672
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2172027826309204,
+                "y": 1.2172027826309204,
+                "z": 1.2172027826309204
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -16.372907638549805,
+                "y": 0.0994921624660492,
+                "z": 22.704538345336914
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.942438006401062,
+                "y": 0.942438006401062,
+                "z": 0.942438006401062
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -10.178203582763672,
+                "y": -0.2358764261007309,
+                "z": 0.31813812255859375
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9234170317649841,
+                "y": 0.9234170317649841,
+                "z": 0.9234170317649841
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -7.300830364227295,
+                "y": -0.03996755927801132,
+                "z": -15.470121383666992
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0919322967529297,
+                "y": 1.0919322967529297,
+                "z": 1.0919322967529297
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 5.623276233673096,
+                "y": -0.029337532818317413,
+                "z": 7.6605224609375
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.122237205505371,
+                "y": 1.122237205505371,
+                "z": 1.122237205505371
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 05",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 5.70980167388916,
+                "y": 0.05301876366138458,
+                "z": 4.544095993041992
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1312726736068726,
+                "y": 1.1312726736068726,
+                "z": 1.1312726736068726
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 06",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 6.255771636962891,
+                "y": 0.0847640335559845,
+                "z": 4.108705520629883
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9072985053062439,
+                "y": 0.9072985053062439,
+                "z": 0.9072985053062439
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 07",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 1.0663211345672607,
+                "y": -0.14508254826068878,
+                "z": -3.4865100383758545
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9783793091773987,
+                "y": 0.9783793091773987,
+                "z": 0.9783793091773987
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 08",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 7.291893482208252,
+                "y": -0.20711712539196014,
+                "z": 10.56881332397461
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1323432922363281,
+                "y": 1.1323432922363281,
+                "z": 1.1323432922363281
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 09",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -14.96464729309082,
+                "y": 0.09913122653961182,
+                "z": 22.275636672973633
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9184489250183105,
+                "y": 0.9184489250183105,
+                "z": 0.9184489250183105
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 10",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -15.680730819702148,
+                "y": -0.32586538791656494,
+                "z": -5.844936847686768
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.919897198677063,
+                "y": 0.919897198677063,
+                "z": 0.919897198677063
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 11",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 17.047073364257813,
+                "y": -0.3142976462841034,
+                "z": 21.194610595703125
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.993425726890564,
+                "y": 0.993425726890564,
+                "z": 0.993425726890564
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 12",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -9.166956901550293,
+                "y": -0.23594750463962555,
+                "z": 4.230417251586914
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.9052910804748535,
+                "y": 0.9052910804748535,
+                "z": 0.9052910804748535
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 13",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -1.362493634223938,
+                "y": -0.05040285363793373,
+                "z": -10.113115310668945
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.137320876121521,
+                "y": 1.137320876121521,
+                "z": 1.137320876121521
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 14",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -17.65806770324707,
+                "y": 0.03547370806336403,
+                "z": 15.263153076171875
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0077571868896484,
+                "y": 1.0077571868896484,
+                "z": 1.0077571868896484
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 15",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -10.331562042236328,
+                "y": 0.06310178339481354,
+                "z": 10.317543029785156
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0715776681900024,
+                "y": 1.0715776681900024,
+                "z": 1.0715776681900024
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 16",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 13.158503532409668,
+                "y": -0.39712491631507874,
+                "z": 23.60488510131836
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1449692249298096,
+                "y": 1.1449692249298096,
+                "z": 1.1449692249298096
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 17",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 6.81405782699585,
+                "y": -0.4055601954460144,
+                "z": 22.17865562438965
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0569413900375366,
+                "y": 1.0569413900375366,
+                "z": 1.0569413900375366
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 18",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -1.631669044494629,
+                "y": -0.1021481305360794,
+                "z": 19.441120147705078
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1350281238555908,
+                "y": 1.1350281238555908,
+                "z": 1.1350281238555908
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 19",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 6.781413555145264,
+                "y": -0.22779768705368042,
+                "z": 11.517159461975098
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1166878938674927,
+                "y": 1.1166878938674927,
+                "z": 1.1166878938674927
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 20",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 5.464836120605469,
+                "y": -0.3666292428970337,
+                "z": 21.340801239013672
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0366288423538208,
+                "y": 1.0366288423538208,
+                "z": 1.0366288423538208
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 21",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 9.625821113586426,
+                "y": -0.30578818917274475,
+                "z": 13.951781272888184
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.06990385055542,
+                "y": 1.06990385055542,
+                "z": 1.06990385055542
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 22",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 5.635063171386719,
+                "y": -0.17567986249923706,
+                "z": 24.35709571838379
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0559594631195068,
+                "y": 1.0559594631195068,
+                "z": 1.0559594631195068
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 23",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -4.391053199768066,
+                "y": -0.20130790770053864,
+                "z": -25.602123260498047
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.025435209274292,
+                "y": 1.025435209274292,
+                "z": 1.025435209274292
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 24",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 4.174319267272949,
+                "y": -0.016789183020591736,
+                "z": 7.485712051391602
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.13707435131073,
+                "y": 1.13707435131073,
+                "z": 1.13707435131073
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 25",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 5.827995300292969,
+                "y": -0.3371235132217407,
+                "z": 14.34498119354248
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0756409168243408,
+                "y": 1.0756409168243408,
+                "z": 1.0756409168243408
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Leaf drift 26",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Meshes/Leaf_Drift_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/EternalAutumn/Materials/AutumnAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 9.566048622131348,
+                "y": -0.24760998785495758,
+                "z": 11.238635063171387
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1325370073318481,
+                "y": 1.1325370073318481,
+                "z": 1.1325370073318481
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        }
+    ],
+    "views": [
+        {
+            "name": "door_S",
+            "eye": {
+                "x": 0.0,
+                "y": 1.75,
+                "z": -34.20000076293945
+            },
+            "target": {
+                "x": 1.5,
+                "y": 2.5999999046325684,
+                "z": 0.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "door_N",
+            "eye": {
+                "x": 0.0,
+                "y": 1.75,
+                "z": 34.20000076293945
+            },
+            "target": {
+                "x": 2.0,
+                "y": 2.5999999046325684,
+                "z": 0.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "hero",
+            "eye": {
+                "x": -5.0,
+                "y": 2.5999999046325684,
+                "z": -12.0
+            },
+            "target": {
+                "x": 16.0,
+                "y": 1.2000000476837158,
+                "z": 2.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "pond",
+            "eye": {
+                "x": 2.5,
+                "y": 1.899999976158142,
+                "z": -4.5
+            },
+            "target": {
+                "x": 16.0,
+                "y": -0.4000000059604645,
+                "z": -1.5
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "stele",
+            "eye": {
+                "x": -5.5,
+                "y": 1.649999976158142,
+                "z": 7.400000095367432
+            },
+            "target": {
+                "x": -5.5,
+                "y": 1.2000000476837158,
+                "z": 4.400000095367432
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "brazier_A",
+            "eye": {
+                "x": -10.600000381469727,
+                "y": 2.4000000953674316,
+                "z": -10.199999809265137
+            },
+            "target": {
+                "x": -14.600000381469727,
+                "y": 1.600000023841858,
+                "z": -12.100000381469727
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "brazier_B",
+            "eye": {
+                "x": 1.399999976158142,
+                "y": 2.4000000953674316,
+                "z": -15.199999809265137
+            },
+            "target": {
+                "x": 5.400000095367432,
+                "y": 1.600000023841858,
+                "z": -13.800000190734863
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "brazier_C",
+            "eye": {
+                "x": 9.199999809265137,
+                "y": 2.4000000953674316,
+                "z": 17.600000381469727
+            },
+            "target": {
+                "x": 13.0,
+                "y": 1.600000023841858,
+                "z": 18.799999237060547
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "ruin",
+            "eye": {
+                "x": -28.600000381469727,
+                "y": 1.75,
+                "z": 19.399999618530273
+            },
+            "target": {
+                "x": -31.0,
+                "y": 1.2999999523162842,
+                "z": 13.199999809265137
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "valley_N",
+            "eye": {
+                "x": 3.5,
+                "y": 2.200000047683716,
+                "z": 12.0
+            },
+            "target": {
+                "x": -6.0,
+                "y": 3.0,
+                "z": -20.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        }
+    ],
+    "actions": [],
+    "roomKind": 2,
+    "validationMode": 2,
+    "echoProfile": "Assets/_Game/Rooms/StudioDrafts/EternalAutumn/Greybox/AutumnLook.asset",
+    "bakePlan": "Assets/_Game/Rooms/StudioDrafts/EternalAutumn/Greybox/AutumnPlan.asset",
+    "clearEchoProfile": false,
+    "ownsRoomLights": true,
+    "layerSets": [],
+    "hideBaked": [],
+    "bakeOffset": {
+        "x": -42.5,
+        "y": 0.0,
+        "z": -35.0
+    },
+    "scatterClearance": [],
+    "waterOrigins": [
+        {
+            "mesh": "Water_00",
+            "point": {
+                "x": 13.0,
+                "y": -0.550000011920929,
+                "z": -3.0
+            }
+        }
+    ],
+    "placement": {
+        "min": {
+            "x": -42.5,
+            "y": -3.0,
+            "z": -35.0
+        },
+        "max": {
+            "x": 42.5,
+            "y": 25.299999237060547,
+            "z": 35.0
+        }
+    },
+    "cameraVolume": {
+        "min": {
+            "x": -41.849998474121094,
+            "y": -2.9000000953674316,
+            "z": -34.349998474121094
+        },
+        "max": {
+            "x": 41.849998474121094,
+            "y": 24.600000381469727,
+            "z": 34.349998474121094
+        }
+    },
+    "echoChecks": {
+        "schema": 1,
+        "ground": "",
+        "bakePlan": "",
+        "bakeManifest": "",
+        "hiddenSurfaces": [
+            "Ceiling",
+            "Walls"
+        ],
+        "maskIgnore": [],
+        "routes": [
+            {
+                "name": "Main S-N: south gate, west of the pond, north gate",
+                "width": 2.0,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -33.5
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -32.625
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -31.75
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -30.875
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -30.0
+                    },
+                    {
+                        "x": -0.2857142984867096,
+                        "y": -0.02366040088236332,
+                        "z": -29.14285659790039
+                    },
+                    {
+                        "x": -0.5714285969734192,
+                        "y": -0.13281650841236115,
+                        "z": -28.285715103149414
+                    },
+                    {
+                        "x": -0.8571428656578064,
+                        "y": -0.19826087355613708,
+                        "z": -27.428571701049805
+                    },
+                    {
+                        "x": -1.1428571939468384,
+                        "y": -0.19083599746227264,
+                        "z": -26.571428298950195
+                    },
+                    {
+                        "x": -1.4285714626312256,
+                        "y": -0.1834111362695694,
+                        "z": -25.714284896850586
+                    },
+                    {
+                        "x": -1.7142857313156128,
+                        "y": -0.17598627507686615,
+                        "z": -24.85714340209961
+                    },
+                    {
+                        "x": -2.0,
+                        "y": -0.1685614138841629,
+                        "z": -24.0
+                    },
+                    {
+                        "x": -2.375,
+                        "y": -0.14607875049114227,
+                        "z": -23.125
+                    },
+                    {
+                        "x": -2.75,
+                        "y": -0.12359607219696045,
+                        "z": -22.25
+                    },
+                    {
+                        "x": -3.125,
+                        "y": -0.10111340880393982,
+                        "z": -21.375
+                    },
+                    {
+                        "x": -3.5,
+                        "y": -0.07863073796033859,
+                        "z": -20.5
+                    },
+                    {
+                        "x": -3.875,
+                        "y": -0.0503995306789875,
+                        "z": -19.625
+                    },
+                    {
+                        "x": -4.25,
+                        "y": -0.003379576839506626,
+                        "z": -18.75
+                    },
+                    {
+                        "x": -4.625,
+                        "y": 0.012938112020492554,
+                        "z": -17.875
+                    },
+                    {
+                        "x": -5.0,
+                        "y": 0.011299937032163143,
+                        "z": -17.0
+                    },
+                    {
+                        "x": -5.111111164093018,
+                        "y": 0.012397260405123234,
+                        "z": -16.11111068725586
+                    },
+                    {
+                        "x": -5.222222328186035,
+                        "y": 0.0008665961213409901,
+                        "z": -15.222222328186035
+                    },
+                    {
+                        "x": -5.333333492279053,
+                        "y": -0.03706267103552818,
+                        "z": -14.333333015441895
+                    },
+                    {
+                        "x": -5.44444465637207,
+                        "y": -0.06354809552431107,
+                        "z": -13.44444465637207
+                    },
+                    {
+                        "x": -5.55555534362793,
+                        "y": -0.0822601169347763,
+                        "z": -12.55555534362793
+                    },
+                    {
+                        "x": -5.666666507720947,
+                        "y": -0.11001269519329071,
+                        "z": -11.666666030883789
+                    },
+                    {
+                        "x": -5.777777671813965,
+                        "y": -0.14553609490394592,
+                        "z": -10.777777671813965
+                    },
+                    {
+                        "x": -5.888888835906982,
+                        "y": -0.15614405274391174,
+                        "z": -9.88888931274414
+                    },
+                    {
+                        "x": -6.0,
+                        "y": -0.1571081429719925,
+                        "z": -9.0
+                    },
+                    {
+                        "x": -5.75,
+                        "y": -0.15710745751857758,
+                        "z": -8.125
+                    },
+                    {
+                        "x": -5.5,
+                        "y": -0.15297526121139526,
+                        "z": -7.25
+                    },
+                    {
+                        "x": -5.25,
+                        "y": -0.14028765261173248,
+                        "z": -6.375
+                    },
+                    {
+                        "x": -5.0,
+                        "y": -0.13205784559249878,
+                        "z": -5.5
+                    },
+                    {
+                        "x": -4.75,
+                        "y": -0.12579526007175446,
+                        "z": -4.625
+                    },
+                    {
+                        "x": -4.5,
+                        "y": -0.11953268945217133,
+                        "z": -3.75
+                    },
+                    {
+                        "x": -4.25,
+                        "y": -0.1132701188325882,
+                        "z": -2.875
+                    },
+                    {
+                        "x": -4.0,
+                        "y": -0.10700754076242447,
+                        "z": -2.0
+                    },
+                    {
+                        "x": -3.5,
+                        "y": -0.10342484712600708,
+                        "z": -1.25
+                    },
+                    {
+                        "x": -3.0,
+                        "y": -0.09984215348958969,
+                        "z": -0.5
+                    },
+                    {
+                        "x": -2.5,
+                        "y": -0.0962594598531723,
+                        "z": 0.25
+                    },
+                    {
+                        "x": -2.0,
+                        "y": -0.09267676621675491,
+                        "z": 1.0
+                    },
+                    {
+                        "x": -1.5,
+                        "y": -0.08866945654153824,
+                        "z": 1.75
+                    },
+                    {
+                        "x": -1.0,
+                        "y": -0.08274852484464645,
+                        "z": 2.5
+                    },
+                    {
+                        "x": -0.5,
+                        "y": -0.0802948996424675,
+                        "z": 3.25
+                    },
+                    {
+                        "x": 0.0,
+                        "y": -0.07834599167108536,
+                        "z": 4.0
+                    },
+                    {
+                        "x": 0.4285714626312256,
+                        "y": -0.07977531850337982,
+                        "z": 4.857142925262451
+                    },
+                    {
+                        "x": 0.8571429252624512,
+                        "y": -0.0700005441904068,
+                        "z": 5.714285850524902
+                    },
+                    {
+                        "x": 1.2857142686843872,
+                        "y": -0.043094880878925323,
+                        "z": 6.5714287757873535
+                    },
+                    {
+                        "x": 1.7142858505249023,
+                        "y": -0.026637818664312363,
+                        "z": 7.428571701049805
+                    },
+                    {
+                        "x": 2.142857074737549,
+                        "y": -0.001254683593288064,
+                        "z": 8.285714149475098
+                    },
+                    {
+                        "x": 2.5714285373687744,
+                        "y": 0.008717108517885208,
+                        "z": 9.142857551574707
+                    },
+                    {
+                        "x": 3.0,
+                        "y": 0.00895222369581461,
+                        "z": 10.0
+                    },
+                    {
+                        "x": 3.125,
+                        "y": 0.00722646526992321,
+                        "z": 10.875
+                    },
+                    {
+                        "x": 3.25,
+                        "y": -0.01001717895269394,
+                        "z": 11.75
+                    },
+                    {
+                        "x": 3.375,
+                        "y": -0.07593335956335068,
+                        "z": 12.625
+                    },
+                    {
+                        "x": 3.5,
+                        "y": -0.13838857412338257,
+                        "z": 13.5
+                    },
+                    {
+                        "x": 3.625,
+                        "y": -0.19059079885482788,
+                        "z": 14.375
+                    },
+                    {
+                        "x": 3.75,
+                        "y": -0.2629193663597107,
+                        "z": 15.25
+                    },
+                    {
+                        "x": 3.875,
+                        "y": -0.2857273817062378,
+                        "z": 16.125
+                    },
+                    {
+                        "x": 4.0,
+                        "y": -0.28572937846183777,
+                        "z": 17.0
+                    },
+                    {
+                        "x": 3.75,
+                        "y": -0.288346529006958,
+                        "z": 17.875
+                    },
+                    {
+                        "x": 3.5,
+                        "y": -0.26743456721305847,
+                        "z": 18.75
+                    },
+                    {
+                        "x": 3.25,
+                        "y": -0.2113913744688034,
+                        "z": 19.625
+                    },
+                    {
+                        "x": 3.0,
+                        "y": -0.17484033107757568,
+                        "z": 20.5
+                    },
+                    {
+                        "x": 2.75,
+                        "y": -0.14711806178092957,
+                        "z": 21.375
+                    },
+                    {
+                        "x": 2.5,
+                        "y": -0.11939581483602524,
+                        "z": 22.25
+                    },
+                    {
+                        "x": 2.25,
+                        "y": -0.09167355298995972,
+                        "z": 23.125
+                    },
+                    {
+                        "x": 2.0,
+                        "y": -0.0639512911438942,
+                        "z": 24.0
+                    },
+                    {
+                        "x": 1.7142857313156128,
+                        "y": -0.046070490032434464,
+                        "z": 24.85714340209961
+                    },
+                    {
+                        "x": 1.4285714626312256,
+                        "y": -0.02818967029452324,
+                        "z": 25.714284896850586
+                    },
+                    {
+                        "x": 1.1428570747375488,
+                        "y": -0.010308941826224327,
+                        "z": 26.571428298950195
+                    },
+                    {
+                        "x": 0.8571428060531616,
+                        "y": 0.007571927271783352,
+                        "z": 27.428571701049805
+                    },
+                    {
+                        "x": 0.5714285373687744,
+                        "y": 0.015685800462961197,
+                        "z": 28.285715103149414
+                    },
+                    {
+                        "x": 0.2857142686843872,
+                        "y": 0.004537038505077362,
+                        "z": 29.14285659790039
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 30.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 30.875
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 31.75
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 32.625
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 33.5
+                    }
+                ]
+            },
+            {
+                "name": "Brazier A spur (west)",
+                "width": 1.600000023841858,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": -6.0,
+                        "y": -0.1571081429719925,
+                        "z": -9.0
+                    },
+                    {
+                        "x": -6.875,
+                        "y": -0.15357303619384766,
+                        "z": -9.350000381469727
+                    },
+                    {
+                        "x": -7.75,
+                        "y": -0.15003791451454163,
+                        "z": -9.699999809265137
+                    },
+                    {
+                        "x": -8.625,
+                        "y": -0.1465028077363968,
+                        "z": -10.049999237060547
+                    },
+                    {
+                        "x": -9.5,
+                        "y": -0.14241081476211548,
+                        "z": -10.399999618530273
+                    },
+                    {
+                        "x": -10.225000381469727,
+                        "y": -0.1233147606253624,
+                        "z": -10.649999618530273
+                    },
+                    {
+                        "x": -10.949999809265137,
+                        "y": -0.10366173833608627,
+                        "z": -10.899999618530273
+                    },
+                    {
+                        "x": -11.674999237060547,
+                        "y": -0.08400880545377731,
+                        "z": -11.149999618530273
+                    },
+                    {
+                        "x": -12.399999618530273,
+                        "y": -0.06644101440906525,
+                        "z": -11.399999618530273
+                    }
+                ]
+            },
+            {
+                "name": "Brazier B spur (pond south)",
+                "width": 1.600000023841858,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": -5.0,
+                        "y": 0.011299937032163143,
+                        "z": -17.0
+                    },
+                    {
+                        "x": -4.099999904632568,
+                        "y": 0.018051212653517723,
+                        "z": -16.799999237060547
+                    },
+                    {
+                        "x": -3.200000047683716,
+                        "y": 0.02480245940387249,
+                        "z": -16.600000381469727
+                    },
+                    {
+                        "x": -2.299999952316284,
+                        "y": 0.031553737819194794,
+                        "z": -16.399999618530273
+                    },
+                    {
+                        "x": -1.399999976158142,
+                        "y": 0.03830498084425926,
+                        "z": -16.200000762939453
+                    },
+                    {
+                        "x": -0.5,
+                        "y": 0.04505625739693642,
+                        "z": -16.0
+                    },
+                    {
+                        "x": 0.42500001192092896,
+                        "y": 0.06967491656541824,
+                        "z": -15.649999618530273
+                    },
+                    {
+                        "x": 1.350000023841858,
+                        "y": 0.09429358690977097,
+                        "z": -15.300000190734863
+                    },
+                    {
+                        "x": 2.2750000953674316,
+                        "y": 0.11891231685876846,
+                        "z": -14.950000762939453
+                    },
+                    {
+                        "x": 3.200000047683716,
+                        "y": 0.14073719084262848,
+                        "z": -14.600000381469727
+                    }
+                ]
+            },
+            {
+                "name": "Brazier C spur (north-east)",
+                "width": 1.600000023841858,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 4.0,
+                        "y": -0.28572937846183777,
+                        "z": 17.0
+                    },
+                    {
+                        "x": 4.900000095367432,
+                        "y": -0.31118282675743103,
+                        "z": 17.200000762939453
+                    },
+                    {
+                        "x": 5.800000190734863,
+                        "y": -0.33663618564605713,
+                        "z": 17.399999618530273
+                    },
+                    {
+                        "x": 6.699999809265137,
+                        "y": -0.362089604139328,
+                        "z": 17.599998474121094
+                    },
+                    {
+                        "x": 7.599999904632568,
+                        "y": -0.38662418723106384,
+                        "z": 17.799999237060547
+                    },
+                    {
+                        "x": 8.399999618530273,
+                        "y": -0.40035080909729004,
+                        "z": 17.94999885559082
+                    },
+                    {
+                        "x": 9.199999809265137,
+                        "y": -0.4131585657596588,
+                        "z": 18.099998474121094
+                    },
+                    {
+                        "x": 10.0,
+                        "y": -0.4259663224220276,
+                        "z": 18.25
+                    },
+                    {
+                        "x": 10.800000190734863,
+                        "y": -0.4369181990623474,
+                        "z": 18.399999618530273
+                    }
+                ]
+            },
+            {
+                "name": "Stele spur",
+                "width": 1.600000023841858,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 0.0,
+                        "y": -0.07834599167108536,
+                        "z": 4.0
+                    },
+                    {
+                        "x": -0.75,
+                        "y": -0.0944339707493782,
+                        "z": 4.400000095367432
+                    },
+                    {
+                        "x": -1.5,
+                        "y": -0.11052191257476807,
+                        "z": 4.800000190734863
+                    },
+                    {
+                        "x": -2.25,
+                        "y": -0.1266098916530609,
+                        "z": 5.199999809265137
+                    },
+                    {
+                        "x": -3.0,
+                        "y": -0.1413135975599289,
+                        "z": 5.599999904632568
+                    },
+                    {
+                        "x": -3.8333332538604736,
+                        "y": -0.1256037950515747,
+                        "z": 6.0333333015441895
+                    },
+                    {
+                        "x": -4.666666507720947,
+                        "y": -0.10850969702005386,
+                        "z": 6.4666666984558105
+                    },
+                    {
+                        "x": -5.5,
+                        "y": -0.09208735823631287,
+                        "z": 6.900000095367432
+                    }
+                ]
+            },
+            {
+                "name": "Reveal spur: round the shoulder into the ruin cleft",
+                "width": 1.600000023841858,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 3.0,
+                        "y": 0.00895222369581461,
+                        "z": 10.0
+                    },
+                    {
+                        "x": 2.222222328186035,
+                        "y": 0.004372172523289919,
+                        "z": 10.44444465637207
+                    },
+                    {
+                        "x": 1.4444444179534912,
+                        "y": -0.00020788831170648336,
+                        "z": 10.88888931274414
+                    },
+                    {
+                        "x": 0.6666666269302368,
+                        "y": -0.004787922836840153,
+                        "z": 11.333333015441895
+                    },
+                    {
+                        "x": -0.11111113429069519,
+                        "y": -0.009367982856929302,
+                        "z": 11.777777671813965
+                    },
+                    {
+                        "x": -0.8888890743255615,
+                        "y": -0.01394803449511528,
+                        "z": 12.222222328186035
+                    },
+                    {
+                        "x": -1.6666667461395264,
+                        "y": -0.01852809637784958,
+                        "z": 12.666666984558105
+                    },
+                    {
+                        "x": -2.4444446563720703,
+                        "y": -0.02310812845826149,
+                        "z": 13.11111068725586
+                    },
+                    {
+                        "x": -3.222222328186035,
+                        "y": -0.02768819034099579,
+                        "z": 13.55555534362793
+                    },
+                    {
+                        "x": -4.0,
+                        "y": -0.03226824104785919,
+                        "z": 14.0
+                    },
+                    {
+                        "x": -4.888888835906982,
+                        "y": -0.021149571985006332,
+                        "z": 14.44444465637207
+                    },
+                    {
+                        "x": -5.777777671813965,
+                        "y": -0.010030883364379406,
+                        "z": 14.88888931274414
+                    },
+                    {
+                        "x": -6.6666669845581055,
+                        "y": 0.0010877858148887753,
+                        "z": 15.333333015441895
+                    },
+                    {
+                        "x": -7.55555534362793,
+                        "y": 0.01220647431910038,
+                        "z": 15.777777671813965
+                    },
+                    {
+                        "x": -8.44444465637207,
+                        "y": 0.023325106129050255,
+                        "z": 16.22222137451172
+                    },
+                    {
+                        "x": -9.333333969116211,
+                        "y": 0.03444381430745125,
+                        "z": 16.66666603088379
+                    },
+                    {
+                        "x": -10.222222328186035,
+                        "y": 0.045562464743852615,
+                        "z": 17.11111068725586
+                    },
+                    {
+                        "x": -11.11111068725586,
+                        "y": 0.05668115243315697,
+                        "z": 17.55555534362793
+                    },
+                    {
+                        "x": -12.0,
+                        "y": 0.06779982149600983,
+                        "z": 18.0
+                    },
+                    {
+                        "x": -12.88888931274414,
+                        "y": 0.0679495707154274,
+                        "z": 18.33333396911621
+                    },
+                    {
+                        "x": -13.777777671813965,
+                        "y": 0.06809931993484497,
+                        "z": 18.66666603088379
+                    },
+                    {
+                        "x": -14.666666984558105,
+                        "y": 0.06824906170368195,
+                        "z": 19.0
+                    },
+                    {
+                        "x": -15.55555534362793,
+                        "y": 0.06839881092309952,
+                        "z": 19.33333396911621
+                    },
+                    {
+                        "x": -16.44444465637207,
+                        "y": 0.06854856014251709,
+                        "z": 19.66666603088379
+                    },
+                    {
+                        "x": -17.33333396911621,
+                        "y": 0.06869830936193466,
+                        "z": 20.0
+                    },
+                    {
+                        "x": -18.22222137451172,
+                        "y": 0.06884805113077164,
+                        "z": 20.33333396911621
+                    },
+                    {
+                        "x": -19.11111068725586,
+                        "y": 0.06899780035018921,
+                        "z": 20.66666603088379
+                    },
+                    {
+                        "x": -20.0,
+                        "y": 0.06914754956960678,
+                        "z": 21.0
+                    },
+                    {
+                        "x": -20.85714340209961,
+                        "y": 0.0407598540186882,
+                        "z": 20.928571701049805
+                    },
+                    {
+                        "x": -21.714284896850586,
+                        "y": 0.012372215278446674,
+                        "z": 20.85714340209961
+                    },
+                    {
+                        "x": -22.571428298950195,
+                        "y": -0.016015488654375076,
+                        "z": 20.785715103149414
+                    },
+                    {
+                        "x": -23.428571701049805,
+                        "y": -0.044403184205293655,
+                        "z": 20.714284896850586
+                    },
+                    {
+                        "x": -24.285715103149414,
+                        "y": -0.07279088348150253,
+                        "z": 20.64285659790039
+                    },
+                    {
+                        "x": -25.14285659790039,
+                        "y": -0.10117852687835693,
+                        "z": 20.571428298950195
+                    },
+                    {
+                        "x": -26.0,
+                        "y": -0.1295662224292755,
+                        "z": 20.5
+                    },
+                    {
+                        "x": -26.639999389648438,
+                        "y": -0.15048958361148834,
+                        "z": 19.920000076293945
+                    },
+                    {
+                        "x": -27.280000686645508,
+                        "y": -0.17141292989253998,
+                        "z": 19.34000015258789
+                    },
+                    {
+                        "x": -27.920000076293945,
+                        "y": -0.19233623147010803,
+                        "z": 18.760000228881836
+                    },
+                    {
+                        "x": -28.560001373291016,
+                        "y": -0.21325962245464325,
+                        "z": 18.18000030517578
+                    },
+                    {
+                        "x": -29.200000762939453,
+                        "y": -0.2319391816854477,
+                        "z": 17.600000381469727
+                    }
+                ]
+            }
+        ],
+        "seams": [],
+        "features": [],
+        "waters": [
+            {
+                "surface": "BakedTerrain/Fitted water/Water_00 crossing",
+                "level": -0.550000011920929,
+                "maxDepth": 0.36000001430511475,
+                "followSurface": true,
+                "exits": [
+                    {
+                        "x": 6.900000095367432,
+                        "y": -0.45330914855003357,
+                        "z": -3.0
+                    },
+                    {
+                        "x": 6.900000095367432,
+                        "y": -0.41024670004844666,
+                        "z": -4.099999904632568
+                    }
+                ]
+            }
+        ],
+        "props": [],
+        "habitatMarkers": [],
+        "elevatedEyes": [
+            {
+                "x": 0.0,
+                "y": 0.0,
+                "z": -30.0
+            },
+            {
+                "x": -2.0,
+                "y": -0.1685614138841629,
+                "z": -24.0
+            },
+            {
+                "x": -5.0,
+                "y": 0.011299937032163143,
+                "z": -17.0
+            },
+            {
+                "x": -6.0,
+                "y": -0.1571081429719925,
+                "z": -9.0
+            },
+            {
+                "x": -4.0,
+                "y": -0.10700754076242447,
+                "z": -2.0
+            },
+            {
+                "x": 0.0,
+                "y": -0.07834599167108536,
+                "z": 4.0
+            },
+            {
+                "x": 3.0,
+                "y": 0.00895222369581461,
+                "z": 10.0
+            },
+            {
+                "x": 4.0,
+                "y": -0.28572937846183777,
+                "z": 17.0
+            },
+            {
+                "x": 2.0,
+                "y": -0.0639512911438942,
+                "z": 24.0
+            },
+            {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 30.0
+            },
+            {
+                "x": -4.0,
+                "y": -0.03226824104785919,
+                "z": 14.0
+            },
+            {
+                "x": -12.0,
+                "y": 0.06779982149600983,
+                "z": 18.0
+            },
+            {
+                "x": -20.0,
+                "y": 0.06914754956960678,
+                "z": 21.0
+            },
+            {
+                "x": -26.0,
+                "y": -0.1295662224292755,
+                "z": 20.5
+            },
+            {
+                "x": -29.200000762939453,
+                "y": -0.2319391816854477,
+                "z": 17.600000381469727
+            },
+            {
+                "x": -9.5,
+                "y": -0.14241081476211548,
+                "z": -10.399999618530273
+            },
+            {
+                "x": -12.399999618530273,
+                "y": -0.06644101440906525,
+                "z": -11.399999618530273
+            },
+            {
+                "x": -0.5,
+                "y": 0.04505625739693642,
+                "z": -16.0
+            },
+            {
+                "x": 3.200000047683716,
+                "y": 0.14073719084262848,
+                "z": -14.600000381469727
+            },
+            {
+                "x": 7.599999904632568,
+                "y": -0.38662418723106384,
+                "z": 17.799999237060547
+            },
+            {
+                "x": 10.800000190734863,
+                "y": -0.4369181990623474,
+                "z": 18.399999618530273
+            },
+            {
+                "x": -3.0,
+                "y": -0.1413135975599289,
+                "z": 5.599999904632568
+            },
+            {
+                "x": -5.5,
+                "y": -0.09208735823631287,
+                "z": 6.900000095367432
+            },
+            {
+                "x": 6.900000095367432,
+                "y": -0.45330914855003357,
+                "z": -3.0
+            },
+            {
+                "x": 6.900000095367432,
+                "y": -0.41024670004844666,
+                "z": -4.099999904632568
+            }
+        ]
+    },
+    "surfaces": []
+}

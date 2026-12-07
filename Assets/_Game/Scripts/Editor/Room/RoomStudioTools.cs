@@ -148,6 +148,7 @@ internal static class RoomStudioTools
         if (id == "b4_traditional_replay") return $"{Drafts}/EchoStudioFixture/Traditional/{version}";
         if (id == "forgotten_grove") return $"{Drafts}/ForgottenGrove/{version}"; // B5a: named Echo job (ER-23)
         if (id == "crystal_grotto") return $"{Drafts}/CrystalGrotto/{version}"; // B7a: named Echo job (room 2)
+        if (id == "eternal_autumn") return $"{Drafts}/EternalAutumn/{version}"; // B8a: named Echo job (room 3)
         if (!Regex.IsMatch(id ?? "", "^[a-f0-9]{32}$"))
             throw new ArgumentException("Invalid Studio job or candidate identifier.");
         return $"{Drafts}/{id}/{version}";
