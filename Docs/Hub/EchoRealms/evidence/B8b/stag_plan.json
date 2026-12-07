@@ -1,0 +1,4611 @@
+{
+    "title": "Sanctuary of the Stag",
+    "concept": "An ordinary temple door opens onto a quiet highland meadow on a cool clear morning: grassy rim slopes with lone pines and a sky projection hide the shell; the temple shows only as a carved seal in a hidden west cove.",
+    "focalFeature": "A still mirror lake with a ring of tall carved standing stones on its north shore; their reflections show different carvings.",
+    "gameplay": "Read the drum faces in the lake's reflection from the south shore; turn the three drum stones to match; the server opens the seal in the hidden cove.",
+    "routes": [
+        "main S-N along the east shore and through the ring",
+        "drum shore path",
+        "reading spur",
+        "reveal spur round the bluff into the seal cove"
+    ],
+    "elevations": [
+        -0.6000000238418579,
+        0.0,
+        0.30000001192092896
+    ],
+    "width": 90.0,
+    "depth": 90.0,
+    "height": 25.0,
+    "doors": [
+        "south",
+        "north"
+    ],
+    "hideShell": [
+        "Floor"
+    ],
+    "hideExisting": [],
+    "resizeInstruction": "",
+    "pieces": [
+        {
+            "kind": "block",
+            "name": "Gate stone west S",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": -3.711199998855591,
+                "y": 2.700000047683716,
+                "z": -44.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 4.578000068664551,
+                "y": 6.599999904632568,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Gate stone east S",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": 3.711199998855591,
+                "y": 2.700000047683716,
+                "z": -44.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 4.578000068664551,
+                "y": 6.599999904632568,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Gate stone head S",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 4.960000038146973,
+                "z": -44.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.8450000286102295,
+                "y": 2.0799999237060547,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Door monolith SW",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_DoorStone.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -3.5,
+                "y": -0.06556358188390732,
+                "z": -38.599998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Door monolith SE",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_DoorStone.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 3.5,
+                "y": -0.06060583144426346,
+                "z": -38.599998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Gate stone west N",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": -3.711199998855591,
+                "y": 2.700000047683716,
+                "z": 44.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 4.578000068664551,
+                "y": 6.599999904632568,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Gate stone east N",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": 3.711199998855591,
+                "y": 2.700000047683716,
+                "z": 44.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 4.578000068664551,
+                "y": 6.599999904632568,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Gate stone head N",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagGateStone.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 4.960000038146973,
+                "z": 44.25
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 2.8450000286102295,
+                "y": 2.0799999237060547,
+                "z": 1.5
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Door monolith NW",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_DoorStone.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -3.5,
+                "y": -0.06791059672832489,
+                "z": 38.599998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Door monolith NE",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_DoorStone.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 3.5,
+                "y": -0.060560476034879684,
+                "z": 38.599998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection cap",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 24.75,
+                "z": 0.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 89.9000015258789,
+                "y": 0.10000000149011612,
+                "z": 89.9000015258789
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection east",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 44.849998474121094,
+                "y": 14.875,
+                "z": 0.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.10000000149011612,
+                "y": 19.75,
+                "z": 89.9000015258789
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection west",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": -44.849998474121094,
+                "y": 14.875,
+                "z": 0.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.10000000149011612,
+                "y": 19.75,
+                "z": 89.9000015258789
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection south A",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": -26.975000381469727,
+                "y": 14.875,
+                "z": -44.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 35.95000076293945,
+                "y": 19.75,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection south B",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 26.975000381469727,
+                "y": 14.875,
+                "z": -44.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 35.95000076293945,
+                "y": 19.75,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection south C",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 18.274999618530273,
+                "z": -44.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 18.200000762939453,
+                "y": 12.949999809265137,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection north A",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": -26.975000381469727,
+                "y": 14.875,
+                "z": 44.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 35.95000076293945,
+                "y": 19.75,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection north B",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 26.975000381469727,
+                "y": 14.875,
+                "z": 44.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 35.95000076293945,
+                "y": 19.75,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "block",
+            "name": "Sky projection north C",
+            "asset": "",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagProjection.mat",
+            "glyph": "",
+            "position": {
+                "x": 0.0,
+                "y": 18.274999618530273,
+                "z": 44.849998474121094
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 18.200000762939453,
+                "y": 12.949999809265137,
+                "z": 0.10000000149011612
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Ring drum stone A",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_DrumPost.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -4.499513626098633,
+                "y": 0.09802372753620148,
+                "z": 10.637689590454102
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ring drum stone B",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_DrumPost.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -3.0597971090173814e-7,
+                "y": 0.060783322900533676,
+                "z": 9.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ring drum stone C",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_DrumPost.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 4.499513626098633,
+                "y": 0.16275714337825775,
+                "z": 10.637689590454102
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ring upright 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Upright_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 7.0,
+                "y": 0.14490270614624023,
+                "z": 16.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ring upright 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Upright_D.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 6.062177658081055,
+                "y": 0.17242780327796936,
+                "z": 19.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ring upright 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Upright_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 2.39414119720459,
+                "y": 0.15800437331199646,
+                "z": 22.577848434448242
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ring upright 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Upright_E.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -2.3941409587860107,
+                "y": 0.147370845079422,
+                "z": 22.577848434448242
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ring upright 05",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Upright_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -6.062177658081055,
+                "y": 0.16812461614608765,
+                "z": 19.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ring upright 06",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Upright_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -6.893653869628906,
+                "y": 0.1259647011756897,
+                "z": 14.784461975097656
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Ring fallen stone",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_FallenStone.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -9.600000381469727,
+                "y": 0.42873144149780273,
+                "z": 22.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Temple seal surround",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_SealSurround.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -36.400001525878906,
+                "y": -0.01038998644798994,
+                "z": -5.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Temple seal bank",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_SealBank.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -36.400001525878906,
+                "y": -0.01038998644798994,
+                "z": -5.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Reading stone",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 3.5999999046325684,
+                "y": -0.4888448715209961,
+                "z": -18.200000762939453
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.800000011920929,
+                "y": 0.800000011920929,
+                "z": 0.800000011920929
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 14.5,
+                "y": -0.5742462277412415,
+                "z": -12.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 14.5,
+                "y": -0.5654823184013367,
+                "z": 1.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.800000011920929,
+                "y": 0.800000011920929,
+                "z": 0.800000011920929
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -13.0,
+                "y": -0.574731707572937,
+                "z": 3.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -9.5,
+                "y": -0.6199394464492798,
+                "z": -14.199999809265137
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 05",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -22.5,
+                "y": 0.32654866576194763,
+                "z": -10.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 06",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -24.5,
+                "y": 4.221968650817871,
+                "z": 3.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 07",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -21.0,
+                "y": -0.24129074811935425,
+                "z": -17.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 08",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -22.5,
+                "y": 4.295290946960449,
+                "z": 12.5
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.800000011920929,
+                "y": 0.800000011920929,
+                "z": 0.800000011920929
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 09",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 26.0,
+                "y": 1.2597730159759521,
+                "z": -20.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 10",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 9.0,
+                "y": 1.0588279962539673,
+                "z": 27.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 11",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -14.0,
+                "y": 1.9105840921401978,
+                "z": 28.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 12",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 31.0,
+                "y": -0.08216653019189835,
+                "z": 8.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 13",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 36.0,
+                "y": 1.0301647186279297,
+                "z": -30.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 14",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -35.0,
+                "y": 1.5980546474456787,
+                "z": 30.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.100000023841858,
+                "y": 1.100000023841858,
+                "z": 1.100000023841858
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 15",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 37.0,
+                "y": 0.7916175127029419,
+                "z": 22.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2000000476837158,
+                "y": 1.2000000476837158,
+                "z": 1.2000000476837158
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Rock 16",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Rock_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 20.0,
+                "y": 1.0678178071975708,
+                "z": 37.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": true
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine field 01",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 27.0,
+                "y": -0.08660107851028442,
+                "z": -6.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine field 02",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 25.5,
+                "y": -0.04969440773129463,
+                "z": -1.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.8999999761581421,
+                "y": 0.8999999761581421,
+                "z": 0.8999999761581421
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine field 03",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -27.5,
+                "y": 0.7316945195198059,
+                "z": -16.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine field 04",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -28.5,
+                "y": 0.1698589324951172,
+                "z": 6.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0499999523162842,
+                "y": 1.0499999523162842,
+                "z": 1.0499999523162842
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine field 05",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 12.0,
+                "y": 0.7541069984436035,
+                "z": 22.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 0.949999988079071,
+                "y": 0.949999988079071,
+                "z": 0.949999988079071
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine field 06",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -12.0,
+                "y": -0.2903161346912384,
+                "z": -30.0
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0,
+                "y": 1.0,
+                "z": 1.0
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 07",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 37.796913146972656,
+                "y": 0.33358609676361084,
+                "z": 5.080431938171387
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.2357783317565918,
+                "y": 1.2357783317565918,
+                "z": 1.2357783317565918
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 08",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 37.94269561767578,
+                "y": 4.081143856048584,
+                "z": 28.036108016967773
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1783133745193481,
+                "y": 1.1783133745193481,
+                "z": 1.1783133745193481
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 09",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 33.2282600402832,
+                "y": 1.6991689205169678,
+                "z": 30.11515235900879
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0889472961425781,
+                "y": 1.0889472961425781,
+                "z": 1.0889472961425781
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 10",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 33.03861999511719,
+                "y": 4.013865947723389,
+                "z": 34.99015426635742
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1247665882110596,
+                "y": 1.1247665882110596,
+                "z": 1.1247665882110596
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 11",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -16.989093780517578,
+                "y": 4.231504917144775,
+                "z": 40.182777404785156
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0719953775405884,
+                "y": 1.0719953775405884,
+                "z": 1.0719953775405884
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 12",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -28.72491455078125,
+                "y": 4.066281795501709,
+                "z": 37.65105438232422
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.106047511100769,
+                "y": 1.106047511100769,
+                "z": 1.106047511100769
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 13",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -30.008024215698242,
+                "y": 1.6231451034545898,
+                "z": 33.30730438232422
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.152091145515442,
+                "y": 1.152091145515442,
+                "z": 1.152091145515442
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 14",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -40.168907165527344,
+                "y": 2.350478410720825,
+                "z": -17.169660568237305
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1309772729873657,
+                "y": 1.1309772729873657,
+                "z": 1.1309772729873657
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 15",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -33.31534957885742,
+                "y": 2.2126994132995605,
+                "z": -34.7518310546875
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0023928880691528,
+                "y": 1.0023928880691528,
+                "z": 1.0023928880691528
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 16",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -28.383251190185547,
+                "y": 0.08813917636871338,
+                "z": -34.35222244262695
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0195114612579346,
+                "y": 1.0195114612579346,
+                "z": 1.0195114612579346
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 17",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": -19.6900691986084,
+                "y": -0.02245810255408287,
+                "z": -37.08416748046875
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.189790964126587,
+                "y": 1.189790964126587,
+                "z": 1.189790964126587
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 18",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 17.968992233276367,
+                "y": 2.4735774993896484,
+                "z": -40.1018180847168
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0380641222000122,
+                "y": 1.0380641222000122,
+                "z": 1.0380641222000122
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 19",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 21.52364158630371,
+                "y": 0.3965935707092285,
+                "z": -36.76483917236328
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0786818265914917,
+                "y": 1.0786818265914917,
+                "z": 1.0786818265914917
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 20",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 28.3726749420166,
+                "y": 2.617098093032837,
+                "z": -37.80369186401367
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.1866977214813232,
+                "y": 1.1866977214813232,
+                "z": 1.1866977214813232
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Pine rim 21",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Pine_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlasFar.mat",
+            "glyph": "",
+            "position": {
+                "x": 40.32670593261719,
+                "y": 2.4793546199798584,
+                "z": -14.625274658203125
+            },
+            "rotation": {
+                "x": 0.0,
+                "y": 0.0,
+                "z": 0.0
+            },
+            "size": {
+                "x": 1.0938053131103516,
+                "y": 1.0938053131103516,
+                "z": 1.0938053131103516
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 001",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 7.45665979385376,
+                "y": -0.18139787018299103,
+                "z": -19.621339797973633
+            },
+            "rotation": {
+                "x": 0.6142585873603821,
+                "y": 0.0,
+                "z": 359.866455078125
+            },
+            "size": {
+                "x": 0.9632392525672913,
+                "y": 0.9632392525672913,
+                "z": 0.9632392525672913
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 002",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 8.259795188903809,
+                "y": -0.13954593241214752,
+                "z": -21.188138961791992
+            },
+            "rotation": {
+                "x": 2.495748996734619,
+                "y": 0.0,
+                "z": 0.273947536945343
+            },
+            "size": {
+                "x": 0.937653124332428,
+                "y": 0.937653124332428,
+                "z": 0.937653124332428
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Grass 001",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Grass_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 8.283759117126465,
+                "y": -0.15255038440227509,
+                "z": -20.885162353515625
+            },
+            "rotation": {
+                "x": 2.221418619155884,
+                "y": 0.0,
+                "z": 0.3105400502681732
+            },
+            "size": {
+                "x": 0.9236884117126465,
+                "y": 0.9236884117126465,
+                "z": 0.9236884117126465
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 003",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -2.2189817428588867,
+                "y": -0.4148545265197754,
+                "z": -16.103113174438477
+            },
+            "rotation": {
+                "x": 9.516992568969727,
+                "y": 0.0,
+                "z": 3.0119130611419678
+            },
+            "size": {
+                "x": 0.9634065628051758,
+                "y": 0.9634065628051758,
+                "z": 0.9634065628051758
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 004",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -5.2330474853515625,
+                "y": -0.40457186102867126,
+                "z": -16.146942138671875
+            },
+            "rotation": {
+                "x": 6.435050010681152,
+                "y": 0.0,
+                "z": 358.9189453125
+            },
+            "size": {
+                "x": 1.1681597232818604,
+                "y": 1.1681597232818604,
+                "z": 1.1681597232818604
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 005",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -3.890160322189331,
+                "y": -0.3886195421218872,
+                "z": -16.395801544189453
+            },
+            "rotation": {
+                "x": 6.923483371734619,
+                "y": 0.0,
+                "z": 359.80401611328125
+            },
+            "size": {
+                "x": 1.0086085796356201,
+                "y": 1.0086085796356201,
+                "z": 1.0086085796356201
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 006",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_C.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -4.587252616882324,
+                "y": -0.24479898810386658,
+                "z": -18.914918899536133
+            },
+            "rotation": {
+                "x": 2.281944990158081,
+                "y": 0.0,
+                "z": 0.9860098361968994
+            },
+            "size": {
+                "x": 0.9297484755516052,
+                "y": 0.9297484755516052,
+                "z": 0.9297484755516052
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 007",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 14.286212921142578,
+                "y": 0.09312953799962997,
+                "z": 10.037590980529785
+            },
+            "rotation": {
+                "x": 359.4044494628906,
+                "y": 0.0,
+                "z": 358.0393981933594
+            },
+            "size": {
+                "x": 1.1096919775009155,
+                "y": 1.1096919775009155,
+                "z": 1.1096919775009155
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Grass 002",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Grass_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 14.239240646362305,
+                "y": 0.09491673856973648,
+                "z": 10.065720558166504
+            },
+            "rotation": {
+                "x": 359.414794921875,
+                "y": 0.0,
+                "z": 358.04693603515625
+            },
+            "size": {
+                "x": 1.2735719680786133,
+                "y": 1.2735719680786133,
+                "z": 1.2735719680786133
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 008",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -12.083281517028809,
+                "y": 0.05228850990533829,
+                "z": 10.48757553100586
+            },
+            "rotation": {
+                "x": 358.7318420410156,
+                "y": 0.0,
+                "z": 1.85666823387146
+            },
+            "size": {
+                "x": 0.993346631526947,
+                "y": 0.993346631526947,
+                "z": 0.993346631526947
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 009",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 6.788663864135742,
+                "y": 0.07649531215429306,
+                "z": -30.545146942138672
+            },
+            "rotation": {
+                "x": 0.09152571111917496,
+                "y": 0.0,
+                "z": 358.359375
+            },
+            "size": {
+                "x": 1.1075443029403687,
+                "y": 1.1075443029403687,
+                "z": 1.1075443029403687
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 010",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 7.340635299682617,
+                "y": 0.07040217518806458,
+                "z": -31.38618278503418
+            },
+            "rotation": {
+                "x": 1.2677388191223145,
+                "y": 0.0,
+                "z": 358.32275390625
+            },
+            "size": {
+                "x": 1.2069153785705566,
+                "y": 1.2069153785705566,
+                "z": 1.2069153785705566
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Grass 003",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Grass_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 10.311257362365723,
+                "y": -0.022578662261366844,
+                "z": -29.56545066833496
+            },
+            "rotation": {
+                "x": 0.5667697191238403,
+                "y": 0.0,
+                "z": 359.2456359863281
+            },
+            "size": {
+                "x": 1.2514203786849976,
+                "y": 1.2514203786849976,
+                "z": 1.2514203786849976
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 011",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 26.38365936279297,
+                "y": -0.10791999846696854,
+                "z": -10.643616676330566
+            },
+            "rotation": {
+                "x": 359.0628356933594,
+                "y": 0.0,
+                "z": 359.6299743652344
+            },
+            "size": {
+                "x": 1.0593907833099365,
+                "y": 1.0593907833099365,
+                "z": 1.0593907833099365
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Grass 004",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Grass_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 25.899829864501953,
+                "y": -0.12149921804666519,
+                "z": -11.580507278442383
+            },
+            "rotation": {
+                "x": 359.0096130371094,
+                "y": 0.0,
+                "z": 359.9384765625
+            },
+            "size": {
+                "x": 0.9122116565704346,
+                "y": 0.9122116565704346,
+                "z": 0.9122116565704346
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Grass 005",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Grass_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 25.221893310546875,
+                "y": -0.08806070685386658,
+                "z": -9.387771606445313
+            },
+            "rotation": {
+                "x": 359.1333312988281,
+                "y": 0.0,
+                "z": 0.4776034355163574
+            },
+            "size": {
+                "x": 1.2077637910842896,
+                "y": 1.2077637910842896,
+                "z": 1.2077637910842896
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 012",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 24.385114669799805,
+                "y": -0.10402395576238632,
+                "z": -9.686421394348145
+            },
+            "rotation": {
+                "x": 359.19952392578125,
+                "y": 0.0,
+                "z": 1.1096508502960205
+            },
+            "size": {
+                "x": 0.9674742221832275,
+                "y": 0.9674742221832275,
+                "z": 0.9674742221832275
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 013",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 34.97500228881836,
+                "y": -0.04184067249298096,
+                "z": -8.46940803527832
+            },
+            "rotation": {
+                "x": 358.1693115234375,
+                "y": 0.0,
+                "z": 358.6943054199219
+            },
+            "size": {
+                "x": 1.0440748929977417,
+                "y": 1.0440748929977417,
+                "z": 1.0440748929977417
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Grass 006",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Grass_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 34.79071044921875,
+                "y": -0.02892274782061577,
+                "z": -8.167285919189453
+            },
+            "rotation": {
+                "x": 358.3708801269531,
+                "y": 0.0,
+                "z": 358.7948913574219
+            },
+            "size": {
+                "x": 1.087695837020874,
+                "y": 1.087695837020874,
+                "z": 1.087695837020874
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Grass 007",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Grass_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 32.629188537597656,
+                "y": 0.0015113595873117447,
+                "z": -6.524132251739502
+            },
+            "rotation": {
+                "x": 359.8835754394531,
+                "y": 0.0,
+                "z": 0.7256689667701721
+            },
+            "size": {
+                "x": 0.9993913769721985,
+                "y": 0.9993913769721985,
+                "z": 0.9993913769721985
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 014",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 31.20564842224121,
+                "y": -0.07868344336748123,
+                "z": -9.374731063842773
+            },
+            "rotation": {
+                "x": 358.4408874511719,
+                "y": 0.0,
+                "z": 0.9515610337257385
+            },
+            "size": {
+                "x": 1.1063904762268066,
+                "y": 1.1063904762268066,
+                "z": 1.1063904762268066
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 015",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -29.042743682861328,
+                "y": 0.1284962147474289,
+                "z": 16.43793487548828
+            },
+            "rotation": {
+                "x": 356.7867126464844,
+                "y": 0.0,
+                "z": 0.04236637428402901
+            },
+            "size": {
+                "x": 1.0086355209350586,
+                "y": 1.0086355209350586,
+                "z": 1.0086355209350586
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 016",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -30.64400863647461,
+                "y": 0.17689505219459534,
+                "z": 16.985023498535156
+            },
+            "rotation": {
+                "x": 355.82037353515625,
+                "y": 0.0,
+                "z": 359.2503356933594
+            },
+            "size": {
+                "x": 0.9350041151046753,
+                "y": 0.9350041151046753,
+                "z": 0.9350041151046753
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 017",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 25.98410987854004,
+                "y": -0.0029369285330176353,
+                "z": -2.092848300933838
+            },
+            "rotation": {
+                "x": 359.8621826171875,
+                "y": 0.0,
+                "z": 0.07522876560688019
+            },
+            "size": {
+                "x": 0.9232580065727234,
+                "y": 0.9232580065727234,
+                "z": 0.9232580065727234
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 018",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 26.643768310546875,
+                "y": -0.004896568134427071,
+                "z": -2.1949973106384277
+            },
+            "rotation": {
+                "x": 359.8342590332031,
+                "y": 0.0,
+                "z": 359.7295837402344
+            },
+            "size": {
+                "x": 1.015844464302063,
+                "y": 1.015844464302063,
+                "z": 1.015844464302063
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 019",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 26.91875457763672,
+                "y": -0.009940153919160366,
+                "z": -3.062711238861084
+            },
+            "rotation": {
+                "x": 359.6953125,
+                "y": 0.0,
+                "z": 359.63922119140625
+            },
+            "size": {
+                "x": 1.0189095735549927,
+                "y": 1.0189095735549927,
+                "z": 1.0189095735549927
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Grass 008",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Grass_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 26.940567016601563,
+                "y": -0.006842387840151787,
+                "z": -2.272766351699829
+            },
+            "rotation": {
+                "x": 359.8218688964844,
+                "y": 0.0,
+                "z": 359.6385192871094
+            },
+            "size": {
+                "x": 1.1278680562973022,
+                "y": 1.1278680562973022,
+                "z": 1.1278680562973022
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Flowers 020",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Flowers_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -3.472200870513916,
+                "y": 1.2093578577041626,
+                "z": 26.56233787536621
+            },
+            "rotation": {
+                "x": 356.5290832519531,
+                "y": 0.0,
+                "z": 353.63543701171875
+            },
+            "size": {
+                "x": 1.2119102478027344,
+                "y": 1.2119102478027344,
+                "z": 1.2119102478027344
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Grass 009",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Grass_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -3.651337146759033,
+                "y": 1.247914433479309,
+                "z": 27.108810424804688
+            },
+            "rotation": {
+                "x": 357.1831359863281,
+                "y": 0.0,
+                "z": 356.1490173339844
+            },
+            "size": {
+                "x": 1.1200487613677979,
+                "y": 1.1200487613677979,
+                "z": 1.1200487613677979
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Grass 010",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Grass_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": -4.9889960289001465,
+                "y": 1.317402958869934,
+                "z": 29.173105239868164
+            },
+            "rotation": {
+                "x": 359.382568359375,
+                "y": 0.0,
+                "z": 359.95947265625
+            },
+            "size": {
+                "x": 1.072910189628601,
+                "y": 1.072910189628601,
+                "z": 1.072910189628601
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Grass 011",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Grass_B.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 8.680377006530762,
+                "y": 0.00914297066628933,
+                "z": -29.287382125854492
+            },
+            "rotation": {
+                "x": 359.9448547363281,
+                "y": 0.0,
+                "z": 358.3122863769531
+            },
+            "size": {
+                "x": 1.2040237188339233,
+                "y": 1.2040237188339233,
+                "z": 1.2040237188339233
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        },
+        {
+            "kind": "prefab",
+            "name": "Grass 012",
+            "asset": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes/Stag_Grass_A.fbx",
+            "material": "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Materials/StagAtlas.mat",
+            "glyph": "",
+            "position": {
+                "x": 9.19404411315918,
+                "y": -0.002837975975126028,
+                "z": -28.43621826171875
+            },
+            "rotation": {
+                "x": 359.8768005371094,
+                "y": 0.0,
+                "z": 358.35968017578125
+            },
+            "size": {
+                "x": 1.1456912755966187,
+                "y": 1.1456912755966187,
+                "z": 1.1456912755966187
+            },
+            "color": {
+                "r": 0.0,
+                "g": 0.0,
+                "b": 0.0,
+                "a": 0.0
+            },
+            "intensity": 0.0,
+            "range": 0.0,
+            "collision": false
+        }
+    ],
+    "views": [
+        {
+            "name": "door_S",
+            "eye": {
+                "x": 0.0,
+                "y": 1.75,
+                "z": -43.599998474121094
+            },
+            "target": {
+                "x": 0.0,
+                "y": 2.4000000953674316,
+                "z": 0.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "door_N",
+            "eye": {
+                "x": 0.0,
+                "y": 1.75,
+                "z": 43.599998474121094
+            },
+            "target": {
+                "x": 0.0,
+                "y": 1.600000023841858,
+                "z": 0.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "hero",
+            "eye": {
+                "x": 1.5,
+                "y": 3.4000000953674316,
+                "z": -22.0
+            },
+            "target": {
+                "x": 0.0,
+                "y": 1.2000000476837158,
+                "z": 9.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "lake_reflection",
+            "eye": {
+                "x": 0.0,
+                "y": 2.0,
+                "z": -18.399999618530273
+            },
+            "target": {
+                "x": 0.0,
+                "y": -0.20000000298023224,
+                "z": -2.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "shore_read",
+            "eye": {
+                "x": 0.0,
+                "y": 1.75,
+                "z": -13.399999618530273
+            },
+            "target": {
+                "x": 0.0,
+                "y": -0.30000001192092896,
+                "z": -3.5
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "drum_A",
+            "eye": {
+                "x": -4.5,
+                "y": 2.0999999046325684,
+                "z": 4.199999809265137
+            },
+            "target": {
+                "x": -4.5,
+                "y": 2.200000047683716,
+                "z": 10.600000381469727
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "drum_B",
+            "eye": {
+                "x": 0.0,
+                "y": 2.0999999046325684,
+                "z": 3.200000047683716
+            },
+            "target": {
+                "x": 0.0,
+                "y": 2.200000047683716,
+                "z": 9.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "drum_C",
+            "eye": {
+                "x": 4.5,
+                "y": 2.0999999046325684,
+                "z": 4.199999809265137
+            },
+            "target": {
+                "x": 4.5,
+                "y": 2.200000047683716,
+                "z": 10.600000381469727
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "ring",
+            "eye": {
+                "x": 9.5,
+                "y": 2.5999999046325684,
+                "z": 25.0
+            },
+            "target": {
+                "x": 0.0,
+                "y": 2.4000000953674316,
+                "z": 13.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "seal",
+            "eye": {
+                "x": -31.200000762939453,
+                "y": 1.7999999523162842,
+                "z": -5.0
+            },
+            "target": {
+                "x": -36.400001525878906,
+                "y": 1.5,
+                "z": -5.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "valley_N",
+            "eye": {
+                "x": 2.0,
+                "y": 2.4000000953674316,
+                "z": 31.0
+            },
+            "target": {
+                "x": 0.0,
+                "y": -0.5,
+                "z": -15.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        },
+        {
+            "name": "east_meadow",
+            "eye": {
+                "x": 22.0,
+                "y": 2.200000047683716,
+                "z": -24.0
+            },
+            "target": {
+                "x": -10.0,
+                "y": 2.0,
+                "z": 8.0
+            },
+            "fov": 66.0,
+            "resolvedActions": []
+        }
+    ],
+    "actions": [],
+    "roomKind": 2,
+    "validationMode": 2,
+    "echoProfile": "Assets/_Game/Rooms/StudioDrafts/SanctuaryStag/Greybox/StagLook.asset",
+    "bakePlan": "Assets/_Game/Rooms/StudioDrafts/SanctuaryStag/Greybox/StagPlan.asset",
+    "clearEchoProfile": false,
+    "ownsRoomLights": true,
+    "layerSets": [],
+    "hideBaked": [],
+    "bakeOffset": {
+        "x": -45.0,
+        "y": 0.0,
+        "z": -45.0
+    },
+    "scatterClearance": [],
+    "waterOrigins": [
+        {
+            "mesh": "Water_00",
+            "point": {
+                "x": 0.0,
+                "y": -0.6000000238418579,
+                "z": -5.0
+            }
+        }
+    ],
+    "placement": {
+        "min": {
+            "x": -45.0,
+            "y": -3.0,
+            "z": -45.0
+        },
+        "max": {
+            "x": 45.0,
+            "y": 25.299999237060547,
+            "z": 45.0
+        }
+    },
+    "cameraVolume": {
+        "min": {
+            "x": -44.349998474121094,
+            "y": -2.9000000953674316,
+            "z": -44.349998474121094
+        },
+        "max": {
+            "x": 44.349998474121094,
+            "y": 24.600000381469727,
+            "z": 44.349998474121094
+        }
+    },
+    "echoChecks": {
+        "schema": 1,
+        "ground": "",
+        "bakePlan": "",
+        "bakeManifest": "",
+        "hiddenSurfaces": [
+            "Ceiling",
+            "Walls"
+        ],
+        "maskIgnore": [],
+        "routes": [
+            {
+                "name": "Main S-N: south gate, east shore, through the stone ring, north gate",
+                "width": 2.0,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -43.5
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -42.5625
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -41.625
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -40.6875
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": -39.75
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.002677431795746088,
+                        "z": -38.8125
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.010931430384516716,
+                        "z": -37.875
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.013565067201852798,
+                        "z": -36.9375
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.013565067201852798,
+                        "z": -36.0
+                    },
+                    {
+                        "x": 0.5,
+                        "y": 0.013566775247454643,
+                        "z": -35.20000076293945
+                    },
+                    {
+                        "x": 1.0,
+                        "y": 0.020703140646219254,
+                        "z": -34.400001525878906
+                    },
+                    {
+                        "x": 1.5,
+                        "y": 0.04169629141688347,
+                        "z": -33.599998474121094
+                    },
+                    {
+                        "x": 2.0,
+                        "y": 0.05337303504347801,
+                        "z": -32.79999923706055
+                    },
+                    {
+                        "x": 2.5,
+                        "y": 0.06332501769065857,
+                        "z": -32.0
+                    },
+                    {
+                        "x": 3.0,
+                        "y": 0.07327699661254883,
+                        "z": -31.200000762939453
+                    },
+                    {
+                        "x": 3.5,
+                        "y": 0.08495378494262695,
+                        "z": -30.399999618530273
+                    },
+                    {
+                        "x": 4.0,
+                        "y": 0.1059468686580658,
+                        "z": -29.600000381469727
+                    },
+                    {
+                        "x": 4.5,
+                        "y": 0.11308326572179794,
+                        "z": -28.799999237060547
+                    },
+                    {
+                        "x": 5.0,
+                        "y": 0.11308497190475464,
+                        "z": -28.0
+                    },
+                    {
+                        "x": 5.727272987365723,
+                        "y": 0.10731537640094757,
+                        "z": -27.363636016845703
+                    },
+                    {
+                        "x": 6.454545497894287,
+                        "y": 0.08644044399261475,
+                        "z": -26.727272033691406
+                    },
+                    {
+                        "x": 7.181818008422852,
+                        "y": 0.03295227885246277,
+                        "z": -26.090909957885742
+                    },
+                    {
+                        "x": 7.909090995788574,
+                        "y": -0.002230782061815262,
+                        "z": -25.454545974731445
+                    },
+                    {
+                        "x": 8.636363983154297,
+                        "y": -0.03105970472097397,
+                        "z": -24.81818199157715
+                    },
+                    {
+                        "x": 9.363636016845703,
+                        "y": -0.05988863483071327,
+                        "z": -24.18181800842285
+                    },
+                    {
+                        "x": 10.090909004211426,
+                        "y": -0.08871756494045258,
+                        "z": -23.545454025268555
+                    },
+                    {
+                        "x": 10.818181991577148,
+                        "y": -0.11754657328128815,
+                        "z": -22.909090042114258
+                    },
+                    {
+                        "x": 11.545454025268555,
+                        "y": -0.14637546241283417,
+                        "z": -22.272727966308594
+                    },
+                    {
+                        "x": 12.272727966308594,
+                        "y": -0.17520439624786377,
+                        "z": -21.636363983154297
+                    },
+                    {
+                        "x": 13.0,
+                        "y": -0.20403331518173218,
+                        "z": -21.0
+                    },
+                    {
+                        "x": 13.545454978942871,
+                        "y": -0.20196419954299927,
+                        "z": -20.18181800842285
+                    },
+                    {
+                        "x": 14.090909004211426,
+                        "y": -0.19989508390426636,
+                        "z": -19.363636016845703
+                    },
+                    {
+                        "x": 14.636363983154297,
+                        "y": -0.19782598316669464,
+                        "z": -18.545454025268555
+                    },
+                    {
+                        "x": 15.181818008422852,
+                        "y": -0.19575686752796173,
+                        "z": -17.727272033691406
+                    },
+                    {
+                        "x": 15.727272987365723,
+                        "y": -0.19368776679039001,
+                        "z": -16.909090042114258
+                    },
+                    {
+                        "x": 16.272727966308594,
+                        "y": -0.1916186362504959,
+                        "z": -16.09090805053711
+                    },
+                    {
+                        "x": 16.81818199157715,
+                        "y": -0.1895495355129242,
+                        "z": -15.272727012634277
+                    },
+                    {
+                        "x": 17.363636016845703,
+                        "y": -0.18748041987419128,
+                        "z": -14.454545021057129
+                    },
+                    {
+                        "x": 17.909090042114258,
+                        "y": -0.18541131913661957,
+                        "z": -13.636363983154297
+                    },
+                    {
+                        "x": 18.454545974731445,
+                        "y": -0.18334220349788666,
+                        "z": -12.818181991577148
+                    },
+                    {
+                        "x": 19.0,
+                        "y": -0.18127308785915375,
+                        "z": -12.0
+                    },
+                    {
+                        "x": 19.18181800842285,
+                        "y": -0.17335662245750427,
+                        "z": -11.090909004211426
+                    },
+                    {
+                        "x": 19.363636016845703,
+                        "y": -0.1654401421546936,
+                        "z": -10.181818008422852
+                    },
+                    {
+                        "x": 19.545454025268555,
+                        "y": -0.15752369165420532,
+                        "z": -9.272727012634277
+                    },
+                    {
+                        "x": 19.727272033691406,
+                        "y": -0.14960722625255585,
+                        "z": -8.363636016845703
+                    },
+                    {
+                        "x": 19.909090042114258,
+                        "y": -0.14169076085090637,
+                        "z": -7.454545497894287
+                    },
+                    {
+                        "x": 20.090909957885742,
+                        "y": -0.1337742954492569,
+                        "z": -6.545454502105713
+                    },
+                    {
+                        "x": 20.272727966308594,
+                        "y": -0.12585783004760742,
+                        "z": -5.636363983154297
+                    },
+                    {
+                        "x": 20.454545974731445,
+                        "y": -0.11794135719537735,
+                        "z": -4.7272725105285645
+                    },
+                    {
+                        "x": 20.636363983154297,
+                        "y": -0.11002490669488907,
+                        "z": -3.8181819915771484
+                    },
+                    {
+                        "x": 20.81818199157715,
+                        "y": -0.102108433842659,
+                        "z": -2.909090518951416
+                    },
+                    {
+                        "x": 21.0,
+                        "y": -0.09419196099042892,
+                        "z": -2.0
+                    },
+                    {
+                        "x": 20.55555534362793,
+                        "y": -0.08572681248188019,
+                        "z": -1.1666666269302368
+                    },
+                    {
+                        "x": 20.11111068725586,
+                        "y": -0.07726164162158966,
+                        "z": -0.3333333134651184
+                    },
+                    {
+                        "x": 19.66666603088379,
+                        "y": -0.06879647076129913,
+                        "z": 0.5000000596046448
+                    },
+                    {
+                        "x": 19.22222137451172,
+                        "y": -0.060331325978040695,
+                        "z": 1.3333333730697632
+                    },
+                    {
+                        "x": 18.77777862548828,
+                        "y": -0.05186615139245987,
+                        "z": 2.1666669845581055
+                    },
+                    {
+                        "x": 18.33333396911621,
+                        "y": -0.04340100660920143,
+                        "z": 3.000000238418579
+                    },
+                    {
+                        "x": 17.88888931274414,
+                        "y": -0.0349358506500721,
+                        "z": 3.8333334922790527
+                    },
+                    {
+                        "x": 17.44444465637207,
+                        "y": -0.02647065930068493,
+                        "z": 4.666666507720947
+                    },
+                    {
+                        "x": 17.0,
+                        "y": -0.01800551638007164,
+                        "z": 5.5
+                    },
+                    {
+                        "x": 16.125,
+                        "y": 0.002881795633584261,
+                        "z": 5.762499809265137
+                    },
+                    {
+                        "x": 15.25,
+                        "y": 0.023769108578562737,
+                        "z": 6.025000095367432
+                    },
+                    {
+                        "x": 14.375,
+                        "y": 0.04465639963746071,
+                        "z": 6.287499904632568
+                    },
+                    {
+                        "x": 13.5,
+                        "y": 0.06554370373487473,
+                        "z": 6.550000190734863
+                    },
+                    {
+                        "x": 12.625,
+                        "y": 0.09275925904512405,
+                        "z": 6.8125
+                    },
+                    {
+                        "x": 11.75,
+                        "y": 0.13485845923423767,
+                        "z": 7.074999809265137
+                    },
+                    {
+                        "x": 10.875,
+                        "y": 0.14907269179821014,
+                        "z": 7.337500095367432
+                    },
+                    {
+                        "x": 10.0,
+                        "y": 0.14914701879024506,
+                        "z": 7.599999904632568
+                    },
+                    {
+                        "x": 9.442856788635254,
+                        "y": 0.1536368727684021,
+                        "z": 8.399999618530273
+                    },
+                    {
+                        "x": 8.885714530944824,
+                        "y": 0.16354764997959137,
+                        "z": 9.199999809265137
+                    },
+                    {
+                        "x": 8.328571319580078,
+                        "y": 0.18901214003562927,
+                        "z": 10.0
+                    },
+                    {
+                        "x": 7.77142858505249,
+                        "y": 0.21135975420475006,
+                        "z": 10.800000190734863
+                    },
+                    {
+                        "x": 7.214285373687744,
+                        "y": 0.2269589751958847,
+                        "z": 11.600000381469727
+                    },
+                    {
+                        "x": 6.657142639160156,
+                        "y": 0.24253225326538086,
+                        "z": 12.399999618530273
+                    },
+                    {
+                        "x": 6.099999904632568,
+                        "y": 0.25634604692459106,
+                        "z": 13.199999809265137
+                    },
+                    {
+                        "x": 5.25,
+                        "y": 0.2556714415550232,
+                        "z": 13.666666984558105
+                    },
+                    {
+                        "x": 4.400000095367432,
+                        "y": 0.25323745608329773,
+                        "z": 14.133333206176758
+                    },
+                    {
+                        "x": 3.549999952316284,
+                        "y": 0.2508034408092499,
+                        "z": 14.600000381469727
+                    },
+                    {
+                        "x": 2.6999998092651367,
+                        "y": 0.24836942553520203,
+                        "z": 15.066666603088379
+                    },
+                    {
+                        "x": 1.8500001430511475,
+                        "y": 0.24593541026115417,
+                        "z": 15.533332824707031
+                    },
+                    {
+                        "x": 1.0,
+                        "y": 0.24350139498710632,
+                        "z": 16.0
+                    },
+                    {
+                        "x": 0.875,
+                        "y": 0.24708925187587738,
+                        "z": 16.875
+                    },
+                    {
+                        "x": 0.75,
+                        "y": 0.25067710876464844,
+                        "z": 17.75
+                    },
+                    {
+                        "x": 0.625,
+                        "y": 0.2542649507522583,
+                        "z": 18.625
+                    },
+                    {
+                        "x": 0.5,
+                        "y": 0.25785282254219055,
+                        "z": 19.5
+                    },
+                    {
+                        "x": 0.375,
+                        "y": 0.2614406943321228,
+                        "z": 20.375
+                    },
+                    {
+                        "x": 0.25,
+                        "y": 0.26502853631973267,
+                        "z": 21.25
+                    },
+                    {
+                        "x": 0.125,
+                        "y": 0.26861637830734253,
+                        "z": 22.125
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.2722042500972748,
+                        "z": 23.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.4189508557319641,
+                        "z": 24.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.5656974911689758,
+                        "z": 25.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.7124440670013428,
+                        "z": 26.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.8591907024383545,
+                        "z": 27.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 1.0059373378753662,
+                        "z": 28.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 1.1526838541030884,
+                        "z": 29.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 1.2994304895401,
+                        "z": 30.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 1.095168948173523,
+                        "z": 31.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.8909074068069458,
+                        "z": 32.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.6866459250450134,
+                        "z": 33.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.4823843836784363,
+                        "z": 34.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.2781229019165039,
+                        "z": 35.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.07386135309934616,
+                        "z": 36.0
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.06462869048118591,
+                        "z": 36.9375
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.04904855415225029,
+                        "z": 37.875
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.013560482300817966,
+                        "z": 38.8125
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 39.75
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 40.6875
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 41.625
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 42.5625
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.0,
+                        "z": 43.5
+                    }
+                ]
+            },
+            {
+                "name": "Drum shore path (north bank, in front of the drum stones)",
+                "width": 1.600000023841858,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 10.0,
+                        "y": 0.14914701879024506,
+                        "z": 7.599999904632568
+                    },
+                    {
+                        "x": 9.100000381469727,
+                        "y": 0.15735183656215668,
+                        "z": 7.5333333015441895
+                    },
+                    {
+                        "x": 8.199999809265137,
+                        "y": 0.16561071574687958,
+                        "z": 7.4666666984558105
+                    },
+                    {
+                        "x": 7.300000190734863,
+                        "y": 0.17386963963508606,
+                        "z": 7.399999618530273
+                    },
+                    {
+                        "x": 6.399999618530273,
+                        "y": 0.18212850391864777,
+                        "z": 7.3333330154418945
+                    },
+                    {
+                        "x": 5.5,
+                        "y": 0.19038742780685425,
+                        "z": 7.266666412353516
+                    },
+                    {
+                        "x": 4.599999904632568,
+                        "y": 0.1963745504617691,
+                        "z": 7.199999809265137
+                    },
+                    {
+                        "x": 3.679999828338623,
+                        "y": 0.18061523139476776,
+                        "z": 7.079999923706055
+                    },
+                    {
+                        "x": 2.759999990463257,
+                        "y": 0.16253124177455902,
+                        "z": 6.960000038146973
+                    },
+                    {
+                        "x": 1.839999794960022,
+                        "y": 0.14220879971981049,
+                        "z": 6.839999675750732
+                    },
+                    {
+                        "x": 0.919999897480011,
+                        "y": 0.11447262018918991,
+                        "z": 6.71999979019165
+                    },
+                    {
+                        "x": 0.0,
+                        "y": 0.07529382407665253,
+                        "z": 6.599999904632568
+                    },
+                    {
+                        "x": -0.9200000166893005,
+                        "y": 0.0782535970211029,
+                        "z": 6.71999979019165
+                    },
+                    {
+                        "x": -1.840000033378601,
+                        "y": 0.06869233399629593,
+                        "z": 6.839999675750732
+                    },
+                    {
+                        "x": -2.759999990463257,
+                        "y": 0.05189045891165733,
+                        "z": 6.960000038146973
+                    },
+                    {
+                        "x": -3.680000066757202,
+                        "y": 0.03308357298374176,
+                        "z": 7.079999923706055
+                    },
+                    {
+                        "x": -4.599999904632568,
+                        "y": 0.015791641548275948,
+                        "z": 7.199999809265137
+                    },
+                    {
+                        "x": -5.574999809265137,
+                        "y": 0.013570800423622131,
+                        "z": 7.399999618530273
+                    },
+                    {
+                        "x": -6.550000190734863,
+                        "y": 0.01290975697338581,
+                        "z": 7.599999904632568
+                    },
+                    {
+                        "x": -7.525000095367432,
+                        "y": 0.012248711660504341,
+                        "z": 7.800000190734863
+                    },
+                    {
+                        "x": -8.5,
+                        "y": 0.01158766821026802,
+                        "z": 8.0
+                    }
+                ]
+            },
+            {
+                "name": "Reading spur (south shore, the reflection is read here)",
+                "width": 1.600000023841858,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 5.0,
+                        "y": 0.11308497190475464,
+                        "z": -28.0
+                    },
+                    {
+                        "x": 4.642857074737549,
+                        "y": 0.09563381969928741,
+                        "z": -27.214284896850586
+                    },
+                    {
+                        "x": 4.285714149475098,
+                        "y": 0.07818270474672318,
+                        "z": -26.428571701049805
+                    },
+                    {
+                        "x": 3.9285714626312256,
+                        "y": 0.06073154881596565,
+                        "z": -25.64285659790039
+                    },
+                    {
+                        "x": 3.5714285373687744,
+                        "y": 0.0432804636657238,
+                        "z": -24.85714340209961
+                    },
+                    {
+                        "x": 3.2142856121063232,
+                        "y": 0.025829317048192024,
+                        "z": -24.071428298950195
+                    },
+                    {
+                        "x": 2.857142925262451,
+                        "y": 0.008378200232982635,
+                        "z": -23.285715103149414
+                    },
+                    {
+                        "x": 2.5,
+                        "y": -0.009072952903807163,
+                        "z": -22.5
+                    },
+                    {
+                        "x": 2.0833332538604736,
+                        "y": -0.04385329782962799,
+                        "z": -21.683332443237305
+                    },
+                    {
+                        "x": 1.6666666269302368,
+                        "y": -0.07863352447748184,
+                        "z": -20.866666793823242
+                    },
+                    {
+                        "x": 1.25,
+                        "y": -0.11341387033462524,
+                        "z": -20.049999237060547
+                    },
+                    {
+                        "x": 0.8333332538604736,
+                        "y": -0.14819414913654327,
+                        "z": -19.233333587646484
+                    },
+                    {
+                        "x": 0.416666716337204,
+                        "y": -0.18297438323497772,
+                        "z": -18.416667938232422
+                    },
+                    {
+                        "x": 0.0,
+                        "y": -0.21505136787891388,
+                        "z": -17.600000381469727
+                    }
+                ]
+            },
+            {
+                "name": "Reveal spur: round the bluff's south end into the seal cove",
+                "width": 1.600000023841858,
+                "maxGrade": 25.0,
+                "points": [
+                    {
+                        "x": 0.0,
+                        "y": 0.013565067201852798,
+                        "z": -36.0
+                    },
+                    {
+                        "x": -0.9000000357627869,
+                        "y": 0.007942356169223785,
+                        "z": -35.900001525878906
+                    },
+                    {
+                        "x": -1.8000000715255737,
+                        "y": 0.0023196665570139885,
+                        "z": -35.79999923706055
+                    },
+                    {
+                        "x": -2.700000047683716,
+                        "y": -0.003303044941276312,
+                        "z": -35.70000076293945
+                    },
+                    {
+                        "x": -3.6000001430511475,
+                        "y": -0.008925733156502247,
+                        "z": -35.599998474121094
+                    },
+                    {
+                        "x": -4.5,
+                        "y": -0.014548445120453835,
+                        "z": -35.5
+                    },
+                    {
+                        "x": -5.400000095367432,
+                        "y": -0.020171156153082848,
+                        "z": -35.400001525878906
+                    },
+                    {
+                        "x": -6.299999713897705,
+                        "y": -0.02579384669661522,
+                        "z": -35.29999923706055
+                    },
+                    {
+                        "x": -7.200000286102295,
+                        "y": -0.031416554003953934,
+                        "z": -35.20000076293945
+                    },
+                    {
+                        "x": -8.09999942779541,
+                        "y": -0.037039246410131454,
+                        "z": -35.099998474121094
+                    },
+                    {
+                        "x": -9.0,
+                        "y": -0.04266195744276047,
+                        "z": -35.0
+                    },
+                    {
+                        "x": -9.909090995788574,
+                        "y": -0.0651787593960762,
+                        "z": -34.681819915771484
+                    },
+                    {
+                        "x": -10.818181991577148,
+                        "y": -0.08769558370113373,
+                        "z": -34.3636360168457
+                    },
+                    {
+                        "x": -11.727272987365723,
+                        "y": -0.1102123036980629,
+                        "z": -34.04545593261719
+                    },
+                    {
+                        "x": -12.636363983154297,
+                        "y": -0.13272912800312042,
+                        "z": -33.727272033691406
+                    },
+                    {
+                        "x": -13.545454978942871,
+                        "y": -0.15524592995643616,
+                        "z": -33.40909194946289
+                    },
+                    {
+                        "x": -14.454545974731445,
+                        "y": -0.1777627319097519,
+                        "z": -33.09090805053711
+                    },
+                    {
+                        "x": -15.363636016845703,
+                        "y": -0.20027947425842285,
+                        "z": -32.772727966308594
+                    },
+                    {
+                        "x": -16.272727966308594,
+                        "y": -0.22279630601406097,
+                        "z": -32.45454406738281
+                    },
+                    {
+                        "x": -17.18181800842285,
+                        "y": -0.24531307816505432,
+                        "z": -32.1363639831543
+                    },
+                    {
+                        "x": -18.090909957885742,
+                        "y": -0.26782986521720886,
+                        "z": -31.81818199157715
+                    },
+                    {
+                        "x": -19.0,
+                        "y": -0.2903466522693634,
+                        "z": -31.5
+                    },
+                    {
+                        "x": -19.81818199157715,
+                        "y": -0.2638262212276459,
+                        "z": -31.090909957885742
+                    },
+                    {
+                        "x": -20.636363983154297,
+                        "y": -0.23730577528476715,
+                        "z": -30.68181800842285
+                    },
+                    {
+                        "x": -21.454545974731445,
+                        "y": -0.21078532934188843,
+                        "z": -30.272727966308594
+                    },
+                    {
+                        "x": -22.272727966308594,
+                        "y": -0.1842648833990097,
+                        "z": -29.863636016845703
+                    },
+                    {
+                        "x": -23.090909957885742,
+                        "y": -0.15774445235729218,
+                        "z": -29.454545974731445
+                    },
+                    {
+                        "x": -23.90909194946289,
+                        "y": -0.13122400641441345,
+                        "z": -29.045454025268555
+                    },
+                    {
+                        "x": -24.727272033691406,
+                        "y": -0.10470361262559891,
+                        "z": -28.636363983154297
+                    },
+                    {
+                        "x": -25.545454025268555,
+                        "y": -0.07818315923213959,
+                        "z": -28.227272033691406
+                    },
+                    {
+                        "x": -26.363636016845703,
+                        "y": -0.051662735641002655,
+                        "z": -27.81818199157715
+                    },
+                    {
+                        "x": -27.18181800842285,
+                        "y": -0.025142285972833633,
+                        "z": -27.409090042114258
+                    },
+                    {
+                        "x": -28.0,
+                        "y": 0.0013781430898234248,
+                        "z": -27.0
+                    },
+                    {
+                        "x": -28.5,
+                        "y": 0.006962636951357126,
+                        "z": -26.149999618530273
+                    },
+                    {
+                        "x": -29.0,
+                        "y": 0.01254713162779808,
+                        "z": -25.299999237060547
+                    },
+                    {
+                        "x": -29.5,
+                        "y": 0.018131617456674576,
+                        "z": -24.450000762939453
+                    },
+                    {
+                        "x": -30.0,
+                        "y": 0.023716112598776817,
+                        "z": -23.600000381469727
+                    },
+                    {
+                        "x": -30.5,
+                        "y": 0.02930060401558876,
+                        "z": -22.75
+                    },
+                    {
+                        "x": -31.0,
+                        "y": 0.03488510102033615,
+                        "z": -21.899999618530273
+                    },
+                    {
+                        "x": -31.5,
+                        "y": 0.04046959429979324,
+                        "z": -21.049999237060547
+                    },
+                    {
+                        "x": -32.0,
+                        "y": 0.04605408012866974,
+                        "z": -20.200000762939453
+                    },
+                    {
+                        "x": -32.5,
+                        "y": 0.05163857340812683,
+                        "z": -19.350000381469727
+                    },
+                    {
+                        "x": -33.0,
+                        "y": 0.05722306668758392,
+                        "z": -18.5
+                    },
+                    {
+                        "x": -33.088890075683594,
+                        "y": 0.04430422931909561,
+                        "z": -17.61111068725586
+                    },
+                    {
+                        "x": -33.17777633666992,
+                        "y": 0.0313853956758976,
+                        "z": -16.72222137451172
+                    },
+                    {
+                        "x": -33.266666412353516,
+                        "y": 0.018466558307409286,
+                        "z": -15.833333015441895
+                    },
+                    {
+                        "x": -33.35555648803711,
+                        "y": 0.005547745618969202,
+                        "z": -14.94444465637207
+                    },
+                    {
+                        "x": -33.44444274902344,
+                        "y": -0.007371085695922375,
+                        "z": -14.05555534362793
+                    },
+                    {
+                        "x": -33.53333282470703,
+                        "y": -0.02028992772102356,
+                        "z": -13.166666030883789
+                    },
+                    {
+                        "x": -33.622222900390625,
+                        "y": -0.03320873901247978,
+                        "z": -12.277777671813965
+                    },
+                    {
+                        "x": -33.71110916137695,
+                        "y": -0.046127572655677795,
+                        "z": -11.38888931274414
+                    },
+                    {
+                        "x": -33.79999923706055,
+                        "y": -0.058873727917671204,
+                        "z": -10.5
+                    },
+                    {
+                        "x": -33.733333587646484,
+                        "y": -0.04920536279678345,
+                        "z": -9.616666793823242
+                    },
+                    {
+                        "x": -33.66666793823242,
+                        "y": -0.039364270865917206,
+                        "z": -8.733333587646484
+                    },
+                    {
+                        "x": -33.599998474121094,
+                        "y": -0.029523180797696114,
+                        "z": -7.849999904632568
+                    },
+                    {
+                        "x": -33.53333282470703,
+                        "y": -0.019682135432958603,
+                        "z": -6.966666221618652
+                    },
+                    {
+                        "x": -33.46666717529297,
+                        "y": -0.009841046296060085,
+                        "z": -6.083333492279053
+                    },
+                    {
+                        "x": -33.400001525878906,
+                        "y": -0.0013293302617967129,
+                        "z": -5.199999809265137
+                    }
+                ]
+            }
+        ],
+        "seams": [],
+        "features": [],
+        "waters": [
+            {
+                "surface": "BakedTerrain/Fitted water/Water_00 crossing",
+                "level": -0.6000000238418579,
+                "maxDepth": 0.36000001430511475,
+                "followSurface": true,
+                "exits": [
+                    {
+                        "x": 0.0,
+                        "y": -0.5408782362937927,
+                        "z": -13.150015830993652
+                    },
+                    {
+                        "x": -3.0,
+                        "y": -0.5444278120994568,
+                        "z": -12.750014305114746
+                    }
+                ]
+            }
+        ],
+        "props": [],
+        "habitatMarkers": [],
+        "elevatedEyes": [
+            {
+                "x": 0.0,
+                "y": 0.013565067201852798,
+                "z": -36.0
+            },
+            {
+                "x": 5.0,
+                "y": 0.11308497190475464,
+                "z": -28.0
+            },
+            {
+                "x": 13.0,
+                "y": -0.20403331518173218,
+                "z": -21.0
+            },
+            {
+                "x": 19.0,
+                "y": -0.18127308785915375,
+                "z": -12.0
+            },
+            {
+                "x": 21.0,
+                "y": -0.09419196099042892,
+                "z": -2.0
+            },
+            {
+                "x": 17.0,
+                "y": -0.01800551638007164,
+                "z": 5.5
+            },
+            {
+                "x": 10.0,
+                "y": 0.14914701879024506,
+                "z": 7.599999904632568
+            },
+            {
+                "x": 6.099999904632568,
+                "y": 0.25634604692459106,
+                "z": 13.199999809265137
+            },
+            {
+                "x": 1.0,
+                "y": 0.24350139498710632,
+                "z": 16.0
+            },
+            {
+                "x": 0.0,
+                "y": 0.2722042500972748,
+                "z": 23.0
+            },
+            {
+                "x": 0.0,
+                "y": 1.2994304895401,
+                "z": 30.0
+            },
+            {
+                "x": 0.0,
+                "y": 0.07386135309934616,
+                "z": 36.0
+            },
+            {
+                "x": -9.0,
+                "y": -0.04266195744276047,
+                "z": -35.0
+            },
+            {
+                "x": -19.0,
+                "y": -0.2903466522693634,
+                "z": -31.5
+            },
+            {
+                "x": -28.0,
+                "y": 0.0013781430898234248,
+                "z": -27.0
+            },
+            {
+                "x": -33.0,
+                "y": 0.05722306668758392,
+                "z": -18.5
+            },
+            {
+                "x": -33.79999923706055,
+                "y": -0.058873727917671204,
+                "z": -10.5
+            },
+            {
+                "x": -33.400001525878906,
+                "y": -0.0013293302617967129,
+                "z": -5.199999809265137
+            },
+            {
+                "x": 4.599999904632568,
+                "y": 0.1963745504617691,
+                "z": 7.199999809265137
+            },
+            {
+                "x": 0.0,
+                "y": 0.07529382407665253,
+                "z": 6.599999904632568
+            },
+            {
+                "x": -4.599999904632568,
+                "y": 0.015791641548275948,
+                "z": 7.199999809265137
+            },
+            {
+                "x": -8.5,
+                "y": 0.01158766821026802,
+                "z": 8.0
+            },
+            {
+                "x": 2.5,
+                "y": -0.009072952903807163,
+                "z": -22.5
+            },
+            {
+                "x": 0.0,
+                "y": -0.21505136787891388,
+                "z": -17.600000381469727
+            },
+            {
+                "x": 0.0,
+                "y": -0.5408782362937927,
+                "z": -13.150015830993652
+            },
+            {
+                "x": -3.0,
+                "y": -0.5444278120994568,
+                "z": -12.750014305114746
+            }
+        ]
+    },
+    "surfaces": []
+}
