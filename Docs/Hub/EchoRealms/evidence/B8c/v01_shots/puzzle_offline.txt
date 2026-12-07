@@ -1,0 +1,39 @@
+start positions 000 targets 210 solved=False
+6,00s wrong 1: A, B -> middle (110): positions 110 solved=False hook=0 last='move 1 -> middle'
+  +1.0 s: arms 1,6/1,6/35,0 shown 110 gate 0,00 water 0,00
+  +1.0 s: arms 1,2/1,2/35,0 shown 110 gate 0,00 water 0,00
+8,13s wrong 2: all +1 (221): positions 210 solved=True hook=1 last='move 0 -> high solved'
+  +1.0 s: arms -34,2/0,0/35,0 shown 210 gate 0,25 water 0,00
+  +1.0 s: arms -34,5/0,0/35,0 shown 210 gate 0,26 water 0,00
+10,27s wrong 3: C -> high (222): positions 210 solved=True hook=1 last='move 0 -> high solved'
+  +1.0 s: arms -35,0/0,0/35,0 shown 210 gate 0,62 water 0,07
+  +1.0 s: arms -35,0/0,0/35,0 shown 210 gate 0,62 water 0,07
+12,20s solve: B x2 (2->0->1), C x1 (2->0) = 210: positions 210 solved=True hook=1 last='move 0 -> high solved'
+  +1.0 s: arms -35,0/0,0/35,0 shown 210 gate 0,92 water 0,39
+  solve +1,0 s: gate 0,92 water 0,39 reveal 0,39
+  +1.0 s: arms -35,0/0,0/35,0 shown 210 gate 0,92 water 0,40
+  solve +1,0 s: gate 0,92 water 0,40 reveal 0,40
+  solve +2,0 s: gate 1,00 water 0,58 reveal 0,58
+  solve +2,0 s: gate 1,00 water 0,59 reveal 0,59
+  solve +3,0 s: gate 1,00 water 0,76 reveal 0,76
+  solve +3,0 s: gate 1,00 water 0,77 reveal 0,77
+  solve +4,0 s: gate 1,00 water 0,91 reveal 0,91
+  solve +4,0 s: gate 1,00 water 0,91 reveal 0,91
+  solve +5,0 s: gate 1,00 water 0,99 reveal 0,99
+  solve +5,0 s: gate 1,00 water 0,99 reveal 0,99
+  solve +6,0 s: gate 1,00 water 1,00 reveal 1,00
+  solve +6,0 s: gate 1,00 water 1,00 reveal 1,00
+  solve +7,0 s: gate 1,00 water 1,00 reveal 1,00
+  solve +7,0 s: gate 1,00 water 1,00 reveal 1,00
+  solve +8,0 s: gate 1,00 water 1,00 reveal 1,00
+  solve +8,0 s: gate 1,00 water 1,00 reveal 1,00
+  solve +9,0 s: gate 1,00 water 1,00 reveal 1,00
+  solve +9,0 s: gate 1,00 water 1,00 reveal 1,00
+  solve +10,0 s: gate 1,00 water 1,00 reveal 1,00
+  solve +10,0 s: gate 1,00 water 1,00 reveal 1,00
+  solve +11,0 s: gate 1,00 water 1,00 reveal 1,00
+  solve +11,0 s: gate 1,00 water 1,00 reveal 1,00
+23,37s press after solve (must be ignored): positions 210 solved=True hook=1 last='move 0 -> high solved'
+  +1.0 s: arms -35,0/0,0/35,0 shown 210 gate 1,00 water 1,00
+  +1.0 s: arms -35,0/0,0/35,0 shown 210 gate 1,00 water 1,00
+END solved=True hook=1 positions 210 gate=1,00 water=1,00 reveal=1,00 => PASS

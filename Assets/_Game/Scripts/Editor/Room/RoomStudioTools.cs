@@ -150,6 +150,7 @@ internal static class RoomStudioTools
         if (id == "crystal_grotto") return $"{Drafts}/CrystalGrotto/{version}"; // B7a: named Echo job (room 2)
         if (id == "eternal_autumn") return $"{Drafts}/EternalAutumn/{version}"; // B8a: named Echo job (room 3)
         if (id == "sanctuary_stag") return $"{Drafts}/SanctuaryStag/{version}"; // B8b: named Echo job (room 4)
+        if (id == "sleeping_guardian") return $"{Drafts}/SleepingGuardian/{version}"; // B8c: named Echo job (room 5)
         if (!Regex.IsMatch(id ?? "", "^[a-f0-9]{32}$"))
             throw new ArgumentException("Invalid Studio job or candidate identifier.");
         return $"{Drafts}/{id}/{version}";
