@@ -35,7 +35,7 @@ namespace Shirel.EchoRealms.PaintedSky
         public const string Tex = Art + "/Textures";
         public const string StagMeshes = "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes";
         public const string Profile = Sources + "/PaintedSkyLook.asset";
-        public const string Evidence = "Docs/Hub/EchoRealms/evidence/B8d";
+        public const string Evidence = "Docs/Hub/EchoRealms/evidence/B10";
         const string SkyShader = "Shirel/Echo/PaintedSky";
         public const string LineShader = "Shirel/Echo/PaintedSkyLine";
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -749,6 +749,9 @@ namespace Shirel.EchoRealms.PaintedSky
                 ("Ps_Cloud_B", new Vector3(-36f, -8.4f, 10f), 0, 1.1f), ("Ps_Cloud_D", new Vector3(38f, -8.0f, 14f), 20, 1f),
                 ("Ps_Cloud_A", new Vector3(-36f, -8.6f, -28f), -25, 1.1f), ("Ps_Cloud_C", new Vector3(34f, -8.9f, -30f), 5, 1f),
                 ("Ps_Cloud_D", new Vector3(-24f, -7.6f, -12f), 0, .9f), ("Ps_Cloud_B", new Vector3(20f, -8.1f, -6f), 0, 1f),
+                // B10: long low streaks
+                ("Ps_CloudStreak", new Vector3(-2f, -7.0f, -38f), 6, 1f), ("Ps_CloudStreak", new Vector3(-31f, -6.9f, 20f), 82, .9f),
+                ("Ps_CloudStreak", new Vector3(31f, -7.2f, -12f), 96, .9f), ("Ps_CloudStreak", new Vector3(6f, -7.4f, 41f), -4, 1f),
             };
             int cl = 0;
             foreach (var c in clouds)

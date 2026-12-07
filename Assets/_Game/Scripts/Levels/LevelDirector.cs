@@ -148,11 +148,12 @@ public class LevelDirector : MonoBehaviour
     static EchoRealmPoolSettings cachedSettings;
     static LevelCatalog cachedCatalog;
 
-    /// <summary>The run's Echo Realm plan (cached per run seed), or null when planning is off.</summary>
+    /// <summary>The run's Echo Realm plan (cached per run seed). Null only without settings or for run seed 0, which is the
+    /// internal "no plan" path the two-peer room fixtures use (not a user setting).</summary>
     public EchoRealmRunPlanner.Plan PlanFor(int runSeed)
     {
         EchoRealmPoolSettings settings = catalog != null ? catalog.EchoRealms : null;
-        if (runSeed == 0 || settings == null || !settings.Enabled) return null;
+        if (runSeed == 0 || settings == null) return null;
         if (cachedPlan != null && cachedPlan.RunSeed == runSeed && cachedSettings == settings && cachedCatalog == catalog)
             return cachedPlan;
 

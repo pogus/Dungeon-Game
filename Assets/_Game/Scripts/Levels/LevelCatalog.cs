@@ -12,7 +12,7 @@ public class LevelCatalog : ScriptableObject
     [SerializeField] private FloorConfig[] levels = new FloorConfig[LevelFlow.LevelCount];
 
     [Tooltip("Run-level pool of the big Echo Realm rooms (min/max per run, per-room weight + enabled). " +
-             "Empty or its master switch off = no Echo rooms, old layouts.")]
+             "Empty = no Echo rooms, old layouts. (B10: the settings have no master switch; planning is always on.)")]
     [SerializeField] private EchoRealmPoolSettings echoRealms;
     public EchoRealmPoolSettings EchoRealms => echoRealms;
 

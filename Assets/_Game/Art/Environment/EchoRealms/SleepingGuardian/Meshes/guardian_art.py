@@ -31,6 +31,13 @@ def shade_u(n, z, z0, z1, extra=0.0):
     ao = 0.0 if z1 <= z0 else min(1.0, max(0.0, (z - z0) / (z1 - z0)))
     return min(0.98, max(0.02, 0.05 + 0.56 * lit + 0.17 * amb + 0.16 * ao + extra))
 
+def shade_key(n, z, z0, z1, extra=0.0):
+    """B10 cliff shading: a stronger key (lit faces brighter, faces turned away clearly darker) than shade_u."""
+    lit = max(0.0, n.dot(SUN))
+    amb = 0.5 + 0.5 * n.z
+    ao = 0.0 if z1 <= z0 else min(1.0, max(0.0, (z - z0) / (z1 - z0)))
+    return min(0.98, max(0.02, 0.02 + 0.80 * lit ** 1.2 + 0.10 * amb + 0.12 * ao + extra))
+
 class Rows:
     def __init__(s, bm): s.bm = bm; s.map = {}; s.extra = {}; s.leaves = set()
     def snap(s): return set(s.bm.faces)
@@ -57,9 +64,9 @@ def _mesh_obj(sc, name, bm):
 
 # B8c2 wear pass for the hero pieces: name -> (bevel offset, vertex jitter, seed, moss on top chamfers)
 WEAR = {
-    "Gd_GateFrame": (.07, .025, 1, True), "Gd_GateSlab": (.035, .015, 2, False), "Gd_Counterweight": (.05, .02, 3, True),
+    "Gd_GateFrame": (.07, .025, 1, True), "Gd_GateSlab": (.035, .015, 2, False),   # B10: Counterweight + LeverArm modelled with their own chamfers (rings/chains must not bevel)
     "Gd_Channel": (.05, .025, 4, True), "Gd_HeaderTrough": (.05, .025, 6, True),
-    "Gd_LeverArm": (.03, .01, 8, False), "Gd_Basin": (.03, .01, 9, True),
+    "Gd_Basin": (.03, .01, 9, True),
     "Gd_RuinWall_X": (.06, .025, 10, True), "Gd_RuinWall_Y": (.06, .025, 11, True), "Gd_Niche": (.05, .02, 12, True),
 }
 
@@ -260,17 +267,6 @@ def gate_slab(sc, name, seed):
         b = rows.snap(); box(bm, x - .25, x + .25, -.18, .18, H, H + .45); rows.mark(b, BRONZE)
     return finish(sc, name, bm, rows)
 
-def counterweight(sc, name):
-    """Plain octagonal stone weight with two bronze bands, hung from a yoke. Origin = top of the yoke."""
-    bm = bmesh.new(); rows = Rows(bm)
-    oct_ = [(math.cos((k + .5) / 8 * 6.283) * .78, math.sin((k + .5) / 8 * 6.283) * .78) for k in range(8)]
-    b = rows.snap(); prism(bm, oct_, -2.0, -.35); rows.mark(b, mossy(5))
-    for z in (-1.75, -.75):
-        b = rows.snap(); prism(bm, [(p[0] * 1.06, p[1] * 1.06) for p in oct_], z, z + .22); rows.mark(b, BRONZE, .05)
-    b = rows.snap(); box(bm, -.55, .55, -.16, .16, -.38, -.1); rows.mark(b, BRONZE)
-    b = rows.snap(); box(bm, -.12, .12, -.12, .12, -.12, 0); rows.mark(b, BRONZE)
-    return finish(sc, name, bm, rows)
-
 def rope(sc, name):
     """1 m rope (r .09) from z 0 down to -1; the runtime scales it in Unity y."""
     bm = bmesh.new(); rows = Rows(bm)
@@ -355,12 +351,12 @@ def basin(sc, name, seed):
         gy = cz + 1.2                       # gauge strip north of the mouth
         # B8c2: ONE thick dark water-stain band (0.32 m) at the target mark height on light wet stone, a thin pale crust
         # line on its top edge; reads from the hero pose at 960 px and in grayscale (dark band vs pale wall).
-        band_bot = zm - .2; band_top = zm + .2   # v13: 0.40 m
+        band_bot = zm - .26; band_top = zm + .26   # v13: 0.40 m; B10: 0.52 m (bolder from the basin pose)
         for (ya, yb) in ((cz - 1.65, cz - .72), (cz + .72, gy - .3), (gy + .3, cz + 1.65)):
             if yb - ya < .05: continue
             plate_x(bm, rows, [(ya, F0 + .02), (yb, F0 + .02), (yb, .44), (ya, .44)], xw1, .07, PALE, .12)          # light wet stone
             plate_x(bm, rows, [(ya, band_bot), (yb, band_bot), (yb, band_top), (ya, band_top)], xw1, .13, TIDE, -.1)   # the stain band
-            plate_x(bm, rows, [(ya, band_top), (yb, band_top), (yb, band_top + .08), (ya, band_top + .08)], xw1, .14, CRUST, .3)
+            plate_x(bm, rows, [(ya, band_top), (yb, band_top), (yb, band_top + .12), (ya, band_top + .12)], xw1, .14, CRUST, .35)
         # across the mouth: the band on the lintel face when it is above the opening
         if band_bot > -.12:
             plate_x(bm, rows, [(cz - .72, band_bot), (cz + .72, band_bot), (cz + .72, band_top), (cz - .72, band_top)], xw1, .13, TIDE, -.1)
@@ -549,7 +545,8 @@ def culvert(sc, name, seed):
     x = 0.0
     while x > -4.8:
         x1 = max(-4.8, x - rng.uniform(.8, 1.3))
-        b = rows.snap(); box(bm, x1 + .03, x - .03, -1.25, 1.25, -.12, .07 + rng.uniform(-.015, .02)); rows.mark(b, lambda f: PALE if f.normal.z > .5 else STONE, -.05)
+        b = rows.snap(); box(bm, x1 + .03, x - .03, -1.25, 1.25, -.12, .07 + rng.uniform(-.015, .02)); tr = random.Random(int(-x * 100) + 7); tone = tr.choice((WETSTONE, LICHEN, WETSTONE, PALE)); ex = tr.uniform(-.18, .06)   # B10: per-slab tone, no flat pale run
+        rows.mark(b, (lambda t: (lambda f: (MOSS if noise.noise(f.calc_center_median() * 1.7) > .38 else t) if f.normal.z > .5 else WETSTONE))(tone), ex)
         x = x1
     for side in (-1, 1):
         b = rows.snap(); box(bm, -4.8, 0, side * 1.25, side * 1.45, -.12, .1); rows.mark(b, MOSS)
@@ -564,23 +561,100 @@ def header_trough(sc, name, seed):
     return finish(sc, name, bm, rows)
 
 # ---------------------------------------------------------------- levers
+# ---------------------------------------------------------------- B10 hero helpers: rings, chain links, straps
+def torus(bm, c, R, r, axis="z", segs=14, tube=6, sx=1.0):
+    """Torus at c, main radius R (stretched by sx along its first in-plane axis), tube radius r, ring normal = axis."""
+    before = set(bm.faces)
+    grid = []
+    for i in range(segs):
+        a = i / segs * 6.283
+        ca, sa = math.cos(a), math.sin(a)
+        row = []
+        for j in range(tube):
+            b = j / tube * 6.283
+            u = (R + r * math.cos(b)) * ca * sx; w = (R + r * math.cos(b)) * sa; h = r * math.sin(b)
+            if axis == "z": p = Vector((u, w, h))
+            elif axis == "x": p = Vector((h, u, w))
+            else: p = Vector((u, h, w))
+            row.append(bm.verts.new(p + c))
+        grid.append(row)
+    for i in range(segs):
+        for j in range(tube):
+            a, b2 = grid[i][j], grid[(i + 1) % segs][j]
+            c2, d = grid[(i + 1) % segs][(j + 1) % tube], grid[i][(j + 1) % tube]
+            bm.faces.new((a, b2, c2, d))
+    return set(bm.faces) - before
+
+def chain(bm, rows, top, bottom, link=.16, r=.035, row=None):
+    """Chain of alternating links (x / y plane) hanging straight from `top` down to `bottom` (Blender z)."""
+    row = BRONZE if row is None else row
+    n = max(1, int(round((top.z - bottom.z) / (link * 1.55))))
+    for k in range(n):
+        z = top.z - (k + .5) * (top.z - bottom.z) / n
+        b = rows.snap(); torus(bm, Vector((top.x, top.y, z)), link * .5, r, "x" if k % 2 else "y", 10, 5, sx=1.0); rows.mark(b, row, -.05)
+
+def strap(bm, rows, y, hx, hz, t=.05, w=.10, x0=0.0, z0=0.0):
+    """A metal band around a beam that runs along y (half sizes hx, hz), standing out by t."""
+    b = rows.snap(); box(bm, x0 - hx - t, x0 + hx + t, y - w / 2, y + w / 2, z0 - hz - t, z0 + hz + t); rows.mark(b, BRONZE, .08)
+
+def counterweight(sc, name):
+    """B10: carved stone counterweight hung from the yoke by two chains on a lifting ring. Origin = top of the yoke.
+    Stays inside the PostBuild box collider (x/z +-.75, y -2..0): block -1.95..-.62, ring + chains up to the yoke."""
+    bm = bmesh.new(); rows = Rows(bm)
+    # block: square with chamfered corners, wider waist band, tapered pyramidal cap (lifting boss on top)
+    def octa(hw, ch): return [(hw, -hw + ch), (hw, hw - ch), (hw - ch, hw), (-hw + ch, hw), (-hw, hw - ch), (-hw, -hw + ch), (-hw + ch, -hw), (hw - ch, -hw)]
+    b = rows.snap(); prism(bm, octa(.62, .16), -1.95, -1.78); rows.mark(b, WETSTONE, -.05)           # foot (darker, wet)
+    b = rows.snap(); prism(bm, octa(.58, .15), -1.78, -1.05, top_poly=octa(.56, .15)); rows.mark(b, mossy(5, base=WETSTONE, wet_below=-1.6))
+    b = rows.snap(); prism(bm, octa(.66, .17), -1.05, -.90); rows.mark(b, CARVING, .06)               # carved band (proud)
+    b = rows.snap(); prism(bm, octa(.56, .15), -.90, -.78, top_poly=octa(.34, .10)); rows.mark(b, mossy(6))   # cap
+    b = rows.snap(); prism(bm, octa(.34, .10), -.78, -.66, top_poly=octa(.22, .07)); rows.mark(b, MOSS, .05)
+    # two horizontal carved grooves round the body (dark, sunk: a chunky ring course, never a face-like pair of slots)
+    for z in (-1.62, -1.32):
+        b = rows.snap(); prism(bm, octa(.6, .16), z, z + .07); rows.mark(b, TIDE, -.12)
+    # moss cushion draped over one cap corner
+    b = rows.snap(); lump(bm, Vector((.25, -.2, -.8)), .3, .26, .1, 7, sub=1, amp=.25, sink=.1); rows.mark(b, CUSHION, .05)
+    # lifting ring on the boss + two chains up to the yoke, yoke bar with end bosses
+    b = rows.snap(); torus(bm, Vector((0, 0, -.52)), .13, .04, "y", 14, 6); rows.mark(b, BRONZE, .1)
+    chain(bm, rows, Vector((0, 0, -.1)), Vector((0, 0, -.43)), link=.1, r=.03)   # ONE vertical chain (a pair of links over the ring read as a face)
+    b = rows.snap(); box(bm, -.42, .42, -.13, .13, -.14, .02); rows.mark(b, BRONZE, .05)
+    for s in (-1, 1):
+        b = rows.snap(); cyl(bm, .09, -.22, .06, 8, M=Matrix.Rotation(math.radians(90), 3, "X"), off=Vector((s * .42, .11, -.06))); rows.mark(b, BRONZE, .12)
+    b = rows.snap(); box(bm, -.12, .12, -.12, .12, -.12, 0); rows.mark(b, BRONZE)
+    return finish(sc, name, bm, rows)
+
 def lever_base(sc, name, seed):
-    """Lever stand: plinth, two cheeks (x +-.35) with the bronze pivot pin at z 1.5, and the notched quadrant plate on the
-    east side (x .48..62) in the YZ plane: three notches at -35 / 0 / +35 deg (from +Y towards +Z), each carved with its
-    mark: triangle down (low), disc (middle), triangle up (high). Origin = ground under the pivot."""
+    """B10 lever stand (same frame as v14: origin = ground under the pivot, pivot pin at z 1.5 along x, quadrant plate on
+    the east side in the YZ plane, notches at -35 / 0 / +35 deg from +Y towards +Z with 1/2/3-bar marks).
+    Stepped mossy plinth, two carved tapered posts with capitals, big bronze pivot hubs with bolt heads, a thick stone
+    quadrant with deep notches and a carved bronze rim. The collider stays the v14 mesh (Gd_LeverBaseCol)."""
+    rng = random.Random(seed)
     bm = bmesh.new(); rows = Rows(bm)
     P = 1.5
-    b = rows.snap(); box(bm, -.6, .9, -.85, .85, -.3, .35); rows.mark(b, mossy(seed))
+    b = rows.snap(); box(bm, -.66, .96, -.9, .9, -.3, .12); rows.mark(b, mossy(seed, wet_below=-.05))      # plinth tiers
+    b = rows.snap(); box(bm, -.54, .84, -.74, .74, .12, .34); rows.mark(b, mossy(seed + 3))
     for x in (-.35, .35):
-        b = rows.snap(); box(bm, x - .12, x + .12, -.3, .3, .3, P + .55); rows.mark(b, STONE)
+        # tapered post with a base moulding and a capital, square-ish (chunky pieces only: the toon outline)
+        b = rows.snap(); box(bm, x - .17, x + .17, -.34, .34, .34, .5); rows.mark(b, STONE, .05)
+        b = rows.snap(); prism(bm, [(x - .13, -.27), (x + .13, -.27), (x + .13, .27), (x - .13, .27)], .5, P + .35,
+                               top_poly=[(x - .11, -.21), (x + .11, -.21), (x + .11, .21), (x - .11, .21)]); rows.mark(b, mossy(seed + 5))
+        b = rows.snap(); box(bm, x - .15, x + .15, -.26, .26, P + .35, P + .47); rows.mark(b, CARVING, .08)
+        b = rows.snap(); prism(bm, [(x - .15, -.26), (x + .15, -.26), (x + .15, .26), (x - .15, .26)], P + .47, P + .6,
+                               top_poly=[(x - .08, -.16), (x + .08, -.16), (x + .08, .16), (x - .08, .16)]); rows.mark(b, MOSS, .04)
+        # carved notch marks on the south face of the post (low / middle / high = 1 / 2 / 3 bars), deep and chunky
+        for k, zz in enumerate((.72, 1.0, 1.28)):
+            for j in range(k + 1):
+                xx = x - .07 * k + .14 * j - .03
+                b = rows.snap(); box(bm, xx, xx + .07, -.33, -.25, zz, zz + .16); rows.mark(b, CRUST, .15)
     Ry = Matrix.Rotation(math.radians(90), 3, "Y")
-    b = rows.snap(); cyl(bm, .13, -.55, .62, 10, M=Ry, off=Vector((0, 0, P))); rows.mark(b, BRONZE, .08)
-    # quadrant: fan of segments in YZ, angles -52..52 deg; rim teeth between notches
-    R0, R1 = .9, 1.28
+    b = rows.snap(); cyl(bm, .11, -.62, .64, 10, M=Ry, off=Vector((0, 0, P))); rows.mark(b, BRONZE, .08)           # pivot pin
+    for x0, x1 in ((-.58, -.5), (.5, .58)):                                                                     # hubs (outer faces of the posts)
+        b = rows.snap(); cyl(bm, .24, x0, x1, 12, M=Ry, off=Vector((0, 0, P))); rows.mark(b, BRONZE, .12)
+    for k in range(6):                                                                                          # bolt heads on the west hub
+        a = k / 6 * 6.283
+        b = rows.snap(); cyl(bm, .045, -.64, -.58, 6, M=Ry, off=Vector((0, math.cos(a) * .17, P + math.sin(a) * .17))); rows.mark(b, BRONZE, .2)
+    # quadrant: thick stone fan (x .46..64), deep notches: rim teeth from R0 .95 to R1 1.36 except at the 3 notch angles
+    R0, R1 = .95, 1.36
     def seg(a0, a1, r0, r1, x0, x1, row, extra=0.0):
-        pts = []
-        for a in (a0, a1):
-            pass
         q = [(r0, a0), (r0, a1), (r1, a1), (r1, a0)]
         yz = [(r * math.cos(math.radians(a)), P + r * math.sin(math.radians(a))) for r, a in q]
         b2 = rows.snap()
@@ -589,39 +663,54 @@ def lever_base(sc, name, seed):
         for i in range(4): bm.faces.new((bot[i], bot[(i + 1) % 4], top[(i + 1) % 4], top[i]))
         bm.faces.new(list(reversed(bot))); bm.faces.new(top)
         rows.mark(b2, row, extra)
-    steps = [-52 + i * 8 for i in range(14)]
-    for i in range(13):
-        seg(steps[i], steps[i + 1], .25, R0, .48, .62, WETSTONE, .1)
+    steps = [-54 + i * 9 for i in range(13)]
+    for i in range(12):
+        seg(steps[i], steps[i + 1], .25, R0, .46, .64, WETSTONE, .12)
     notch = [-35, 0, 35]
-    a = -52.0
-    for i in range(26):
-        a0 = -52 + i * 4; a1 = a0 + 4
-        mid = (a0 + a1) / 2
-        if any(abs(mid - n) < 5 for n in notch): continue
-        seg(a0, a1, R0, R1, .48, .62, STONE)
-    # plate support down to the plinth
-    b = rows.snap(); box(bm, .48, .62, -.25, .25, .3, P); rows.mark(b, STONE)
-    for x in (-.35, .35):                                              # B8c2: carved notch marks on the posts (low / middle / high)
-        for k, zz in enumerate((.75, 1.05, 1.35)):
-            b = rows.snap(); box(bm, x - .1, x + .1, -.36, -.29, zz, zz + .07 + .03 * k); rows.mark(b, CARVING, .05)
-    # marks on the plate face (x .62) at radius .62 next to each notch: low = triangle down, mid = disc, high = up
+    for i in range(27):
+        a0 = -54 + i * 4; a1 = a0 + 4
+        if any(abs((a0 + a1) / 2 - n) < 6 for n in notch): continue
+        seg(a0, a1, R0, R1, .46, .64, STONE, .02)
+    for n in notch:                                                                                 # notch floors: dark tide stone
+        seg(n - 6, n + 6, R0 - .07, R0, .45, .65, TIDE, -.1)
+    for a0 in (-56, 52):                                                                            # bronze end caps of the rim
+        seg(a0, a0 + 4, .25, R1 + .04, .44, .66, BRONZE, .1)
+    b = rows.snap(); box(bm, .46, .64, -.3, .3, .34, P - .1); rows.mark(b, STONE)                       # plate support
+    # marks on the plate face (x .64) next to each notch, bigger than v14 (.15 -> .2)
     for kind, ang in ((0, -35), (1, 0), (2, 35)):
-        cy = .62 * math.cos(math.radians(ang)); cz = P + .62 * math.sin(math.radians(ang))
-        for poly in mark_poly(kind, cy, cz, .15):
-            plate_x(bm, rows, poly, .62, .05, CRUST, .2)
+        cy = .6 * math.cos(math.radians(ang)); cz = P + .6 * math.sin(math.radians(ang))
+        for poly in mark_poly(kind, cy, cz, .2):
+            plate_x(bm, rows, poly, .64, .06, CRUST, .22)
+    # moss tufts at the plinth foot
+    for k in range(4):
+        a = rng.uniform(0, 6.283)
+        b = rows.snap(); lump(bm, Vector((.15 + math.cos(a) * .85, math.sin(a) * .85, .02)), .22, .18, .1, seed + k, sub=1, amp=.3, sink=.3); rows.mark(b, CUSHION, .02)
     return finish(sc, name, bm, rows)
 
 def lever_arm(sc, name, seed):
-    """The swinging arm (pivot at origin, rotation about Unity x): timber beam along y from -1.3 to 2.1, stone
-    counterweight at the south end, bronze handle at the north end, and a bronze pointer that sits in the quadrant
-    notches (x .66..80, radius 1.02..1.32 along +y)."""
+    """B10 swinging arm (pivot at origin, rotation about x; same extents/pointer as v14): worn timber beam along y with
+    three bronze straps, a carved stone counterweight with a lifting ring at the south end, a bronze grip at the north
+    end, and the bronze pointer tongue that sits in the quadrant notches (x .66..82, y 1.0..1.36)."""
     bm = bmesh.new(); rows = Rows(bm)
-    b = rows.snap(); box(bm, -.17, .17, -1.35, 2.15, -.15, .15); rows.mark(b, TIMBER)
-    b = rows.snap(); box(bm, -.36, .36, -1.45, -.65, -.62, .22); rows.mark(b, mossy(seed))
-    b = rows.snap(); box(bm, -.22, .22, 2.0, 2.3, -.2, .2); rows.mark(b, BRONZE, .05)
-    b = rows.snap(); box(bm, -.2, .2, .2, .48, -.19, .19); rows.mark(b, BRONZE)
-    b = rows.snap(); box(bm, .1, .82, 1.06, 1.24, -.06, .06); rows.mark(b, BRONZE, .05)        # bar out to the plate
-    b = rows.snap(); box(bm, .66, .82, 1.0, 1.36, -.09, .09); rows.mark(b, BRONZE, .1)          # pointer tongue
+    b = rows.snap(); prism(bm, [(-.16, -1.35), (.16, -1.35), (.16, 2.05), (-.16, 2.05)], -.15, .15); rows.mark(b, TIMBER, .04)
+    b = rows.snap(); box(bm, -.17, .17, -1.3, 2.0, .13, .16); rows.mark(b, TIMBER, .16)               # lighter worn top
+    for y in (-.45, .75, 1.7):
+        strap(bm, rows, y, .16, .15, t=.04, w=.12)
+    for y in (-.45, .75, 1.7):                                                                       # rivets on the straps
+        for s in (-1, 1):
+            b = rows.snap(); box(bm, s * .21 - .03, s * .21 + .03, y - .03, y + .03, -.03, .03); rows.mark(b, BRONZE, .2)
+    # counterweight: chamfered stone block + carved band + lifting ring on top
+    def oct_(hx, hy, ch): return [(hx, -hy + ch), (hx, hy - ch), (hx - ch, hy), (-hx + ch, hy), (-hx, hy - ch), (-hx, -hy + ch), (-hx + ch, -hy), (hx - ch, -hy)]
+    b = rows.snap(); prism(bm, [(p[0], p[1] - 1.05) for p in oct_(.36, .4, .1)], -.62, .05); rows.mark(b, mossy(seed, wet_below=-.45))
+    b = rows.snap(); prism(bm, [(p[0], p[1] - 1.05) for p in oct_(.40, .44, .11)], -.32, -.2); rows.mark(b, CARVING, .08)
+    b = rows.snap(); prism(bm, [(p[0], p[1] - 1.05) for p in oct_(.36, .4, .1)], .05, .16, top_poly=[(p[0], p[1] - 1.05) for p in oct_(.24, .28, .07)]); rows.mark(b, MOSS, .04)
+    b = rows.snap(); torus(bm, Vector((0, -1.05, .26)), .1, .035, "x", 12, 5); rows.mark(b, BRONZE, .12)
+    # grip: bronze socket + rounded knob
+    b = rows.snap(); box(bm, -.2, .2, 2.0, 2.18, -.19, .19); rows.mark(b, BRONZE, .05)
+    b = rows.snap(); cyl(bm, .13, 2.18, 2.32, 10, M=Matrix.Rotation(math.radians(-90), 3, "X")); rows.mark(b, BRONZE, .15)
+    b = rows.snap(); box(bm, -.2, .2, .2, .48, -.19, .19); rows.mark(b, BRONZE)                       # pivot boss
+    b = rows.snap(); box(bm, .1, .82, 1.06, 1.24, -.06, .06); rows.mark(b, BRONZE, .05)               # bar out to the plate
+    b = rows.snap(); box(bm, .66, .82, 1.0, 1.36, -.09, .09); rows.mark(b, BRONZE, .1)                # pointer tongue
     return finish(sc, name, bm, rows, z0=-.6, z1=.3)
 
 # ---------------------------------------------------------------- gorge cliffs
@@ -843,7 +932,7 @@ def gorge(sc, name, shape, facing, sx=1.0, sz=1.0, ratio=.42):
         ex = -.08 if r in (WETSTONE, TIDE) else (.06 if r in (LICHEN, PALE) else 0.0)
         for l in f.loops:
             n = (l.vert.normal * .6 + f.normal * .4).normalized()
-            u = shade_u(n, l.vert.co.z, -2, HH * .85, ex)
+            u = shade_key(n, l.vert.co.z, -2, HH * .85, ex)   # B10: value steps (lit vs shade) on the gorge walls
             l[uv].uv = (u, v)
     for f in bm.faces: f.smooth = True
     for e in bm.edges:

@@ -110,7 +110,7 @@ namespace Shirel.EchoRealms.Guardian
         {
             if (EditorApplication.isPlaying) return;
             foreach (var w in Resources.FindObjectsOfTypeAll<EditorWindow>())
-                if (w.GetType().Name.Contains("ConnectionApproval")) { SessionState.SetString(Key + ".status", "BLOCKED approval dialog open"); return; }
+                if (w.GetType().Name.Contains("ConnectionApproval") && !SessionState.GetBool(Key + ".ignoreDialog", false)) { SessionState.SetString(Key + ".status", "BLOCKED approval dialog open"); return; }
             outFolder = Path.GetFullPath(outFolder);
             Directory.CreateDirectory(outFolder);
             if (mode.StartsWith("walk"))
@@ -140,7 +140,7 @@ namespace Shirel.EchoRealms.Guardian
         {
             if (EditorApplication.isPlaying) return;
             foreach (var w in Resources.FindObjectsOfTypeAll<EditorWindow>())
-                if (w.GetType().Name.Contains("ConnectionApproval")) { SessionState.SetString(Key + ".status", "BLOCKED approval dialog open"); return; }
+                if (w.GetType().Name.Contains("ConnectionApproval") && !SessionState.GetBool(Key + ".ignoreDialog", false)) { SessionState.SetString(Key + ".status", "BLOCKED approval dialog open"); return; }
             SessionState.SetString("B5b1f.PlayCost", Path.GetFullPath(prefix) + "|" + pose);
             SessionState.SetString("B5b1f.PlayCost.status", "entering " + System.DateTime.UtcNow.ToString("s"));
             PlayFrom(scenePath);

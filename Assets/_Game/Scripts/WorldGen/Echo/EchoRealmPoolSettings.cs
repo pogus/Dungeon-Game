@@ -8,6 +8,8 @@ using UnityEngine;
 /// distinct Echo rooms, never the same one twice, chosen by weight and spread over the floors (one per floor while the
 /// floors last). The choice is a pure function of the run seed, so every machine builds the same floors.
 /// Add a room: add one entry with its RoomDefinition. Do NOT also put Echo rooms into a FloorConfig pool.
+/// Always on (B10 removed the master switch): every normal run plans its Echo rooms. To keep a room out, untick its entry
+/// or set its weight to 0; to have none at all, set min and max to 0.
 /// Planner: <see cref="EchoRealmRunPlanner"/>.
 /// </summary>
 [CreateAssetMenu(fileName = "EchoRealmPoolSettings", menuName = "Reliquary/Echo Realm Pool Settings")]
@@ -24,10 +26,6 @@ public class EchoRealmPoolSettings : ScriptableObject
         [Min(0f)] public float weight = 1f;
     }
 
-    [Header("Master switch")]
-    [Tooltip("Off = no Echo rooms in normal runs and the floors are exactly the old layouts.")]
-    [SerializeField] private bool enabled = true;
-
     [Header("Echo rooms per run (a run = all six levels of one room code)")]
     [Tooltip("At least this many different Echo rooms in every run (clamped to the enabled rooms).")]
     [Min(0)] [SerializeField] private int minPerRun = 1;
@@ -41,7 +39,6 @@ public class EchoRealmPoolSettings : ScriptableObject
     [Tooltip("Each room appears at most once per run. Order does not matter except as a tie-break.")]
     [SerializeField] private List<Entry> rooms = new List<Entry>();
 
-    public bool Enabled => enabled;
     public int MinPerRun => minPerRun;
     public int MaxPerRun => maxPerRun;
     public float AveragePerRun => averagePerRun;
@@ -57,9 +54,9 @@ public class EchoRealmPoolSettings : ScriptableObject
 
 #if UNITY_EDITOR
     /// <summary>Test hook: replaces the run-level numbers in memory (editor tests only; not saved unless the asset is).</summary>
-    public void EditorSet(bool enabled, int min, int max, float average)
+    public void EditorSet(int min, int max, float average)
     {
-        this.enabled = enabled; minPerRun = min; maxPerRun = max; averagePerRun = average;
+        minPerRun = min; maxPerRun = max; averagePerRun = average;
     }
     public List<Entry> EditorRooms => rooms;
 #endif

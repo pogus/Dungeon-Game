@@ -32,7 +32,7 @@ namespace Shirel.EchoRealms.Guardian
         public const string Tex = Art + "/Textures";
         public const string StagMeshes = "Assets/_Game/Art/Environment/EchoRealms/SanctuaryStag/Meshes";
         public const string Profile = Sources + "/GuardianLook.asset";
-        public const string Evidence = "Docs/Hub/EchoRealms/evidence/B8c2";
+        public const string Evidence = "Docs/Hub/EchoRealms/evidence/B10";
         const string SkyShader = "Shirel/Echo/Stag Sky";
         static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
         static readonly Vector3 Bake = new(30f, 0, 35f);

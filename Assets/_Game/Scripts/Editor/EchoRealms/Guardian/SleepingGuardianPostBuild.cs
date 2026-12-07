@@ -31,6 +31,8 @@ namespace Shirel.EchoRealms.Guardian
                 log.Append(BuildAtmosphere(root));
                 log.Append(BuildPuzzle(root));
                 log.Append(BuildShafts(root));
+                log.Append(BuildKeyLight(root));
+                log.Append(LeverColliders(root));
                 // Studio re-skins any piece whose MESH name contains "Floor" with the theme's Floor material: put the atlas back
                 var atlasMat = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Game/Art/Environment/EchoRealms/SleepingGuardian/Materials/GuardianAtlas.mat");
                 foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true).Where(f => f.sharedMesh && f.sharedMesh.name == "Gd_BasinFloor"))
@@ -194,16 +196,50 @@ namespace Shirel.EchoRealms.Guardian
             }
             var mesh = SaveMesh("GuardianShaft", v, uv, tri);
             var parent = new GameObject("Light shafts").transform; parent.SetParent(root.transform, false);
-            var shafts = new (Vector3 foot, float width, float len)[] { // v10: the basin shaft removed (basin orbit cameras rise above any start height)
-                (new Vector3(-8.5f, PoolLevel, 22.5f), 3.2f, 26f), (new Vector3(19.6f, 0f, -9.5f), 3.0f, 26f) };
+            var shafts = new (Vector3 foot, float width, float len, Vector3 dir)[] { // v10: the basin shaft removed (basin orbit cameras rise above any start height)
+                (new Vector3(-8.5f, PoolLevel, 22.5f), 3.2f, 26f, SunDir), (new Vector3(19.6f, 0f, -9.5f), 3.0f, 26f, SunDir),
+                // B10: the sun break onto the gate face (same direction as the key spot), two strands
+                (new Vector3(-1.2f, 2f, 8.2f), 3.0f, 36f, GateShaftDir), (new Vector3(1.8f, 2f, 8.0f), 2.0f, 32f, GateShaftDir) };
             int k = 0;
             foreach (var s in shafts)
             {
                 // v10: shafts start at y 14 (orbit cameras never reach them; route_camera_clipping)
-                var go = Part($"Shaft {++k}", parent, mesh, m, s.foot + SunDir * ((14f - s.foot.y) / SunDir.y), Quaternion.FromToRotation(Vector3.up, SunDir));
-                go.transform.localScale = new Vector3(s.width, s.len - (14f - s.foot.y) / SunDir.y, s.width);
+                float y0 = s.dir == SunDir ? 14f : 17.5f;   // B10: the gate sun-break shafts (west of the gate; v15 east ones at y 14 hit an orbit eye at y 15.2 on the east terrace, v17 at y 10.5 one over the lever terrace)
+                var go = Part($"Shaft {++k}", parent, mesh, m, s.foot + s.dir * ((y0 - s.foot.y) / s.dir.y), Quaternion.FromToRotation(Vector3.up, s.dir));
+                go.transform.localScale = new Vector3(s.width, s.len - (y0 - s.foot.y) / s.dir.y, s.width);
             }
             return $"; {k} light shafts";
+        }
+
+        // ---------------------------------------------------------------- B10 key light: a warm sun break onto the gate face
+        /// Direction TOWARDS the key spot (room space): from high in the south-west gorge gap down onto the gate's south face.
+        public static readonly Vector3 KeyPos = new(-5.5f, 9.5f, 2.5f), KeyTarget = new(0f, 3.2f, 8.4f);   // v16: from the SW gorge gap (v15 SE spot read flat, its shafts pointed at the viewer); v17: 9 m from the gate (the light-footprint clamp cut v16's range to 14.9 m = 0 at a 14.6 m target)
+        public static Vector3 KeyDir => (KeyPos - KeyTarget).normalized;
+        /// The visible gate shafts: the key direction steepened (orbit eyes reach y 15.2 over the lever terrace, so they start at y 17.5 and must stay in the door view).
+        public static Vector3 GateShaftDir => (KeyDir + Vector3.up * .8f).normalized;
+        static string BuildKeyLight(GameObject root)
+        {
+            var old = root.transform.Find("Key sun break"); if (old) Object.DestroyImmediate(old.gameObject);
+            var go = new GameObject("Key sun break"); go.transform.SetParent(root.transform, false);
+            go.transform.localPosition = KeyPos; go.transform.localRotation = Quaternion.LookRotation(KeyTarget - KeyPos);
+            var l = go.AddComponent<Light>(); l.type = LightType.Spot; l.color = new Color(1f, .84f, .62f);
+            l.range = 13f; l.spotAngle = 58f; l.innerSpotAngle = 24f; l.intensity = KeyIntensity; l.shadows = LightShadows.None;   // static: no animation, no flicker
+            return $"; key sun break spot (range {l.range}, intensity {l.intensity})";
+        }
+        public static float KeyIntensity = 240f;
+
+        /// B10: the lever stands got a carved Blender mesh; their MeshColliders keep the v14 shape (Gd_LeverBaseCol = the v14 FBX).
+        static string LeverColliders(GameObject root)
+        {
+            var col = ModelMesh("Gd_LeverBaseCol"); int n = 0;
+            if (!col) return "; MISSING Gd_LeverBaseCol";
+            foreach (var i in new[] { "A", "B", "C" })
+            {
+                var stand = Find(root, $"Lever {i}"); if (!stand) continue;
+                foreach (var mc in stand.GetComponentsInChildren<MeshCollider>(true))
+                    if (mc.sharedMesh && mc.sharedMesh.name == "Gd_LeverBase") { mc.sharedMesh = col; n++; }
+            }
+            return $"; lever colliders -> v14 shape x{n}";
         }
 
         // ---------------------------------------------------------------- puzzle + machine + water

@@ -36,6 +36,7 @@ namespace Shirel.EchoRealms.PaintedSky
                 log.Append(BuildAtmosphere(root));
                 log.Append(BuildPuzzle(root));
                 log.Append(BuildFallCatch(root));
+                log.Append(B10Polish(root));
 
                 int room = 0;
                 foreach (var r in root.GetComponentsInChildren<Renderer>(true))
@@ -69,6 +70,46 @@ namespace Shirel.EchoRealms.PaintedSky
                 PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             }
             finally { PrefabUtility.UnloadPrefabContents(root); }
+            return log.ToString();
+        }
+
+        // ---------------------------------------------------------------- B10: anchor colliders stay v04, painterly cloud banks
+        /// The v04 aperture ring BoxCollider (ring mesh bounds then); the B10 ring keeps the same outer size.
+        public static readonly Vector3 RingBoxCentre = new(0f, 0f, .035f), RingBoxSize = new(2.64f, 2.64f, .39f);
+        static string B10Polish(GameObject root)
+        {
+            var log = new StringBuilder("; B10:");
+            int n = 0;
+            foreach (var id in new[] { "A", "B", "C" })
+            {
+                var piece = Find(root, $"Anchor {id}"); if (!piece) continue;
+                var col = ModelMesh($"Ps_AnchorCol_{id}");
+                if (!col) { log.Append($" MISSING Ps_AnchorCol_{id}"); continue; }
+                foreach (var mc in piece.GetComponentsInChildren<MeshCollider>(true))
+                    if (mc.sharedMesh && mc.sharedMesh.name.StartsWith("Ps_Anchor")) { mc.sharedMesh = col; n++; }
+                foreach (var bc in piece.GetComponentsInChildren<BoxCollider>(true))
+                    if (bc.name.EndsWith(" ring")) { bc.center = RingBoxCentre; bc.size = RingBoxSize; }
+            }
+            log.Append($" anchor colliders -> v04 shape x{n};");
+            // cloud banks: transparent unlit vertex-colour sheets (soft alpha rims, ZWrite off -> no toon outline)
+            string path = $"{Mats}/PaintedSkyCloudBank.mat";
+            var sh = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+            var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (!m) { m = new Material(sh) { name = "PaintedSkyCloudBank" }; AssetDatabase.CreateAsset(m, path); }
+            m.shader = sh;
+            m.SetColor("_BaseColor", new Color(.80f, .74f, .88f, .9f)); m.SetFloat("_Surface", 1);   /* v06: tinted towards the sea lavender (v05 white) */ m.SetFloat("_Blend", 0);
+            m.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0); m.SetFloat("_Cull", 0);
+            m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.renderQueue = (int)RenderQueue.Transparent - 10; m.SetOverrideTag("RenderType", "Transparent");
+            m.SetShaderPassEnabled("ShadowCaster", false); m.SetShaderPassEnabled("DepthOnly", false); m.SetShaderPassEnabled("DepthNormals", false);
+            EditorUtility.SetDirty(m);
+            int c = 0;
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true).Where(f => f.sharedMesh && f.sharedMesh.name.StartsWith("Ps_Cloud")))
+            {
+                var mr = mf.GetComponent<MeshRenderer>(); if (!mr) continue;
+                mr.sharedMaterials = Enumerable.Repeat(m, mr.sharedMaterials.Length).ToArray(); c++;
+                foreach (var col in mf.GetComponents<Collider>()) Object.DestroyImmediate(col);
+            }
+            log.Append($" {c} cloud banks -> PaintedSkyCloudBank;");
             return log.ToString();
         }
 

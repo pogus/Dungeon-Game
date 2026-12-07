@@ -50,7 +50,7 @@ public static class EchoRealmRunPlanner
     public static Plan Build(EchoRealmPoolSettings settings, int levelCount, int runSeed, FitTest fits)
     {
         var plan = new Plan { RunSeed = runSeed };
-        if (settings == null || !settings.Enabled || levelCount <= 0) { plan.PerLevel = Empty(levelCount); return plan; }
+        if (settings == null || levelCount <= 0) { plan.PerLevel = Empty(levelCount); return plan; }
         plan.PerLevel = Empty(levelCount);
 
         // 1. eligible rooms (distinct, list order)

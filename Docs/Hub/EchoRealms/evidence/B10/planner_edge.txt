@@ -1,0 +1,10 @@
+one floor (levels=1): PASS 200/200; counts 1:200
+only Autumn enabled: PASS 200/200; counts 1:200
+min 9 > 6 rooms (clamp): PASS 200/200; counts 6:200; warnings: minPerRun 9 > 6 enabled rooms
+two floors, min 4 (2 per floor): PASS 100/100; counts 4:100
+all rooms disabled: PASS 50/50; counts 0:50; warnings: no enabled room with weight > 0
+min 0 max 0: PASS 50/50; counts 0:50
+weight 0 (Grotto) and disabled (Autumn) never picked over 1000 runs: PASS (planner_weights_3_0_off_1_1_1_summary.csv)
+level 1 never fits -> room moves to another level, count kept: PASS 200/200, moves 152
+Grove fits nowhere -> reserve room replaces it, count kept: PASS 200/200, replacements 94
+nothing fits anywhere -> 0 rooms + warning, no exception: PASS 200/200

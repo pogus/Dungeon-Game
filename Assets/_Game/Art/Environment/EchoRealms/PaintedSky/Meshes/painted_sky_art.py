@@ -343,54 +343,6 @@ def stop_yaws(an):
         out.append((math.degrees(math.atan2(dx, dz)), math.degrees(math.atan2(dy, math.hypot(dx, dz)))))
     return out
 
-def anchor(sc, name, aid):
-    """Frame + plinth (with dial notches, sigil and capstan) in room coordinates. The rotating fork/ring are separate."""
-    an = next(a for a in LAYOUT["anchors"] if a["id"] == aid)
-    C = Vector((an["x"], an["z"], 0)); f = math.radians(an["face"])           # face: Unity yaw of the approach side
-    fd = Vector((math.sin(f), math.cos(f), 0)); sd = Vector((fd.y, -fd.x, 0))
-    M = Matrix(((sd.x, fd.x, 0), (sd.y, fd.y, 0), (0, 0, 1)))               # local x = across (posts), y = towards approach
-    bm = bmesh.new(); rows = Rows(bm)
-    def B_(x0, x1, y0, y1, z0, z1, row, extra=0.0, taper=1.0):
-        b = rows.snap()
-        prism(bm, [(x0, y0), (x1, y0), (x1, y1), (x0, y1)], z0, z1, M=M, off=C,
-              top_poly=None if taper == 1.0 else [((x0 + x1) / 2 + (x0 - (x0 + x1) / 2) * taper, (y0 + y1) / 2 + (y0 - (y0 + y1) / 2) * taper),
-                                                  ((x0 + x1) / 2 + (x1 - (x0 + x1) / 2) * taper, (y0 + y1) / 2 + (y0 - (y0 + y1) / 2) * taper),
-                                                  ((x0 + x1) / 2 + (x1 - (x0 + x1) / 2) * taper, (y0 + y1) / 2 + (y1 - (y0 + y1) / 2) * taper),
-                                                  ((x0 + x1) / 2 + (x0 - (x0 + x1) / 2) * taper, (y0 + y1) / 2 + (y1 - (y0 + y1) / 2) * taper)])
-        rows.mark(b, row, extra)
-    # plinth: two steps
-    B_(-2.2, 2.2, -2.2, 2.2, -.4, .3, STONE, -.02)
-    B_(-1.75, 1.75, -1.75, 1.75, .3, .9, PALE, .02)
-    # posts (tapered obelisks) + base blocks + lintel with gold band + capstone
-    for sx in (-1, 1):
-        B_(sx * 1.85 - .62, sx * 1.85 + .62, -.62, .62, .9, 1.6, STONE, .02)
-        B_(sx * 1.85 - .45, sx * 1.85 + .45, -.45, .45, 1.6, 9.4, PALE, .03, taper=.7)
-        B_(sx * 1.85 - .4, sx * 1.85 + .4, -.4, .4, 3.0, 3.18, BRONZE, .1)
-        B_(sx * 1.85 - .36, sx * 1.85 + .36, -.36, .36, 7.2, 7.36, BRONZE, .1)
-    B_(-2.6, 2.6, -.55, .55, 9.4, 9.95, STONE, .04)
-    B_(-2.45, 2.45, -.6, .6, 9.95, 10.1, BRONZE, .12)
-    B_(-1.6, 1.6, -.45, .45, 10.1, 10.8, PALE, .05, taper=.6)
-    # dial disc on the plinth top round the axle + 3 raised notch shapes at the stops (shape = which mark that stop aims at)
-    b = rows.snap(); cyl(bm, 1.35, .9, 1.05, 24, off=C); rows.mark(b, STONE, .04)
-    for (yaw, _), mid in zip(stop_yaws(an), an["stops"]):
-        a = math.radians(yaw); p = C + Vector((math.sin(a), math.cos(a), 0)) * 1.05
-        for poly in mark_shape(mid, 0, 0, .2 if mid != "ring" else .2):
-            b = rows.snap(); prism(bm, [(p.x + x, p.y + y) for x, y in poly], 1.0, 1.14); rows.mark(b, BRONZE, .12)
-    # sigil on the approach face of the plinth (big, raised, gold) + carved frame round it
-    for poly in mark_shape(an["sigil"], 0, .6, .42):
-        b = rows.snap()
-        vs = [M @ Vector((x, 1.76, z)) + C for x, z in poly]
-        bot = [bm.verts.new(v) for v in vs]; topv = [bm.verts.new(v + fd * .1) for v in vs]
-        n = len(vs)
-        for i in range(n): bm.faces.new((bot[i], bot[(i + 1) % n], topv[(i + 1) % n], topv[i]))
-        bm.faces.new(list(reversed(topv))); bm.faces.new(bot)
-        rows.mark(b, BRONZE, .15)
-    B_(-.75, .75, 1.74, 1.8, .22, 1.0, CARVING, .0)
-    # capstan stone at the approach side (the thing you press)
-    b = rows.snap(); cyl(bm, .32, .9, 1.55, 10, off=C + fd * 1.3); rows.mark(b, STONE, .04)
-    b = rows.snap(); cyl(bm, .4, 1.55, 1.7, 10, off=C + fd * 1.3); rows.mark(b, BRONZE, .12)
-    return finish(sc, name, bm, rows)
-
 def aperture_fork(sc, name):
     """Rotating part (pivot = axle foot on the dial, local +Y = Unity +Z = aim). Axle column, pointer arm over the dial,
     fork arms holding the ring pivots at the ring's horizontal diameter (ring centre local z = RING_Y - 1.05)."""
@@ -405,24 +357,6 @@ def aperture_fork(sc, name):
         b = rows.snap(); cyl(bm, .2, -.25, .25, 10, M=Matrix.Rotation(math.radians(90), 3, "Y"), off=Vector((sx * 1.42, 0, h))); rows.mark(b, BRONZE, .12)
     return finish(sc, name, bm, rows)
 
-def aperture_ring(sc, name):
-    """Ring (pivot = ring centre, faces local +Y): square-section torus with gold rim studs."""
-    bm = bmesh.new(); rows = Rows(bm)
-    R0, R1, T = 1.05, 1.32, .16
-    N = 32
-    vs = []
-    for i in range(N):
-        a = i / N * 2 * math.pi; c, s = math.cos(a), math.sin(a)
-        vs.append([bm.verts.new(Vector((c * r, y, s * r))) for r, y in ((R0, -T), (R1, -T), (R1, T), (R0, T))])
-    for i in range(N):
-        a, b2 = vs[i], vs[(i + 1) % N]
-        for k in range(4): bm.faces.new((a[k], a[(k + 1) % 4], b2[(k + 1) % 4], b2[k]))
-    for f in bm.faces: rows.map[f] = BRONZE if f.normal.y > .5 else PALE
-    for k in range(6):
-        a = k / 6 * 2 * math.pi
-        b = rows.snap(); box(bm, -.09, .09, -.05, .05, -.09, .09, off=Vector((math.cos(a) * 1.185, T + .02, math.sin(a) * 1.185))); rows.mark(b, BRONZE, .15)
-    return finish(sc, name, bm, rows, z0=-1.4, z1=1.4)
-
 def lens(sc, name):
     """The aperture lens: a slightly domed disc inside the ring (own renderer: glows when aligned)."""
     bm = bmesh.new(); rows = Rows(bm)
@@ -434,24 +368,6 @@ def lens(sc, name):
     return finish(sc, name, bm, rows)
 
 # ---------------------------------------------------------------- the Heart dais (central island)
-def heart(sc, name):
-    isl = ISL["H"]; C = Vector((isl["x"], isl["z"], 0))
-    bm = bmesh.new(); rows = Rows(bm)
-    for r, z1, row in ((4.6, .14, STONE), (3.5, .28, PALE), (2.2, .42, STONE)):
-        b = rows.snap(); cyl(bm, r, -.3, z1, 40, off=C); rows.mark(b, row, .03)
-    b = rows.snap(); cyl(bm, 1.0, .42, .5, 24, off=C); rows.mark(b, BRONZE, .1)
-    b = rows.snap(); cyl(bm, .8, .5, .54, 24, off=C); rows.mark(b, CRYSTAL, .1)
-    # three gold inlay lines from the centre towards the anchors + a ring groove
-    for an in LAYOUT["anchors"]:
-        d = Vector((an["x"] - C.x, an["z"] - C.y, 0)).normalized(); s = Vector((-d.y, d.x, 0))
-        for k in range(3):
-            r0 = 1.25 + k * 1.15
-            p0 = C + d * r0; p1 = C + d * (r0 + .8)
-            b = rows.snap()
-            prism(bm, [(p0 - s * .14).to_2d(), (p1 - s * .14).to_2d(), (p1 + s * .14).to_2d(), (p0 + s * .14).to_2d()], .0, .43 - k * .14 + .015)
-            rows.mark(b, BRONZE, .12)
-    return finish(sc, name, bm, rows)
-
 # ---------------------------------------------------------------- the temple outline (ribbons; uv.x = arrival 0..1)
 def outline(sc, name, width):
     o = LAYOUT["outline"]; Z = o["z"]; y0 = o["y0"]; y1 = o["y1"]; W = o["halfWidth"]
@@ -495,7 +411,16 @@ def mark(sc, name, mid):
         f = bm.faces.new([bm.verts.new(C + Vector((x, 0, y))) for x, y in pts])
         for l, q in zip(f.loops, uvs): l[uv].uv = q
     n = len(stars)
-    for i in range(n):
+    if mid == "ring":                                                           # B10: a true ring (arcs), it read as a pentagon
+        R = s * .85; gap = .7 / R; segs = 5
+        for i in range(n):
+            a0 = math.pi / 2 + i * 1.2566 + gap; a1 = math.pi / 2 + (i + 1) * 1.2566 - gap
+            for k in range(segs):
+                t0 = a0 + (a1 - a0) * k / segs; t1 = a0 + (a1 - a0) * (k + 1) / segs
+                pi_ = [(math.cos(t) * (R + o), math.sin(t) * (R + o)) for t, o in ((t0, -.2), (t1, -.2), (t1, .2), (t0, .2))]
+                quad(pi_, [(0, 0), (0, 0), (0, 1), (0, 1)])
+    else:
+      for i in range(n):
         a, b = Vector(stars[i]), Vector(stars[(i + 1) % n]); d = (b - a).normalized(); nn = Vector((-d.y, d.x)) * .2
         a2, b2 = a + d * .7, b - d * .7
         quad([a2 - nn, b2 - nn, b2 + nn, a2 + nn], [(0, 0), (0, 0), (0, 1), (0, 1)])
@@ -511,30 +436,6 @@ def mark(sc, name, mid):
     return _mesh_obj(sc, name, bm)
 
 # ---------------------------------------------------------------- clouds
-def cloud(sc, name, seed, w, d, h, n, flat=1.0):
-    rng = random.Random(seed)
-    bm0 = bmesh.new()
-    for k in range(n):
-        x = rng.uniform(-w / 2, w / 2) * (1 - .3 * (k / n)); y = rng.uniform(-d / 2, d / 2)
-        r = max(.8, rng.uniform(.35, .6) * min(w, d) * .5 * (1.2 - abs(x) / w))
-        res = bmesh.ops.create_uvsphere(bm0, u_segments=16, v_segments=10, radius=r)
-        sz = min(1.0, max(.6, h / r)) * flat
-        for v in res["verts"]: v.co = Vector((v.co.x + x, v.co.y + y, v.co.z * sz + r * .45 * flat))
-    me0 = bpy.data.meshes.new(name + "_tmp"); bm0.to_mesh(me0); bm0.free()
-    o = bpy.data.objects.new(name + "_tmp", me0); sc.collection.objects.link(o)
-    m = o.modifiers.new("r", "REMESH"); m.mode = "VOXEL"; m.voxel_size = max(.3, min(w, d) / 28)
-    sm = o.modifiers.new("s", "SMOOTH"); sm.iterations = 6; sm.factor = .8
-    dc = o.modifiers.new("d", "DECIMATE"); dc.ratio = .35
-    dg = bpy.context.evaluated_depsgraph_get()
-    bm = bmesh.new(); bm.from_object(o, dg)
-    me = o.data; bpy.data.objects.remove(o, do_unlink=True); bpy.data.meshes.remove(me)
-    for v in bm.verts:
-        if v.co.z < 0: v.co.z *= .25                                            # flat-ish base
-    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:]); bm.normal_update()
-    rows = Rows(bm)
-    for f in bm.faces: rows.map[f] = FOAM                                      # one row: shade comes from u (no jagged row seam)
-    return finish(sc, name, bm, rows, smooth=True)
-
 # ---------------------------------------------------------------- far floating islands (visual only; local origin)
 def far_island(sc, name, r, seed, ruin=True):
     """A small floating island far out (visual only, local origin): the skirt kit on a fake outline, depth scaled with r,
@@ -633,6 +534,252 @@ def column_stub(sc, name, seed, h):
     return finish(sc, name, bm, rows)
 
 # ---------------------------------------------------------------- build + export
+# ---------------------------------------------------------------- B10 helpers
+def annulus(bm, r0, r1, z0, z1, N=40, off=Vector(), a0=0.0, a1=None):
+    """Flat ring (or ring sector a0..a1 rad) between radii r0..r1, z0..z1, closed solid."""
+    full = a1 is None
+    a1 = 2 * math.pi if full else a1
+    n = N if full else max(2, int(N * (a1 - a0) / (2 * math.pi)) + 1)
+    vs = []
+    for i in range(n if full else n + 1):
+        a = a0 + (a1 - a0) * i / n; c, s = math.cos(a), math.sin(a)
+        vs.append([bm.verts.new(Vector((c * r, s * r, z)) + off) for r, z in ((r0, z0), (r1, z0), (r1, z1), (r0, z1))])
+    before = set(bm.faces)
+    rng_ = range(n) if full else range(n)
+    for i in rng_:
+        a, b = vs[i], vs[(i + 1) % len(vs)]
+        for k in range(4): bm.faces.new((a[k], a[(k + 1) % 4], b[(k + 1) % 4], b[k]))
+    if not full:
+        bm.faces.new(list(reversed(vs[0]))); bm.faces.new(vs[-1])
+    return set(bm.faces) - before
+
+ANCHOR_STYLE = {"A": ("obelisk", "bars"), "B": ("arch", "chevrons"), "C": ("obelisk", "chevrons")}
+
+def anchor(sc, name, aid):
+    """B10 anchor: weathered two-step plinth with the dial (notches, sigil, capstan - unchanged) carrying an elegant carved
+    frame: two tapered obelisk posts (base moulding, cornice, inset carved panels, bronze bands, capitals). Variant
+    'obelisk' (A, C): flat lintel + stepped pediment + gilded pyramidions on the posts; variant 'arch' (B): a round arch of
+    voussoirs with a bronze keystone and finial. The ring pivot (RING_Y) and interaction point are unchanged; the
+    collider stays the v04 mesh (Ps_AnchorCol_<id>)."""
+    an = next(a for a in LAYOUT["anchors"] if a["id"] == aid)
+    style, motif = ANCHOR_STYLE.get(aid, ("obelisk", "bars"))
+    C = Vector((an["x"], an["z"], 0)); f = math.radians(an["face"])
+    fd = Vector((math.sin(f), math.cos(f), 0)); sd = Vector((fd.y, -fd.x, 0))
+    M = Matrix(((sd.x, fd.x, 0), (sd.y, fd.y, 0), (0, 0, 1)))
+    bm = bmesh.new(); rows = Rows(bm)
+    def P_(poly, z0, z1, row, extra=0.0, top=None):
+        b = rows.snap(); prism(bm, poly, z0, z1, M=M, off=C, top_poly=top); rows.mark(b, row, extra)
+    def B_(x0, x1, y0, y1, z0, z1, row, extra=0.0, taper=1.0):
+        cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+        poly = [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
+        top = None if taper == 1.0 else [(cx + (x - cx) * taper, cy + (y - cy) * taper) for x, y in poly]
+        P_(poly, z0, z1, row, extra, top)
+    def weathered(seed):
+        def fn(face):
+            c = face.calc_center_median(); n = face.normal
+            m = noise.noise(c * .6 + Vector((seed, 3, 1)))
+            if n.z > .6: return LICHEN if m > .15 else (MOSS if m < -.45 else STONE)
+            return LICHEN if m > .5 else STONE
+        return fn
+    # plinth (two steps, weathered tops) + chipped corner blocks
+    B_(-2.2, 2.2, -2.2, 2.2, -.4, .3, weathered(1), -.02)
+    B_(-1.75, 1.75, -1.75, 1.75, .3, .9, PALE, .02)
+    B_(-1.82, 1.82, -1.82, 1.82, .78, .9, STONE, .06)                                    # top lip moulding
+    for sx, sy in ((-1, -1), (1, -1), (1, 1), (-1, 1)):
+        B_(sx * 2.2 - .28 * (sx > 0), sx * 2.2 + .28 * (sx < 0), sy * 2.2 - .28 * (sy > 0), sy * 2.2 + .28 * (sy < 0), .3, .42, MOSS, .02)
+    for sx in (-1, 1):
+        X = sx * 1.85
+        B_(X - .62, X + .62, -.62, .62, .9, 1.22, STONE, .02)                               # base block
+        B_(X - .56, X + .56, -.56, .56, 1.22, 1.4, PALE, .06, taper=.94)                    # moulding
+        B_(X - .64, X + .64, -.64, .64, 1.4, 1.58, STONE, .08, taper=.8)                    # cornice (chamfered)
+        H0, H1, w0, w1 = 1.58, 8.5, .44, .32
+        P_([(X - w0, -w0), (X + w0, -w0), (X + w0, w0), (X - w0, w0)], H0, H1, PALE, .03,
+           top=[(X - w1, -w1), (X + w1, -w1), (X + w1, w1), (X - w1, w1)])
+        def hw(z): return w0 + (w1 - w0) * (z - H0) / (H1 - H0)
+        for zb in (3.0, 7.2):                                                            # bronze bands
+            B_(X - hw(zb) - .05, X + hw(zb) + .05, -hw(zb) - .05, hw(zb) + .05, zb, zb + .18, BRONZE, .1)
+        # inset panels on the approach and back faces: raised pale frame strips + a dark sunken field + motif
+        for fy in (-1, 1):
+            for z0, z1 in ((1.8, 2.85), (3.35, 7.0)):
+                def face_y(z, proud): return fy * (hw(z) + proud)
+                def strip(xa, xb, za, zb, proud, row, extra):
+                    yy0, yy1 = sorted((face_y(za, -.02), face_y(za, proud))); yt0, yt1 = sorted((face_y(zb, -.02), face_y(zb, proud)))
+                    P_([(X + xa, yy0), (X + xb, yy0), (X + xb, yy1), (X + xa, yy1)], za, zb, row, extra,
+                       top=[(X + xa, yt0), (X + xb, yt0), (X + xb, yt1), (X + xa, yt1)])
+                k = hw(z1) / w0; e = .27 * k
+                strip(-e - .07, -e, z0, z1, .06, PALE, .1); strip(e, e + .07, z0, z1, .06, PALE, .1)
+                strip(-e, e, z0, z0 + .07, .06, PALE, .1); strip(-e, e, z1 - .07, z1, .06, PALE, .1)
+                strip(-e, e, z0 + .07, z1 - .07, .015, CARVING, .02)
+                if z1 - z0 > 2:                                                          # motif on the tall panel
+                    if motif == "bars":
+                        strip(-.04, .04, z0 + .35, z1 - .35, .05, BRONZE, .12)
+                        for zz in (z0 + .9, (z0 + z1) / 2, z1 - .9):
+                            strip(-.14, .14, zz - .04, zz + .04, .05, BRONZE, .12)
+                    else:                                                                # stepped ladder of bars, narrowing upwards
+                        for j in range(5):
+                            zz = z0 + .45 + j * (z1 - z0 - .9) / 4; wd = .2 - .03 * j
+                            strip(-wd, wd, zz - .045, zz + .045, .05, BRONZE, .12)
+        B_(X - .4, X + .4, -.4, .4, H1, H1 + .25, STONE, .04)                               # capital
+        B_(X - .5, X + .5, -.5, .5, H1 + .25, H1 + .45, PALE, .08, taper=.9)
+    if style == "obelisk":
+        B_(-2.6, 2.6, -.55, .55, 8.95, 9.5, STONE, .04)
+        B_(-2.45, 2.45, -.6, .6, 9.5, 9.62, BRONZE, .12)
+        B_(-1.3, 1.3, -.46, .46, 9.62, 9.95, PALE, .05)                                     # stepped pediment
+        B_(-.7, .7, -.4, .4, 9.95, 10.25, STONE, .05)
+        for sx in (-1, 1):
+            X = sx * 1.85
+            B_(X - .34, X + .34, -.34, .34, 9.62, 10.7, PALE, .05, taper=.86)
+            b = rows.snap(); prism(bm, [(X - .3, -.3), (X + .3, -.3), (X + .3, .3), (X - .3, .3)], 10.7, 11.55, M=M, off=C,
+                                   top_poly=[(X - .02, -.02), (X + .02, -.02), (X + .02, .02), (X - .02, .02)]); rows.mark(b, BRONZE, .14)
+    else:
+        # round arch of 9 voussoirs over the posts (centre z 8.95, radius 1.85 on the post axes), bronze keystone + finial
+        R0, R1, Z = 1.42, 2.3, 8.95
+        N = 9
+        for i in range(N):
+            a0 = math.pi * i / N; a1 = math.pi * (i + 1) / N
+            pts = [(R0, a0), (R1, a0), (R1, a1), (R0, a1)]
+            xz = [(r * math.cos(a), Z + r * math.sin(a)) for r, a in pts]
+            row = BRONZE if i == N // 2 else (PALE if i % 2 == 0 else STONE)
+            dep = .58 if i == N // 2 else .5
+            b = rows.snap()
+            bot = [bm.verts.new(M @ Vector((x, -dep, z)) + C) for x, z in xz]
+            top = [bm.verts.new(M @ Vector((x, dep, z)) + C) for x, z in xz]
+            for k in range(4): bm.faces.new((bot[k], bot[(k + 1) % 4], top[(k + 1) % 4], top[k]))
+            bm.faces.new(list(reversed(bot))); bm.faces.new(top)
+            rows.mark(b, row, .12 if row == BRONZE else .05)
+        B_(-.22, .22, -.22, .22, Z + R1, Z + R1 + .5, STONE, .05)
+        b = rows.snap(); cyl(bm, .26, Z + R1 + .5, Z + R1 + .66, 10, M=M, off=C); rows.mark(b, BRONZE, .12)
+        b = rows.snap(); prism(bm, [(-.18, -.18), (.18, -.18), (.18, .18), (-.18, .18)], Z + R1 + .66, Z + R1 + 1.15, M=M, off=C,
+                               top_poly=[(-.02, -.02), (.02, -.02), (.02, .02), (-.02, .02)]); rows.mark(b, BRONZE, .14)
+    # dial disc on the plinth top round the axle + 3 raised notch shapes at the stops (unchanged from v04)
+    b = rows.snap(); cyl(bm, 1.35, .9, 1.05, 24, off=C); rows.mark(b, STONE, .04)
+    for (yaw, _), mid in zip(stop_yaws(an), an["stops"]):
+        a = math.radians(yaw); p = C + Vector((math.sin(a), math.cos(a), 0)) * 1.05
+        for poly in mark_shape(mid, 0, 0, .2):
+            b = rows.snap(); prism(bm, [(p.x + x, p.y + y) for x, y in poly], 1.0, 1.14); rows.mark(b, BRONZE, .12)
+    for poly in mark_shape(an["sigil"], 0, .6, .42):
+        b = rows.snap()
+        vs = [M @ Vector((x, 1.76, z)) + C for x, z in poly]
+        bot = [bm.verts.new(v) for v in vs]; topv = [bm.verts.new(v + fd * .1) for v in vs]
+        n = len(vs)
+        for i in range(n): bm.faces.new((bot[i], bot[(i + 1) % n], topv[(i + 1) % n], topv[i]))
+        bm.faces.new(list(reversed(topv))); bm.faces.new(bot)
+        rows.mark(b, BRONZE, .15)
+    B_(-.75, .75, 1.74, 1.8, .22, 1.0, CARVING, .0)
+    b = rows.snap(); cyl(bm, .32, .9, 1.55, 10, off=C + fd * 1.3); rows.mark(b, STONE, .04)
+    b = rows.snap(); cyl(bm, .4, 1.55, 1.7, 10, off=C + fd * 1.3); rows.mark(b, BRONZE, .12)
+    return finish(sc, name, bm, rows)
+
+def aperture_ring(sc, name):
+    """B10 ring (pivot = ring centre, faces local +Y): bronze square-section torus, six rim studs and twelve engraved stop
+    ticks on the front face. Same bounds as v04 (the PostBuild BoxCollider is fixed to the v04 size)."""
+    bm = bmesh.new(); rows = Rows(bm)
+    R0, R1, T = 1.05, 1.32, .16
+    N = 32
+    vs = []
+    for i in range(N):
+        a = i / N * 2 * math.pi; c, s = math.cos(a), math.sin(a)
+        vs.append([bm.verts.new(Vector((c * r, y, s * r))) for r, y in ((R0, -T), (R1, -T), (R1, T), (R0, T))])
+    for i in range(N):
+        a, b2 = vs[i], vs[(i + 1) % N]
+        for k in range(4): bm.faces.new((a[k], a[(k + 1) % 4], b2[(k + 1) % 4], b2[k]))
+    for f in bm.faces: rows.map[f] = BRONZE; rows.extra[f] = .08 if abs(f.normal.y) > .5 else -.06
+    for k in range(6):
+        a = k / 6 * 2 * math.pi
+        b = rows.snap(); box(bm, -.09, .09, -.05, .05, -.09, .09, off=Vector((math.cos(a) * 1.185, T + .02, math.sin(a) * 1.185))); rows.mark(b, BRONZE, .2)
+    for k in range(12):                                                         # engraved stops between the studs
+        a = (k + .5) / 12 * 2 * math.pi
+        if k % 2 == 0: continue
+        R = Matrix.Rotation(-a, 3, "Y")
+        b = rows.snap(); box(bm, 1.09, 1.28, -.0, .03, -.03, .03, M=R, off=Vector((0, T, 0))); rows.mark(b, CARVING, .0)
+    return finish(sc, name, bm, rows, z0=-1.4, z1=1.4)
+
+def heart(sc, name):
+    """B10 carved Heart dais: three tiers with carved rim mouldings, a ring of carved rim blocks on the outer tier, a
+    bronze-inlaid groove on the middle tier, the gold inlay lines to the anchors and the crystal centre."""
+    isl = ISL["H"]; C = Vector((isl["x"], isl["z"], 0))
+    bm = bmesh.new(); rows = Rows(bm)
+    for r, z1, row in ((4.6, .14, STONE), (3.5, .28, PALE), (2.2, .42, STONE)):
+        b = rows.snap(); cyl(bm, r, -.3, z1, 40, off=C); rows.mark(b, row, .03)
+        b = rows.snap(); annulus(bm, r - .02, r + .08, z1 - .1, z1 + .02, 40, off=C); rows.mark(b, PALE if row == STONE else STONE, .1)   # rim moulding
+    for k in range(16):                                                         # carved rim blocks on the outer tier
+        a0 = k / 16 * 2 * math.pi + .05; a1 = a0 + 2 * math.pi / 16 - .1
+        b = rows.snap(); annulus(bm, 3.75, 4.3, .14, .24 + .04 * (k % 2), 40, off=C, a0=a0, a1=a1); rows.mark(b, PALE if k % 2 else LICHEN, .06)
+    b = rows.snap(); annulus(bm, 2.75, 2.95, .28, .31, 48, off=C); rows.mark(b, BRONZE, .12)     # inlaid groove ring (proud .03)
+    for k in range(24):                                                         # carved ticks round the inner tier edge
+        a = k / 24 * 2 * math.pi
+        b = rows.snap(); annulus(bm, 1.75, 2.1, .42, .46, 96, off=C, a0=a, a1=a + .06); rows.mark(b, CARVING, .0)
+    b = rows.snap(); cyl(bm, 1.0, .42, .5, 24, off=C); rows.mark(b, BRONZE, .1)
+    b = rows.snap(); cyl(bm, .8, .5, .54, 24, off=C); rows.mark(b, CRYSTAL, .1)
+    for an in LAYOUT["anchors"]:
+        d = Vector((an["x"] - C.x, an["z"] - C.y, 0)).normalized(); s = Vector((-d.y, d.x, 0))
+        for k in range(3):
+            r0 = 1.25 + k * 1.15
+            p0 = C + d * r0; p1 = C + d * (r0 + .8)
+            b = rows.snap()
+            prism(bm, [(p0 - s * .14).to_2d(), (p1 - s * .14).to_2d(), (p1 + s * .14).to_2d(), (p0 + s * .14).to_2d()], .0, .43 - k * .14 + .015 + (.04 if k == 0 else 0))
+            rows.mark(b, BRONZE, .12)
+    return finish(sc, name, bm, rows)
+
+# ---------------------------------------------------------------- B10 cloud banks (soft layered sheets, vertex colour + alpha)
+CLOUD_LIT, CLOUD_MID, CLOUD_SHADE = (0.97, 0.87, 0.78), (0.76, 0.64, 0.76), (0.52, 0.43, 0.62)
+
+def _cmix(a, b, t): return tuple(a[i] + (b[i] - a[i]) * t for i in range(3))
+
+def cloud(sc, name, seed, w, d, h, n, flat=1.0, streak=False):
+    """Layered cloud bank: 3-5 stacked soft sheets (largest + darkest at the bottom, smaller + sunlit cream on top, each
+    shifted towards the low south-west sun), lumpy wispy outline, domed middles, alpha fading to 0 at every rim (soft
+    edge, no outline: the material is transparent ZWrite Off). Vertex colour = painted value (lavender shade -> cream lit)
+    with low-frequency brush blotches. `streak` = a long thin low band of two sheets."""
+    rng = random.Random(seed)
+    bm = bmesh.new()
+    col = bm.loops.layers.color.new("Col")
+    layers = 2 if streak else max(3, min(5, n // 3))
+    sun2 = Vector((SUN.x, SUN.y)).normalized()
+    for L in range(layers):
+        t = L / max(1, layers - 1)                                              # 0 bottom .. 1 top
+        sx = w / 2 * (1 - .42 * t) * rng.uniform(.92, 1.05); sy = d / 2 * (1 - .38 * t) * rng.uniform(.9, 1.05)
+        off = sun2 * (min(w, d) * .12 * t) + Vector((rng.uniform(-1, 1) * w * .05, rng.uniform(-1, 1) * d * .05))
+        z0 = h * .22 * t * flat
+        dome = (h * (.16 + .14 * t) * flat) if not streak else h * .1
+        NA, NR = 40, 6
+        ph = rng.uniform(0, 100)
+        grid = []
+        for k in range(NR + 1):
+            r = k / NR
+            row = []
+            for i in range(NA if k else 1):
+                a = i / NA * 2 * math.pi
+                lump = 1 + .22 * noise.noise(Vector((math.cos(a) * 1.6 + ph, math.sin(a) * 1.6, L * 3.1))) + .1 * math.sin(a * 5 + ph)
+                rr = r * (lump if k == NR else 1 + (lump - 1) * r)
+                x = off.x + math.cos(a) * sx * rr; y = off.y + math.sin(a) * sy * rr
+                z = z0 + dome * (1 - r * r) + .25 * flat * noise.noise(Vector((x * .15, y * .15, L))) * (1 - r)
+                row.append(bm.verts.new(Vector((x, y, z))))
+            grid.append(row)
+        def C_(v, r):
+            p = v.co
+            blot = .5 + .5 * noise.noise(Vector((p.x * .09 + seed, p.y * .09, L * .7)))
+            lit = max(0.0, min(1.0, .18 + .5 * t + .2 * Vector((p.x - off.x, p.y - off.y)).normalized().dot(sun2) * r + .1 * (blot - .5)))   # v06: calmer (v05 read as white blobs with faceted blotches)
+            c = _cmix(CLOUD_SHADE, CLOUD_MID, min(1, lit * 1.6)) if lit < .62 else _cmix(CLOUD_MID, CLOUD_LIT, (lit - .62) / .38)
+            alpha = (1 - _ss(.45, 1.0, r)) * ((.62 + .2 * t) if not streak else .42)
+            return (c[0], c[1], c[2], alpha)
+        for k in range(NR):
+            for i in range(NA):
+                if k == 0:
+                    vs = (grid[0][0], grid[1][i], grid[1][(i + 1) % NA]); rs = (0, 1 / NR, 1 / NR)
+                else:
+                    vs = (grid[k][i], grid[k + 1][i], grid[k + 1][(i + 1) % NA], grid[k][(i + 1) % NA]); rs = (k / NR, (k + 1) / NR, (k + 1) / NR, k / NR)
+                f = bm.faces.new(vs)
+                if f.normal.z < 0: f.normal_flip()
+                for l in f.loops:
+                    rr = rs[list(vs).index(l.vert)]
+                    l[col] = C_(l.vert, rr)
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    for f in bm.faces: f.smooth = True
+    o = _mesh_obj(sc, name, bm)
+    uvl = o.data.uv_layers.new(name="UVMap")
+    return o
+
 def makers(sc):
     m = []
     for k, iid in enumerate("SHABMCNK"): m.append((lambda iid=iid, k=k: skirt(sc, f"Ps_Skirt_{iid}", iid, 40 + k)))
@@ -643,7 +790,8 @@ def makers(sc):
     for mk in LAYOUT["marks"]: m.append((lambda mid=mk["id"]: mark(sc, f"Ps_Mark_{mid}", mid)))
     m += [lambda: cloud(sc, "Ps_Cloud_A", 61, 12, 8, 4.5, 9), lambda: cloud(sc, "Ps_Cloud_B", 62, 9, 7, 3.6, 7),
           lambda: cloud(sc, "Ps_Cloud_C", 63, 16, 9, 4.0, 12), lambda: cloud(sc, "Ps_Cloud_D", 64, 7, 6, 3.0, 6),
-          lambda: cloud(sc, "Ps_CloudSheet", 65, 30, 12, 3.0, 16, flat=.6)]
+          lambda: cloud(sc, "Ps_CloudSheet", 65, 30, 12, 3.0, 16, flat=.6),
+          lambda: cloud(sc, "Ps_CloudStreak", 66, 46, 4.5, 1.2, 4, flat=.5, streak=True)]   # B10: long low streak
     for f in LAYOUT["far"]: m.append((lambda f=f: far_island(sc, f"Ps_Far_{f['id']}", f["r"], f["seed"], f["r"] > 3)))
     m += [lambda: cache_mound(sc, "Ps_CacheMound"), lambda: seal(sc, "Ps_Seal"),
           lambda: column_stub(sc, "Ps_Column_A", 81, 2.6), lambda: column_stub(sc, "Ps_Column_B", 82, 1.5)]

@@ -14,7 +14,7 @@ using Object = UnityEngine.Object;
 ///  CreateSettings()        : the settings asset with the six final rooms, wired into LevelCatalog (idempotent).
 ///  Stats(tag, runs)        : plans `runs` real room codes (B9R0000..), regenerates every level the way LevelDirector does,
 ///                            checks each planned room is on its floor exactly once and no Echo room appears elsewhere.
-///  Edge()                  : 1 floor, one room enabled, min > rooms, master off, floors < min, weight 0 / disabled, all off.
+///  Edge()                  : 1 floor, one room enabled, min > rooms, floors < min, weight 0 / disabled, all off (B10: no master switch).
 ///  Legacy()                : 600 B1 legacy seeds through the new overload (off, and "planning on, no Echo here") vs B1 SHA.
 ///  Baselines(tag, runs)    : every level of `runs` runs, hash with planning on vs off; writes the new baseline.
 ///  Audit(tag, perLevel)    : WorldGenAuditV9 over floors that carry an Echo room.
@@ -23,7 +23,7 @@ using Object = UnityEngine.Object;
 /// </summary>
 public static class EchoRunPlanTest
 {
-    public const string Ev = "Docs/Hub/EchoRealms/evidence/B9";
+    public const string Ev = "Docs/Hub/EchoRealms/evidence/B10";
     public const string SettingsPath = "Assets/_Game/Levels/EchoRealmPoolSettings.asset";
     const string CatalogPath = "Assets/_Game/Levels/LevelCatalog.asset";
     static readonly CultureInfo Inv = CultureInfo.InvariantCulture;
@@ -33,7 +33,7 @@ public static class EchoRunPlanTest
     public static readonly string[] Finals =
     {
         "ForgottenGrove/v02", "CrystalGrotto/v14", "EternalAutumn/v14",
-        "SanctuaryStag/v12", "SleepingGuardian/v14", "PaintedSky/v04",
+        "SanctuaryStag/v12", "SleepingGuardian/v17", "PaintedSky/v06",
     };
 
     static string DefPath(string final) => $"Assets/_Game/Rooms/StudioDrafts/{final}/Definitions/Studio_Room_Def.asset";
@@ -60,7 +60,7 @@ public static class EchoRunPlanTest
             if (list.Any(e => e.room == def)) continue;
             list.Add(new EchoRealmPoolSettings.Entry { room = def, enabled = true, weight = 1f });
         }
-        if (created) s.EditorSet(true, 1, 6, 2.5f);
+        if (created) s.EditorSet(1, 6, 2.5f);
         EditorUtility.SetDirty(s);
         var cat = Catalog;
         using (var so = new SerializedObject(cat))
@@ -70,7 +70,7 @@ public static class EchoRunPlanTest
         }
         EditorUtility.SetDirty(cat);
         AssetDatabase.SaveAssets();
-        return $"settings {(created ? "created" : "updated")}: {list.Count} entries, enabled {s.Enabled}, min {s.MinPerRun} max {s.MaxPerRun} avg {s.AveragePerRun}; catalog wired{sb}";
+        return $"settings {(created ? "created" : "updated")}: {list.Count} entries, min {s.MinPerRun} max {s.MaxPerRun} avg {s.AveragePerRun}; catalog wired{sb}";
     }
 
     // ---------- the runtime path, reproduced (same calls as LevelDirector.PlanFor / Generate) ----------
@@ -159,7 +159,7 @@ public static class EchoRunPlanTest
         double mean = 0; for (int i = 0; i < hist.Length; i++) mean += i * hist[i]; mean /= runs;
         var sum = new StringBuilder();
         sum.AppendLine($"runs,{runs}");
-        sum.AppendLine($"settings,enabled {s.Enabled} min {s.MinPerRun} max {s.MaxPerRun} avg {s.AveragePerRun.ToString(Inv)}");
+        sum.AppendLine($"settings,min {s.MinPerRun} max {s.MaxPerRun} avg {s.AveragePerRun.ToString(Inv)}");
         sum.AppendLine($"mean_per_run,{mean.ToString("0.000", Inv)}");
         for (int i = 0; i < hist.Length; i++) if (hist[i] > 0) sum.AppendLine($"count_{i},{hist[i]},{(100.0 * hist[i] / runs).ToString("0.0", Inv)}%");
         sum.AppendLine($"repeats_in_a_run,{repeats}");
@@ -210,11 +210,11 @@ public static class EchoRunPlanTest
         var sb = new StringBuilder();
         var cat = Catalog;
         var baseS = Settings;
-        EchoRealmPoolSettings Copy(bool en, int min, int max, float avg, Action<List<EchoRealmPoolSettings.Entry>> edit = null)
+        EchoRealmPoolSettings Copy(int min, int max, float avg, Action<List<EchoRealmPoolSettings.Entry>> edit = null)
         {
             var c = Object.Instantiate(baseS);
             c.hideFlags = HideFlags.DontSave;
-            c.EditorSet(en, min, max, avg);
+            c.EditorSet(min, max, avg);
             for (int i = 0; i < c.EditorRooms.Count; i++)
             {
                 var e = c.EditorRooms[i];
@@ -245,18 +245,17 @@ public static class EchoRunPlanTest
         }
         bool Distinct(EchoRealmRunPlanner.Plan p) { var all = p.PerLevel.SelectMany(x => x).ToList(); return all.Count == all.Distinct().Count(); }
 
-        Case("one floor (levels=1)", Copy(true, 1, 6, 2.5f), 1, 200, p => p.Count == 1 && p.PerLevel[0].Length == 1);
+        Case("one floor (levels=1)", Copy(1, 6, 2.5f), 1, 200, p => p.Count == 1 && p.PerLevel[0].Length == 1);
         var only = baseS.Rooms[2].room;
-        Case("only Autumn enabled", Copy(true, 1, 6, 2.5f, l => { for (int i = 0; i < l.Count; i++) l[i].enabled = i == 2; }), 6, 200,
+        Case("only Autumn enabled", Copy(1, 6, 2.5f, l => { for (int i = 0; i < l.Count; i++) l[i].enabled = i == 2; }), 6, 200,
             p => p.Count == 1 && p.PerLevel.SelectMany(x => x).All(r => r == only));
-        Case("min 9 > 6 rooms (clamp)", Copy(true, 9, 12, 2.5f), 6, 200, p => p.Count == 6 && Distinct(p) && p.PerLevel.All(x => x.Length == 1));
-        Case("master off", Copy(false, 1, 6, 2.5f), 6, 200, p => p.Count == 0);
-        Case("two floors, min 4 (2 per floor)", Copy(true, 4, 6, 4f), 2, 100, p => p.Count == 4 && Distinct(p) && p.PerLevel.All(x => x.Length == 2));
-        Case("all rooms disabled", Copy(true, 1, 6, 2.5f, l => { foreach (var e in l) e.enabled = false; }), 6, 50, p => p.Count == 0);
-        Case("min 0 max 0", Copy(true, 0, 0, 2.5f), 6, 50, p => p.Count == 0);
+        Case("min 9 > 6 rooms (clamp)", Copy(9, 12, 2.5f), 6, 200, p => p.Count == 6 && Distinct(p) && p.PerLevel.All(x => x.Length == 1));
+        Case("two floors, min 4 (2 per floor)", Copy(4, 6, 4f), 2, 100, p => p.Count == 4 && Distinct(p) && p.PerLevel.All(x => x.Length == 2));
+        Case("all rooms disabled", Copy(1, 6, 2.5f, l => { foreach (var e in l) e.enabled = false; }), 6, 50, p => p.Count == 0);
+        Case("min 0 max 0", Copy(0, 0, 2.5f), 6, 50, p => p.Count == 0);
         // weights: Grove 3, Grotto 0, Autumn disabled, others 1 -> Grotto/Autumn never appear
         var grotto = baseS.Rooms[1].room; var autumn = baseS.Rooms[2].room;
-        var wcopy = Copy(true, 1, 6, 2.5f, l => { l[0].weight = 3f; l[1].weight = 0f; l[2].enabled = false; });
+        var wcopy = Copy(1, 6, 2.5f, l => { l[0].weight = 3f; l[1].weight = 0f; l[2].enabled = false; });
         var wsum = new StringBuilder();
         StatsCore("weights_3_0_off_1_1_1", 1000, wcopy, wsum);
         bool never = !File.ReadAllLines($"{Ev}/planner_weights_3_0_off_1_1_1_runs.csv").Skip(1).Any(l => l.Contains(Short(grotto)) || l.Contains(Short(autumn)));
@@ -306,25 +305,23 @@ public static class EchoRunPlanTest
         var b1 = File.ReadAllLines("Docs/Hub/EchoRealms/evidence/B1/placement_legacy_after.csv").Skip(1)
             .Select(l => l.Split(',')).ToDictionary(p => p[0] + "," + p[1], p => p[2]);
         var all = Settings.AllRooms();
-        int offSame = 0, onSame = 0, n = 0;
-        var rows = new StringBuilder("level,seed,b1,off,on_no_echo\n");
+        int onSame = 0, n = 0;
+        var rows = new StringBuilder("level,seed,b1,on_no_echo\n");
         for (int level = 1; level <= 3; level++)
         {
             var c = AssetDatabase.LoadAssetAtPath<FloorConfig>($"Assets/_Game/Levels/Level0{level}_FloorConfig.asset");
             for (int k = 0; k < 200; k++)
             {
                 int seed = 1000 + (level - 1) * 7919 + k * 104729;
-                string off = Sha(Floor(c, seed, null, null, LegacyEntry, out _));
                 string on = Sha(Floor(c, seed, Array.Empty<RoomDefinition>(), all, LegacyEntry, out _));
                 string want = b1[level + "," + seed];
-                if (off == want) offSame++;
                 if (on == want) onSame++;
                 n++;
-                rows.Append(level).Append(',').Append(seed).Append(',').Append(want).Append(',').Append(off).Append(',').Append(on).Append('\n');
+                rows.Append(level).Append(',').Append(seed).Append(',').Append(want).Append(',').Append(on).Append('\n');
             }
         }
         File.WriteAllText($"{Ev}/legacy_hashes.csv", rows.ToString());
-        string r = $"legacy vs B1 placement_legacy_after.csv: master off {offSame}/{n} identical; planning on but no Echo on the floor {onSame}/{n} identical";
+        string r = $"legacy vs B1 placement_legacy_after.csv (B10: no master switch any more): planning on but no Echo on the floor {onSame}/{n} identical";
         File.WriteAllText($"{Ev}/legacy_hash_comparison.txt", r + "\n");
         return r;
     });
