@@ -44,36 +44,121 @@ public static class GraphGenerator
     /// </summary>
     public static ReliquaryGraph Generate(FloorConfig config, Vector3 entryPosition, Vector3 entryForward,
         List<Bounds> exclusionZones, int seed)
+        => Generate(config, entryPosition, entryForward, exclusionZones, seed, null, null, out _);
+
+    /// <summary>
+    /// Same as the overload above, plus run-level extras (Echo Realms, see EchoRealmRunPlanner):
+    /// <paramref name="forcedRooms"/> must each be placed once on this floor: tried first on the main path from a
+    /// seed-derived index, then on the unused sockets of main-path rooms; derived seeds are retried (capped) until every
+    /// forced room and the end room are placed. <paramref name="excludedRooms"/> are never picked from the pool.
+    /// With both null (or empty) this is exactly the old generation: no extra rng is consumed.
+    /// </summary>
+    public static ReliquaryGraph Generate(FloorConfig config, Vector3 entryPosition, Vector3 entryForward,
+        List<Bounds> exclusionZones, int seed, IReadOnlyList<RoomDefinition> forcedRooms,
+        ICollection<RoomDefinition> excludedRooms, out bool allForcedPlaced)
     {
+        allForcedPlaced = forcedRooms == null || forcedRooms.Count == 0;
         if (config.RoomPool == null || config.RoomPool.Length == 0)
         {
             Debug.LogError("[GraphGenerator] FloorConfig has no rooms in the pool.");
             return new ReliquaryGraph();
         }
 
-        int attempts = config.EndRoom != null ? MaxEndRoomAttempts : 1;
-        ReliquaryGraph graph = null;
-        for (int attempt = 0; attempt < attempts; attempt++)
+        bool hasForced = forcedRooms != null && forcedRooms.Count > 0;
+        excludedPool = excludedRooms != null && excludedRooms.Count > 0 ? excludedRooms : null;
+        try
         {
-            int s = unchecked(seed + attempt);
-            graph = GenerateOnce(config, entryPosition, entryForward, exclusionZones, s, out bool endPlaced);
-            if (config.EndRoom == null || endPlaced)
+            int attempts = config.EndRoom != null || hasForced ? MaxEndRoomAttempts : 1;
+            ReliquaryGraph graph = null;
+            for (int attempt = 0; attempt < attempts; attempt++)
             {
-                Debug.Log($"[GraphGenerator] Floor generated: {graph.Nodes.Count} rooms, " +
-                          $"{graph.Edges.Count} connections (seed: {seed}, attempt {attempt})");
-                return graph;
+                int s = unchecked(seed + attempt);
+                forcedPending.Clear();
+                if (hasForced)
+                    foreach (var f in forcedRooms) if (f != null && f.RoomPrefab != null && !forcedPending.Contains(f)) forcedPending.Add(f);
+                graph = GenerateOnce(config, entryPosition, entryForward, exclusionZones, s, out bool endPlaced);
+                bool forcedOk = forcedPending.Count == 0;
+                if ((config.EndRoom == null || endPlaced) && forcedOk)
+                {
+                    allForcedPlaced = true;
+                    Debug.Log($"[GraphGenerator] Floor generated: {graph.Nodes.Count} rooms, " +
+                              $"{graph.Edges.Count} connections (seed: {seed}, attempt {attempt})");
+                    return graph;
+                }
+            }
+
+            allForcedPlaced = forcedPending.Count == 0;
+            if (!allForcedPlaced)
+                Debug.LogWarning($"[GraphGenerator] {forcedPending.Count} forced room(s) could not be placed after " +
+                                 $"{attempts} attempts (seed {seed}).");
+            else
+                Debug.LogWarning($"[GraphGenerator] End room '{config.EndRoom.RoomName}' could not be placed after " +
+                                 $"{attempts} attempts (seed {seed}). The floor has no end room.");
+            return graph;
+        }
+        finally
+        {
+            forcedPending.Clear();
+            excludedPool = null;
+        }
+    }
+
+    // Run-level extras for the generation in progress (main thread only; reset by Generate).
+    private static readonly List<RoomDefinition> forcedPending = new List<RoomDefinition>();
+    private static ICollection<RoomDefinition> excludedPool;
+    private static int forcedStartIndex;
+
+    /// <summary>
+    /// Places the first pending forced room that fits at this connection (pending order), or fails. Uses the same
+    /// placement test as pool rooms. Removes the placed room from the pending list.
+    /// </summary>
+    private static PlacementResult TryPlaceForced(Vector3 connectionPos, Vector3 connectionFwd,
+        List<Bounds> placedBounds, int parentIndex, float overlapMargin, System.Random rng, bool isTerminal)
+    {
+        for (int k = 0; k < forcedPending.Count; k++)
+        {
+            PlacementResult r = TryPlaceCandidate(forcedPending[k], connectionPos, connectionFwd,
+                placedBounds, parentIndex, overlapMargin, rng, isTerminal);
+            if (r.Success) { forcedPending.RemoveAt(k); return r; }
+        }
+        return new PlacementResult { Success = false };
+    }
+
+    /// <summary>Fallback for forced rooms the main path could not take: hang each off an unused main-path socket.</summary>
+    private static void PlaceForcedOnMainSockets(ReliquaryGraph graph, FloorConfig config, System.Random rng,
+        List<Bounds> placedBounds, int mainPathCount)
+    {
+        for (int i = 0; i < mainPathCount && forcedPending.Count > 0; i++)
+        {
+            GraphNode node = graph.Nodes[i];
+            if (node.Room == config.StartRoom || node.Room == config.EndRoom) continue;
+            foreach (int s in GetUnusedSocketIndices(node))
+            {
+                if (forcedPending.Count == 0) break;
+                if (!IsWalkable(node.Sockets[s])) continue;
+                Vector3 pos = node.WorldPosition + node.WorldRotation * node.Sockets[s].LocalPosition;
+                Vector3 fwd = node.WorldRotation * node.Sockets[s].LocalForward;
+                PlacementResult r = TryPlaceForced(pos, fwd, placedBounds, BoundsIndex(graph, placedBounds, node.Id),
+                    config.OverlapMargin, rng, true);
+                if (!r.Success) continue;
+                SocketData[] sockets = SocketData.ExtractFromPrefab(r.Room.RoomPrefab);
+                GraphNode added = graph.AddNode(r.Room, r.WorldPosition, r.WorldRotation, sockets);
+                placedBounds.Add(r.Bounds);
+                graph.AddEdge(node.Id, s, added.Id, r.EntrySocketIndex);
             }
         }
-
-        Debug.LogWarning($"[GraphGenerator] End room '{config.EndRoom.RoomName}' could not be placed after " +
-                         $"{attempts} attempts (seed {seed}). The floor has no end room.");
-        return graph;
     }
 
     private static ReliquaryGraph GenerateOnce(FloorConfig config, Vector3 entryPosition, Vector3 entryForward,
         List<Bounds> exclusionZones, int seed, out bool endPlaced)
     {
         System.Random rng = new System.Random(seed);
+        if (forcedPending.Count > 0)
+        {
+            // Separate rng: where on the main path the forced room is tried first. The main rng is not touched.
+            var side = new System.Random(unchecked(seed * 31 + 0x5EC0));
+            forcedStartIndex = side.Next(0, Mathf.Max(1, config.MainPathLength - 1));
+        }
         footprintCache.Clear(); // prefabs may have been edited since the last floor (editor)
         placementCounts.Clear(); // RoomDefinition.MaxInstancesPerFloor counts per floor attempt
         ReliquaryGraph graph = new ReliquaryGraph();
@@ -127,6 +212,7 @@ public static class GraphGenerator
             }
         }
 
+        if (forcedPending.Count > 0) PlaceForcedOnMainSockets(graph, config, rng, placedBounds, mainCount);
         BuildBranches(graph, config, rng, placedBounds, mainCount);
         return graph;
     }
@@ -151,9 +237,14 @@ public static class GraphGenerator
             // With a fixed end room after it, the last pool room still needs an exit socket.
             bool isLastRoom = lastIsTerminal && (i == config.MainPathLength - 1);
 
-            PlacementResult result = TryPlaceAnyRoom(
-                config.RoomPool, connectionPos, connectionFwd,
-                placedBounds, BoundsIndex(graph, placedBounds, prevNodeId), config.OverlapMargin, rng, isLastRoom);
+            PlacementResult result = default;
+            if (forcedPending.Count > 0 && i >= forcedStartIndex)
+                result = TryPlaceForced(connectionPos, connectionFwd, placedBounds,
+                    BoundsIndex(graph, placedBounds, prevNodeId), config.OverlapMargin, rng, isLastRoom);
+            if (!result.Success)
+                result = TryPlaceAnyRoom(
+                    config.RoomPool, connectionPos, connectionFwd,
+                    placedBounds, BoundsIndex(graph, placedBounds, prevNodeId), config.OverlapMargin, rng, isLastRoom);
 
             if (!result.Success)
             {
@@ -302,6 +393,7 @@ public static class GraphGenerator
         {
             RoomDefinition room = pool[roomOrder[r]];
             if (room == null || room.RoomPrefab == null) continue;
+            if (excludedPool != null && excludedPool.Contains(room)) continue; // run-level rooms (Echo Realms) only come forced
 
             if (CapReached(room))
             {

@@ -120,7 +120,7 @@ namespace Reliquary.EditorTests
             var rpc = typeof(LevelSession).GetMethod("BeginTravelObserversRpc", InstanceMembers);
             var load = typeof(LevelSession).GetMethod("ServerSceneWork", InstanceMembers);
             const LevelFlow.TravelKind kind = LevelFlow.TravelKind.EnterFromHub;
-            rpc.Invoke(session, new object[] { 1, (int)kind, Level, Seed });
+            rpc.Invoke(session, new object[] { 1, (int)kind, Level, Seed, 0 });
             session.StartCoroutine((IEnumerator)load.Invoke(session, new object[] { kind }));
         }
 

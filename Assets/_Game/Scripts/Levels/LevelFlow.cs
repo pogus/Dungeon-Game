@@ -29,6 +29,7 @@ public static class LevelFlow
         public TravelKind kind;
         public int levelIndex;    // 0..5, the level being entered (unused for ReturnToHub)
         public int seed;          // floor seed, identical on every machine
+        public int runSeed;       // run seed (Echo Realm plan); 0 = no run-level planning (tests, old callers)
     }
 
     static readonly bool[] completed = new bool[LevelCount];

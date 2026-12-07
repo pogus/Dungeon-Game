@@ -49,6 +49,8 @@ public class FloorManager : MonoBehaviour
 
     /// <summary>The current generated graph, if any.</summary>
     public ReliquaryGraph CurrentGraph => currentGraph;
+    /// <summary>Instance of graph node <paramref name="nodeIndex"/> (rooms are placed in node order), or null.</summary>
+    public GameObject GetGeneratedRoomRoot(int nodeIndex) => GetPlacedRoom(nodeIndex);
     internal GameObject GetPlacedRoom(int index) =>
         index >= 0 && index < placedRooms.Count ? placedRooms[index] : null;
 
@@ -91,7 +93,25 @@ public class FloorManager : MonoBehaviour
     /// Deterministic generation for the level flow: the same config + seed gives the same rooms on every machine
     /// (no Random, no physics queries). Unused sockets are sealed so nobody walks out into the void.
     /// </summary>
-    public void GenerateFloor(FloorConfig config, int seed)
+    public void GenerateFloor(FloorConfig config, int seed) => GenerateFloor(config, seed, null, null);
+
+    /// <summary>Exclusion zones the generator gets for this config (the lobby zone unless a fixed start room exists).</summary>
+    public List<Bounds> ExclusionZonesFor(FloorConfig config)
+    {
+        var zones = new List<Bounds>();
+        if (config != null && config.StartRoom == null && entrance != null) zones.Add(entrance.GetLobbyExclusionBounds());
+        return zones;
+    }
+
+    /// <summary>Entry pose the floors are generated from (for run-level fit tests).</summary>
+    public ReliquaryEntrance Entrance => entrance;
+
+    /// <summary>
+    /// Like <see cref="GenerateFloor(FloorConfig,int)"/> plus run-level rooms: <paramref name="forcedRooms"/> are placed
+    /// once each, <paramref name="excludedRooms"/> never come from the pool (Echo Realms; null = old behaviour).
+    /// </summary>
+    public void GenerateFloor(FloorConfig config, int seed, IReadOnlyList<RoomDefinition> forcedRooms,
+        ICollection<RoomDefinition> excludedRooms)
     {
         if (config == null)
         {
@@ -113,13 +133,12 @@ public class FloorManager : MonoBehaviour
 
         // Exclusion zone protecting the lobby area behind the entrance. A fixed start room occupies that space
         // itself (its body sits behind the entry point), so the zone is skipped then.
-        List<Bounds> exclusionZones = new List<Bounds>();
-        if (config.StartRoom == null) exclusionZones.Add(entrance.GetLobbyExclusionBounds());
+        List<Bounds> exclusionZones = ExclusionZonesFor(config);
 
         ActiveConfig = config;
         LastUsedSeed = seed;
         currentGraph = GraphGenerator.Generate(config, entrance.EntryPosition, entrance.EntryForward,
-            exclusionZones, seed);
+            exclusionZones, seed, forcedRooms, excludedRooms, out _);
 
         if (currentGraph.Nodes.Count == 0)
         {

@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5392f337c79bc2443863b27ad37cf11d, type: 3}
+  m_Name: EchoRealmPoolSettings
+  m_EditorClassIdentifier: Assembly-CSharp::EchoRealmPoolSettings
+  enabled: 1
+  minPerRun: 1
+  maxPerRun: 6
+  averagePerRun: 2.5
+  rooms:
+  - room: {fileID: 11400000, guid: e2a89da18aa5c6c48829fb8b95aa3960, type: 2}
+    enabled: 1
+    weight: 1
+  - room: {fileID: 11400000, guid: a66b51d95991d8745b9314eea0a7ae18, type: 2}
+    enabled: 1
+    weight: 1
+  - room: {fileID: 11400000, guid: 5e1df350ea24a294facb3a1c13417133, type: 2}
+    enabled: 1
+    weight: 1
+  - room: {fileID: 11400000, guid: 6fc2a7194f8ef014e8d0e1e93eb7602c, type: 2}
+    enabled: 1
+    weight: 1
+  - room: {fileID: 11400000, guid: 33353ad10a78aeb4b8a4c5ca1d994dda, type: 2}
+    enabled: 1
+    weight: 1
+  - room: {fileID: 11400000, guid: a72845a0a40218b4a9d8833f83c76b8f, type: 2}
+    enabled: 1
+    weight: 1

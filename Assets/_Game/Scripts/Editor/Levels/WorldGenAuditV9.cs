@@ -43,6 +43,9 @@ public static class WorldGenAuditV9
         return RunConfigs(configs, tag, seedsPerLevel, ReportDir);
     }
 
+    /// <summary>Optional (level index, k) -> floor seed + run-level rooms (Echo Realm plan tests, EchoRunPlanTest). Null = plain floors.</summary>
+    internal static System.Func<int, int, (int seed, IReadOnlyList<RoomDefinition> forced, ICollection<RoomDefinition> excluded)> FloorOverride;
+
     internal static string RunConfigs(IReadOnlyList<FloorConfig> configs, string tag, int seedsPerLevel, string reportDir)
     {
         if (EditorApplication.isPlaying) return "stop Play first";
@@ -77,7 +80,13 @@ public static class WorldGenAuditV9
                 for (int k = 0; k < seedsPerLevel; k++)
                 {
                     int seed = 1000 + li * 7919 + k * 104729;
-                    fm.GenerateFloor(configs[li], seed);
+                    if (FloorOverride != null)
+                    {
+                        var o = FloorOverride(li, k);
+                        seed = o.seed;
+                        fm.GenerateFloor(configs[li], seed, o.forced, o.excluded);
+                    }
+                    else fm.GenerateFloor(configs[li], seed);
                     Physics.SyncTransforms();
                     var r = AuditFloor(fm, kinds);
                     foreach (var (node, check) in r.echoChecks)

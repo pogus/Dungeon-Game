@@ -50,7 +50,7 @@ namespace Shirel.EchoRealms.Integration
             var rpc = typeof(LevelSession).GetMethod("BeginTravelObserversRpc", Members);
             var load = typeof(LevelSession).GetMethod("ServerSceneWork", Members);
             const LevelFlow.TravelKind kind = LevelFlow.TravelKind.EnterFromHub;
-            rpc.Invoke(session, new object[] { LevelFlow.Current.serial + 1, (int)kind, 0, PlainSeed });
+            rpc.Invoke(session, new object[] { LevelFlow.Current.serial + 1, (int)kind, 0, PlainSeed, 0 });
             session.StartCoroutine((IEnumerator)load.Invoke(session, new object[] { kind }));
             return "plain travel sent, seed " + PlainSeed;
         }

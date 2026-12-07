@@ -361,9 +361,10 @@ public class LevelSession : NetworkBehaviour
         if (kind == LevelFlow.TravelKind.EnterFromHub && !HubPortalReady) return;
         serverBusy = true;
         serverSerial = Mathf.Max(serverSerial, LevelFlow.Current.serial) + 1;
-        int seed = kind == LevelFlow.TravelKind.ReturnToHub ? 0 : RoomCode.FloorSeed(GetRunSeed(), levelIndex);
-        if (Networked) BeginTravelObserversRpc(serverSerial, (int)kind, levelIndex, seed);
-        else LocalBegin(serverSerial, (int)kind, levelIndex, seed);
+        int run = kind == LevelFlow.TravelKind.ReturnToHub ? 0 : GetRunSeed();
+        int seed = kind == LevelFlow.TravelKind.ReturnToHub ? 0 : RoomCode.FloorSeed(run, levelIndex);
+        if (Networked) BeginTravelObserversRpc(serverSerial, (int)kind, levelIndex, seed, run);
+        else LocalBegin(serverSerial, (int)kind, levelIndex, seed, run);
         StartCoroutine(ServerSceneWork(kind));
     }
 
@@ -394,11 +395,12 @@ public class LevelSession : NetworkBehaviour
     // ── Every machine ──────────────────────────────────────────────────────
 
     // New observers also need the latest seed and serial to reconstruct the public dungeon scene.
-    [ObserversRpc(bufferLast: true)] private void BeginTravelObserversRpc(int serial, int kind, int levelIndex, int seed) => LocalBegin(serial, kind, levelIndex, seed);
+    // runSeed: every machine derives the run's Echo Realm plan from it (EchoRealmRunPlanner); 0 = none (test fixtures).
+    [ObserversRpc(bufferLast: true)] private void BeginTravelObserversRpc(int serial, int kind, int levelIndex, int seed, int runSeed) => LocalBegin(serial, kind, levelIndex, seed, runSeed);
 
-    void LocalBegin(int serial, int kind, int levelIndex, int seed)
+    void LocalBegin(int serial, int kind, int levelIndex, int seed, int runSeed)
     {
-        var travel = new LevelFlow.Travel { serial = serial, kind = (LevelFlow.TravelKind)kind, levelIndex = levelIndex, seed = seed };
+        var travel = new LevelFlow.Travel { serial = serial, kind = (LevelFlow.TravelKind)kind, levelIndex = levelIndex, seed = seed, runSeed = runSeed };
         LevelFlow.BeginTravel(travel);
         if (localRoutine != null) StopCoroutine(localRoutine);
         localRoutine = StartCoroutine(LocalTravel(travel));

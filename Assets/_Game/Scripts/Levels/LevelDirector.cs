@@ -1,5 +1,7 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
+using PurrLobby;
 using UnityEngine;
 
 /// <summary>
@@ -76,7 +78,7 @@ public class LevelDirector : MonoBehaviour
         var cur = LevelFlow.Current;
         if (LevelFlow.IsTravelling && LevelFlow.ScreenCovered && cur.kind != LevelFlow.TravelKind.ReturnToHub
             && cur.serial != GeneratedSerial)
-            Generate(cur.levelIndex, cur.seed, cur.serial);
+            Generate(cur.levelIndex, cur.seed, cur.serial, cur.runSeed);
 
         if (Time.unscaledTime >= nextFind) { nextFind = Time.unscaledTime + 0.5f; me = LevelSession.LocalPlayer(); }
         if (me == null || GeneratedSerial < 0) return;
@@ -99,7 +101,13 @@ public class LevelDirector : MonoBehaviour
     }
 
     /// <summary>Builds the floor for a level. Same (level, seed) gives the same floor on every machine.</summary>
-    public void Generate(int levelIndex, int seed, int serial)
+    public void Generate(int levelIndex, int seed, int serial) => Generate(levelIndex, seed, serial, 0);
+
+    /// <summary>
+    /// Builds the floor for a level of a run. <paramref name="runSeed"/> != 0 adds the run's Echo Realm rooms for this
+    /// level (<see cref="EchoRealmRunPlanner"/>, same plan on every machine); 0 = the plain floor.
+    /// </summary>
+    public void Generate(int levelIndex, int seed, int serial, int runSeed)
     {
         FloorConfig cfg = catalog != null ? catalog.Get(levelIndex) : null;
         if (cfg == null) { Debug.LogError($"[LevelDirector] No FloorConfig for level {levelIndex}."); GeneratedSerial = serial; return; }
@@ -109,7 +117,20 @@ public class LevelDirector : MonoBehaviour
         extras = new GameObject("_LevelExtras").transform;
         extras.SetParent(transform, false);
 
-        floorManager.GenerateFloor(cfg, seed);
+        IReadOnlyList<RoomDefinition> echoRooms = null;
+        ICollection<RoomDefinition> echoExcluded = null;
+        EchoRealmRunPlanner.Plan plan = PlanFor(runSeed);
+        if (plan != null)
+        {
+            if (RoomCode.FloorSeed(runSeed, levelIndex) == seed)
+            {
+                echoRooms = plan.ForLevel(levelIndex);
+                echoExcluded = catalog.EchoRealms.AllRooms();
+            }
+            else Debug.LogWarning($"[LevelDirector] Floor seed {seed} is not run {runSeed}'s level {levelIndex + 1}; no Echo rooms.");
+        }
+        floorManager.GenerateFloor(cfg, seed, echoRooms, echoExcluded);
+        CurrentEchoRooms = echoRooms != null ? echoRooms : System.Array.Empty<RoomDefinition>();
         LevelIndex = levelIndex;
         completedSerial = -1;
 
@@ -119,6 +140,39 @@ public class LevelDirector : MonoBehaviour
         GeneratedSerial = serial;
         Debug.Log($"[LevelDirector] Level {levelIndex + 1} ready (seed {seed}, travel {serial}, end room {hasEnd}).");
     }
+
+    /// <summary>Echo Realm rooms forced onto the current floor (empty when none).</summary>
+    public IReadOnlyList<RoomDefinition> CurrentEchoRooms { get; private set; } = System.Array.Empty<RoomDefinition>();
+
+    static EchoRealmRunPlanner.Plan cachedPlan;
+    static EchoRealmPoolSettings cachedSettings;
+    static LevelCatalog cachedCatalog;
+
+    /// <summary>The run's Echo Realm plan (cached per run seed), or null when planning is off.</summary>
+    public EchoRealmRunPlanner.Plan PlanFor(int runSeed)
+    {
+        EchoRealmPoolSettings settings = catalog != null ? catalog.EchoRealms : null;
+        if (runSeed == 0 || settings == null || !settings.Enabled) return null;
+        if (cachedPlan != null && cachedPlan.RunSeed == runSeed && cachedSettings == settings && cachedCatalog == catalog)
+            return cachedPlan;
+
+        HashSet<RoomDefinition> excluded = settings.AllRooms();
+        ReliquaryEntrance e = floorManager.Entrance;
+        Vector3 pos = e != null ? e.EntryPosition : Vector3.zero, fwd = e != null ? e.EntryForward : Vector3.forward;
+        cachedPlan = EchoRealmRunPlanner.Build(settings, catalog.Count, runSeed, (lv, rooms) =>
+        {
+            FloorConfig c = catalog.Get(lv);
+            return EchoRealmRunPlanner.GraphFits(c, RoomCode.FloorSeed(runSeed, lv), pos, fwd,
+                floorManager.ExclusionZonesFor(c), rooms, excluded);
+        });
+        cachedSettings = settings; cachedCatalog = catalog;
+        foreach (string w in cachedPlan.Warnings) Debug.LogWarning("[LevelDirector] " + w);
+        Debug.Log("[LevelDirector] Echo Realms plan, " + cachedPlan.Describe());
+        return cachedPlan;
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetPlanCache() { cachedPlan = null; cachedSettings = null; cachedCatalog = null; }
 
     void BuildStart()
     {

@@ -11,6 +11,11 @@ public class LevelCatalog : ScriptableObject
     [Tooltip("Index 0 = level 1 = temple head 0.")]
     [SerializeField] private FloorConfig[] levels = new FloorConfig[LevelFlow.LevelCount];
 
+    [Tooltip("Run-level pool of the big Echo Realm rooms (min/max per run, per-room weight + enabled). " +
+             "Empty or its master switch off = no Echo rooms, old layouts.")]
+    [SerializeField] private EchoRealmPoolSettings echoRealms;
+    public EchoRealmPoolSettings EchoRealms => echoRealms;
+
     public int Count => levels != null ? levels.Length : 0;
 
     public FloorConfig Get(int levelIndex)
