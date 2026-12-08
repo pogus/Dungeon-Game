@@ -1,0 +1,21 @@
+start positions 000 targets 210 solved=False
+5,43s rest (000): only C aimed at its mark: positions 000 solved=False hook=0 last=''
+  +1.0 s: yaw 5,9/352,6/51,2 shown 000 beams 0,00/0,00/1,00 solved=False
+6,87s wrong 1: A -> dia (100): positions 100 solved=False hook=0 last='turn 0 -> stop 1'
+  +1.0 s: yaw 29,5/352,6/51,2 shown 100 beams 0,00/0,00/1,00 solved=False
+8,83s wrong 2: B -> tri (aligned), C -> ring (111): positions 111 solved=False hook=0 last='turn 2 -> stop 1'
+  +1.0 s: yaw 32,6/310,7/66,7 shown 111 beams 0,00/0,50/0,50 solved=False
+11,57s wrong 3: C -> tri (112): positions 112 solved=False hook=0 last='turn 2 -> stop 2'
+  +1.0 s: yaw 32,6/305,1/6,5 shown 112 beams 0,00/1,00/0,00 solved=False
+14,03s solve: A (1->2), C (2->0) = 210; intermediate 212 stays wrong: positions 210 solved=True hook=1 last='turn 2 -> stop 0 solved'
+  +1.0 s: yaw 48,5/305,1/47,1 shown 210 beams 0,54/1,00/0,54 solved=True
+  solve +1,0 s: outline 0,00 bridge 0,00 reveal 0,00
+26,40s press after solve (must be ignored): positions 210 solved=True hook=1 last='turn 2 -> stop 0 solved'
+  +1.0 s: yaw 49,8/305,1/51,2 shown 210 beams 1,00/1,00/1,00 solved=True
+27,97s fall test: teleported to (-8,6,6) on island H, walking west off the edge
+  fall +2,0 s: pos (-10.71, -0.13, 6.00) cover 0,00 catches 0
+  fall +3,0 s: pos (-11.85, -2.86, 6.00) cover 0,00 catches 0
+  fall +4,0 s: pos (-10.51, 0.07, -4.00) cover 1,00 catches 1
+  fall +5,0 s: pos (-10.51, 0.07, -4.00) cover 0,09 catches 1
+FALL catches=1 minY=-8,94 back at (-10.51, 0.07, -4.00) (fall at (-12.0,-3.8,6.0) -> knot 50 (-10.5,0.0,-4.0)) => PASS
+END solved=True hook=1 positions 210 outline=1,00 bridge=1,00 reveal=1,00 => PASS
