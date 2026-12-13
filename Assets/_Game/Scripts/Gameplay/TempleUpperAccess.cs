@@ -18,7 +18,12 @@ public sealed class TempleUpperAccess : MonoBehaviour,IInteractable
     public float InteractRange=>Unlocked?3f:-1f;
     void OnEnable(){DoorInteractor.Register(this);Evaluate();}
     void OnDisable(){DoorInteractor.Unregister(this);}
-    public void Interact(){if(Unlocked)SetOpen(!requestedOpen);}
+    public void Interact()
+    {
+        if(!Unlocked)return;
+        var session=LevelSession.Instance;
+        if(session&&session.IsNetworked)session.RequestHatch(this);else SetOpen(!requestedOpen);
+    }
         public void SetOpen(bool value)
     {
         if(!value)foreach(var motor in FindObjectsByType<PlayerRopeMotor>())if(motor.IsUsing(this))return;
@@ -38,5 +43,11 @@ public sealed class TempleUpperAccess : MonoBehaviour,IInteractable
         bool showRope=Unlocked&&openness>.01f;
         if(rope&&rope.gameObject.activeSelf!=showRope)rope.gameObject.SetActive(showRope);
     }
-    void Update(){if(Application.isPlaying)Advance(Time.deltaTime);}
+    void Update()
+    {
+        if(!Application.isPlaying)return;
+        var session=LevelSession.Instance;
+        if(session&&session.IsNetworked)requestedOpen=Unlocked&&session.HatchOpen(this);
+        Advance(Time.deltaTime);
+    }
 }

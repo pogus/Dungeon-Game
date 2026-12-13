@@ -21,10 +21,10 @@ public sealed class GeneratedRoomDoor : MonoBehaviour, IInteractable
     public string RequiredKey { get; private set; }
     internal bool CanTestUnlock => Application.isEditor && (testUnlock || floor.ActiveConfig.TestUnlockDoors);
     public Vector3 InteractPoint => transform.position + Vector3.up;
-    public float InteractRange => Range;
+    public float InteractRange => IsOpen ? -1f : Range; // open doors stay open: no prompt
     public string Prompt => IsLocked
         ? (CanTestUnlock ? "E - Test unlock" : TeamKeyring.Has(RequiredKey) ? "E - Unlock with the vault key" : "Locked - needs the vault key")
-        : IsOpen ? "E - Close door" : "E - Open door";
+        : "E - Open door";
 
     private void OnEnable() { if (Application.isPlaying) DoorInteractor.Register(this); }
     private void OnDisable() => DoorInteractor.Unregister(this);

@@ -17,9 +17,6 @@ public class PauseMenuController : MonoBehaviour
     [Header("Scene")]
     [SerializeField] private string mainMenuSceneName = "MainMenu";
 
-    [Header("Options Menu")]
-    [SerializeField] private OptionsMenuController optionsMenu;
-
     public static bool GameIsPaused = false;
 
     private PlayerController localPlayerController;
@@ -42,8 +39,8 @@ public class PauseMenuController : MonoBehaviour
 
     private void Update()
     {
-        // Let OptionsMenuController handle ESC while options are open
-        if (optionsMenu != null && optionsMenu.gameObject.activeSelf)
+        // The settings page handles ESC while it is open
+        if (SettingsScreen.IsOpen)
             return;
 
         if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame)
@@ -143,13 +140,10 @@ public class PauseMenuController : MonoBehaviour
         if (pauseMenuUI != null)
             pauseMenuUI.SetActive(false);
 
-        if (optionsMenu != null)
-            optionsMenu.Open(this);
-        else
-            Debug.LogWarning("[PauseMenu] OptionsMenuController not assigned.");
+        SettingsScreen.Open(ShowPausePanel);
     }
 
-    /// <summary>Restores the pause panel. Called by OptionsMenuController on Back.</summary>
+    /// <summary>Restores the pause panel when the settings page closes.</summary>
     public void ShowPausePanel()
     {
         if (pauseMenuUI != null)

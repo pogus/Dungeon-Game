@@ -286,9 +286,20 @@ namespace PurrLobby.Providers
 
         private static string KickKey(ulong id) => "Kick_" + FormatId(id);
 
-        public bool IsLocallyKicked =>
-            _currentLobby != CSteamID.Nil && !IsOwner &&
-            SteamMatchmaking.GetLobbyData(_currentLobby, KickKey(SteamUser.GetSteamID().m_SteamID)) == "1";
+        private const uint KickCooldownSeconds = 10;
+
+        public int KickSecondsLeft
+        {
+            get
+            {
+                if (_currentLobby == CSteamID.Nil || IsOwner ||
+                    !uint.TryParse(SteamMatchmaking.GetLobbyData(_currentLobby, KickKey(SteamUser.GetSteamID().m_SteamID)),
+                        NumberStyles.None, CultureInfo.InvariantCulture, out uint until))
+                    return 0;
+                uint now = SteamUtils.GetServerRealTime();
+                return until > now ? (int)Math.Min(until - now, KickCooldownSeconds) : 0;
+            }
+        }
 
         public bool TryKickMember(string memberId)
         {
@@ -300,8 +311,9 @@ namespace PurrLobby.Providers
             if (member == roomHost || member == SteamUser.GetSteamID())
                 return false;
 
-            // Steam has no lobby kick: the flag tells the member's game to leave, and keeps them out if they rejoin.
-            if (!SteamMatchmaking.SetLobbyData(_currentLobby, KickKey(id), "1"))
+            // Steam has no lobby kick: the end time tells the member's game to leave, and keeps them out until then.
+            if (!SteamMatchmaking.SetLobbyData(_currentLobby, KickKey(id),
+                    FormatId(SteamUtils.GetServerRealTime() + KickCooldownSeconds)))
                 return false;
             tickets.Remove(id);
             SteamMatchmaking.DeleteLobbyData(_currentLobby, AdmissionKey(id));
@@ -360,8 +372,8 @@ namespace PurrLobby.Providers
                 return false;
 
             var lobby = ReadCurrentLobby();
-            if (!lobby.Members.Exists(member => !member.WaitingForPassword) ||
-                !lobby.Members.TrueForAll(member => member.WaitingForPassword || member.IsReady) ||
+            // Everyone in the room starts together: nobody is left behind, waiting or not ready.
+            if (!lobby.Members.TrueForAll(member => !member.WaitingForPassword && member.IsReady) ||
                 !RoomCode.TryNormalize(lobby.GetProperty(RoomCode.EditKey), out string code))
                 return false;
 

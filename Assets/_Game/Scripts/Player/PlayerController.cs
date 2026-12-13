@@ -178,6 +178,7 @@ public class PlayerController : NetworkBehaviour
     // ─── Components ───────────────────────────────────────────────────────────
     private CharacterController controller;
     private Animator animator;
+    private NetworkAnimator netAnimator;
     private Transform cameraTransform;
     private TraversalMotor traversalMotor;
     private PlayerRopeMotor ropeMotor;
@@ -262,6 +263,7 @@ public class PlayerController : NetworkBehaviour
     {
         controller = GetComponent<CharacterController>();
         animator = GetComponent<Animator>();
+        netAnimator = GetComponent<NetworkAnimator>();
         traversalMotor = GetComponent<TraversalMotor>();
         traversalMotor.Initialize(controller, animator, wallJumpLayers, wallJumpTag);
         ropeMotor=GetComponent<PlayerRopeMotor>(); if(!ropeMotor)ropeMotor=gameObject.AddComponent<PlayerRopeMotor>(); ropeMotor.Initialize(controller,animator);
@@ -298,7 +300,9 @@ public class PlayerController : NetworkBehaviour
     #endif
     private bool HasLocalInput => studioLocalPlay || isOwner;
     internal bool CanDriveLocalInteractions => HasLocalInput;
-    private bool CanSimulate => HasLocalInput || isServer;
+    // Movement is owner-authoritative (NetworkTransform and NetworkAnimator). A second simulation on the host
+    // grabbed ledges on its own copy of a remote player and left their arms stuck up.
+    private bool CanSimulate => HasLocalInput;
     private bool studioRun;
 
     private void Update()
@@ -672,7 +676,7 @@ public class PlayerController : NetworkBehaviour
         lastGroundedTime = -coyoteTime; // no second coyote jump
         jumpAnimHoldTimer = JumpAnimHoldDuration;
         jumpCanCut = true;
-        animator.CrossFadeInFixedTime(HashJumpStart, 0.08f, 0);
+        PlayJumpStart();
         StartJumpMeasure();
         return true;
     }
@@ -781,7 +785,7 @@ public class PlayerController : NetworkBehaviour
             transform.rotation = Quaternion.LookRotation(wallJumpPushDir); // the wall check looks forward
         }
 
-        animator.CrossFadeInFixedTime(HashJumpStart, 0.08f, 0);
+        PlayJumpStart();
         StartJumpMeasure();
     }
 
@@ -1056,10 +1060,18 @@ public class PlayerController : NetworkBehaviour
     // MUSHROOM BOUNCE
     // =========================================================================
 
-    public void StartMushroomBounce() { isMushroomBouncing = true; velocity.y = 0f; isJumping = false; }
-    public void ApplyMushroomMovement(float delta, bool _) { if (isMushroomBouncing) controller.Move(Vector3.up * delta); }
+    private void PlayJumpStart()
+    {
+        if (netAnimator && netAnimator.isSpawned) netAnimator.CrossFadeInFixedTime(HashJumpStart, 0.08f, 0);
+        else animator.CrossFadeInFixedTime(HashJumpStart, 0.08f, 0);
+    }
+
+    // Bounce pads fire for every player on every machine; only the owner moves.
+    public void StartMushroomBounce() { if (isSpawned && !CanSimulate) return; isMushroomBouncing = true; velocity.y = 0f; isJumping = false; }
+    public void ApplyMushroomMovement(float delta, bool _) { if (isMushroomBouncing && (!isSpawned || CanSimulate)) controller.Move(Vector3.up * delta); }
     public void SetBounceVelocity(float force)
     {
+        if (isSpawned && !CanSimulate) return;
         isMushroomBouncing = false;
         // Pad forces were set for gravity -30; this keeps every pad at the height it was tuned for.
         velocity.y = force * Mathf.Sqrt(gravity / -30f);
@@ -1067,7 +1079,7 @@ public class PlayerController : NetworkBehaviour
         jumpAnimHoldTimer = JumpAnimHoldDuration;
         lastGroundedTime = -coyoteTime;
         jumpCanCut = false;
-        animator.CrossFadeInFixedTime(HashJumpStart, 0.08f, 0);
+        PlayJumpStart();
         StartJumpMeasure();
     }
 

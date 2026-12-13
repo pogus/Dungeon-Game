@@ -292,6 +292,28 @@ def crescent_tris(bm, poly, depth):
     bmesh.ops.triangulate(bm, faces=[fb, ft])
     return set(bm.faces) - before
 
+def moon_slab(bm, s, depth):
+    """Crescent opening to +x, size s, z 0..depth, built as a strip between its two arcs: the outline is concave and
+    Blender's ngon fill broke it into wedges. Same shape as the reflection badge (bite centre .14, r .40; outer r .46)."""
+    before = set(bm.faces); N = 24
+    def arc(cx, r, a0, a1, k):
+        a = math.radians(a0 + (a1 - a0) * k / N)
+        return ((cx + math.cos(a) * r) * s, math.sin(a) * r * s)
+    lo, hi = [], []
+    for z, side in ((0.0, lo), (depth, hi)):
+        outer = [bm.verts.new(Vector((*arc(0, .46, 56.6, 303.4, k), z))) for k in range(N + 1)]
+        inner = [outer[0]] + [bm.verts.new(Vector((*arc(.14, .40, 73.4, 286.6, k), z))) for k in range(1, N)] + [outer[N]]
+        side.extend((outer, inner))
+    for k in range(N):
+        for (outer, inner), top in ((lo, False), (hi, True)):
+            quad = [outer[k], outer[k + 1], inner[k + 1], inner[k]]
+            quad = [v for i, v in enumerate(quad) if v not in quad[:i]]   # the tips are shared points
+            bm.faces.new(quad if top else list(reversed(quad)))
+        for row, outward in ((0, True), (1, False)):
+            a, b = lo[row][k], lo[row][k + 1]; c, d = hi[row][k + 1], hi[row][k]
+            bm.faces.new((a, b, c, d) if outward else (d, c, b, a))
+    return set(bm.faces) - before
+
 SYMBOLS = ["sun", "moon", "star"]
 SYMROW = {"sun": GOLD, "moon": PALEBLUE, "star": ROSE}
 
@@ -326,8 +348,9 @@ def drum(sc, name, seed):
         for v in {v for ff in f for v in ff.verts}: v.co = M @ v.co + nrm * R + Vector((0, 0, .69))
         rows.mark(b, CARVING)
         b = rows.snap()
-        for poly in symbol_poly(kind):
-            f = crescent_tris(bm, poly, .07) if kind == "moon" else fan_slab(bm, poly, .07)
+        polys = [None] if kind == "moon" else symbol_poly(kind)
+        for poly in polys:
+            f = moon_slab(bm, .92, .07) if kind == "moon" else fan_slab(bm, poly, .07)
             for v in {v for ff in f for v in ff.verts}: v.co = M @ (v.co * 1.05) + nrm * (R + .012) + Vector((0, 0, .69))
         rows.mark(b, SYMROW[kind], .25)
     return finish(sc, name, bm, rows, sun=False)

@@ -83,6 +83,8 @@ namespace PurrLobby
             BuildDialog(canvas.transform);
             BuildToast(canvas.transform);
             manager.OnRoomJoinFailed.AddListener(ShowToast);
+            manager.OnRoomJoined.AddListener(_ => ClearTypedCode());
+            manager.OnRoomLeft.AddListener(ClearTypedCode);
 
             // Rooms start public; a password typed in the lobby makes them private.
             buttonTemplate.onClick = new Button.ButtonClickedEvent();
@@ -92,6 +94,12 @@ namespace PurrLobby
                 views.OnRoomCreateClicked();
                 manager.CreateRoomWithPassword(null);
             });
+        }
+
+        private void ClearTypedCode()
+        {
+            inputTemplate.SetTextWithoutNotify(string.Empty);
+            passwordInput?.SetTextWithoutNotify(string.Empty);
         }
 
         // ---------------------------------------------------------------- ROOM CODE
@@ -255,8 +263,8 @@ namespace PurrLobby
 
             // A guest in a locked room waits at the popup until the host admits them. A member who was already
             // inside when the host set a password gets a ticket pushed within a moment, so give that a second.
-            bool notAdmitted = lobby.IsValid && lobby.IsLocked && !isHost && !manager.HasConfirmedRun &&
-                !manager.IsLocallyAdmitted;
+            // Admission is the only test: it is what disables Ready, so a guest who can't ready always sees why.
+            bool notAdmitted = lobby.IsValid && !isHost && !manager.HasConfirmedRun && !manager.IsLocallyAdmitted;
             if (!notAdmitted) notAdmittedSince = -1f;
             else if (notAdmittedSince < 0f) notAdmittedSince = Time.unscaledTime;
             bool waiting = notAdmitted && (Time.unscaledTime - notAdmittedSince > 1f || manager.RoomCodeProvider.AdmissionPending ||
@@ -280,12 +288,13 @@ namespace PurrLobby
         {
             if (!lobby.IsValid) { kickHandled = false; return; }
 
-            if (!kickHandled && manager.RoomCodeProvider.IsLocallyKicked)
+            int kickSeconds = kickHandled ? 0 : manager.RoomCodeProvider.KickSecondsLeft;
+            if (kickSeconds > 0)
             {
                 kickHandled = true;
                 CloseDialog();
                 manager.LeaveLobby();
-                manager.OnRoomJoinFailed.Invoke("The host removed you from the room.");
+                manager.OnRoomJoinFailed.Invoke("The host removed you. You can join again in " + kickSeconds + " s.");
                 return;
             }
 

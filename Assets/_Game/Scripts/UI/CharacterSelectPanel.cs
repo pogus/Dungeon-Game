@@ -59,7 +59,7 @@ public class CharacterSelectPanel : MonoBehaviour
         lobbyManager.OnRoomLeft.RemoveListener(OnLeft);
     }
 
-    private void Start() => Select(CharacterSelection.LocalCharacterId);
+    private void Start() => Select(null); // the default character, not the last one played
 
     private void Step(int direction)
     {
@@ -117,8 +117,13 @@ public class CharacterSelectPanel : MonoBehaviour
     private void OnLobby(Lobby lobby)
     {
         if (!lobby.IsValid) return;
-        // A fresh lobby has no member data for us yet: publish the current pick on join.
-        if (publishedLobbyId != lobby.LobbyId) publishedId = null;
+        // Every room starts on the default character; picking publishes it, as the new lobby has no data for us yet.
+        if (publishedLobbyId != lobby.LobbyId)
+        {
+            publishedId = null;
+            SetLocked(false);
+            Select(null);
+        }
         Publish();
 
         var local = FindLocalMember(lobby);

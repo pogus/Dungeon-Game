@@ -8,10 +8,8 @@ public enum CrystalState { OnGround = 0, Carried = 1, Placed = 2 }
 /// One crystal per player. While carried it floats above the player's head. Put it on a pedestal with
 /// <see cref="CrystalSocket"/> (E next to an empty OrbSocket); E next to a filled socket takes it back.
 ///
-/// State is three plain values (state, carriedBy, socketIndex) so a network sync can follow later.
-/// LOCAL ONLY for now. TODO(PurrNet): HouseDoor's pattern (SyncVar + ServerRpc(requireOwnership:false)) needs a spawned
-/// NetworkBehaviour; scene-placed crystals are not network-spawned yet, so state, carriedBy and socketIndex
-/// should become SyncVars on a NetworkBehaviour once the hub placement is final.
+/// In a network game the server owns where each crystal is (LevelSession.Hub): E only asks, and every machine
+/// applies the same state. Offline (editor tests) the crystal changes locally.
 /// No flicker: slow sine bob (0.2 Hz) and slow spin (0.15 Hz).
 /// </summary>
 public sealed class CrystalPickup : MonoBehaviour, IInteractable
@@ -39,6 +37,7 @@ public sealed class CrystalPickup : MonoBehaviour, IInteractable
     private Transform anchor;       // what a carried crystal follows (the owned player, or a test anchor)
     private float nextSearch;
     private Vector3 velocity;
+    private Vector3 home;
     private Renderer[] renderers;
 
     public CrystalState State => state;
@@ -51,11 +50,32 @@ public sealed class CrystalPickup : MonoBehaviour, IInteractable
     public Vector3 InteractPoint => transform.position;
     public float InteractRange => (state == CrystalState.OnGround && LocalCarried == null) ? pickupRadius : -1f;
 
-    private void Awake() { renderers = visual != null ? visual.GetComponentsInChildren<Renderer>(true) : new Renderer[0]; }
+    private void Awake() { home = transform.position; renderers = visual != null ? visual.GetComponentsInChildren<Renderer>(true) : new Renderer[0]; }
     private void OnEnable() { DoorInteractor.Register(this); ApplyVisible(); }
     private void OnDisable() { DoorInteractor.Unregister(this); if (LocalCarried == this) LocalCarried = null; }
 
-    public void Interact() { PickUp(0); }
+    public void Interact()
+    {
+        var session = LevelSession.Instance;
+        if (session && session.IsNetworked) session.RequestPickUp(this);
+        else PickUp(0);
+    }
+
+    /// <summary>Synced state: a player (this machine's when <paramref name="mine"/>) carries the crystal.</summary>
+    internal void ApplyCarried(Transform carrier, bool mine, int playerId)
+    {
+        state = CrystalState.Carried; carriedBy = playerId; socketIndex = -1;
+        if (mine) LocalCarried = this; else if (LocalCarried == this) LocalCarried = null;
+        anchor = carrier; nextSearch = float.MaxValue; velocity = Vector3.zero;
+        ApplyVisible();
+    }
+
+    /// <summary>Synced state: back where it started (its carrier left the game).</summary>
+    internal void ApplyHome()
+    {
+        anchor = null; nextSearch = 0f;
+        ResetToGround(home);
+    }
 
     /// <summary>Pick this crystal up for a player (0 = local). False if already carrying one or not on the ground.</summary>
     public bool PickUp(int playerId)

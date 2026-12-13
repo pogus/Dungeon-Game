@@ -684,7 +684,8 @@ namespace PurrLobby.Providers
 
         private Dictionary<string, string> GetLobbyProperties(Steamworks.CSteamID lobbyId)
         {
-            var properties = new Dictionary<string, string>();
+            // Steam treats lobby keys as case-insensitive, so lookups here must too.
+            var properties = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
             int propertyCount = Steamworks.SteamMatchmaking.GetLobbyDataCount(lobbyId);
 
             for (int i = 0; i < propertyCount; i++)

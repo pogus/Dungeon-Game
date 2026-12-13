@@ -131,6 +131,7 @@ public class TraversalMotor : MonoBehaviour
 
     private CharacterController controller;
     private Animator animator;
+    private PurrNet.NetworkAnimator netAnimator;
 
     // Active ledge data — updated on every successful shimmy step and arc arrival
     private Vector3 hangPosition;   // capsule-origin position while hanging
@@ -215,6 +216,7 @@ public class TraversalMotor : MonoBehaviour
     {
         controller = cc;
         animator = anim;
+        netAnimator = anim ? anim.GetComponent<PurrNet.NetworkAnimator>() : null;
         ledgeLayers = layers;
         climbableTag = tag;
 
@@ -290,6 +292,13 @@ public class TraversalMotor : MonoBehaviour
         SetState(TraversalState.LedgeHang);
 
         if (showDebugLogs) Debug.Log($"[Traversal] GrabLedge hangPos={hangPosition} surfY={surfacePoint.y:F2}");
+    }
+
+    // Triggers are not auto-synced, so they go through the NetworkAnimator when there is one.
+    private void Fire(int trigger)
+    {
+        if (netAnimator && netAnimator.isSpawned) netAnimator.SetTrigger(trigger);
+        else animator.SetTrigger(trigger);
     }
 
     public void Release()
@@ -591,7 +600,7 @@ public class TraversalMotor : MonoBehaviour
         // If the animator is in a shimmy state, trigger transitions fire immediately
         // (before the IsShimmyX=false condition transition can fire). This ensures
         // LedgeClimb is entered in the same frame, not deferred via LedgeHang.
-        animator.SetTrigger(HashClimbLedge);
+        Fire(HashClimbLedge);
         climbTriggerSent = true; // already sent
 
         SetAnimatorHang(false);
@@ -739,7 +748,7 @@ public class TraversalMotor : MonoBehaviour
 
         // Fire trigger BEFORE StartArc clears IsLedgeHanging
         string hopClip = sign > 0 ? "braced_hop_right" : "braced_hop_left";
-        animator.SetTrigger(sign > 0 ? HashHopRight : HashHopLeft);
+        Fire(sign > 0 ? HashHopRight : HashHopLeft);
         StartArc(TraversalState.Hop, targetPos, wallResult, surfHit.point.y, hopDuration, hopArcHeight, hopClip);
         if (showDebugLogs) Debug.Log($"[Hop] {(sign > 0 ? "Right" : "Left")} → {targetPos}");
         return true;
@@ -769,7 +778,7 @@ public class TraversalMotor : MonoBehaviour
 
         // Fire trigger BEFORE StartArc clears IsLedgeHanging so the animator
         // is still in the hang state when it receives the trigger.
-        animator.SetTrigger(HashDropLedge);
+        Fire(HashDropLedge);
         StartArc(TraversalState.Drop, targetPos, dropLip, dropTopY, ArcTime(dropDuration, dropTopY), 0f, "braced drop");
         if (showDebugLogs) Debug.Log($"[Drop] → {targetPos} (surfY={dropTopY:F2})");
     }
@@ -796,7 +805,7 @@ public class TraversalMotor : MonoBehaviour
             return false;
         }
 
-        animator.SetTrigger(HashHangUp);
+        Fire(HashHangUp);
         StartArc(TraversalState.HangUp, targetPos, upLip, topSurfaceY, ArcTime(hangUpDuration, topSurfaceY), 0.5f, "braced_hang_up");
         Debug.Log($"[HangUp] Arc → {targetPos}  surfY={topSurfaceY:F2}");
         return true;

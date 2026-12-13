@@ -247,7 +247,7 @@ namespace PurrLobby
             }
 
             bool confirmed = lobby.IsOwner
-                ? lobby.Members.TrueForAll(member => member.WaitingForPassword || member.IsReady) &&
+                ? lobby.Members.TrueForAll(member => !member.WaitingForPassword && member.IsReady) &&
                   RoomCodeProvider.TryStartRun(_lobbyDataHolder)
                 : RoomCodeProvider.TryJoinStartedRun(_lobbyDataHolder);
             if (confirmed)

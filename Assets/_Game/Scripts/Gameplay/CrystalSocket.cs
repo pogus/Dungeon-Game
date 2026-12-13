@@ -4,7 +4,7 @@ using UnityEngine;
 /// Sits on OrbSocket_1..3 (P1_Platform). E next to an EMPTY socket while carrying a crystal places it
 /// (OrbAltar.SetFilled(index, true)); E next to a FILLED socket while carrying nothing takes the crystal back
 /// (SetFilled(index, false)). Registered with DoorInteractor like HouseDoor, so the E key, the facing test and the
-/// local pause gate are shared. Local only (see CrystalPickup for the PurrNet TODO).
+/// local pause gate are shared. In a network game E asks the server (LevelSession.Hub).
 /// </summary>
 public sealed class CrystalSocket : MonoBehaviour, IInteractable
 {
@@ -35,7 +35,26 @@ public sealed class CrystalSocket : MonoBehaviour, IInteractable
 
     public void Interact()
     {
-        if (occupant == null) TryPlace(CrystalPickup.LocalCarried); else TryTake();
+        var session = LevelSession.Instance;
+        if (session && session.IsNetworked) session.RequestSocket(this, occupant == null);
+        else if (occupant == null) TryPlace(CrystalPickup.LocalCarried); else TryTake();
+    }
+
+    /// <summary>Synced state: the crystal now sits here.</summary>
+    internal void ApplyPlaced(CrystalPickup crystal)
+    {
+        if (altar == null) return;
+        occupant = crystal;
+        crystal.SetPlaced(Centre, index);
+        altar.SetFilled(index, true);
+    }
+
+    /// <summary>Synced state: the crystal left this pedestal.</summary>
+    internal void ApplyEmpty()
+    {
+        if (occupant == null) return;
+        occupant = null;
+        if (altar != null) altar.SetFilled(index, false);
     }
 
     public bool TryPlace(CrystalPickup crystal)

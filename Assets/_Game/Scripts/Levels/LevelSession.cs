@@ -18,7 +18,7 @@ using UnityEngine.SceneManagement;
 ///    the floor itself from the shared seed (GraphGenerator is deterministic for config + seed).
 /// Offline (no network running, e.g. a plain editor test) the same sequence runs locally with SceneManager.
 /// </summary>
-public class LevelSession : NetworkBehaviour
+public partial class LevelSession : NetworkBehaviour
 {
     public static LevelSession Instance { get; private set; }
 

@@ -27,6 +27,8 @@ public class FrameRateLimiter : MonoBehaviour
         // Additional optimization: Don't run in background at full speed
         Application.runInBackground = true;
         
+        GameSettings.Apply(); // the player's own choices win over these defaults
+
         Debug.Log($"Frame rate limiter: VSync={useVSync}, Target FPS={targetFrameRate}");
     }
     
@@ -38,7 +40,7 @@ public class FrameRateLimiter : MonoBehaviour
     
     private void OnGUI()
     {
-        if (!showFPS) return;
+        if (!showFPS || GameSettings.Get(GameSettings.ShowFps) <= 0) return;
         
         float fps = 1.0f / deltaTime;
         string text = $"FPS: {Mathf.Ceil(fps)}";

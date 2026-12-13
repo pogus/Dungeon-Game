@@ -241,12 +241,30 @@ public class CameraFollow : MonoBehaviour
             clearance = Mathf.Max(clearance, halfHeight * Mathf.Sqrt(1f + viewCamera.aspect * viewCamera.aspect));
         }
 
-        if (Physics.SphereCast(origin, clearance, direction, out var hit, distance, collisionLayers, QueryTriggerInteraction.Ignore))
+        if (NearestWall(Physics.SphereCastNonAlloc(origin, clearance, direction, castHits, distance, collisionLayers, QueryTriggerInteraction.Ignore), out var hit))
             distance = Mathf.Max(0f, hit.distance - collisionBuffer);
         // The sphere can start overlapping a nearby wall even when the pivot itself is clear.
-        if (Physics.Raycast(origin, direction, out hit, distance, collisionLayers, QueryTriggerInteraction.Ignore))
+        if (NearestWall(Physics.RaycastNonAlloc(origin, direction, castHits, distance, collisionLayers, QueryTriggerInteraction.Ignore), out hit))
             distance = Mathf.Max(0f, hit.distance - clearance - collisionBuffer);
         return origin + direction * distance;
+    }
+
+    private readonly RaycastHit[] castHits = new RaycastHit[64];
+
+    // Nearest hit that is level geometry. Players are not walls; hits at distance 0 are colliders the cast
+    // started inside, which the single-hit casts ignored too.
+    private bool NearestWall(int count, out RaycastHit nearest)
+    {
+        nearest = default;
+        float best = float.MaxValue;
+        for (int i = 0; i < count; i++)
+        {
+            var h = castHits[i];
+            if (h.distance <= 0f || h.distance >= best || h.collider.GetComponentInParent<PlayerController>()) continue;
+            best = h.distance;
+            nearest = h;
+        }
+        return best < float.MaxValue;
     }
 
     private void FindLocalPlayerTarget()

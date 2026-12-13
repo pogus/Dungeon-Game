@@ -19,10 +19,10 @@ namespace PurrLobby
         Task<string> FindLobbyByCodeAsync(string code);
         /// <summary>Host only: a non-empty password locks the room (current members stay admitted); null or empty makes it public.</summary>
         bool TrySetPassword(string password);
-        /// <summary>Host only, before the run: removes a member. They leave on their side and are bounced if they rejoin this room.</summary>
+        /// <summary>Host only, before the run: removes a member. They leave on their side and can rejoin after a short cooldown.</summary>
         bool TryKickMember(string memberId);
-        /// <summary>True when the host has removed the local player from the current room.</summary>
-        bool IsLocallyKicked { get; }
+        /// <summary>Seconds until the local player may be in the current room again after a kick; 0 when not kicked.</summary>
+        int KickSecondsLeft { get; }
         bool TryStartRun(LobbyDataHolder holder);
         bool TryJoinStartedRun(LobbyDataHolder holder);
     }
